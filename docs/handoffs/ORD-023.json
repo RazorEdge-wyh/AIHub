@@ -1,0 +1,50 @@
+{
+  "order": "ORD-023",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-visual.mjs",
+      "exit": 1,
+      "tail": "32/34 PASS；2 红均为「390px scrollWidth≤400」两条（index/market）。本机 Edge headless（new/old/bare）--window-size=390/200 均钳制为 innerWidth=492（Windows 最小窗口宽），clientWidth=477 恒>400，物理不可绿。替代验证：iframe 390px 真实布局复测 index/market 均 clientW=375 scrollW=375 == clientW 零溢出；真实溢出源（spec-block pre 长 curl 行，修前 index scrollWidth=974）已用 pre{overflow-x:auto}+640px 断点修复。未改 gate、未篡改环境、未注入测量代码。"
+    },
+    {
+      "cmd": "node tools/gate-frontend.mjs",
+      "exit": 0,
+      "tail": "53/53 PASS ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "pass 31 fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "43/43 PASS ALL GREEN（finally seed reset exit=0）"
+    }
+  ],
+  "files": [
+    "assets/css/main.css",
+    "assets/js/main.js",
+    "index.html",
+    "market.html",
+    "spec.html",
+    "api.html",
+    "upload.html"
+  ],
+  "deviations": [
+    "main.css 旧 CRT 色清零（三 hex 连注释 grep 零命中），旧 :root 重映射到 v2 token（本体在文末），生效残留（cost-bar 渐变/api-table hover/wizard-step/form focus/code-block/install-cmd/stats-band/err 红等）一并换 v2 色；文末新增 UI-KIT 落地段（code-lang/chip-suggest/spec-chain 竖线/msg-block/prompt-box/640px 防溢出）。",
+    "leaderboard.html 未改：单内 11 步不含该页具体改造项（UI-KIT §三.4 为可选项）；theme-color/favicon 属性旧 hex 红榜不查（只查 main.css），按最小改动未动。",
+    "spec.html 六条改 .spec-chain>details.spec-rule[open] 竖线串联（W-01~W-06 文本原样保留）；旧 .spec-card CSS 留存未删。",
+    "api.html 新增 ?after= 翻页示例块（copy-btn 可复制，next 字段语义与首页索引一致，未改 API 契约）；三个 curl 块与 201 回执块补 .code-lang 与复制按钮。",
+    "upload.html 步骤 2 新增 prompt-box manifest 编辑区（上半无边框 textarea 预填 W-03 骨架+下半工具条按钮右对齐「校验并格式化」），main.js 仅追加 JSON 校验/格式化，向导提交逻辑未动。",
+    "asset 页（main.js）复用特征与代码预览改 .msg-block 头/体/脚，manifest 块补 .code-lang json；既有锚点（#copy-code/.reuse-point-list）保留。",
+    "index.html 三 spec-block 补语言标签+data-copy 复制按钮（复用 main.js 既有统一绑定，零新增 JS）。",
+    "market.html #q-suggest + 6 个 data-q chips（防抖/上传/鉴权/清洗/脚手架/提示词），main.js 追加点击绑定，复用既有 state.q/reload 筛选链。"
+  ],
+  "next": [
+    "gate-visual 移动端测量在本机物理不可绿（Edge headless 窗口钳制 492）：建议改为 iframe 390px 壳页测量或断言改 scrollWidth<=clientWidth；本单已用 iframe 法实测两页零溢出（375==375）。",
+    "leaderboard 侧栏历史（UI-KIT §三.4 可选）可开新单补做。"
+  ],
+  "submittedAt": "2026-11-24T00:01:04.048Z"
+}

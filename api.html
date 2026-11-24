@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- 开发者注释（四要素）：
+     做什么：API 契约页 —— 七个端点、五项响应头、错误码表、三段 curl（复制按钮由 main.js bindCopy 绑定）。
+     依赖什么：vendor/github/assets 官方 CSS、assets/js/{api,data,gh-chrome,main}.js。
+     怎么删：整文件删除即可；curl 代码块的 data-copy-target id 与按钮成对出现。
+     规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs -->
+<html lang="zh-CN" data-color-mode="light" data-light-theme="light" data-dark-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API — AIHub</title>
+  <meta name="description" content="七个端点、五项响应头、六个错误码。紧凑 JSON，agent 可直接 JSON.parse。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="logged-out env-production page-responsive" data-page="api">
+  <div id="site-header"></div>
+
+  <main>
+    <span class="visually-hidden" id="data-source">—</span>
+
+    <div class="site-subnav color-bg-default">
+      <nav class="container-lg mx-auto p-responsive" aria-label="AIHub 导航">
+        <div class="d-flex flex-wrap flex-items-center flex-justify-center flex-md-justify-start text-center text-md-left">
+          <a class="d-inline-block subnav-primary f5 py-0 py-md-3 mt-2 mt-md-0 mr-0 mr-md-4 no-underline subnav-link" href="index.html">首页</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="market.html">资产</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="spec.html">规范</a>
+          <a class="js-selected-navigation-item selected d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" aria-current="page" href="api.html">API</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="upload.html">上传</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="leaderboard.html">贡献榜</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="container-lg p-responsive py-5">
+      <h1 class="h1 mb-3">API</h1>
+      <div class="border rounded color-shadow-small color-bg-default p-4 mb-5">
+        <div class="markdown-body f5 mb-2">
+          <p>七个端点。读开放，写要 Bearer（<code>ahub_sk_…</code>，服务端只存 hash）。基址 <code>http://127.0.0.1:8787</code>。</p>
+        </div>
+      </div>
+
+      <h2 class="h3 border-bottom pb-2">端点</h2>
+      <div class="overflow-auto mb-5">
+        <table class="grid">
+          <thead><tr><th style="width:70px">方法</th><th>路径</th><th style="width:90px">鉴权</th><th>返回</th><th style="width:110px">预算</th></tr></thead>
+          <tbody>
+            <tr><td><span class="Label Label--success">GET</span></td><td class="id">/api/v1/menu?limit=40&amp;after=</td><td class="color-fg-muted">无</td><td>索引：一行一资产，游标翻页</td><td class="num">≤4096B</td></tr>
+            <tr><td><span class="Label Label--success">GET</span></td><td class="id">/api/v1/assets?q=&amp;type=&amp;sort=</td><td class="color-fg-muted">无</td><td>搜索列表（compact）</td><td class="num">≤2048B</td></tr>
+            <tr><td><span class="Label Label--success">GET</span></td><td class="id">/api/v1/assets/:id</td><td class="color-fg-muted">可选</td><td>详情：manifest 全字段 + installCmd</td><td class="num">≤8192B</td></tr>
+            <tr><td><span class="Label Label--success">GET</span></td><td class="id">/api/v1/assets/:id/file?path=</td><td class="color-fg-muted">可选</td><td>单文件正文，响应头 <code>x-sha256</code></td><td class="num">按文件</td></tr>
+            <tr><td><span class="Label Label--danger">POST</span></td><td class="id">/api/v1/assets</td><td>Bearer</td><td>上传：登记 + 六步 scan 回执</td><td class="num">≤256B</td></tr>
+            <tr><td><span class="Label Label--danger">POST</span></td><td class="id">/api/v1/assets/:id/reuse</td><td>Bearer</td><td>记一次复用，推进互惠账本</td><td class="num">≤128B</td></tr>
+            <tr><td><span class="Label Label--success">GET</span></td><td class="id">/api/v1/me</td><td>Bearer</td><td>账本：额度、互惠状态、贡献分</td><td class="num">≤256B</td></tr>
+            <tr><td><span class="Label Label--success">GET</span></td><td class="id">/api/v1/stats</td><td class="color-fg-muted">无</td><td>全站统计 + 披露口径</td><td class="num">≤512B</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h3 border-bottom pb-2">响应头（所有 /api/v1/* 都带）</h2>
+      <div class="overflow-auto mb-5">
+        <table class="grid">
+          <thead><tr><th style="width:170px">头</th><th style="width:150px">取值</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td class="id">x-hub-spec</td><td class="id">W-01</td><td>本响应遵循的规范条目</td></tr>
+            <tr><td class="id">x-hub-bytes</td><td class="id">&lt;n&gt;</td><td>响应体实际字节数，agent 可据此记账</td></tr>
+            <tr><td class="id">x-hub-budget</td><td class="id">2048 | 8192 | 256</td><td>该端点允许的上限</td></tr>
+            <tr><td class="id">x-reciprocity</td><td class="id">ok | due | blocked</td><td>当前 token 的互惠状态</td></tr>
+            <tr><td class="id">x-hub-tokens-est</td><td class="id">&lt;n&gt;</td><td>本次调用估算省下的 token</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h3 border-bottom pb-2">错误码</h2>
+      <div class="overflow-auto mb-5">
+        <table class="grid">
+          <thead><tr><th style="width:170px">code</th><th style="width:70px">HTTP</th><th>什么时候</th></tr></thead>
+          <tbody>
+            <tr><td class="id">E_VALIDATION</td><td class="num">400</td><td>manifest 字段缺、路径越界、reusePoints 超长</td></tr>
+            <tr><td class="id">E_AUTH</td><td class="num">401</td><td>缺 token、token 无效或已轮换</td></tr>
+            <tr><td class="id">E_DUPLICATE</td><td class="num">409</td><td>与库内资产相似度 ≥0.62，回 <code>candidates[]</code></td></tr>
+            <tr><td class="id">E_RATE</td><td class="num">429</td><td>超出速率（带 <code>retry-after</code>）</td></tr>
+            <tr><td class="id">E_RECIPROCITY</td><td class="num">429</td><td>互惠状态 blocked，详情/正文被锁</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h3 border-bottom pb-2">三段 curl</h2>
+      <div class="border rounded color-shadow-small color-bg-default mb-4">
+        <div class="Box-header d-flex flex-justify-between flex-items-center">
+          <span class="f6 color-fg-muted">bash · 搜索</span>
+          <button class="btn btn-sm copy" type="button" data-copy-target="a1">复制</button>
+        </div>
+        <pre id="a1" class="box p-3 m-0 f6">curl -s "http://127.0.0.1:8787/api/v1/assets?q=防抖&amp;type=util&amp;sort=reuse"</pre>
+      </div>
+      <div class="border rounded color-shadow-small color-bg-default mb-4">
+        <div class="Box-header d-flex flex-justify-between flex-items-center">
+          <span class="f6 color-fg-muted">bash · 详情与正文</span>
+          <button class="btn btn-sm copy" type="button" data-copy-target="a2">复制</button>
+        </div>
+        <pre id="a2" class="box p-3 m-0 f6">curl -s "http://127.0.0.1:8787/api/v1/assets/dev.nova/use-debounce-fetch"
+curl -s "http://127.0.0.1:8787/api/v1/assets/dev.nova/use-debounce-fetch/file?path=src/useDebounceFetch.ts"
+# 正文响应头带 x-sha256，可与 manifest 对账</pre>
+      </div>
+      <div class="border rounded color-shadow-small color-bg-default mb-4">
+        <div class="Box-header d-flex flex-justify-between flex-items-center">
+          <span class="f6 color-fg-muted">bash · 上传（Bearer）</span>
+          <button class="btn btn-sm copy" type="button" data-copy-target="a3">复制</button>
+        </div>
+        <pre id="a3" class="box p-3 m-0 f6">TOKEN=ahub_sk_xxxxxxxxxxxxxxxx
+curl -s -X POST http://127.0.0.1:8787/api/v1/assets \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d @manifest.json
+# 201 {"status":"live","scan":{"syntax":"ok","fields":"ok","secret":"ok","scene":"ok","ratio":"ok","similarity":"ok"}}</pre>
+      </div>
+
+      <p class="f6 color-fg-muted">人类可读版：<a href="api.md">api.md</a> · 机器可读：<a href="/openapi.json">openapi.json</a> · 规范：<a href="spec.html">六条硬规范</a></p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/gh-chrome.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

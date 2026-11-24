@@ -1,0 +1,24 @@
+# 做什么：划定 git 追踪范围——只收源码与文档，运行时数据/本地状态全部排除
+# 依赖什么：无
+# 怎么删：删除本文件即恢复全量追踪（会把运行期 db 与临时探针收进版本库，不建议）
+# 规范：docs/SPEC-v1.md · AGENTS.md · docs/DEPLOY.md
+
+# 运行时数据：node server/seed.mjs 随时可再生，不进版本库
+data/
+
+# 本地临时产物（门禁探针 __m_*、渲染缓存、日志）
+.tmp/
+__m_*
+__probe*
+*.log
+
+# CLI 每台机器各自的接入配置（ahub init 生成，含本机 token）
+.aihub/
+
+# 防御性排除（本仓库零第三方依赖，正常不应出现 node_modules）
+node_modules/
+
+# OS / 编辑器杂项
+Thumbs.db
+Desktop.ini
+.DS_Store

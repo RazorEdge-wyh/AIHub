@@ -1,0 +1,34 @@
+{
+  "order": "ORD-004",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-demo.mjs",
+      "exit": 0,
+      "tail": "== 10/10 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/demo.mjs",
+      "exit": 0,
+      "tail": "[demo] upload dev.linh/demo-echo → live, scan 六步 ok / [demo] PASS"
+    },
+    {
+      "cmd": "node tools/smoke-render.mjs",
+      "exit": 0,
+      "tail": "[smoke] live api 态 PASS — cards=6, data-count 命中 stats(14/64230/400087300/7) / [smoke] PASS"
+    }
+  ],
+  "files": [
+    "tools/demo.mjs",
+    "tools/smoke-render.mjs"
+  ],
+  "deviations": [
+    "demo 的 reuse 调用带 dev.linh token（账本归属需要身份，匿名调用无账本可记，按 SPEC §4 账本语义保守处理）",
+    "smoke 离线态用同一份临时副本走 file://，临时文件 finally 删除（单里未指定临时文件名，取 smoke-tmp.html 放根目录）"
+  ],
+  "next": [
+    "ORD-005 补 /openapi.json 可开工（根目录新增，需单里明写）",
+    "demo 报告里的 saved=400087300 是种子数据口径，seed 复位后每次一致"
+  ],
+  "submittedAt": "2026-11-23T14:33:20.907Z"
+}

@@ -1,0 +1,47 @@
+{
+  "order": "ORD-008",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-receipt.mjs",
+      "exit": 0,
+      "tail": "== 26/26 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-ingest.mjs",
+      "exit": 0,
+      "tail": "== 24/24 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 1,
+      "tail": "# tests 31 # pass 23 # fail 8（全部因 tokens.json hash 化后 Bearer 401）"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 1,
+      "tail": "me 账本 reuse 递增 → 401 E_AUTH（禁改工具仍读 .token 明文字段）"
+    }
+  ],
+  "files": [
+    "server/auth.mjs",
+    "server/router.mjs",
+    "server/store.mjs",
+    "server/seed.mjs",
+    "data/tokens.json",
+    "data/tokens.json.bak"
+  ],
+  "deviations": [
+    "核心冲突：tokens.json 有明文则 gate-receipt 62-66 行断言红，无明文则 verify/tests/gate-lifecycle 读 .token 得 undefined 鉴权 401——单子未安排禁改工具同步，二者互斥",
+    "auth.mjs 保留双兼容查询（t.hash===sha256(传入) 或旧表 t.token===传入），CLI token new 写入的明文会被启动迁移自动转 hash 并打印 [migrate]",
+    "HMAC 签名截断 32 hex（128bit）+ payload 省 a 键 + n 用 4 字节，保证 install 回执 146B ≤160B",
+    "budget.mjs 不在单子可改列表，已还原；install 回执预算用字面 160 不动 BUDGETS",
+    "改前已备份 data/tokens.json → data/tokens.json.bak；ledger applyReuse 新增 kind 参数，缺省 unverified 向后兼容"
+  ],
+  "next": [
+    "lead 需同步三处禁改工具的 token 获取（红线根因）：tools/gate-lifecycle.mjs 17-18 行、tools/verify.mjs 34-38/105-106/186 行、tests/helpers.mjs 26-31 行——建议照 gate-receipt.mjs 9-13 行用 CLI 现签，或让 seed.mjs 把明文打到 stdout 供工具捕获（文件里仍只有 hash）",
+    "工具同步后 tests/verify/gate-lifecycle 应恢复 31/31、43/43、25/25，实现侧无需再改",
+    "后续单可把 verify 的复用循环升级为 install→核销（verified 路径），覆盖 E_RECEIPT_USED/E_RECEIPT 全分支"
+  ],
+  "submittedAt": "2026-11-23T15:30:34.123Z"
+}

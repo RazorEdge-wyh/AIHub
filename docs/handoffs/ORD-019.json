@@ -1,0 +1,47 @@
+{
+  "order": "ORD-019",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-events2.mjs",
+      "exit": 0,
+      "tail": "== 20/20 PASS ==\nALL GREEN（三模式响应头、shadow/fold 与 db 等价、默认零变化、llms.txt 口径、旧门仍绿）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31\n# pass 31\n# fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS ==\nALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-events.mjs",
+      "exit": 0,
+      "tail": "== 13/13 PASS ==\nALL GREEN"
+    }
+  ],
+  "files": [
+    "server/fold.mjs",
+    "server/store.mjs",
+    "server/router.mjs",
+    "server/index.mjs",
+    "llms.txt"
+  ],
+  "deviations": [
+    "单子建议 fold 逻辑抽 server/fold.mjs 供两边共用，但 tools/rebuild-events.mjs 在禁改区（其它 tools/**）无法改为 import 共用——fold.mjs 独立成库，事件形状/hash 键序/对账口径与 rebuild-events 完全一致（同一引用 store.mjs 的 eventHash/GENESIS_HASH），gate-events2 ⑤ rebuild --check 仍 match + ②③ shadow/fold 与 db 等价已交叉验证无漂移",
+    "EVENTS_MODE 非三枚举值保守回退 db；fold 链不可用（不存在/断链/坏行）时 shadow 告 mismatch、fold 回退 db 快照保命不 500",
+    "shadow 比对在 assets/ledger 键控深比外加 reuseEvents 按索引深比，fold 侧 slice(-500) 与 db 写路径口径对齐，避免超 500 条后假阳性",
+    "x-events-mode/x-events-check 未进 access-control-expose-headers（budget.mjs 禁改）：浏览器跨域 JS 读不到，Node/agent/curl 不受影响（gate 即 Node fetch）",
+    "fold 模式下 site/authors 保留 db.json 快照值（无事件覆盖），assets/reuseEvents 读 fold；stats/detail 与 db 全等已由门断言",
+    "llms.txt 同步 ORD-016 遗留 menu 口径（4096B 单页 / after= 游标 / disclosure.pages），系单子步骤 5 明文要求"
+  ],
+  "next": [
+    "shadow 跑一段观察期确认 x-events-check 恒 match 后，再开单把默认模式切 fold（R-26 第三阶段）",
+    "若需浏览器 JS 读 x-events-* 头，另开单补 budget.mjs 的 expose-headers",
+    "events 超大时分段压缩/快照仍是后续单候选（store 已有 warn: events-large 提示）"
+  ],
+  "submittedAt": "2026-11-23T16:47:16.559Z"
+}

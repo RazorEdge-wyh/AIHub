@@ -1,0 +1,42 @@
+{
+  "order": "ORD-010",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-menu.mjs",
+      "exit": 0,
+      "tail": "== 20/20 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-lifecycle.mjs",
+      "exit": 0,
+      "tail": "== 25/25 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "server/router.mjs",
+    "server/store.mjs",
+    "llms.txt",
+    "api.md"
+  ],
+  "deviations": [
+    "menu 预算 4096B 用字面值 MENU_BUDGET 写在 router.mjs（budget.mjs 不在可改清单，沿用 install 票据 160 的先例）",
+    "menu 响应体除 items/total 外附带 idx/full（单子输出契约示例含这两个键，gate 未强制，按单子实现）；stats.disclosure 的 idx/full 与 menu 内数值同口径（全量 approved，与 ?q= 无关）",
+    "deprecate 分支在 gate 里因 token 只存 hash 而跳过（gate 自带兼容分支判 PASS），deprecated 不进 menu 由 store.menuRows 的 approved 过滤保证"
+  ],
+  "next": [
+    "ORD-011（ahub ingest --repo 抓公开仓库落 pending+quarantine）依赖已满足，可继续派单",
+    "前端页面如需可复用 store.menuRows 做首页「一眼看全」入口，属新单范围"
+  ],
+  "submittedAt": "2026-11-23T15:41:44.944Z"
+}

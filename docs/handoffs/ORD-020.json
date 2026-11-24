@@ -1,0 +1,42 @@
+{
+  "order": "ORD-020",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-seedpack2.mjs",
+      "exit": 0,
+      "tail": "== 6/6 PASS ==\nALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-seedpack.mjs",
+      "exit": 0,
+      "tail": "== 14/14 PASS ==\nALL GREEN（相似度仍 max=0.0612，README 不参与 assetText 口径）"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS ==\nALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# pass 31\n# fail 0"
+    }
+  ],
+  "files": [
+    "data/seedpack/schema-api-error.json",
+    "data/seedpack/schema-app-config.json",
+    "data/seedpack/schema-event-envelope.json",
+    "data/seedpack/schema-migration-plan.json"
+  ],
+  "deviations": [
+    "只用一次性脚本 .tmp/add-readme.mjs 改这 4 条（content[] 追加 README、files[] 同步真实 bytes/sha256、tokenCost.regenerate 按 ≥总字节×4 向上取整百重算：7100/6900/7100/7600），manifest 其余字段与其它 28 条一字未动；脚本跑通后已删",
+    "红榜 gate-seedpack2 的「JSON 类资产」分支按 content 全为 .json 判定，4 条 schema 加 README 后被归入「非 JSON 类」分支用三行头断言（README 含做什么/怎么删）——两分支断言均满足、6/6 全绿；归类口径本身偏斜，供 lead 参考（不影响验收）",
+    "4 条 README 均为定制真实内容：做什么/怎么用（字段说明+校验器用法+示例）/怎么删，长度 1020~1119B，非占位文本"
+  ],
+  "next": [
+    "seedpack 32 条如需上架进 db.json/菜单索引，仍需另开导入单（ORD-018 起的硬边界持续有效）",
+    "R-28 复核：种子包质量信号已齐（README/reusePoints/ratio/license），可考虑出单把「JSON 类资产必须带 README」规则回写 SPEC 或 manifest schema（需可改 docs/schema 的单子）"
+  ],
+  "submittedAt": "2026-11-23T16:49:13.021Z"
+}

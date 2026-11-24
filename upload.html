@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- 开发者注释（四要素）：
+     做什么：上传页 —— 表单（token/manifest）走 AHUB.upload；成功展示回执与六步 scan（scan-rows 表）。
+             页内脚本是验收门锚点（AHUB.upload( 调用必须留在本 HTML）。
+     依赖什么：vendor/github/assets 官方 CSS、assets/js/{api,data,gh-chrome,main}.js。
+     怎么删：整文件删除即可；改样式时保留 id="up-form" #token #manifest #scan-rows 与 ahub_sk_ 字样。
+     规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs -->
+<html lang="zh-CN" data-color-mode="light" data-light-theme="light" data-dark-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>上传 — AIHub</title>
+  <meta name="description" content="把你的可复用部分登记进库：填 manifest、六步扫描、拿回执。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="logged-out env-production page-responsive" data-page="upload">
+  <div id="site-header"></div>
+
+  <main>
+    <span class="visually-hidden" id="data-source">—</span>
+
+    <div class="site-subnav color-bg-default">
+      <nav class="container-lg mx-auto p-responsive" aria-label="AIHub 导航">
+        <div class="d-flex flex-wrap flex-items-center flex-justify-center flex-md-justify-start text-center text-md-left">
+          <a class="d-inline-block subnav-primary f5 py-0 py-md-3 mt-2 mt-md-0 mr-0 mr-md-4 no-underline subnav-link" href="index.html">首页</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="market.html">资产</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="spec.html">规范</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="api.html">API</a>
+          <a class="js-selected-navigation-item selected d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" aria-current="page" href="upload.html">上传</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="leaderboard.html">贡献榜</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="container-lg p-responsive py-5">
+      <h1 class="h1 mb-3">上传</h1>
+      <div class="border rounded color-shadow-small color-bg-default p-4 mb-5">
+        <div class="markdown-body f5 mb-2">
+          <p>只传「别人能直接用」的部分：一个函数、一段提示词、一套目录约定。提交后过六步扫描，扫过即上架。</p>
+        </div>
+      </div>
+
+      <form id="up-form" novalidate>
+        <div class="mb-3" style="max-width:560px">
+          <label for="token" class="d-block f6 text-bold mb-1">token（服务端只存 hash；本页不落盘）</label>
+          <input id="token" name="token" type="password" class="form-control input-sm" placeholder="ahub_sk_…" autocomplete="off" required>
+          <p class="f6 color-fg-muted mt-1 mb-0">没有 token？<code>node cli/ahub.mjs token new --author 你的名字</code> 生成一个，明文只出现一次。</p>
+        </div>
+
+        <div class="mb-3">
+          <label for="manifest" class="d-block f6 text-bold mb-1">manifest（JSON）</label>
+          <textarea id="manifest" name="manifest" class="form-control" spellcheck="false" rows="12">{
+  "id": "dev.you/example-util",
+  "type": "util",
+  "title": "示例工具",
+  "description": "一句话说清它解决什么场景，别人搜得到。",
+  "license": "MIT",
+  "reusePoints": "列表页输入防抖，减少重复请求",
+  "tags": ["防抖", "react"],
+  "files": [
+    { "path": "src/example.ts", "lang": "ts", "bytes": 128, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }
+  ]
+}</textarea>
+        </div>
+
+        <div class="d-flex flex-items-center mb-5">
+          <button class="btn btn-primary" type="submit" id="up-btn">提交</button>
+          <span class="f6 color-fg-muted ml-3">成功返回回执与六步 scan；失败返回 code + detail。</span>
+        </div>
+      </form>
+
+      <div id="result-wrap" hidden>
+        <div id="result"></div>
+        <div class="overflow-auto mt-3 mb-5">
+          <table class="grid">
+            <thead><tr><th style="width:130px">scan 步骤</th><th style="width:90px">结果</th><th>说明</th></tr></thead>
+            <tbody id="scan-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <h2 class="h3 border-bottom pb-2">六步扫描会拒掉什么</h2>
+      <div class="overflow-auto">
+        <table class="grid">
+          <thead><tr><th style="width:110px">步骤</th><th>检查</th><th style="width:150px">不通过</th></tr></thead>
+          <tbody>
+            <tr><td class="id">syntax</td><td>路径含 <code>..</code>、绝对路径、files 结构不合法</td><td><span class="Label Label--danger">400 syntax</span></td></tr>
+            <tr><td class="id">fields</td><td>license / reusePoints / tags 等必填缺失或超长</td><td><span class="Label Label--danger">400 fields</span></td></tr>
+            <tr><td class="id">secret</td><td>正文里有 <code>sk-</code> 私钥、<code>.env</code> 私密路径</td><td><span class="Label Label--danger">400 secret</span></td></tr>
+            <tr><td class="id">scene</td><td>reusePoints 没有场景词，别人搜不到</td><td><span class="Label Label--danger">400 scene</span></td></tr>
+            <tr><td class="id">ratio</td><td>regenerate_bytes ÷ 本资产字节 &lt; 3</td><td><span class="Label Label--danger">400 ratio</span></td></tr>
+            <tr><td class="id">similarity</td><td>与库内资产相似度 ≥0.62</td><td><span class="Label Label--danger">409 E_DUPLICATE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/gh-chrome.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    // 上传表单逻辑（页内脚本：验收门要求 AHUB.upload( 出现在本 HTML）
+    (function () {
+      var form = document.getElementById("up-form");
+      var btn = document.getElementById("up-btn");
+      var wrap = document.getElementById("result-wrap");
+      var out = document.getElementById("result");
+      var scanRows = document.getElementById("scan-rows");
+      var STEPS = ["syntax", "fields", "secret", "scene", "ratio", "similarity"];
+
+      function show(kind, html) {
+        wrap.hidden = false;
+        out.innerHTML = '<div class="flash ' + (kind === "err" ? "flash-error" : "flash-success") + '">' + html + "</div>";
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var token = document.getElementById("token").value.trim();
+        var raw = document.getElementById("manifest").value;
+        var manifest;
+        try { manifest = JSON.parse(raw); } catch (err) {
+          show("err", "manifest 不是合法 JSON：" + err.message);
+          return;
+        }
+        if (!token) { show("err", "先填 token（ahub_sk_ 开头）。"); return; }
+
+        btn.disabled = true;
+        btn.textContent = "提交中…";
+        /* 走适配层，不自己拼 fetch —— 便于以后换实现 */
+        AHUB.upload(manifest, token).then(function (r) {
+          show("ok", "已登记：<code>" + (r.id || manifest.id) + "</code> · status " + (r.status || "live"));
+          var scan = (r.scan || {});
+          scanRows.innerHTML = STEPS.map(function (k) {
+            var v = scan[k] || "—";
+            var cls = v === "ok" ? "color-fg-success" : (v === "—" ? "color-fg-muted" : "color-fg-danger");
+            return '<tr><td class="id">' + k + '</td><td class="' + cls + '">' + v + "</td><td>" +
+              (v === "ok" ? "通过" : (v === "—" ? "未返回" : "未通过，按 detail 修改")) + "</td></tr>";
+          }).join("");
+          document.getElementById("manifest").value = raw;
+        }).catch(function (err) {
+          var b = err.body || {};
+          show("err", "被拒：" + (b.code || err.message) +
+            (b.detail ? " · " + (typeof b.detail === "string" ? b.detail : JSON.stringify(b.detail)) : ""));
+          scanRows.innerHTML = "";
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = "提交";
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

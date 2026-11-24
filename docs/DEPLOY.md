@@ -1,0 +1,104 @@
+# 部署指南
+
+AIHub 零第三方依赖：任何有 **Node 22+** 的机器都能直接跑，不用 `npm install`、不用构建。
+
+## 前置检查
+
+```bash
+node -v    # v22.x 及以上
+```
+
+## 方式 A · 裸机 / 任意服务器
+
+```bash
+git clone <本仓库地址> aihub && cd aihub
+node server/seed.mjs          # 生成 data/db.json 与 46 条资产正文
+node server/index.mjs         # 默认 8787 端口
+```
+
+自定义端口：
+
+```bash
+PORT=8080 node server/index.mjs        # Linux / macOS
+set PORT=8080 && node server/index.mjs # Windows cmd
+$env:PORT=8080; node server/index.mjs  # Windows PowerShell
+```
+
+后台常驻（Linux systemd，写 `/etc/systemd/system/aihub.service`）：
+
+```ini
+[Unit]
+Description=AIHub asset registry
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/aihub
+ExecStart=/usr/bin/node server/index.mjs
+Environment=PORT=8787
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl enable --now aihub
+```
+
+## 方式 B · Docker
+
+```bash
+docker build -t aihub .
+docker run -d --name aihub -p 8787:8787 -v aihub-data:/app/data aihub
+curl http://127.0.0.1:8787/api/v1/stats    # 自检
+
+# 数据操作
+docker exec aihub node server/seed.mjs     # 重置回种子数据（清掉运行期上传）
+docker cp aihub:/app/data/db.json ./backup.json   # 备份
+```
+
+镜像内已预跑 seed；挂了卷 `-v aihub-data:/app/data` 时上传的资产在容器重建后仍在。
+
+## 反向代理（可选）
+
+nginx 片段——纯 JSON API + 静态页，无需特殊配置：
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8787;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+}
+```
+
+## 环境变量
+
+| 变量 | 默认 | 说明 |
+|------|------|------|
+| `PORT` | `8787` | 服务监听端口 |
+
+CLI 侧对应：`AHUB_BASE`（服务地址）、`AHUB_TOKEN`（上传令牌），或项目里 `ahub init` 写 `.aihub/config.json`。
+
+## agent 接入生产站
+
+```bash
+node install.mjs          # 装 ahub 垫片（一次）
+ahub init --base https://<你的域名>   # 任意项目目录里执行一次
+ahub search "防抖请求"     # 免配置直接用
+```
+
+同时把仓库根 `llms.txt` 第 3 行的站点基址改成生产域名，agent 爬到它就会对上。
+
+## 上线前自检
+
+```bash
+node tests/index.js       # 31 例全绿
+node tools/verify.mjs     # 43 项独立验收门全绿（结束自动复位种子数据）
+curl http://127.0.0.1:8787/api/v1/stats   # 返回 JSON 统计
+```
+
+## 注意事项
+
+- `data/` 不进版本库；升级 = 拉新代码后按需 `node server/seed.mjs`（会清掉运行期上传）。
+- 上传令牌：`node cli/ahub.mjs token new --author <名字>` 生成，属运行期数据，随 `data/` 存活。
+- 服务只写 `data/` 目录，没有别的副作用；回滚 = 还原代码 + 重置数据。

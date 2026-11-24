@@ -1,0 +1,51 @@
+{
+  "order": "ORD-017",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-events.mjs",
+      "exit": 0,
+      "tail": "== 13/13 PASS == ALL GREEN（22 行种子链 seq=1..22 首行 prev_hash=0^64；上传后 22→23 行；--check match events=23 state=22；篡改 kind 后 exit=1）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-lifecycle.mjs",
+      "exit": 0,
+      "tail": "== 25/25 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-receipt.mjs",
+      "exit": 0,
+      "tail": "== 26/26 PASS == ALL GREEN（单子未列但票据链路受事件双写影响，一并自检）"
+    }
+  ],
+  "files": [
+    "server/store.mjs",
+    "server/router.mjs",
+    "server/seed.mjs",
+    "tools/rebuild-events.mjs",
+    "data/events.jsonl"
+  ],
+  "deviations": [
+    "payload 携带完整后态（asset 整对象 + ledgerEntry 整对象）而非增量 delta：fold 直接落位可逐字重建，深度相等零漂移；代价是事件行稍大，v1 可接受",
+    "--check 的 assets/ledger 对账用键控 map（assets 按 id、ledger 按 authorId）而非数组索引序：replace-by-id 不保序，数组顺序不承载状态语义；对象内嵌数组（files/versions）仍按索引逐元素深比",
+    "deprecate 事件只在状态真的变更时记（幂等重调不产生重复事件），与 saveDb 的幂等分支一致",
+    "install 端点只签发一次性票据（saveReceipts），不动 assets/ledger，故不发事件（receipts 不在对账范围）",
+    "server/store.mjs 新增 crypto 导入（eventHash 用），不影响既有导出"
+  ],
+  "next": [
+    "事件日志 v2 可派：读路径切 fold(events)（先影子读比对再切）、分段压缩（>20MB 已打 warn: events-large）",
+    "ORD-016 的 llms.txt menu ≤4096B 口径遗留仍待同步",
+    "ORD-017 交付后 BACKLOG 若无新单，pull 协议停在等派状态"
+  ],
+  "submittedAt": "2026-11-23T16:33:57.912Z"
+}

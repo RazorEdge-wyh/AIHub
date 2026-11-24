@@ -1,0 +1,35 @@
+{
+  "order": "ORD-009",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-calibrate.mjs",
+      "exit": 0,
+      "tail": "== 26/26 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "tools/calibrate-similarity.mjs",
+    "docs/SIMILARITY.md"
+  ],
+  "deviations": [
+    "f1 满分区间 [0.30,0.77] 全程并列（正负样本完全分离），单子只说选 f1 最高未定并列规则：recommended 取并列区间中点 0.54（距正/负分数边界最远，避免取端点 0.30 贴负样本的风险）；conservative 取零误判区间最高阈值 0.77（与公开实测 dup 区间 0.77-0.84 下界吻合）",
+    "负样本按单子示例 negative=91=C(14,2) 全部两两组合口径执行（含跨 type）；单子正文「同 type 不同资产」表述与示例矛盾，按示例执行",
+    "标定结论为维持现值 0.62/0.45（均落在满分区间内，样本内零误判零漏判），按单子要求只写建议未改任何 server 代码"
+  ],
+  "next": [
+    "如 lead 采纳建议则维持 scan.mjs 现值；若未来语料扩充出现误判可参考 docs/SIMILARITY.md 向 0.77 上调",
+    "看板后续 ORD-010（索引层）与 ORD-011（ahub ingest --repo）可继续派单"
+  ],
+  "submittedAt": "2026-11-23T15:37:46.792Z"
+}

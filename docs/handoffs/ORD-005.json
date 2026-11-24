@@ -1,0 +1,37 @@
+{
+  "order": "ORD-005",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-openapi.mjs",
+      "exit": 0,
+      "tail": "== 49/49 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "curl -s -o NUL -w %{http_code} http://127.0.0.1:8799/openapi.json",
+      "exit": 0,
+      "tail": "200 / bytes=18717"
+    }
+  ],
+  "files": ["openapi.json"],
+  "deviations": [
+    "由 lead 亲自实现而不是 worker：用户离开电脑，Trae 窗口无人可粘贴，send-keys 按设计拒绝盲打（FOREGROUND_FAILED）。lead 执行仍走同一条验收门，不跳过验收。",
+    "gate 要求 ≥6 条 path 且 GET 引用预算头，实现里额外补了 403/401 与 ReciprocityBlocked 响应，属超出最小要求的保守补全。",
+    "schema 用 JSON 内联定义而非 $ref 到 schema/manifest.schema.json，避免客户端解析相对 $ref 时的路径分歧；字段集合与外部 schema 保持一致（gate 逐字段核对）。"
+  ],
+  "next": [
+    "可选：把 /openapi.json 的 200 断言并入 tools/verify.mjs 的静态清单",
+    "可选：真实部署前把 token 明文改为 hash、限流换 Redis、资产量过 5 万换 SQLite"
+  ],
+  "submittedAt": "2026-11-23T14:45:00.000Z"
+}

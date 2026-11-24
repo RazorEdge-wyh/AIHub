@@ -1,0 +1,16 @@
+# 做什么：控制 docker build 的 COPY . . 范围——版本库元数据、运行时数据、本地产物、截图不进镜像
+# 依赖什么：Docker 构建器
+# 怎么删：随 Dockerfile 一起删
+# 规范：docs/DEPLOY.md · 四要素注释约定
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docs/shots/
+data/
+.tmp/
+.aihub/
+__m_*
+__probe*
+*.log
+node_modules

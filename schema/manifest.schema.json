@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aihub.dev/schema/manifest.schema.json",
+  "title": "AIHub Asset Manifest (W-03)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "title", "description", "version", "author", "files", "reusePoints", "tokenCost", "license"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*$", "maxLength": 96 },
+    "type": { "enum": ["component", "util", "prompt", "pipeline", "schema", "scaffold", "template"] },
+    "title": { "type": "string", "minLength": 2, "maxLength": 40 },
+    "description": { "type": "string", "minLength": 6, "maxLength": 80 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "author": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$", "maxLength": 64 },
+    "files": {
+      "type": "array", "minItems": 1, "maxItems": 40,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["path", "lang", "bytes", "sha256"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$", "maxLength": 160 },
+          "lang": { "type": "string", "maxLength": 16 },
+          "bytes": { "type": "integer", "minimum": 1, "maximum": 200000 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "content": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["path", "text"],
+        "properties": {
+          "path": { "type": "string", "maxLength": 160 },
+          "text": { "type": "string", "maxLength": 200000 }
+        }
+      }
+    },
+    "dependencies": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 64 } },
+    "registryDeps": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 96 } },
+    "reusePoints": {
+      "type": "array", "minItems": 1, "maxItems": 6,
+      "items": { "type": "string", "minLength": 2, "maxLength": 30 }
+    },
+    "tokenCost": {
+      "type": "object", "additionalProperties": false,
+      "required": ["regenerate", "reuse"],
+      "properties": {
+        "regenerate": { "type": "integer", "minimum": 1, "maximum": 2000000 },
+        "reuse": { "type": "integer", "minimum": 1, "maximum": 2000000 }
+      }
+    },
+    "license": { "enum": ["MIT", "Apache-2.0", "CC-BY-4.0"] },
+    "tags": { "type": "array", "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 12 } }
+  }
+}

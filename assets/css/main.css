@@ -1,0 +1,101 @@
+/* AIHub 胶水层（薄）
+   做什么：装配 GitHub 官方 CSS（vendor/github/assets，@import 顺序照抄 github.com head），
+           另加本站自有结构的少量小修（索引表 .grid、复制按钮区、分面选中态）。
+           视觉一律交给官方样式表，本文件不放任何装饰性规则。
+   依赖什么：vendor/github/assets 下 22 个官方 CSS（相对路径，字体在同目录按哈希名引用）。
+   怎么删：删本文件后页面退化为无样式骨架；vendor/github 见 vendor/README.md。
+   规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs（禁 gradient/backdrop-filter/大圆角，禁外链） */
+
+/* ---- GitHub 官方装载顺序（light→dark→primitives→primer→global→github→site→页面级→模块） ---- */
+@import url("../../vendor/github/assets/light-3ee16b3ea60adc77.css");
+@import url("../../vendor/github/assets/dark-534def0b30583f22.css");
+@import url("../../vendor/github/assets/primer-primitives-7b6f781f48ff31c6.css");
+@import url("../../vendor/github/assets/primer-8bf3b96910f68bc5.css");
+@import url("../../vendor/github/assets/global-af40a4a5125988a5.css");
+@import url("../../vendor/github/assets/github-f73c7caa132ed70b.css");
+@import url("../../vendor/github/assets/site-0522eac80ca4f1db.css");
+@import url("../../vendor/github/assets/marketing-ad382621f67ac457.css");
+@import url("../../vendor/github/assets/home-ea53a192c3d722b2.css");
+@import url("../../vendor/github/assets/explore-00561946564f369c.css");
+@import url("../../vendor/github/assets/dashboard-c9ca8f1c19a4beec.css");
+@import url("../../vendor/github/assets/discussions-663d97096b0bb62a.css");
+/* React 模块样式：营销头 7207 / 营销脚 7309 / 品牌 UI / 其余官方模块 */
+@import url("../../vendor/github/assets/app-runtime.531c749497bfbb85.module.css");
+@import url("../../vendor/github/assets/primer-react-css.cba9218ca8d0ccc5.module.css");
+@import url("../../vendor/github/assets/react-core.58bb4e4498c8d2b6.module.css");
+@import url("../../vendor/github/assets/primer-react-brand-css.99dddccb73417aaf.module.css");
+@import url("../../vendor/github/assets/landing-pages.3340f2021fd5046c.module.css");
+@import url("../../vendor/github/assets/38963.c9a5ba0fe707efbf.module.css");
+@import url("../../vendor/github/assets/37220.cc91f8b96e2d13fa.module.css");
+@import url("../../vendor/github/assets/34019.ca59ad48d1b67b01.module.css");
+@import url("../../vendor/github/assets/7207.34252a543ef8f1aa.module.css");
+@import url("../../vendor/github/assets/7309.decbce1bd138c806.module.css");
+
+/* ---- 本站自有：索引表（GitHub 无现成表格皮肤，按其设计令牌拼装） ---- */
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.grid th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--borderColor-default);
+  color: var(--fgColor-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.grid td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--borderColor-muted);
+  vertical-align: top;
+}
+.grid tbody tr:hover {
+  background-color: var(--bgColor-muted);
+}
+.grid .num { text-align: right; white-space: nowrap; }
+.grid .id {
+  font-family: var(--fontStack-monospace);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.grid .empty {
+  text-align: center;
+  color: var(--fgColor-muted);
+  padding: 24px 10px;
+}
+
+/* ---- 本站自有：首页键值对 ---- */
+.kv { margin: 0; }
+.kv dt {
+  font-size: 12px;
+  color: var(--fgColor-muted);
+  margin-top: 12px;
+}
+.kv dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.kv .mono { font-family: var(--fontStack-monospace); }
+
+/* ---- 本站自有：类型分面选中态（复用 GitHub topic-tag 皮肤） ---- */
+.topic-tag.selected {
+  color: var(--fgColor-onEmphasis);
+  background-color: var(--bgColor-neutral-emphasis);
+}
+button.topic-tag {
+  cursor: pointer;
+  border: 1px solid var(--borderColor-default);
+  background: none;
+  font: inherit;
+}
+
+/* ---- 本站自有：代码块容器（配合官方 Box 头） ---- */
+pre.box {
+  background-color: var(--bgColor-muted);
+  overflow: auto;
+}
+
+/* ---- 顶栏/页脚注入容器的最小对齐（标记本体来自 gh-chrome.js） ---- */
+#site-header { min-height: 1px; }
+#site-footer { margin-top: 40px; }

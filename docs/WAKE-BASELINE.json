@@ -1,0 +1,858 @@
+﻿{
+    "takenAt":  "2026-11-24T22:55:44.9388369+08:00",
+    "count":  213,
+    "files":  {
+                  "docs\\handoffs\\ORD-024.json":  {
+                                                       "sha":  "25D2ADA7674B782A",
+                                                       "size":  3594
+                                                   },
+                  "tools\\agent-walkthrough.mjs":  {
+                                                       "sha":  "ADD9388C8C7BDCC6",
+                                                       "size":  7349
+                                                   },
+                  "data\\seedpack\\schema-event-envelope.json":  {
+                                                                     "sha":  "FDC0564B09D85226",
+                                                                     "size":  2943
+                                                                 },
+                  "schema\\manifest.schema.json":  {
+                                                       "sha":  "8DEA37C36DE4822D",
+                                                       "size":  2609
+                                                   },
+                  "tests\\ratelimit.test.mjs":  {
+                                                    "sha":  "FF42C23F054E2FE8",
+                                                    "size":  1575
+                                                },
+                  "docs\\orders\\ORD-010.md":  {
+                                                   "sha":  "56E9485C8107AADB",
+                                                   "size":  2965
+                                               },
+                  "tests\\reciprocity.test.mjs":  {
+                                                      "sha":  "33684848E66C6FAF",
+                                                      "size":  3663
+                                                  },
+                  "tools\\verify.mjs":  {
+                                            "sha":  "30550A5696394447",
+                                            "size":  12995
+                                        },
+                  "docs\\orders\\ORD-005.md":  {
+                                                   "sha":  "8C2818C0D5C6FCE3",
+                                                   "size":  3084
+                                               },
+                  "tools\\gate-calibrate.mjs":  {
+                                                    "sha":  "0E8A56170FE3B8A5",
+                                                    "size":  3569
+                                                },
+                  ".tmp\\fold-debug.json":  {
+                                                "sha":  "9890DE39E67F5479",
+                                                "size":  29811
+                                            },
+                  ".tmp\\gate-shadow-fixed.mjs":  {
+                                                      "sha":  "356B5647FBAA027B",
+                                                      "size":  8712
+                                                  },
+                  ".tmp\\frag-home-main.html":  {
+                                                    "sha":  "3BF1A61E828165DF",
+                                                    "size":  28006
+                                                },
+                  "docs\\handoffs\\ORD-010.json":  {
+                                                       "sha":  "DF0C07EAD1C84924",
+                                                       "size":  1460
+                                                   },
+                  "data\\ledger.json":  {
+                                            "sha":  "D5208F2398504A6C",
+                                            "size":  751
+                                        },
+                  "server\\ratelimit.mjs":  {
+                                                "sha":  "5214EC61F52A0ED0",
+                                                "size":  1666
+                                            },
+                  "tools\\smoke-render.mjs":  {
+                                                  "sha":  "FEDAB36AEEDFE71A",
+                                                  "size":  4360
+                                              },
+                  "docs\\orders\\ORD-018.md":  {
+                                                   "sha":  "C92DD52C2119CDFE",
+                                                   "size":  3502
+                                               },
+                  "server\\auth.mjs":  {
+                                           "sha":  "A2C342C60FD4D07F",
+                                           "size":  5914
+                                       },
+                  "docs\\orders\\ORD-020.md":  {
+                                                   "sha":  "70A2CF59D6AC8096",
+                                                   "size":  2671
+                                               },
+                  "tools\\send-keys.ps1":  {
+                                               "sha":  "40B0819756573E11",
+                                               "size":  2481
+                                           },
+                  "server\\similarity.mjs":  {
+                                                 "sha":  "ACC30BB0D0563258",
+                                                 "size":  3332
+                                             },
+                  "tools\\focus.ps1":  {
+                                           "sha":  "9BAF21FFEABB8776",
+                                           "size":  2442
+                                       },
+                  "tools\\gate-openapi.mjs":  {
+                                                  "sha":  "14A18FC781DE0A85",
+                                                  "size":  3780
+                                              },
+                  ".trae\\skills\\facet-search\\SKILL.md":  {
+                                                                "sha":  "0C590BFC10D73326",
+                                                                "size":  1301
+                                                            },
+                  "tools\\rebrand.mjs":  {
+                                             "sha":  "2921515C0914286B",
+                                             "size":  1712
+                                         },
+                  "data\\seedpack\\scaffold-node-cli.json":  {
+                                                                 "sha":  "8F4BD2E7B9D72201",
+                                                                 "size":  2209
+                                                             },
+                  "data\\demo-files.json":  {
+                                                "sha":  "F652FE718CE757EE",
+                                                "size":  2460
+                                            },
+                  "index.md":  {
+                                   "sha":  "A2A5917CEFC9EE4F",
+                                   "size":  938
+                               },
+                  "docs\\orders\\ORD-007.md":  {
+                                                   "sha":  "71D6673354208E2E",
+                                                   "size":  3827
+                                               },
+                  "docs\\handoffs\\ORD-021.json":  {
+                                                       "sha":  "06838203D907D484",
+                                                       "size":  1851
+                                                   },
+                  "tools\\gate-seedpack2.mjs":  {
+                                                    "sha":  "107715697662B06E",
+                                                    "size":  4387
+                                                },
+                  "docs\\orders\\ORD-024.md":  {
+                                                   "sha":  "DEA9FC12202871A5",
+                                                   "size":  4941
+                                               },
+                  ".trae\\skills\\llms-txt-forge\\SKILL.md":  {
+                                                                  "sha":  "B7BEB9C2A43A1FD6",
+                                                                  "size":  1324
+                                                              },
+                  "server\\seed.mjs":  {
+                                           "sha":  "0291B5F4F3263992",
+                                           "size":  14094
+                                       },
+                  "server\\static.mjs":  {
+                                             "sha":  "A3D53D3E3A979A74",
+                                             "size":  3538
+                                         },
+                  "tools\\clip.ps1":  {
+                                          "sha":  "51EFBCC677C047FD",
+                                          "size":  602
+                                      },
+                  "data\\seedpack\\env-check.json":  {
+                                                         "sha":  "8A67E3AEB02105FF",
+                                                         "size":  1966
+                                                     },
+                  "tools\\gate-seedpack.mjs":  {
+                                                   "sha":  "D4539F2802CEB65D",
+                                                   "size":  6328
+                                               },
+                  "tools\\gate-events2.mjs":  {
+                                                  "sha":  "937F0C006576B5D3",
+                                                  "size":  5948
+                                              },
+                  "tests\\helpers.mjs":  {
+                                             "sha":  "D006FC72D549D0E9",
+                                             "size":  3907
+                                         },
+                  "tools\\relay.mjs":  {
+                                           "sha":  "DD6E424A64E4F99A",
+                                           "size":  8909
+                                       },
+                  "docs\\orders\\ORD-002.md":  {
+                                                   "sha":  "8C4226D30AD844E1",
+                                                   "size":  4760
+                                               },
+                  "docs\\handoffs\\ORD-004.json":  {
+                                                       "sha":  "6525C84AC315E541",
+                                                       "size":  1153
+                                                   },
+                  "server\\scan.mjs":  {
+                                           "sha":  "EB5E6144042A3640",
+                                           "size":  12735
+                                       },
+                  "docs\\handoffs\\ORD-015.json":  {
+                                                       "sha":  "C7F31CE4F9D6C06B",
+                                                       "size":  2938
+                                                   },
+                  ".trae\\skills\\code-preview\\SKILL.md":  {
+                                                                "sha":  "32F9177C75DDF375",
+                                                                "size":  1302
+                                                            },
+                  "docs\\PRODUCT.md":  {
+                                           "sha":  "E5252482471B7CA2",
+                                           "size":  3859
+                                       },
+                  "docs\\handoffs\\ORD-002.json":  {
+                                                       "sha":  "27B1B0B6B6D968C1",
+                                                       "size":  4859
+                                                   },
+                  "docs\\orders\\ORD-012.md":  {
+                                                   "sha":  "8678193DDF68B145",
+                                                   "size":  3707
+                                               },
+                  "data\\seedpack\\schema-migration-plan.json":  {
+                                                                     "sha":  "7D215D31001FECE3",
+                                                                     "size":  3136
+                                                                 },
+                  "data\\seedpack\\vanilla-toast.json":  {
+                                                             "sha":  "5FDA53E88612B35A",
+                                                             "size":  2318
+                                                         },
+                  "data\\seedpack\\pipeline-lint-gate.json":  {
+                                                                  "sha":  "23829EDD11ACB959",
+                                                                  "size":  1814
+                                                              },
+                  "assets\\css\\main.css":  {
+                                                "sha":  "5851EF313F63C882",
+                                                "size":  19466
+                                            },
+                  "data\\seedpack\\scaffold-node-lib.json":  {
+                                                                 "sha":  "E6EE9041885A2068",
+                                                                 "size":  1919
+                                                             },
+                  "data\\seedpack\\diff-stat.json":  {
+                                                         "sha":  "912CE39EFD5A4950",
+                                                         "size":  1698
+                                                     },
+                  ".trae\\skills\\api-docs-agent\\SKILL.md":  {
+                                                                  "sha":  "5EA9E47408FE71F5",
+                                                                  "size":  1247
+                                                              },
+                  "docs\\orders\\ORD-008.md":  {
+                                                   "sha":  "3A7D3D9164740031",
+                                                   "size":  3822
+                                               },
+                  "docs\\DECISIONS.md":  {
+                                             "sha":  "4F5637745FBB2053",
+                                             "size":  3737
+                                         },
+                  ".tmp\\frag-home-footer.html":  {
+                                                      "sha":  "7B9D241098B7263B",
+                                                      "size":  40139
+                                                  },
+                  "tools\\gen-frontend-data.mjs":  {
+                                                       "sha":  "4E4FBE6ABAF2C025",
+                                                       "size":  3306
+                                                   },
+                  "tests\\scan.test.mjs":  {
+                                               "sha":  "F8F4CBCE2B1A319A",
+                                               "size":  4896
+                                           },
+                  "docs\\orders\\ORD-021.md":  {
+                                                   "sha":  "56BAC8D2E03DB516",
+                                                   "size":  3048
+                                               },
+                  "market.md":  {
+                                    "sha":  "8CC9049F5F38B79E",
+                                    "size":  966
+                                },
+                  "docs\\SPEC-v1.1-lifecycle.md":  {
+                                                       "sha":  "E10A47215AEC9D26",
+                                                       "size":  2834
+                                                   },
+                  "docs\\handoffs\\ORD-018.json":  {
+                                                       "sha":  "0F6CE64D54E1E287",
+                                                       "size":  2801
+                                                   },
+                  "docs\\orders\\ORD-023.md":  {
+                                                   "sha":  "2C12F5AC8C5AEDC8",
+                                                   "size":  4008
+                                               },
+                  "tools\\demo.mjs":  {
+                                          "sha":  "2A52D7623764DFA1",
+                                          "size":  5717
+                                      },
+                  "tools\\gate-seed-merge.mjs":  {
+                                                     "sha":  "2D547BFCC46E7B5F",
+                                                     "size":  6751
+                                                 },
+                  "tools\\gate-pagination.mjs":  {
+                                                     "sha":  "0A1CA1B56A9D51C9",
+                                                     "size":  5094
+                                                 },
+                  ".trae\\skills\\responsive-qa\\SKILL.md":  {
+                                                                 "sha":  "74EF8BDE53913584",
+                                                                 "size":  1145
+                                                             },
+                  "server\\index.mjs":  {
+                                            "sha":  "239893698CCD6EEB",
+                                            "size":  3284
+                                        },
+                  "data\\db.json":  {
+                                        "sha":  "C3E54014364D1E2A",
+                                        "size":  82031
+                                    },
+                  "tests\\dedupe.test.mjs":  {
+                                                 "sha":  "E912B6E9879E5415",
+                                                 "size":  3161
+                                             },
+                  "docs\\handoffs\\ORD-005.json":  {
+                                                       "sha":  "75FFF6377748A251",
+                                                       "size":  1437
+                                                   },
+                  "tools\\gate-menu2.mjs":  {
+                                                "sha":  "08BF28AF7DFEDBBF",
+                                                "size":  4608
+                                            },
+                  "docs\\orders\\ORD-003.md":  {
+                                                   "sha":  "F71D1027A5E10C86",
+                                                   "size":  3235
+                                               },
+                  "data\\seedpack\\pipeline-etl-daily.json":  {
+                                                                  "sha":  "EC71F95D50FF7241",
+                                                                  "size":  1786
+                                                              },
+                  "docs\\MORNING-REPORT.md":  {
+                                                  "sha":  "28F6817E67EE4F02",
+                                                  "size":  22057
+                                              },
+                  "tests\\file.test.mjs":  {
+                                               "sha":  "61DA85969988F36B",
+                                               "size":  2558
+                                           },
+                  "data\\seedpack\\template-commit-msg.json":  {
+                                                                   "sha":  "ADCB64F72E3B007F",
+                                                                   "size":  1610
+                                                               },
+                  "docs\\handoffs\\ORD-012.json":  {
+                                                       "sha":  "0D34D39C82C2A8A9",
+                                                       "size":  1829
+                                                   },
+                  ".tmp\\frag-topic-article.html":  {
+                                                        "sha":  "79E5CBD2234240AC",
+                                                        "size":  62173
+                                                    },
+                  "docs\\handoffs\\ORD-003.json":  {
+                                                       "sha":  "7BDA094BC198D736",
+                                                       "size":  1035
+                                                   },
+                  "docs\\orders\\ORD-016.md":  {
+                                                   "sha":  "577E30F6E65A9637",
+                                                   "size":  3004
+                                               },
+                  "docs\\NIGHTLOG.md":  {
+                                            "sha":  "F8D1605DDE7E6A2B",
+                                            "size":  36662
+                                        },
+                  "spec.md":  {
+                                  "sha":  "18FD868EE0E77F73",
+                                  "size":  2825
+                              },
+                  "docs\\orders\\ORD-019.md":  {
+                                                   "sha":  "C261BFEE048AED21",
+                                                   "size":  2847
+                                               },
+                  ".trae\\skills\\mock-forge\\SKILL.md":  {
+                                                              "sha":  "2242014BEF36C36D",
+                                                              "size":  1429
+                                                          },
+                  ".tmp\\frag-topic-header.html":  {
+                                                       "sha":  "AF6CC64C824B8B82",
+                                                       "size":  65081
+                                                   },
+                  "tools\\gate-frontend.mjs":  {
+                                                   "sha":  "EF01B9F8C8BC9B7C",
+                                                   "size":  3346
+                                               },
+                  ".tmp\\frag-topic-chips.html":  {
+                                                      "sha":  "F0020757202699AF",
+                                                      "size":  132310
+                                                  },
+                  "docs\\handoffs\\ORD-014.json":  {
+                                                       "sha":  "B96535F221BEE081",
+                                                       "size":  1803
+                                                   },
+                  "data\\seedpack\\scaffold-workspace.json":  {
+                                                                  "sha":  "85345E818BD5E861",
+                                                                  "size":  2441
+                                                              },
+                  "docs\\orders\\ORD-011.md":  {
+                                                   "sha":  "DAA65FC39A8CB5C2",
+                                                   "size":  3949
+                                               },
+                  "cli\\github.mjs":  {
+                                          "sha":  "19457E790FBF6AF2",
+                                          "size":  17215
+                                      },
+                  "package.json":  {
+                                       "sha":  "04D4159AB4255132",
+                                       "size":  224
+                                   },
+                  "data\\seedpack\\prompt-code-review.json":  {
+                                                                  "sha":  "C7CE1E7221A7DB61",
+                                                                  "size":  1656
+                                                              },
+                  "api.md":  {
+                                 "sha":  "F734F8A1BE8D588D",
+                                 "size":  8421
+                             },
+                  ".trae\\skills\\browser-qa\\SKILL.md":  {
+                                                              "sha":  "F5E10BA7CD4F0E91",
+                                                              "size":  1194
+                                                          },
+                  "docs\\handoffs\\ORD-006.json":  {
+                                                       "sha":  "A30C7EF0B5603872",
+                                                       "size":  962
+                                                   },
+                  "data\\seedpack\\prompt-pr-summary.json":  {
+                                                                 "sha":  "344C8220BE492167",
+                                                                 "size":  1449
+                                                             },
+                  "tools\\uia-probe.ps1":  {
+                                               "sha":  "A95B4E182F543FFC",
+                                               "size":  1982
+                                           },
+                  "data\\seedpack\\sortable-table.json":  {
+                                                              "sha":  "22AED3AAB84CE8DD",
+                                                              "size":  2344
+                                                          },
+                  "docs\\handoffs\\ORD-013.json":  {
+                                                       "sha":  "B49D186138C809B8",
+                                                       "size":  1599
+                                                   },
+                  "assets\\js\\data.js":  {
+                                              "sha":  "36F040F082B96C7E",
+                                              "size":  18202
+                                          },
+                  "tools\\gate-events.mjs":  {
+                                                 "sha":  "17B5E86A2CA31D13",
+                                                 "size":  5882
+                                             },
+                  "tests\\pages.test.mjs":  {
+                                                "sha":  "06282AEE66FCD8C9",
+                                                "size":  2778
+                                            },
+                  "data\\seedpack\\token-bucket.json":  {
+                                                            "sha":  "0C634E75AF19E9A0",
+                                                            "size":  1925
+                                                        },
+                  "tools\\calibrate-similarity.mjs":  {
+                                                          "sha":  "2F1095A0AF88C1D1",
+                                                          "size":  14172
+                                                      },
+                  ".tmp\\frag-topic-main.html":  {
+                                                     "sha":  "B3EF08D143DDED3E",
+                                                     "size":  370746
+                                                 },
+                  "data\\seedpack\\pipeline-release.json":  {
+                                                                "sha":  "D32C8A156FF59E20",
+                                                                "size":  1578
+                                                            },
+                  "data\\seedpack\\template-readme.json":  {
+                                                               "sha":  "6B5084424C68FA39",
+                                                               "size":  1394
+                                                           },
+                  "docs\\orders\\ORD-013.md":  {
+                                                   "sha":  "ED077994C531C20F",
+                                                   "size":  2739
+                                               },
+                  "openapi.json":  {
+                                       "sha":  "864A5112703B7B7F",
+                                       "size":  18717
+                                   },
+                  "tools\\gate-calibrate2.mjs":  {
+                                                     "sha":  "7E8AF7A3642A3EB0",
+                                                     "size":  3396
+                                                 },
+                  "docs\\orders\\ORD-015.md":  {
+                                                   "sha":  "61E5864ACAF78303",
+                                                   "size":  3669
+                                               },
+                  "docs\\orders\\ORD-009.md":  {
+                                                   "sha":  "62035D1BA069257B",
+                                                   "size":  3370
+                                               },
+                  "tests\\index.js":  {
+                                          "sha":  "335A634F8DFCE6BC",
+                                          "size":  1130
+                                      },
+                  "docs\\UI-KIT.md":  {
+                                          "sha":  "292BB6AD51032C97",
+                                          "size":  3593
+                                      },
+                  "docs\\handoffs\\ORD-007.json":  {
+                                                       "sha":  "631483950B90E9FF",
+                                                       "size":  1623
+                                                   },
+                  ".trae\\skills\\copy-polish\\SKILL.md":  {
+                                                               "sha":  "45BCD4240F7CF68D",
+                                                               "size":  1417
+                                                           },
+                  "docs\\orders\\ORD-022.md":  {
+                                                   "sha":  "1DD1D461BDC5F45D",
+                                                   "size":  2992
+                                               },
+                  "tools\\gate-demo.mjs":  {
+                                               "sha":  "8B9B38C90F7F2D32",
+                                               "size":  2031
+                                           },
+                  "data\\seedpack\\scaffold-tiny-api.json":  {
+                                                                 "sha":  "95E429FF9FFA4347",
+                                                                 "size":  2449
+                                                             },
+                  "tools\\gate-ingest-remote.mjs":  {
+                                                        "sha":  "431BD46DDD2E07D7",
+                                                        "size":  7438
+                                                    },
+                  "data\\seedpack\\schema-app-config.json":  {
+                                                                 "sha":  "97CCAA0966A99661",
+                                                                 "size":  2908
+                                                             },
+                  "data\\seedpack\\react-use-field.json":  {
+                                                               "sha":  "343C94D135D2D8D5",
+                                                               "size":  2140
+                                                           },
+                  "server\\fold.mjs":  {
+                                           "sha":  "50BCFFAC3967ED52",
+                                           "size":  5878
+                                       },
+                  "tools\\gate-menu3.mjs":  {
+                                                "sha":  "1966391F31786DE5",
+                                                "size":  6679
+                                            },
+                  ".tmp\\probe-menu3.mjs":  {
+                                                "sha":  "83D7FFA1A3C81207",
+                                                "size":  5020
+                                            },
+                  "docs\\orders\\ORD-014.md":  {
+                                                   "sha":  "E6A333D49E067BAC",
+                                                   "size":  2712
+                                               },
+                  ".tmp\\frag-home-header.html":  {
+                                                      "sha":  "1DF0CDFA999C9607",
+                                                      "size":  63574
+                                                  },
+                  "docs\\RESEARCH.md":  {
+                                            "sha":  "A34DFD2BBB8B4352",
+                                            "size":  30817
+                                        },
+                  "docs\\handoffs\\ORD-017.json":  {
+                                                       "sha":  "4248A038AE093A43",
+                                                       "size":  2145
+                                                   },
+                  ".tmp\\frag-home-head.html":  {
+                                                    "sha":  "AF807D028FF94AB8",
+                                                    "size":  4006
+                                                },
+                  "docs\\orders\\ORD-017.md":  {
+                                                   "sha":  "A38745B9E6161B5F",
+                                                   "size":  3401
+                                               },
+                  ".trae\\skills\\seo-meta-kit\\SKILL.md":  {
+                                                                "sha":  "FE7F7C9980FAD11C",
+                                                                "size":  1305
+                                                            },
+                  "docs\\REVIEW.md":  {
+                                          "sha":  "B7DBAACF1FDFF911",
+                                          "size":  31735
+                                      },
+                  "market.html":  {
+                                      "sha":  "BCB9ED6AD8E67E78",
+                                      "size":  1908
+                                  },
+                  "assets\\js\\main.js":  {
+                                              "sha":  "455D9F7DCC205ADC",
+                                              "size":  12761
+                                          },
+                  "tools\\gate-shadow.mjs":  {
+                                                 "sha":  "2D536BB85356C3F7",
+                                                 "size":  7764
+                                             },
+                  "tools\\gate-lifecycle.mjs":  {
+                                                    "sha":  "CD09D15247103369",
+                                                    "size":  7886
+                                                },
+                  "docs\\LEAD-PLAYBOOK.md":  {
+                                                 "sha":  "E1BE268C0115950E",
+                                                 "size":  6137
+                                             },
+                  "data\\receipts.json":  {
+                                              "sha":  "04F59A9E869B1A1E",
+                                              "size":  606
+                                          },
+                  "data\\seedpack\\focus-trap.json":  {
+                                                          "sha":  "E702E2806B1AB270",
+                                                          "size":  2273
+                                                      },
+                  "cli\\ahub.mjs":  {
+                                        "sha":  "EAB240C9D299FF54",
+                                        "size":  12606
+                                    },
+                  ".tmp\\extract.mjs":  {
+                                            "sha":  "C0ACF66D8B02D579",
+                                            "size":  1998
+                                        },
+                  ".trae\\skills\\dark-a11y\\SKILL.md":  {
+                                                             "sha":  "46500718471D9CA6",
+                                                             "size":  1360
+                                                         },
+                  "docs\\BOARD.md":  {
+                                         "sha":  "BFC2FF7B3C8610A9",
+                                         "size":  6488
+                                     },
+                  "docs\\handoffs\\ORD-022.json":  {
+                                                       "sha":  "C3EE7B80770FF8C6",
+                                                       "size":  3176
+                                                   },
+                  ".tmp\\gh-home.html":  {
+                                             "sha":  "A3C7A042351DF219",
+                                             "size":  537079
+                                         },
+                  "docs\\SIMILARITY.md":  {
+                                              "sha":  "FC384E2314831EB8",
+                                              "size":  9867
+                                          },
+                  "data\\seedpack\\time-range-math.json":  {
+                                                               "sha":  "B5FE7E7E5596C9F2",
+                                                               "size":  2091
+                                                           },
+                  ".tmp\\gh-topic.html":  {
+                                              "sha":  "F9D528C466C0E262",
+                                              "size":  477984
+                                          },
+                  ".trae\\skills\\web-beautify\\SKILL.md":  {
+                                                                "sha":  "B1075954F4DDD8A0",
+                                                                "size":  2594
+                                                            },
+                  "data\\seedpack\\pipeline-db-backup.json":  {
+                                                                  "sha":  "0454905B749A6668",
+                                                                  "size":  1512
+                                                              },
+                  "data\\seedpack\\template-adr.json":  {
+                                                            "sha":  "2EB9DBC8203CFC6C",
+                                                            "size":  1565
+                                                        },
+                  "tools\\gate-receipt.mjs":  {
+                                                  "sha":  "61A5CCCFBA7E51F1",
+                                                  "size":  8170
+                                              },
+                  "docs\\orders\\ORD-004.md":  {
+                                                   "sha":  "141FC6AF41833E5A",
+                                                   "size":  3635
+                                               },
+                  "cli\\ingest.mjs":  {
+                                          "sha":  "870BC18EB6302906",
+                                          "size":  12862
+                                      },
+                  ".trae\\skills\\token-budget\\SKILL.md":  {
+                                                                "sha":  "F18DAA17881A8CD0",
+                                                                "size":  1595
+                                                            },
+                  ".trae\\skills\\ui-motion\\SKILL.md":  {
+                                                             "sha":  "02B71937385B932F",
+                                                             "size":  1351
+                                                         },
+                  "server\\budget.mjs":  {
+                                             "sha":  "C0064D9BA6CDD1E1",
+                                             "size":  5686
+                                         },
+                  "index.html":  {
+                                     "sha":  "D0F233074A9D8D79",
+                                     "size":  5072
+                                 },
+                  "tools\\gate-ui.mjs":  {
+                                             "sha":  "C2FA8451F20F9CFC",
+                                             "size":  6619
+                                         },
+                  "assets\\js\\api.js":  {
+                                             "sha":  "C52B40FAFC4C8665",
+                                             "size":  6324
+                                         },
+                  "docs\\handoffs\\ORD-008.json":  {
+                                                       "sha":  "1E118182C5D1749E",
+                                                       "size":  2202
+                                                   },
+                  "spec.html":  {
+                                    "sha":  "300AF64E3E8853B8",
+                                    "size":  4024
+                                },
+                  ".tmp\\extract2.mjs":  {
+                                             "sha":  "9DAC753CD6E74F6E",
+                                             "size":  998
+                                         },
+                  "docs\\SPEC-v1.md":  {
+                                           "sha":  "AEDE07675097837A",
+                                           "size":  10140
+                                       },
+                  "server\\store.mjs":  {
+                                            "sha":  "20859A8C50756698",
+                                            "size":  14568
+                                        },
+                  "tools\\report.mjs":  {
+                                            "sha":  "E61FE3BBEA475BCE",
+                                            "size":  8725
+                                        },
+                  "docs\\band-fixture.md":  {
+                                                "sha":  "E4611B87BA93E1DD",
+                                                "size":  2483
+                                            },
+                  "data\\seedpack\\prompt-test-cases.json":  {
+                                                                 "sha":  "DA77AB7A4E7949A9",
+                                                                 "size":  1491
+                                                             },
+                  "tools\\trae-send.mjs":  {
+                                               "sha":  "F3E96816B79DEA7E",
+                                               "size":  4273
+                                           },
+                  "docs\\handoffs\\ORD-022-R1.json":  {
+                                                          "sha":  "DD692790E4382383",
+                                                          "size":  1534
+                                                      },
+                  "skill.md":  {
+                                   "sha":  "7AB4C3348C021303",
+                                   "size":  2705
+                               },
+                  "leaderboard.html":  {
+                                           "sha":  "8C31C9CF25A6124C",
+                                           "size":  1381
+                                       },
+                  "tests\\budget.test.mjs":  {
+                                                 "sha":  "DC6BE9943FAD6755",
+                                                 "size":  2832
+                                             },
+                  "docs\\NIGHT-PLAN.md":  {
+                                              "sha":  "21E9FA5F7CC3F92D",
+                                              "size":  2556
+                                          },
+                  "assets\\theme\\aihub-terminal.md":  {
+                                                           "sha":  "01C51897B60CC9C3",
+                                                           "size":  2103
+                                                       },
+                  "data\\seedpack\\prompt-weekly-report.json":  {
+                                                                    "sha":  "AF74CE5179A592B1",
+                                                                    "size":  1592
+                                                                },
+                  "tools\\mcp-aihub.mjs":  {
+                                               "sha":  "C1D6E9CC1440BEC1",
+                                               "size":  11350
+                                           },
+                  "docs\\orders\\ORD-006.md":  {
+                                                   "sha":  "B0DFDCF2C3D7D2C2",
+                                                   "size":  3687
+                                               },
+                  "asset.html":  {
+                                     "sha":  "98DBC9A1FDA175D7",
+                                     "size":  648
+                                 },
+                  "data\\seedpack\\csv-clean.json":  {
+                                                         "sha":  "41E5C5BA0FA5605A",
+                                                         "size":  1933
+                                                     },
+                  "docs\\handoffs\\ORD-020.json":  {
+                                                       "sha":  "72F377247A90B5A2",
+                                                       "size":  1966
+                                                   },
+                  "data\\seedpack\\template-changelog.json":  {
+                                                                  "sha":  "DDA06AFEE612DEA9",
+                                                                  "size":  1567
+                                                              },
+                  "docs\\orders\\ORD-002.dispatch.md":  {
+                                                            "sha":  "F3AC84EB17A20C65",
+                                                            "size":  1239
+                                                        },
+                  "docs\\handoffs\\ORD-023.json":  {
+                                                       "sha":  "5C07AF48494CEAA8",
+                                                       "size":  3261
+                                                   },
+                  "tools\\gate-ingest.mjs":  {
+                                                 "sha":  "3463787BF3290EAE",
+                                                 "size":  5573
+                                             },
+                  "data\\seedpack\\retry-backoff.json":  {
+                                                             "sha":  "0AC480E1D4FCBF61",
+                                                             "size":  2111
+                                                         },
+                  "docs\\handoffs\\ORD-019.json":  {
+                                                       "sha":  "7AFB9893D5BAE7E7",
+                                                       "size":  2381
+                                                   },
+                  "tools\\rebuild-events.mjs":  {
+                                                    "sha":  "EE6CD15C43E38065",
+                                                    "size":  5832
+                                                },
+                  "server\\router.mjs":  {
+                                             "sha":  "1688B3DFE6A75E74",
+                                             "size":  30977
+                                         },
+                  "api.html":  {
+                                   "sha":  "872CB63290D1047A",
+                                   "size":  5964
+                               },
+                  "docs\\handoffs\\ORD-009.json":  {
+                                                       "sha":  "C4B29752D179F003",
+                                                       "size":  1489
+                                                   },
+                  "tools\\drive-trae.ps1":  {
+                                                "sha":  "EB9BFC23952CA632",
+                                                "size":  4061
+                                            },
+                  "README.md":  {
+                                    "sha":  "2D4E05A85DEB97E5",
+                                    "size":  3844
+                                },
+                  "tools\\gate-docs.mjs":  {
+                                               "sha":  "BD5277FE9B3F858F",
+                                               "size":  3522
+                                           },
+                  "AGENTS.md":  {
+                                    "sha":  "0FC945DA016A8B3F",
+                                    "size":  5738
+                                },
+                  "docs\\handoffs\\ORD-016.json":  {
+                                                       "sha":  "F1F10161732878F6",
+                                                       "size":  2008
+                                                   },
+                  "data\\tokens.json":  {
+                                            "sha":  "FC4B5CAE7981C30A",
+                                            "size":  535
+                                        },
+                  "tools\\gate-stats-dist.mjs":  {
+                                                     "sha":  "BCB6AA12D3C7F512",
+                                                     "size":  4372
+                                                 },
+                  "tools\\gate-menu.mjs":  {
+                                               "sha":  "5BC639293D672D61",
+                                               "size":  5935
+                                           },
+                  "data\\seedpack\\cursor-pager.json":  {
+                                                            "sha":  "60D60C8F4889F7F9",
+                                                            "size":  1783
+                                                        },
+                  "data\\seedpack\\tag-cache.json":  {
+                                                         "sha":  "A6F81E76DBB49D32",
+                                                         "size":  1794
+                                                     },
+                  "data\\seedpack\\schema-api-error.json":  {
+                                                                "sha":  "8038DA8C9AF7DE73",
+                                                                "size":  2946
+                                                            },
+                  "upload.html":  {
+                                      "sha":  "B4BA2B99F5075BE1",
+                                      "size":  5989
+                                  },
+                  "tools\\lead.mjs":  {
+                                          "sha":  "07F9B48402F146D0",
+                                          "size":  16595
+                                      },
+                  "docs\\handoffs\\ORD-011.json":  {
+                                                       "sha":  "F8FEF32C07A4354E",
+                                                       "size":  3063
+                                                   },
+                  ".trae\\skills\\asset-manifest\\SKILL.md":  {
+                                                                  "sha":  "B38DC716F1175C78",
+                                                                  "size":  2001
+                                                              }
+              }
+}

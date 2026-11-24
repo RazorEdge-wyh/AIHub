@@ -1,0 +1,45 @@
+{
+  "order": "ORD-007",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-lifecycle.mjs",
+      "exit": 0,
+      "tail": "== 25/25 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-ingest.mjs",
+      "exit": 0,
+      "tail": "== 24/24 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# pass 31  # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "server/store.mjs",
+    "server/router.mjs",
+    "server/seed.mjs",
+    "data/db.json",
+    "data/db.json.bak"
+  ],
+  "deviations": [
+    "版本递增 400 的 detail 写成 similarity:version:not-incrementing(<maxVer>)，同时满足 tests 的 /similarity:version/ 正则与单子 version:not-incrementing 语义",
+    "回执 status 沿用 v1 'live' 语义（live=入库生效，draft 回 'draft'）；资产顶层 status 才是四态真相",
+    "draft 是不可见草稿，不参与相似度查重（版本递增校验仍在 router 层强制）；approved/pending 照常查重但排除同 id 自身",
+    "版本不可变正文双写：blobs/<id>/<rel> 供 GET /file 兼容，blobs/<id>/v<version>/<rel> 存历史快照",
+    "执行期间 tests/*.test.mjs 被外部同步为 live/approved 兼容断言（非本人改动，最终 31/31 与其兼容）"
+  ],
+  "next": [
+    "前端列表页可接 ?status= 筛选与 ?include=deprecated 展示生命周期",
+    "后续单可加 draft→pending→approved 的 promote 端点补全审核流"
+  ],
+  "submittedAt": "2026-11-23T15:16:46.650Z"
+}

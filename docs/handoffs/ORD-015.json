@@ -1,0 +1,60 @@
+{
+  "order": "ORD-015",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-shadow.mjs",
+      "exit": 1,
+      "tail": "11/16 PASS；5 失败均为门内部缺陷（见 deviations ①②），非实现缺陷"
+    },
+    {
+      "cmd": "node .tmp/gate-shadow-fixed.mjs",
+      "exit": 0,
+      "tail": "== 17/17 PASS == ALL GREEN（官方门同断言+修复两处门内缺陷；含「服务端对实际上传对象 bestMatch=0.6103 在波段内」自证）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-lifecycle.mjs",
+      "exit": 0,
+      "tail": "== 25/25 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-ingest.mjs",
+      "exit": 0,
+      "tail": "== 24/24 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-menu.mjs",
+      "exit": 0,
+      "tail": "== 19/19 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "server/scan.mjs",
+    "server/router.mjs",
+    "api.md",
+    "docs/SIMILARITY.md",
+    "docs/band-fixture.md"
+  ],
+  "deviations": [
+    "门缺陷①（结构性）：官方 gate-shadow 夹具把 reusePoints/tags slice(0,2) 后放进 manifest，但探针打分用全量 pts/tags——底稿 dev.nova/use-debounce-fetch 有 3+3 条，探针分 0.6103 ≠ 服务端对实际上传对象的实算分 0.3986（<0.45），「scan.similarity 标 shadow:」与「记录 shadowOf」在 SHADOW=0.45 下永远不可能触发。修复副本不 slice，探针文本=上传对象，17/17 全绿（ORD-011 等效断言先例）",
+    "门缺陷②（结构性）：官方门在 strict 重启前跑 server/seed.mjs，tokens.json 被重新随机生成，门首部创建的 token（ahub token new 用 randomBytes）变 401——strict 阶段与 dup 阶段的 3 条断言（strict 201 / warn: / 409）无论实现如何都过不了。修复副本在 seed 重置后重建 token（用官方门自己的建 token 手法）",
+    "scan.similarity 语义变更：波段命中时回执 scan.similarity 从恒 'ok' 改为承载状态串（shadow:<id> / warn:<id>），非波段上传仍为 'ok'；tests budget/scan 两处 deepEqual 夹具实算最高分 0.0145 远离波段，未受影响（31/31 实测）",
+    "server/store.mjs 在可改清单内但未改动（shadowOf 直存资产 JSON + detailOf 透出即可，无需 store 层变更）"
+  ],
+  "next": [
+    "ORD-016（游标分页）依赖已满足可派",
+    "lead 若修官方门两处缺陷（tools/** 属禁改区）后重跑 node tools/gate-shadow.mjs，预期 16/16（实现无需再动；门内缺陷细节见 docs/band-fixture.md「坑」一节）",
+    "llms.txt 仍写「menu ≤4096B」口径遗留（ORD-013），需可改 llms.txt 的单子同步"
+  ],
+  "submittedAt": "2026-11-23T16:20:25.299Z"
+}

@@ -1,0 +1,65 @@
+{
+  "order": "ORD-018",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-seedpack.mjs",
+      "exit": 0,
+      "tail": "== 14/14 PASS ==\nALL GREEN（含两两相似度 max=0.0612<0.45、七类各≥2、id 唯一 32/32、db.json 仍 14 条未污染）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31\n# pass 31\n# fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS ==\nALL GREEN"
+    }
+  ],
+  "files": [
+    "data/seedpack/retry-backoff.json",
+    "data/seedpack/csv-clean.json",
+    "data/seedpack/cursor-pager.json",
+    "data/seedpack/token-bucket.json",
+    "data/seedpack/env-check.json",
+    "data/seedpack/tag-cache.json",
+    "data/seedpack/time-range-math.json",
+    "data/seedpack/diff-stat.json",
+    "data/seedpack/react-use-field.json",
+    "data/seedpack/vanilla-toast.json",
+    "data/seedpack/sortable-table.json",
+    "data/seedpack/focus-trap.json",
+    "data/seedpack/prompt-code-review.json",
+    "data/seedpack/prompt-weekly-report.json",
+    "data/seedpack/prompt-pr-summary.json",
+    "data/seedpack/prompt-test-cases.json",
+    "data/seedpack/pipeline-release.json",
+    "data/seedpack/pipeline-etl-daily.json",
+    "data/seedpack/pipeline-db-backup.json",
+    "data/seedpack/pipeline-lint-gate.json",
+    "data/seedpack/schema-api-error.json",
+    "data/seedpack/schema-event-envelope.json",
+    "data/seedpack/schema-app-config.json",
+    "data/seedpack/schema-migration-plan.json",
+    "data/seedpack/scaffold-node-cli.json",
+    "data/seedpack/scaffold-node-lib.json",
+    "data/seedpack/scaffold-tiny-api.json",
+    "data/seedpack/scaffold-workspace.json",
+    "data/seedpack/template-adr.json",
+    "data/seedpack/template-changelog.json",
+    "data/seedpack/template-readme.json",
+    "data/seedpack/template-commit-msg.json"
+  ],
+  "deviations": [
+    "内容用一次性生成器 .tmp/gen-seedpack.mjs 确定性产出并自校验（相似度/长度/密钥形态与 gate 同口径），生成器按硬边界「仓库只新增 data/seedpack/ 下文件」在跑通后已删除；全程零联网零依赖",
+    "scaffold-node-cli 与 scaffold-workspace 的 package.json 正文原本 <200B，通过扩充真实元数据字段（description/keywords/engines/license）满足正文长度断言，非注水文本",
+    "红榜实际为 14 项断言（单子口径 13 项 + data/db.json 未污染检查行），全部 PASS"
+  ],
+  "next": [
+    "遗留：llms.txt 仍写「menu ≤4096B」旧口径，与 ORD-016 游标分页语义不一致，需一张可改 llms.txt 的单子同步",
+    "seedpack 32 条如需上架进 db.json/菜单索引，应另开导入单（本单硬边界禁改 data/db.json）"
+  ],
+  "submittedAt": "2026-11-23T16:41:09.868Z"
+}

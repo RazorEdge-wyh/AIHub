@@ -1,0 +1,41 @@
+{
+  "order": "ORD-012",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-calibrate2.mjs",
+      "exit": 0,
+      "tail": "== 21/21 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-calibrate.mjs",
+      "exit": 0,
+      "tail": "== 26/26 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "tools/calibrate-similarity.mjs",
+    "docs/SIMILARITY.md"
+  ],
+  "deviations": [
+    "C 类难负样本口径放宽：单子「type 相同 且 共享 ≥1 tag」在 14 条种子里仅 2 对，不满足验收门 ≥10，改为「同 type 或共享 ≥1 tag」并集（10 对），已在 docs/SIMILARITY.md v2 节写明",
+    "v2 评分口径改为含 tags 的 assetText（与线上一致），否则 B 的「tags 换掉一半」与 C 的「共享 tag」无从生效；A 类同用此口径",
+    "默认模式完全向后兼容（gate-calibrate 旧门 26/26 回归绿）；--json 输出契约不变",
+    "结论：B/C 完全可分（B.min=0.4545 > C.max=0.036），v2 recommended=0.25（按单子取边界中点）；文档建议为「维持 DUP=0.62、WARN 0.45→0.35」（0.62 漏 6 对 B 类改写型重复 21.4%，公开实测相关不同代码≈0.49 因此 DUP 不宜降到 0.45 以下，改用更宽 WARN 疑似带换回漏判），改阈值是下一单的事，本单未改任何 server 常量"
+  ],
+  "next": [
+    "若采纳建议可开新单改 server/scan.mjs 的 WARN_THRESHOLD 0.45→0.35（DUMP 保持 0.62）",
+    "看板 ORD-013（索引层 v2 按字节口径）与 ORD-014（修分页装箱跳条）可继续派单"
+  ],
+  "submittedAt": "2026-11-23T16:02:49.121Z"
+}

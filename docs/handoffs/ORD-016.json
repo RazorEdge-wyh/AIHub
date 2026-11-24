@@ -1,0 +1,40 @@
+{
+  "order": "ORD-016",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-menu3.mjs",
+      "exit": 0,
+      "tail": "== 19/19 PASS == ALL GREEN（55 条规模：首页 3466B/40 条 next=bulk-27，limit=60 走查 2 页收齐 55/55 dup=0，未知游标 400 cursor:unknown，idx=单页字节，pages=2，stats 278B；内嵌 gate-menu/gate-menu2 均仍绿）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-menu.mjs",
+      "exit": 0,
+      "tail": "== 19/19 PASS == ALL GREEN（gate-menu3 内嵌跑，官方门）"
+    }
+  ],
+  "files": [
+    "server/router.mjs",
+    "api.md"
+  ],
+  "deviations": [
+    "store.mjs 在可改清单但未改：menuRows 已提供固定排序 (reuse desc, id asc)，游标定位/装箱/next 计算收在 router 层单函数 packMenuPage，便于审查",
+    "实现中发现并修掉一个装箱坑：packList 的预算检查不含响应体后来才加的 next 键（~27B），导致 packList 算出 ≤4096B 但最终体超预算被 sendJson 截掉一条、next 仍指向被截掉的行 → 游标漏条（探针复现：54/55）。修复：packMenuPage 自带装箱循环，把最坏情况 next（本页最后一条 id）计入预算。此坑已写进代码注释防回归",
+    "disclosure.idx 沿用 ORD-013 的同位数占位测量口径（首页体 idx/full=10000 实测），真实响应 idx 为 4 位数时差 2B，断言容差 ±40B 内；disclosure 新增 pages=ceil(total/首页条数)"
+  ],
+  "next": [
+    "ORD-017（事件日志 v1：双写+哈希链+可重放校验）依赖应已满足，可派",
+    "llms.txt 仍写「menu ≤4096B」口径遗留（ORD-013 起），需可改 llms.txt 的单子同步；另 api.md 菜单节已写明「改排序键必须换不透明复合游标」"
+  ],
+  "submittedAt": "2026-11-23T16:28:20.939Z"
+}

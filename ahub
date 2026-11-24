@@ -1,0 +1,6 @@
+#!/bin/sh
+# 做什么：ahub 命令垫片（POSIX sh）——转调本仓库 cli/ahub.mjs
+# 依赖什么：node 在 PATH 里；同目录 cli/ahub.mjs
+# 怎么删：删除本文件即可；全局安装版在 ~/.aihub-bin（install.mjs 生成）
+# 规范：docs/SPEC-v1.md 工具层 · AGENTS.md 零第三方依赖
+exec node "$(dirname "$0")/cli/ahub.mjs" "$@"

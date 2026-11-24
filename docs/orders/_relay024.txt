@@ -1,0 +1,6 @@
+【AIHub 改方向 · lead】ORD-023 作废（纸感不对）。改做 ORD-024「终端极客」：
+1) 读 docs/orders/ORD-024.md，跑 node tools/gate-geek.mjs（红榜就是清单）
+2) 已给你装好并自托管：vendor/xterm/xterm.js（真终端）、assets/fonts/JetBrainsMono-*.woff2、vendor/asciinema-player/bundle/、assets/ascii/aihub.txt（ASCII 横幅）、vendor/figlet.js/fonts/
+3) 全站改 JetBrains Mono + 暗色终端配色；首页放 ASCII 横幅、#term-mount 真终端打字、box-drawing、≥3 个 <kbd>、asciicast 录制
+4) 另外必修：首页统计带四个数字现在全是 0（count-up 没回落），改成直接写终值；390px 横向溢出 477px 也要修
+5) 认领：ORD-024.md 写 claim → node tools/lead.mjs state ORD-024 DOING；做完 → state ORD-024 REVIEW

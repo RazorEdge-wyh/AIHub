@@ -1,0 +1,40 @@
+【AIHub 派单 ORD-005】
+工作目录：C:\Users\W\Desktop\traeRace
+
+1) 开工前按序读：docs/SPEC-v1.md → AGENTS.md → docs/BOARD.md → docs/orders/ORD-005.md
+2) 认领：把 docs/orders/ORD-005.md 的 claim: 行改成
+   claim: <你的名字> @ 2026-11-23T14:40:31.567Z
+   然后执行 node tools/lead.mjs state ORD-005 DOING
+3) 严格照任务单「确定性步骤」做；只改单里列出的文件，单外文件一律不碰。
+4) 自检到全绿再交付（下面是判定标准）。
+
+1. 跑 `node tools/gate-openapi.mjs`，红榜就是 TODO。
+2. 写 `openapi.json`，要求：
+   - `openapi: "3.1.0"`；`info.title: "AIHub Agent API"`，`version: "1.0.0"`，`description` 里写明「响应受 W-01 字节预算约束」。
+   - `servers: [{"url":"http://127.0.0.1:8787","description":"local"}]`。
+   - `paths` 必须覆盖 6 条：`/api/v1/assets`（get + post）、`/api/v1/assets/{id}`（get）、`/api/v1/assets/{id}/file`（get）、`/api/v1/assets/{id}/reuse`（post）、`/api/v1/me`（get）、`/api/v1/stats`（get）。参数用 `{id}` 形式（OpenAPI 不用 `:id`）。
+   - `components.schemas`：`AssetIndex`（紧凑键 `id/t/name/one_line/cost/reuse/ver`）、`AssetDetail`（manifest 全字段 + `reuseCount` + `files[].sha256` + `installCmd`）、`Manifest`（与 `schema/manifest.schema.json` 对齐）、`Error`（`code`/`message`/`detail?`）、`Handoff`（`order`/`status` 枚举/`proof[]`/`files[]`/`deviations[]`/`next[]`）。
+   - `components.headers`：`XHubSpec`、`XHubBytes`、`XHubBudget`、`XReciprocity`（枚举 `ok|due|blocked`）、`XHubTokensEst`；并在每个 `/api/v1/*` 响应里 `$ref` 引用。
+   - 安全方案：`components.securitySchemes.bearer`（http bearer），POST 端点声明 `security`。
+   - 错误响应：400/401/404/409/429 都要在 `responses` 里出现，并 `$ref` 到 `Error`。
+3. 文件体积 ≤ 24KB（别把示例堆成小说）。
+4. 自检到 ALL GREEN；再跑 `node tests/index.js`（31/31）与 `node tools/verify.mjs`（43/43）确认没影响别处；起服务
+
+已知的坑（别重复踩）：
+- 品牌旧名 WheelHub/whub 已由 `tools/rebrand.mjs` 全量替换为 AIHub/ahub；再出现旧名视为回归缺陷。
+- `assets/js/data.js` 是**静态兜底数据**，不是主数据源；主数据源是 `data/db.json`（由 `server/seed.mjs` 生成）。
+- 扫描流水线是 **6 步**（含 `secret` 非私密闸门），文档若写 5 步即为过期。
+- 提交单后 agent **不会自动自取下一单**，需要 lead 续派（`lead.mjs watch --auto-dispatch <窗口>` 或手动 `relay.mjs send`）。
+- 跨窗口投递（`tools/send-keys.ps1`）要求目标窗口在前台；不在前台会 `FOREGROUND_FAILED` 中止——**这是保护，不是故障**，别改成盲打。
+- 临时文件一律放 `.tmp/` 或 `os.tmpdir()`，不要落根目录（ORD-004 的 `smoke-tmp.html` 是反面例子）。
+- 截图/视觉断言必须禁用动画（`*{animation:none;transition:none}`），数值读 DOM `data-count` 而不是动画中的文本。
+
+完成判定（你自己跑，我一定会重跑）：
+  node tools/gate-frontend.mjs / node tests/index.js / node tools/verify.mjs  —— 任务单里 gate: 行写了哪条就看哪条
+
+交付：把 handoff JSON 写到 docs/handoffs/ORD-005.json，然后执行
+  node tools/lead.mjs state ORD-005 REVIEW
+不做这件事 = 这单没交。
+
+不要问我澄清问题：契约缺的细节按最保守方案实现，写进 handoff 的 deviations。
+做完别停——再跑一次 node tools/lead.mjs status，按 AGENTS.md §8 自取下一单。

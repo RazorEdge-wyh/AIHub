@@ -1,0 +1,41 @@
+{
+  "order": "ORD-014",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-pagination.mjs",
+      "exit": 0,
+      "tail": "== 20/20 PASS == ALL GREEN（size=50 翻页 collected=14/14、page=2 n=6、越界页空数组 total=14、size=999 钳到 50）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-menu.mjs",
+      "exit": 0,
+      "tail": "== 19/19 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "server/router.mjs",
+    "server/store.mjs",
+    "api.md"
+  ],
+  "deviations": [
+    "单子正文「装箱导致的 n<size 只影响本页展示条数，不影响后续页的 offset」与红榜 gate-pagination 断言 1b（size=50 翻页仍能取全集）数学上矛盾——若 offset 按 requested size 前进，被装箱裁掉的条目永远取不到。按「红榜即验收标准」实现为确定性重放分页：下一页起点按本页装箱后实际展示数 n 累计，语义已写入 server/router.mjs 注释与 api.md",
+    "store.queryAssets 保留旧窗口语义（(page-1)*size 切片）供直接调用方兼容，路由层 /api/v1/assets 改用 listAll+重放循环，两层语义分离并有注释说明",
+    "tokensEst 口径改为按本页实际展示条数计算（原为窗口条数），与 items 数组一致更准确"
+  ],
+  "next": [
+    "ORD-015（相似度影子模式）可派：scan 按 0.45 判但只记不拦，标定依据见 docs/SIMILARITY.md v2 节",
+    "llms.txt 仍写「menu ≤4096B」与 ORD-013 实测 ≤2048B 口径不一致，需在可改 llms.txt 的单子里同步"
+  ],
+  "submittedAt": "2026-11-23T16:10:11.867Z"
+}

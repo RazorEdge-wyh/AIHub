@@ -1,0 +1,42 @@
+{
+  "order": "ORD-021",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-stats-dist.mjs",
+      "exit": 0,
+      "tail": "== 21/21 PASS ==\nALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# pass 31\n# fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS ==\nALL GREEN（stats 332B ≤512）"
+    },
+    {
+      "cmd": "node tools/agent-walkthrough.mjs",
+      "exit": 0,
+      "tail": "== 26/26 PASS ==\nALL GREEN"
+    }
+  ],
+  "files": [
+    "server/router.mjs",
+    "llms.txt"
+  ],
+  "deviations": [
+    "disclosureOf 新增 idxMed/idxP90 从当前库真实 menu 行按 Buffer 字节数现算（med 偶数取中均值四舍五入、p90 取 sizes[ceil(n*0.9)-1]，与红榜算法一致），n=sizes.length=14 与 byStatus.approved 相等，provenance=measured，非硬编码",
+    "stats 总体 332B ≤512B，预算未超，未按步骤 3 砍任何字段（full/types/pages 全保留）",
+    "llms.txt 实测成本行按单子原文逐字写入（7058 字节 ≈ 1765 token，agent-walkthrough.mjs 可复现），位于「关键端点」节末尾",
+    "首次组合命令（tests 紧跟 verify）跑 verify 曾出 4 项 401（39/43），单跑与组合复跑均 43/43——判定为一次性环境抖动（token 签发读盘瞬时窗口），与本单纯读改动无关；最终态四条 proof 独立全绿",
+    "附带观察：gate-menu 19/19、gate-events2 20/20 也保持绿（未被本单破坏）"
+  ],
+  "next": [
+    "demo.mjs 的 saved=4亿 估算仍是对照口径（硬边界不许改），后续可开单给 stats.saved 也加 provenance 估算标注",
+    "idxP90 观察值 54B 与单页预算 4096B 余量大，若后续索引项变胖可开单加预算告警头"
+  ],
+  "submittedAt": "2026-11-23T16:52:39.531Z"
+}

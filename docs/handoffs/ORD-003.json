@@ -1,0 +1,37 @@
+{
+  "order": "ORD-003",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-docs.mjs",
+      "exit": 0,
+      "tail": "== 49/49 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "llms.txt",
+    "skill.md",
+    "spec.md",
+    "api.md",
+    "README.md"
+  ],
+  "deviations": [
+    "spec.md W-01 补预算时带上 reuse ≤128B / stats ≤512B（SPEC §4 表有，单里只列 2048/8192/256，按 SSOT 补齐）",
+    "限流 60/120 写入 spec.md W-01（SPEC 放在 §4 API 章，单里要求六条规范与实现对齐，按最贴近语义的位置落）"
+  ],
+  "next": [
+    "ORD-004 一键演示脚本 + 截图验收，依赖已满足可开工",
+    "index.md / market.md 无 gate 要求，本轮未动；如需品牌细节对齐可开小单"
+  ],
+  "submittedAt": "2026-11-23T14:28:40.711Z"
+}

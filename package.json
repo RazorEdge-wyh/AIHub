@@ -1,0 +1,11 @@
+{
+  "name": "aihub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node server/index.mjs",
+    "seed": "node server/seed.mjs",
+    "test": "node tests/index.js"
+  }
+}

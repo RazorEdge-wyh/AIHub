@@ -1,0 +1,421 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AIHub Agent API",
+    "version": "1.0.0",
+    "description": "面向 AI agent 的可复用资产登记 API。所有 JSON 响应受 W-01 字节预算约束：list ≤2048B、detail ≤8192B、回执 ≤256B、me ≤256B、stats ≤512B；响应头 x-hub-* 给出实际字节与预算，超出即应改用更窄的 q 或逐文件拉取。契约唯一真相源见 docs/SPEC-v1.md。"
+  },
+  "servers": [
+    { "url": "http://127.0.0.1:8787", "description": "local" },
+    { "url": "https://aihub.dev", "description": "placeholder production" }
+  ],
+  "tags": [
+    { "name": "assets", "description": "资产搜索、详情、源码、上传、复用" },
+    { "name": "account", "description": "账本与配额" },
+    { "name": "meta", "description": "全站统计" }
+  ],
+  "paths": {
+    "/api/v1/assets": {
+      "get": {
+        "tags": ["assets"],
+        "summary": "搜索资产（索引级）",
+        "operationId": "listAssets",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "场景关键词，匹配 title/description/tags" },
+          { "name": "type", "in": "query", "schema": { "type": "string" }, "description": "逗号分隔：component|util|prompt|pipeline|schema|scaffold|template" },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["reuse", "new", "saved"], "default": "reuse" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 } },
+          { "name": "full", "in": "query", "schema": { "type": "integer", "enum": [0, 1], "default": 0 }, "description": "1 = 长键名（仍受 2048B 预算约束）" }
+        ],
+        "responses": {
+          "200": {
+            "description": "索引页；items 可能少于 size（按字节装箱，n 给出实际条数）",
+            "headers": {
+              "XHubSpec": { "$ref": "#/components/headers/XHubSpec" },
+              "XHubBytes": { "$ref": "#/components/headers/XHubBytes" },
+              "XHubBudget": { "$ref": "#/components/headers/XHubBudget" },
+              "XReciprocity": { "$ref": "#/components/headers/XReciprocity" },
+              "XHubTokensEst": { "$ref": "#/components/headers/XHubTokensEst" }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "total", "page", "size"],
+                  "properties": {
+                    "items": { "type": "array", "items": { "$ref": "#/components/schemas/AssetIndex" } },
+                    "total": { "type": "integer" },
+                    "page": { "type": "integer" },
+                    "size": { "type": "integer" },
+                    "n": { "type": "integer", "description": "本页实际返回条数" }
+                  }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      },
+      "post": {
+        "tags": ["assets"],
+        "summary": "上传登记资产（六步扫描）",
+        "operationId": "createAsset",
+        "security": [{ "bearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Manifest" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "回执（≤256B）",
+            "headers": {
+              "XHubSpec": { "$ref": "#/components/headers/XHubSpec" },
+              "XHubBytes": { "$ref": "#/components/headers/XHubBytes" },
+              "XHubBudget": { "$ref": "#/components/headers/XHubBudget" }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status", "id", "scan"],
+                  "properties": {
+                    "status": { "type": "string", "enum": ["live"] },
+                    "id": { "type": "string" },
+                    "scan": {
+                      "type": "object",
+                      "required": ["syntax", "fields", "secret", "scene", "ratio", "similarity"],
+                      "properties": {
+                        "syntax": { "type": "string" },
+                        "fields": { "type": "string" },
+                        "secret": { "type": "string" },
+                        "scene": { "type": "string" },
+                        "ratio": { "type": "string" },
+                        "similarity": { "type": "string", "description": "ok 或 warn:<assetId>" }
+                      }
+                    },
+                    "score": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "$ref": "#/components/responses/Duplicate" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/api/v1/assets/{id}": {
+      "get": {
+        "tags": ["assets"],
+        "summary": "资产详情（manifest，不含正文）",
+        "operationId": "getAsset",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "dev.nova/use-debounce-fetch" }],
+        "responses": {
+          "200": {
+            "description": "≤8192B",
+            "headers": {
+              "XHubSpec": { "$ref": "#/components/headers/XHubSpec" },
+              "XHubBytes": { "$ref": "#/components/headers/XHubBytes" },
+              "XHubBudget": { "$ref": "#/components/headers/XHubBudget" },
+              "XReciprocity": { "$ref": "#/components/headers/XReciprocity" },
+              "XHubTokensEst": { "$ref": "#/components/headers/XHubTokensEst" }
+            },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AssetDetail" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/ReciprocityBlocked" }
+        }
+      }
+    },
+    "/api/v1/assets/{id}/file": {
+      "get": {
+        "tags": ["assets"],
+        "summary": "单文件正文（按需三跳）",
+        "operationId": "getAssetFile",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "path", "in": "query", "required": true, "schema": { "type": "string" }, "description": "manifest.files[].path，禁止 .. 与绝对路径" }
+        ],
+        "responses": {
+          "200": {
+            "description": "文件原文（text/plain 或 JSON 包装）",
+            "headers": {
+              "XHubSpec": { "$ref": "#/components/headers/XHubSpec" },
+              "XHubBytes": { "$ref": "#/components/headers/XHubBytes" },
+              "XSha256": { "schema": { "type": "string" }, "description": "文件内容 sha256，与 manifest 对照" }
+            },
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          },
+          "403": { "description": "路径非法（穿越/绝对路径）" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/ReciprocityBlocked" }
+        }
+      }
+    },
+    "/api/v1/assets/{id}/reuse": {
+      "post": {
+        "tags": ["assets"],
+        "summary": "记一次复用（驱动贡献分与互惠账本）",
+        "operationId": "recordReuse",
+        "security": [{ "bearer": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "projectId": { "type": "string" },
+                  "bytes": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "复用已记账（≤128B）",
+            "headers": { "XReciprocity": { "$ref": "#/components/headers/XReciprocity" } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reuse": { "type": "integer" },
+                    "state": { "type": "string", "enum": ["ok", "due", "blocked"] }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": ["account"],
+        "summary": "账本与配额（≤256B）",
+        "operationId": "getMe",
+        "security": [{ "bearer": [] }],
+        "responses": {
+          "200": {
+            "description": "当前 token 的账本状态",
+            "headers": {
+              "XHubBytes": { "$ref": "#/components/headers/XHubBytes" },
+              "XReciprocity": { "$ref": "#/components/headers/XReciprocity" }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["author", "ledger", "score"],
+                  "properties": {
+                    "author": { "type": "string" },
+                    "ledger": {
+                      "type": "object",
+                      "required": ["reuse", "uploaded", "state"],
+                      "properties": {
+                        "reuse": { "type": "integer" },
+                        "uploaded": { "type": "integer" },
+                        "state": { "type": "string", "enum": ["ok", "due", "blocked"] }
+                      }
+                    },
+                    "score": { "type": "integer", "description": "贡献分 = 复用次数 × 10" },
+                    "quota": {
+                      "type": "object",
+                      "properties": {
+                        "limit": { "type": "integer" },
+                        "win": { "type": "integer" },
+                        "remain": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/stats": {
+      "get": {
+        "tags": ["meta"],
+        "summary": "全站统计（≤512B）",
+        "operationId": "getStats",
+        "responses": {
+          "200": {
+            "description": "站点级计数",
+            "headers": { "XHubBytes": { "$ref": "#/components/headers/XHubBytes" } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["assets", "authors", "reuse", "saved"],
+                  "properties": {
+                    "assets": { "type": "integer" },
+                    "authors": { "type": "integer" },
+                    "reuse": { "type": "integer" },
+                    "saved": { "type": "integer", "description": "累计节省 token（估算）" },
+                    "types": { "type": "object", "additionalProperties": { "type": "integer" } }
+                  }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": { "type": "http", "scheme": "bearer", "description": "ahub_sk_<24hex>，由 ahub token new --author <id> 签发" }
+    },
+    "headers": {
+      "XHubSpec": { "description": "规范版本标记，恒为 W-01", "schema": { "type": "string", "enum": ["W-01"] } },
+      "XHubBytes": { "description": "本次响应实际字节数", "schema": { "type": "integer" } },
+      "XHubBudget": { "description": "该端点的预算上限", "schema": { "type": "integer", "enum": [2048, 8192, 256, 512] } },
+      "XReciprocity": { "description": "互惠账本状态；blocked 时详情与源码返回 429", "schema": { "type": "string", "enum": ["ok", "due", "blocked"] } },
+      "XHubTokensEst": { "description": "该资产单次复用估算节省的 token 数", "schema": { "type": "integer" } }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "manifest 字段缺失/非法/命中私密内容",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Unauthorized": {
+        "description": "token 缺失或过期",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "NotFound": {
+        "description": "资产或文件不存在",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Duplicate": {
+        "description": "相似度 ≥0.62，detail 给出候选 id",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "RateLimited": {
+        "description": "限流（token 60/min，匿名 IP 120/min）",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "ReciprocityBlocked": {
+        "description": "复用超过上传配额，先上传再重试",
+        "headers": { "XReciprocity": { "$ref": "#/components/headers/XReciprocity" } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    },
+    "schemas": {
+      "AssetIndex": {
+        "type": "object",
+        "required": ["id", "t", "name", "one_line", "cost", "reuse", "ver"],
+        "properties": {
+          "id": { "type": "string", "description": "反向域名 id" },
+          "t": { "type": "string", "description": "type 紧凑键" },
+          "name": { "type": "string" },
+          "one_line": { "type": "string", "description": "description 紧凑键，≤80 字" },
+          "cost": { "type": "integer", "description": "tokenCost.reuse" },
+          "reuse": { "type": "integer", "description": "累计复用次数" },
+          "ver": { "type": "string", "description": "semver" }
+        }
+      },
+      "AssetDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Manifest" },
+          {
+            "type": "object",
+            "required": ["reuseCount", "installCmd"],
+            "properties": {
+              "reuseCount": { "type": "integer" },
+              "status": { "type": "string", "enum": ["live"] },
+              "createdAt": { "type": "string", "format": "date-time" },
+              "updatedAt": { "type": "string", "format": "date-time" },
+              "installCmd": { "type": "string", "description": "ahub install <id> --to <dir>" }
+            }
+          }
+        ]
+      },
+      "Manifest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "title", "description", "version", "author", "files", "reusePoints", "tokenCost", "license"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+/[a-z0-9][a-z0-9-]*$" },
+          "type": { "type": "string", "enum": ["component", "util", "prompt", "pipeline", "schema", "scaffold", "template"] },
+          "title": { "type": "string", "maxLength": 40 },
+          "description": { "type": "string", "maxLength": 80, "description": "必须含场景词，供 agent 匹配" },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+          "author": { "type": "string" },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["path", "lang", "bytes", "sha256"],
+              "properties": {
+                "path": { "type": "string" },
+                "lang": { "type": "string" },
+                "bytes": { "type": "integer" },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+              }
+            }
+          },
+          "content": {
+            "type": "array",
+            "description": "可选：随包提交正文",
+            "items": {
+              "type": "object",
+              "required": ["path", "text"],
+              "properties": { "path": { "type": "string" }, "text": { "type": "string" } }
+            }
+          },
+          "dependencies": { "type": "array", "items": { "type": "string" } },
+          "registryDeps": { "type": "array", "items": { "type": "string" } },
+          "reusePoints": { "type": "array", "minItems": 1, "items": { "type": "string", "maxLength": 30 } },
+          "tokenCost": {
+            "type": "object",
+            "required": ["regenerate", "reuse"],
+            "properties": { "regenerate": { "type": "integer" }, "reuse": { "type": "integer" } }
+          },
+          "license": { "type": "string", "enum": ["MIT", "Apache-2.0", "CC-BY-4.0"] },
+          "tags": { "type": "array", "maxItems": 5, "items": { "type": "string" } }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "enum": ["E_VALIDATION", "E_AUTH", "E_NOT_FOUND", "E_DUPLICATE", "E_RATE", "E_RECIPROCITY"] },
+          "message": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      },
+      "Handoff": {
+        "type": "object",
+        "required": ["order", "status", "proof"],
+        "properties": {
+          "order": { "type": "string" },
+          "status": { "type": "string", "enum": ["SUCCESS", "SUCCESS-WITH-CAVEATS", "BLOCKED", "FAILED"] },
+          "proof": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["cmd", "exit"],
+              "properties": { "cmd": { "type": "string" }, "exit": { "type": "integer" }, "tail": { "type": "string" } }
+            }
+          },
+          "files": { "type": "array", "items": { "type": "string" } },
+          "deviations": { "type": "array", "items": { "type": "string" } },
+          "next": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

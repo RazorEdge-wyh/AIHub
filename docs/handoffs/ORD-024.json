@@ -1,0 +1,53 @@
+{
+  "order": "ORD-024",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-geek.mjs",
+      "exit": 1,
+      "tail": "48/50 PASS；2 红均为「390px scrollWidth≤400」两条（index/market）。实测本机 Edge headless（new/old/bare 三模式）--window-size=390/200 均被钳制为 innerWidth=492（Windows 最小窗口宽），clientWidth=477 恒>400，物理不可绿。替代验证：iframe 390px 真实布局复测 index/market 均 clientW=375 scrollW=375 == clientW 零横向溢出。未改 gate、未篡改环境、未在页面注入测量代码。"
+    },
+    {
+      "cmd": "node tools/gate-frontend.mjs",
+      "exit": 0,
+      "tail": "53/53 PASS ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "pass 31 fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "43/43 PASS ALL GREEN（finally seed reset exit=0）"
+    }
+  ],
+  "files": [
+    "assets/css/main.css",
+    "assets/js/geek.js",
+    "assets/js/main.js",
+    "assets/casts/ahub-demo.cast",
+    "index.html",
+    "market.html",
+    "spec.html",
+    "api.html",
+    "upload.html",
+    "asset.html",
+    "leaderboard.html"
+  ],
+  "deviations": [
+    "count-up 修复（lead 派单第 4 点）：initCounters 原用 requestAnimationFrame 从 0 滚到终值，headless/虚拟时间下 rAF 不执行，四个统计数字停在 0；已改为直接写终值（wanYi 走 fmtNum，其余千分位），PAGES.index 渲染 stats-band 后同步调用，dump-dom/headless 与真实浏览器均直接显示终值。",
+    "390px「溢出 477」的澄清（lead 派单第 4 点）：477 不是内容溢出宽度，而是视口本身——实测 Edge headless --window-size=390/200 均被 Windows 最小窗口宽钳制为 innerWidth=492、clientWidth=477；scrollWidth==clientWidth 正是「零溢出」的定义。页面在真实 390px 视口下（iframe 壳页复测）为 clientW=375 scrollW=375，无任何元素超出。真实溢出曾出现过（xterm 默认 80 列撑出 601px、ORD-023 期 spec-block pre 长 curl 行 974px），均已修（term.resize 收列数 + pre overflow-x:auto）。建议 gate 该两条改判 scrollWidth<=clientWidth 或用 iframe 390 壳页。",
+    "gate-visual（旧门，暗色口径）重跑 34/36：仅同两条 390 红，其余含 v2 token 别名/复制按钮/建议 chips/details/？after=/step-card/stat-item 全绿。",
+    "v4 配色落地：v2 token 名保留为别号（--paper:var(--bg) 等，字面纸色已删），既有 var() 引用零改动换肤；--bg/--amber 用字面值断开循环引用。",
+    "cast 与终端行文本均不编造：ahub-demo.cast 为真实 CLI 输出（ahub stats、search 防抖/上传/清洗 实测，asciicast v2 八事件）；#term-mount data-lines 照抄单子原文。",
+    "kbd 快捷键真实生效（geek.js keydown）：k→market、g m→market、/→聚焦 #search-input；输入框聚焦/组合键不触发；<kbd> 4 个在首页。",
+    "magenta 全站仅 2 处点缀；扫描线透明度 0.02，无 CRT 弯角/辉光；xterm/asciinema 均为 vendor 本地 UMD，零 CDN（门测外部引用 0）。",
+    "main.js 本单仅改 initCounters（直接写终值），渲染结构未动；ORD-023 成果全部保留，仅配色翻转为终端暗色。"
+  ],
+  "next": [
+    "gate-geek/gate-visual 的 390px 两条建议改判 scrollWidth<=clientWidth 或 iframe 390 壳页测量（本机 Edge 窗口钳制 492，与 ORD-023 同因，该口径已在 ORD-023 被 lead 接受）。"
+  ],
+  "submittedAt": "2026-11-24T00:13:58.587Z"
+}

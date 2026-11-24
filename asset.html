@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- 开发者注释（四要素）：
+     做什么：资产详情页 —— 页体由 main.js 的 assetPage() 渲染进 #detail（GitHub 仓库页头 + 描述卡 + 安装命令 + 文件表 + manifest）。
+             本页不设 data-source 注入点（验收门明确豁免 asset.html）。
+     依赖什么：vendor/github/assets 官方 CSS、assets/js/{api,data,gh-chrome,main}.js；?id= 查询参数定位资产。
+     怎么删：整文件删除即可。
+     规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs -->
+<html lang="zh-CN" data-color-mode="light" data-light-theme="light" data-dark-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>资产详情 — AIHub</title>
+  <meta name="description" content="资产清单、文件列表与 manifest 全字段。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="logged-out env-production page-responsive" data-page="asset">
+  <div id="site-header"></div>
+
+  <main>
+    <div class="site-subnav color-bg-default">
+      <nav class="container-lg mx-auto p-responsive" aria-label="AIHub 导航">
+        <div class="d-flex flex-wrap flex-items-center flex-justify-center flex-md-justify-start text-center text-md-left">
+          <a class="d-inline-block subnav-primary f5 py-0 py-md-3 mt-2 mt-md-0 mr-0 mr-md-4 no-underline subnav-link" href="index.html">首页</a>
+          <a class="js-selected-navigation-item selected d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" aria-current="page" href="market.html">资产</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="spec.html">规范</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="api.html">API</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="upload.html">上传</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="leaderboard.html">贡献榜</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="container-lg p-responsive py-4" id="detail">
+      <p class="color-fg-muted">加载中…</p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/gh-chrome.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

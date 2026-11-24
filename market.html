@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!-- 开发者注释（四要素）：
+     做什么：资产市场页 —— 类型分面（facets-type）、排序（sort）、分页（pager）、索引表（table.grid），
+             页体结构与 GitHub topics 列表页同构；数据由 main.js 按 body[data-page] 渲染。
+     依赖什么：vendor/github/assets 官方 CSS（经 main.css @import）、assets/js/{api,data,gh-chrome,main}.js。
+     怎么删：整文件删除即可；分面/排序/分页容器 id 是验收门锚点，改动需同步 tools/gate-ui.mjs。
+     规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs -->
+<html lang="zh-CN" data-color-mode="light" data-light-theme="light" data-dark-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>资产 — AIHub</title>
+  <meta name="description" content="全部可复用资产：按类型筛选、按复用排序。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="logged-out env-production page-responsive" data-page="market">
+  <div id="site-header"></div>
+
+  <main>
+    <span class="visually-hidden" id="data-source">—</span>
+
+    <div class="site-subnav color-bg-default">
+      <nav class="container-lg mx-auto p-responsive" aria-label="AIHub 导航">
+        <div class="d-flex flex-wrap flex-items-center flex-justify-center flex-md-justify-start text-center text-md-left">
+          <a class="d-inline-block subnav-primary f5 py-0 py-md-3 mt-2 mt-md-0 mr-0 mr-md-4 no-underline subnav-link" href="index.html">首页</a>
+          <a class="js-selected-navigation-item selected d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" aria-current="page" href="market.html">资产</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="spec.html">规范</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="api.html">API</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="upload.html">上传</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="leaderboard.html">贡献榜</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="container-lg p-responsive py-5">
+      <div class="d-flex flex-items-center mb-3">
+        <div class="d-flex flex-1">
+          <div class="border color-border-subtle color-bg-accent f4 color-fg-muted text-bold rounded flex-shrink-0 text-center mr-3" style="width:48px;height:48px;line-height:48px">#</div>
+          <h1 class="h1">资产</h1>
+        </div>
+      </div>
+
+      <div class="border rounded color-shadow-small color-bg-default p-4 mb-5">
+        <div class="markdown-body f5 mb-2">
+          <p>按类型筛，按复用排；点 id 进详情，文件直接抄走。数据来自 <code>/api/v1/assets</code>，断线回落本地快照。</p>
+        </div>
+      </div>
+
+      <div class="d-sm-flex flex-justify-between flex-items-center mb-3">
+        <input id="q" type="search" class="form-control input-sm width-full" placeholder="搜 id / 标题 / 类型" autocomplete="off" aria-label="搜索资产">
+        <select id="sort" class="form-select select-sm mt-2 mt-sm-0 ml-sm-3 flex-shrink-0" aria-label="排序">
+          <option value="reuse">复用最多</option>
+          <option value="id">id 升序</option>
+          <option value="type">按类型</option>
+        </select>
+      </div>
+
+      <div id="facets-type" class="d-flex flex-wrap mb-3"></div>
+
+      <p class="f6 color-fg-muted mt-0 mb-2" id="count">加载中…</p>
+
+      <div class="overflow-auto">
+        <table class="grid">
+          <thead><tr><th>资产</th><th>类型</th><th>说明</th><th class="num">复用</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="4" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+
+      <div id="pager" class="mt-4"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/gh-chrome.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

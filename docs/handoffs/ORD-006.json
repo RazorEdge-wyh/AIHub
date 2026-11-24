@@ -1,0 +1,34 @@
+{
+  "order": "ORD-006",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-ingest.mjs",
+      "exit": 0,
+      "tail": "== 24/24 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31  # pass 31  # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "cli/ahub.mjs",
+    "cli/ingest.mjs"
+  ],
+  "deviations": [
+    "tokenCost 小文件兜底：当 字节×6 ≤ reuseCost 时取 regenerate=reuseCost×3，保证 reuse<regenerate",
+    "--id 覆盖多候选语义单里未定义：首候选用精确 id，其余加 -N 后缀",
+    "ingest 一律跳过点文件/点目录（含 .env.example），比 ahub upload 更保守"
+  ],
+  "next": [
+    "后续单可做 ingest --post 全链路联调（起服务后真上架并验证 409 dup 提示）"
+  ],
+  "submittedAt": "2026-11-23T15:07:13.526Z"
+}

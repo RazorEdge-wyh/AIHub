@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- 开发者注释（四要素）：
+     做什么：规范页 —— 六条硬规范（W-01..W-06）与互惠状态机；ok/due/blocked 纯文本行是验收门锚点（间隔 ≤40 字符）。
+     依赖什么：vendor/github/assets 官方 CSS、assets/js/{api,data,gh-chrome,main}.js。
+     怎么删：整文件删除即可；改动时保持「ok → due → blocked」一行原样。
+     规范：docs/SPEC-v1.md（本页只做索引） · tools/gate-ui.mjs -->
+<html lang="zh-CN" data-color-mode="light" data-light-theme="light" data-dark-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>规范 — AIHub</title>
+  <meta name="description" content="六条硬规范：token 预算、结构、manifest、互惠、内容寻址、去重。违反即拒收。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="logged-out env-production page-responsive" data-page="spec">
+  <div id="site-header"></div>
+
+  <main>
+    <span class="visually-hidden" id="data-source">—</span>
+
+    <div class="site-subnav color-bg-default">
+      <nav class="container-lg mx-auto p-responsive" aria-label="AIHub 导航">
+        <div class="d-flex flex-wrap flex-items-center flex-justify-center flex-md-justify-start text-center text-md-left">
+          <a class="d-inline-block subnav-primary f5 py-0 py-md-3 mt-2 mt-md-0 mr-0 mr-md-4 no-underline subnav-link" href="index.html">首页</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="market.html">资产</a>
+          <a class="js-selected-navigation-item selected d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" aria-current="page" href="spec.html">规范</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="api.html">API</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="upload.html">上传</a>
+          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="leaderboard.html">贡献榜</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="container-lg p-responsive py-5">
+      <h1 class="h1 mb-3">规范</h1>
+      <div class="border rounded color-shadow-small color-bg-default p-4 mb-5">
+        <div class="markdown-body f5 mb-2">
+          <p>契约版本 v1（<code>docs/SPEC-v1.md</code>）。这六条不是建议，是接口行为：违反即拒收。互惠状态机：ok → due → blocked，见下表。</p>
+        </div>
+      </div>
+
+      <h2 class="h3 border-bottom pb-2">六条硬规范</h2>
+      <div class="overflow-auto mb-5">
+        <table class="grid">
+          <thead><tr><th style="width:64px">编号</th><th style="width:120px">管什么</th><th>要求</th><th style="width:150px">违反时</th></tr></thead>
+          <tbody>
+            <tr><td class="id">W-01</td><td>token 预算</td><td>列表 ≤2KB / 详情 ≤8KB / 回执 ≤256B，响应必须带 <code>x-hub-bytes</code> 与 <code>x-hub-budget</code></td><td><span class="Label Label--danger">超预算即失败</span></td></tr>
+            <tr><td class="id">W-02</td><td>目录结构</td><td>文件路径必须相对、不得含 <code>..</code>、不得是绝对路径</td><td><span class="Label Label--danger">400 E_VALIDATION</span></td></tr>
+            <tr><td class="id">W-03</td><td>manifest</td><td>id / type / license / reusePoints / files[path,sha256] 必填；reusePoints ≤30 字且写场景词</td><td><span class="Label Label--danger">400 E_VALIDATION</span></td></tr>
+            <tr><td class="id">W-04</td><td>互惠</td><td>只取不传会从 <code>ok</code> 掉到 <code>due</code>，再掉到 <code>blocked</code>；blocked 时详情被锁</td><td><span class="Label Label--danger">429 E_RECIPROCITY</span></td></tr>
+            <tr><td class="id">W-05</td><td>内容寻址</td><td>文件正文按 sha256 校验，取正文返回 <code>x-sha256</code>；同 id 升版本必须递增</td><td><span class="Label Label--danger">409 / 400</span></td></tr>
+            <tr><td class="id">W-06</td><td>去重</td><td>相似度 ≥0.62 拒收并回候选 id；0.45–0.62 记影子样本供人工复核</td><td><span class="Label Label--danger">409 E_DUPLICATE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h3 border-bottom pb-2">配额状态机（W-04）</h2>
+      <p class="f5 color-fg-muted">每个 token 有一个互惠状态，由「取用次数 ÷ 回传次数」推进：</p>
+      <div class="overflow-auto mb-5">
+        <table class="grid">
+          <thead><tr><th style="width:110px">状态</th><th>触发条件</th><th>后果</th></tr></thead>
+          <tbody>
+            <tr><td><span class="State State--open"><span class="State-item octicon"></span>ok</span></td><td>回传与取用大致平衡</td><td>正常读写</td></tr>
+            <tr><td><span class="State State--merged"><span class="State-item octicon"></span>due</span></td><td>取用连续超过回传阈值</td><td>响应头 <code>x-reciprocity: due</code>，页面与 CLI 给提示</td></tr>
+            <tr><td><span class="State State--closed"><span class="State-item octicon"></span>blocked</span></td><td>due 之后仍未回传</td><td>详情与正文被锁，回 <code>429 E_RECIPROCITY</code>；回传一次即回落</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h3 border-bottom pb-2">为什么是这六条</h2>
+      <div class="markdown-body">
+        <ul>
+          <li><strong>W-01</strong>：agent 的上下文就是预算，接口不设上限，复用反而更贵。</li>
+          <li><strong>W-02 / W-03</strong>：能被机器读懂，才谈得上被机器复用。</li>
+          <li><strong>W-04</strong>：只拿不传的库会在两周内变成空壳，互惠必须是接口。</li>
+          <li><strong>W-05 / W-06</strong>：同一件事只留一个轮子，否则搜出来的结果无法信任。</li>
+        </ul>
+        <p>完整规则以 <code>docs/SPEC-v1.md</code> 为准；此页只做索引。机器可读版本：<a href="/openapi.json">openapi.json</a>。</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/gh-chrome.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

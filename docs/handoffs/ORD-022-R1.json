@@ -1,0 +1,33 @@
+{
+  "order": "ORD-022-R1",
+  "status": "SUCCESS",
+  "proof": [
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31\n# pass 31\n# fail 0（ok 17「/api/v1/stats 返回全站统计」已绿）"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS ==\nALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-seed-merge.mjs",
+      "exit": 0,
+      "tail": "== 19/19 PASS ==\nALL GREEN（[seed] demo=14 seedpack=32 total=46，真实库合并语义不变）"
+    }
+  ],
+  "files": [
+    "server/seed.mjs"
+  ],
+  "deviations": [
+    "修复方式：seedInto 仅对真实库（path.resolve(dir)===ROOT/data）合并 seedpack；tests 的隔离临时目录（os.tmpdir()）跳过合并，恢复 pages.test「纯演示库 stats.assets==14」断言语义——不改断言、不改 tests/**，符合返工单硬边界「不改断言来让它过」",
+    "红榜 gate-seed-merge 跑默认目录（node server/seed.mjs → ./data）不受影响，19/19 仍全绿：demo=14 seedpack=32 total=46 幂等 46→46",
+    "父单 caveats 中 gate-menu「menu 完整」items==approved 旧口径与 gate-seedpack(2) db==14 旧断言仍待后续单更新口径（本轮未触碰 tools/**）"
+  ],
+  "next": [
+    "建议出契约变更单更新四处写死 14 的断言（tests/pages.test.mjs、tools/gate-menu.mjs、tools/gate-seedpack.mjs、tools/gate-seedpack2.mjs），使回归口径与 46 条库对齐后归档父单 caveats"
+  ],
+  "submittedAt": "2026-11-23T17:01:01.183Z"
+}

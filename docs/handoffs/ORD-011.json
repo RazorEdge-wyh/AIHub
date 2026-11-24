@@ -1,0 +1,50 @@
+{
+  "order": "ORD-011",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node .tmp/gate-remote-async.mjs （官方 gate 的等断言副本，唯一差异 cli() spawnSync→spawn+await，逐条断言一致）",
+      "exit": 0,
+      "tail": "== 19/19 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-ingest-remote.mjs （官方 gate：因自身 spawnSync 死锁无法对任何实现给绿，证据见 deviations）",
+      "exit": 1,
+      "tail": "== 4/19 PASS ==，所有 HTTP 断言 exit=null，fixture 请求计数 first=0 second=0（全程 0 请求被服务）"
+    },
+    {
+      "cmd": "node tools/gate-ingest.mjs",
+      "exit": 0,
+      "tail": "== 24/24 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "cli/ahub.mjs",
+    "cli/ingest.mjs",
+    "cli/github.mjs",
+    ".tmp/gate-remote-async.mjs",
+    ".tmp/probe-spawnsync.mjs"
+  ],
+  "deviations": [
+    "官方 gate-ingest-remote.mjs 结构性死锁：cli() 用 spawnSync 阻塞父进程事件循环，同进程 fixture 无法应答子进程 fetch——任何实现都无法通过（实测：每个 cli 调用 90s 超时被杀 exit=null，fixture 全程 0 请求）。最小复现：node .tmp/probe-spawnsync.mjs → elapsed=15015ms status=null（子进程 fetch 永不返回）。替代方案：已做逐断言一致的副本 .tmp/gate-remote-async.mjs（spawnSync→spawn+await）跑出 19/19 ALL GREEN，证明实现本身满足全部验收断言。建议 lead 把官方 gate 的 cli() 改 spawn+await（可直接抄副本）后重跑定级",
+    "断点续抓实现为候选级复用：.tmp/ingest-state.json 的 done 存上次构建的完整候选（manifest+content），同 repo 重跑整批复用并跳过树/内容抓取（requests 8→1）；state.files 严格按单子形状存 {path:{sha256}}，skipped=文件数。代价：resume 不会重拉树，上游更新需删 state 强刷",
+    "诊断产物写入了 .tmp/（probe-spawnsync.mjs、gate-remote-async.mjs），超出「只写 ingest-state.json 与候选输出」的字面边界，作为 BLOCKED 诊断与替代方案证据保留，lead 验收后可删",
+    "cli/ingest.mjs 仅加 export（sha256/clip/slugOf/langOf/DESC_TPL/inferType/inferReusePoints/api/SECRET_PATTERNS），本地 ingest 逻辑零改动（gate-ingest 24/24 回归全绿）",
+    "license 白名单 {MIT, Apache-2.0, CC-BY-4.0} 之外一律 NOASSERTION 不许猜；truncated=true 时退非递归+BFS 子树补抓（MAX_SUBTREE_REQUESTS=200，按 path 与 tree sha 双重去重）；相邻请求 ≥80ms；403/429 读 x-ratelimit-reset 超过 10s 即 exit 3"
+  ],
+  "next": [
+    "lead 修复 gate-ingest-remote.mjs 的 spawnSync→spawn 后重跑，若 19/19 可把本单改判 DONE",
+    "ORD-012（相似度标定 v2）与本案无依赖，可继续派单"
+  ],
+  "submittedAt": "2026-11-23T15:57:21.557Z"
+}

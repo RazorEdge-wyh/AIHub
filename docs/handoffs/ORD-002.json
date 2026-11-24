@@ -1,0 +1,74 @@
+{
+  "order": "ORD-002",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-frontend.mjs",
+      "exit": 0,
+      "tail": "== 53/53 PASS == / ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "1..31 / # tests 31 / # pass 31 / # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == / ALL GREEN"
+    },
+    {
+      "cmd": "node server/index.mjs + Invoke-WebRequest 7 页",
+      "exit": 0,
+      "tail": "index 200 / market 200 / asset 200 / spec 200 / api 200 / upload 200 / leaderboard 200；/api/v1/stats 200 151B；/llms.txt 200"
+    },
+    {
+      "cmd": "POST /api/v1/assets（坏 manifest，带 seed token）",
+      "exit": 0,
+      "tail": "400 {\"code\":\"E_VALIDATION\",\"message\":\"files 不能为空\",\"detail\":\"files:empty\"}"
+    },
+    {
+      "cmd": "msedge --headless=new --dump-dom http://127.0.0.1:8787/<page>（服务在跑）",
+      "exit": 0,
+      "tail": "7 页 data-source=live api；index cards=6 lbRows=5；market 共 14 条结果 cards=14；leaderboard rows=7；asset.html?id=dev.nova/use-debounce-fetch 渲染出 Manifest 区块（982B）"
+    },
+    {
+      "cmd": "msedge --headless=new --dump-dom file:///…/<page>（服务已停）",
+      "exit": 0,
+      "tail": "data-source=static fallback；index cards=6 statNums=4 lbRows=5；market cards=14；leaderboard rows=7；asset 仍渲染 Manifest（回退 data.js 不白屏）"
+    },
+    {
+      "cmd": "node tools/rebrand.mjs --dry",
+      "exit": 0,
+      "tail": "7 个 html + main.js/data.js/api.js/main.css 零命中；files=3 全部落在 docs/（禁改区）"
+    }
+  ],
+  "files": [
+    "index.html",
+    "market.html",
+    "asset.html",
+    "spec.html",
+    "api.html",
+    "upload.html",
+    "leaderboard.html",
+    "assets/js/main.js",
+    "docs/orders/ORD-002.md",
+    "docs/handoffs/ORD-002.json"
+  ],
+  "deviations": [
+    "编码事故（已修复，必须让 lead 知道）：宿主 shell 实测是 Windows PowerShell 5.1 而非 pwsh 7，我批量插入 <script src=\"assets/js/api.js\"> 时用 Get-Content/Set-Content 把 7 个 html 用 GBK(cp936) 解码再以 UTF-8 写回，造成整页中文双重编码。已按 cp936↔UTF-8 逆向还原并用 UTF-8(无 BOM) 重写这 7 页；正文依据 index.md / market.md / spec.md / api.md 与残留结构复原，因此部分措辞与原始文案可能有细微差异，但结构、id、class、渲染锚点、SEO meta 全部保持。",
+    "main.js 的 daysAgo() 增加了无效日期保护（返回「—」）：/api/v1/assets 的紧凑索引项不带 createdAt，否则卡片会显示「NaN 年前」。除该工具函数外，assetCard / render / tier / 表格模板等渲染函数未改。",
+    "market 的 chips 计数与零结果建议改用「全量池 ALL」（API 优先），否则只统计当前筛选结果。",
+    "服务端 W-01 预算打包使单页最多约 8 条（实测 size=50 仍只回 8 条而 total=14），因此 main.js 新增 fetchAllCards() 按 page/size=8 翻页并按 id 去重聚合；market / leaderboard 取全量，index 只取 top6。由此 market 在线也显示 14 条。",
+    "榜单口径：/api/v1/stats 的 authors 是计数（api.js 的 leaderboard() 会把 number 直接返回），所以页面按 /api/v1/assets 逐条 author 聚合，贡献分 = 复用次数 × 10；姓名/bio 取 data.js 资料（data.js 只读）。",
+    "upload.html 按 W-03 新增 tokenCost.regenerate / tokenCost.reuse 两个输入与 token 输入框（#f-token，placeholder ahub_sk_...，存 localStorage.ahub_token）；校验不通过时「生成 Manifest」按钮 disabled，并给出字段级错误。",
+    "旧品牌残留：页面/js/css 零命中；tools/rebrand.mjs --dry 仍报 3 个 docs 文件（BOARD.md、ORD-002.md、ORD-002.dispatch.md 里的规则描述）命中，属禁改区，未处理。",
+    "docs/ 只有两处被动过：docs/orders/ORD-002.md 的 claim 行（任务单步骤 1 要求）与本 handoff 文件。"
+  ],
+  "next": [
+    "lead 复核：起服务后在浏览器过一遍 7 页，重点 asset.html?id=dev.nova/use-debounce-fetch 与 upload.html 真提交（用 data/tokens.json 里的 ahub_sk_ token，提交后记得 node server/seed.mjs 复位）。",
+    "服务端 list 预算打包（2048B → 约 8 条/页，item 条目偏大）建议在后续单里评估：把索引项压得更短或允许 ?size= 突破打包上限；前端已用翻页兜住，但多了一次 RTT。",
+    "建议把本次手工跑的 msedge --headless --dump-dom 冒烟固化成 tools/smoke-render.mjs（在线 live api / 停服 static fallback 两态断言），进 ORD-004 的演示脚本一起做。",
+    "docs 内旧品牌描述（BOARD.md 等）建议由 lead 在处理文档单时统一清理，避免下次 --dry 报红。"
+  ]
+}

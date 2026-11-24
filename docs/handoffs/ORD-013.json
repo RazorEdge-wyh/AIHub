@@ -1,0 +1,42 @@
+{
+  "order": "ORD-013",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-menu2.mjs",
+      "exit": 0,
+      "tail": "== 14/14 PASS == ALL GREEN（实测 1386B / 14 项 = 99B/项，idx=1387 与实测差 1B）"
+    },
+    {
+      "cmd": "node tools/gate-menu.mjs",
+      "exit": 0,
+      "tail": "== 19/19 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    }
+  ],
+  "files": [
+    "server/router.mjs",
+    "server/store.mjs",
+    "api.md"
+  ],
+  "deviations": [
+    "预算头保持 4096 不变（MENU_BUDGET 未改）：旧门 gate-menu.mjs 第 50 行硬断言 x-hub-budget=4096，改常量即破旧门、与「旧门不能破」冲突；实测全量 1386B ≤ 2048B，新门约束按实际字节满足，预计 20 条资产≈2.8KB 仍在 4096 头内",
+    "disclosure.idx 改为与真实响应同键序（total,idx,full,n,items）+ 同位数占位值测量，实测与响应差 1B（容差 ±40B）",
+    "llms.txt 仍写「≤4096B」（本单禁改 llms.txt），字面与实测 2048B 口径不一致，需后续可改 llms.txt 的单子同步",
+    "完整完整性未退步：menu id 集合 = approved 集合（14=14），gate-menu2 与 gate-menu 双门均验"
+  ],
+  "next": [
+    "ORD-014（修分页装箱跳条）可继续派单",
+    "若采纳可开新单把 llms.txt 的 menu 行同步为 ≤2048B 口径"
+  ],
+  "submittedAt": "2026-11-23T16:05:28.677Z"
+}

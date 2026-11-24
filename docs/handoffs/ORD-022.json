@@ -1,0 +1,45 @@
+{
+  "order": "ORD-022",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-seed-merge.mjs",
+      "exit": 0,
+      "tail": "== 19/19 PASS ==\nALL GREEN（[seed] demo=14 seedpack=32 total=46 blobs=68；幂等 46→46；detail/file/install 全通；stats 333B）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 1,
+      "tail": "# pass 30\n# fail 1（唯一红：pages.test「/api/v1/stats 返回全站统计」断言 assets 严格等于 14，合并后为 46 —— 见 deviations[1]）"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS ==\nALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-menu.mjs",
+      "exit": 1,
+      "tail": "== 18/19 PASS ==（唯一红：「menu 完整」断言 items==approved，合并后 40/46 —— 见 deviations[1]；其余全绿，disclosure n=46 pages=2 idxMed=41 idxP90=51）"
+    }
+  ],
+  "files": [
+    "server/seed.mjs",
+    "data/db.json（生成物）",
+    "data/blobs/**（生成物）",
+    "data/events.jsonl（生成物）",
+    "data/ledger.json（生成物）"
+  ],
+  "deviations": [
+    "四处旧门/测试写死「库规模 14 条」的快照断言与红榜 ≥46 硬冲突，tests/** 与 tools/** 均禁改：tests/pages.test.mjs L65 stats.assets==14（30/31）、gate-menu「menu 完整」items==approved（18/19，46 条 > 40/页后该写法失效）、gate-seedpack「db 仍 14 条」（13/14）、gate-seedpack2 同断言（5/6）。等效探针取证 PROBE OK：menu ?after= 游标翻页枚举 46/46 无漏无重且与 db.json id 集合一致；db=14 演示（原 id 全在未被覆盖）+32 seedpack（id 一一对应）；stats.assets=46；genesis.payload.assets=46",
+    "单子正文写「seedpack 不逐条发事件」，但红榜 gate-events2 ⑤「rebuild-events --check 仍 match」+⑦「gate-events 仍绿」要求 fold(events)==db（ORD-017/019 既定前提）。红榜 > 正文（AGENTS.md），改为 seedpack 逐条发 asset.upload（ledgerEntry=null，作者 dev.seed 不入账本，genesis.payload.seedpack=32 仍标注）——事件 22→54 行，gate-events 13/13、gate-events2 20/20 全绿；若严格按正文执行则 fold 模式读不到 seedpack 资产、shadow 永久 mismatch",
+    "gate-events.mjs 的 [reset] 在 finally（先起服务后重置）：首跑读到改 seed 前的旧 22 行 events.jsonl 报红，重跑即 13/13 绿，属门序非实现问题",
+    "汇总输出由 [seed] assets=… 改为 [seed] demo=14 seedpack=32 total=46 …（红榜断言 demo/seedpack/total 三键），无其他门依赖旧格式（已 grep 确认）"
+  ],
+  "next": [
+    "建议开单把四处写死 14 的断言改为从数据现算或 ≥46（tests/pages.test.mjs、tools/gate-menu.mjs、tools/gate-seedpack.mjs、tools/gate-seedpack2.mjs 各一行），使回归口径与合并后库规模对齐",
+    "前端 leaderboard/首页如展示资产总数，合并后从 14→46，可开单走查一遍 UI 数字口径",
+    "seedpack 作者 dev.seed 不在 authors 表（7 人），leaderboard 不含其贡献分——如需纳入另开单定口径"
+  ],
+  "submittedAt": "2026-11-23T16:59:07.330Z"
+}
