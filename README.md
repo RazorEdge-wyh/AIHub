@@ -31,6 +31,8 @@ npm test         # 31 例测试，全绿才算对
 
 要部署到服务器或用 Docker 跑，见 [docs/DEPLOY.md](docs/DEPLOY.md)。公网演示请加只读开关 `DEMO_READONLY=1 npm start`（写端点 403 防刷）。
 
+**在线演示（GitHub Pages 静态快照）**：<https://razoredge-wyh.github.io/AIHub/> —— 400 条资产全量可浏览，无需起服务；写操作与文件正文请本地 `npm run demo`（差异见 DEPLOY 方式 C）。
+
 ## 为什么不是 npm / Hugging Face / 私有 snippet 库
 
 | 方案 | 挑选方式 | agent 可直连 | 回传强制 | 正文校验 |

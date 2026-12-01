@@ -3,6 +3,15 @@
 # 怎么删：删除本文件即恢复全量追踪（会把运行期 db 与临时探针收进版本库，不建议）
 # 规范：docs/SPEC-v1.md · AGENTS.md · docs/DEPLOY.md
 
+# Pages 静态站构建产物（node tools/build-pages.mjs 生成；gh-pages 分支由它独立 init/push）
+.pages-dist/
+# 临时诊断/截图残留
+.tmp-*.mjs
+.tmp-*.png
+.tmp-resp*.json
+.tmp-repo.json
+.tmp-pages-cfg.json
+
 # 运行时数据：db/tokens/events/ledger 等由 node server/seed.mjs 随时再生，不进版本库。
 # 种子「输入」例外入库（评审克隆即全量 398 条，npm run demo 一键复现，见 COMPETITION-GAP-ANALYSIS §二）：
 data/*

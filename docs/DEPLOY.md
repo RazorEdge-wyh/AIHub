@@ -9,7 +9,6 @@ node -v    # v22.x 及以上
 ```
 
 ## 方式 A · 裸机 / 任意服务器
-
 ```bash
 git clone <本仓库地址> aihub && cd aihub
 node server/seed.mjs                  # 生成 data/db.json 与基线 46 条资产正文
@@ -59,6 +58,17 @@ docker cp aihub:/app/data/db.json ./backup.json   # 备份
 ```
 
 镜像内已预跑 seed；挂了卷 `-v aihub-data:/app/data` 时上传的资产在容器重建后仍在。
+
+## 方式 C · GitHub Pages 静态快照（零服务器演示）
+
+静态快照模式：前端 7 页 + 全量资产 manifest 打成浏览器快照（api.js 断线回落机制），打开即用、无需起服务，适合评审/公网演示。写操作与文件正文不提供（`assets/js/pages-patch.js` 会引导 `npm run demo` 本地体验）。
+
+```bash
+node tools/build-pages.mjs          # 生成 .pages-dist/（约 1.2MB，400 条快照 + stats 补丁）
+node tools/build-pages.mjs --serve  # 可选：本地 8080 起静态服务自查
+```
+
+发布：把 `.pages-dist/` 以 orphan 分支 `gh-pages` 推到 GitHub，仓库 Settings→Pages 选 `gh-pages` / 根目录。线上实例：<https://razoredge-wyh.github.io/AIHub/>（数据为构建时快照；实时 API 以 `npm run demo` 为准）。
 
 ## 反向代理（可选）
 
