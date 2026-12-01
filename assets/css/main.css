@@ -1,0 +1,857 @@
+/* AIHub 样式（ORD-030 Commons 公地风，取代 ORD-029 Ledger）
+   做什么：全站唯一样式源。按 docs/DESIGN-COMMONS.md 重做为「AI 公共招式库」：
+           像一座公共书架——暖白纸底 + 灰阶骨架 + 叶绿（共享/署名/复用计数/可用状态）
+           + 陶土红（只做 blocked/拒收警示）；Instrument Serif（标题，编辑感）
+           + Archivo（正文/UI）+ Martian Mono（id/数字/代码）三族字；
+           单列大留白、1px 线、无阴影渐变、圆角 ≤2px；动效只有 hover 的 120ms。
+           结构类名沿用上一版，六页 HTML 配色零改动（书架行/署名墙见 index/market/leaderboard）。
+   依赖什么：assets/fonts/{InstrumentSerif,Archivo-Variable,MartianMono}.woff2（均 OFL 自托管，无 CDN）。
+   怎么删：删本文件后页面退化为无样式骨架；与 7 页 HTML、assets/js/main.js 的类名成对。
+   规范：docs/DESIGN-COMMONS.md（token §2.1/字体 §2.2/分寸 §2.3/文案 §三）
+        · tools/gate-commons.mjs（三族字体、9 token、无阴影渐变、圆角≤2px、leaf≤20、clay≤8）
+        · tools/gate-githublike.mjs（.gh-* ≥12、<900 行、禁 Primer 名/抓取物）
+        · tools/gate-ui.mjs（禁渐变/毛玻璃/两位数圆角/emoji、窄屏不溢出） */
+
+/* ---- 字体：三族均 OFL，自托管（gate-commons ①：本地 woff2，无外部 CDN） ---- */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("assets/fonts/InstrumentSerif.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("assets/fonts/Archivo-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("assets/fonts/MartianMono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---- 设计 token：Commons RGB 三元组（值见 DESIGN-COMMONS §2.1） ----
+   纪律：--c-leaf 只用于「作者署名、复用计数、可用状态」；--c-clay 只用于「blocked / 拒收」。
+   其余全部墨色与灰阶——公地的克制（are.na 信号）。 */
+:root {
+  --c-paper: 250 248 245;     /* 暖白纸 */
+  --c-surface: 255 255 255;   /* 卡片/表头 */
+  --c-soft: 240 238 232;      /* 区块底、hover 行 */
+  --c-line: 200 204 209;      /* 边框（取自 Wikimedia） */
+  --c-ink: 32 33 34;          /* 主文字 */
+  --c-muted: 84 89 93;        /* 次要文字 */
+  --c-faint: 140 143 146;     /* 元信息 */
+  --c-leaf: 32 122 68;        /* 共享/正向：署名、复用计数、可用状态 */
+  --c-clay: 185 61 61;        /* 警示（取自 are.na）：blocked / 拒收 */
+  --serif: "Instrument Serif", "Songti SC", "STSong", "SimSun", serif;
+  --sans: "Archivo", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "Martian Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* ---- 基础：正文 Archivo 16/1.6（measure ≤72ch）；id/数字/代码用 Martian Mono ---- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; } /* 窄屏门口径 scrollWidth==clientWidth，杜绝横向滚动 */
+body {
+  margin: 0;
+  background: rgb(var(--c-paper));
+  color: rgb(var(--c-ink));
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+a { color: rgb(var(--c-ink)); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(var(--c-line)); }
+a:hover { color: rgb(var(--c-leaf)); text-decoration-color: rgb(var(--c-leaf)); }
+::selection { background: rgb(var(--c-soft)); color: rgb(var(--c-ink)); }
+code, pre, .id, .num, .mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+code {
+  background: rgb(var(--c-soft));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  padding: 0 4px;
+  font-size: 85%;
+  color: rgb(var(--c-ink));
+}
+pre { margin: 0; overflow: auto; }
+:focus-visible { outline: 2px solid rgb(var(--c-ink)); outline-offset: 1px; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  clip: rect(0 0 0 0); clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+.mb-0 { margin-bottom: 0; }
+
+/* ---- 版心：公地单列，容器 960px ---- */
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+main { min-height: 60vh; padding-bottom: 56px; }
+.page-pad { padding-top: 36px; padding-bottom: 16px; }
+
+/* ============ .gh-* 组件（结构沿用 ORD-026 命名，配色走 Commons token） ============ */
+
+/* 顶栏：文字标 + 右侧搜索 + 主按钮（无登录入口）；1px 线 + 纸底 */
+.gh-top {
+  position: sticky; top: 0; z-index: 20;
+  background: rgb(var(--c-paper) / 0.92);
+  border-bottom: 1px solid rgb(var(--c-line));
+}
+.gh-top-in { display: flex; align-items: center; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
+.gh-logo {
+  font-family: var(--serif);
+  font-size: 22px; font-weight: 400; color: rgb(var(--c-ink));
+  letter-spacing: -0.01em; white-space: nowrap; text-decoration: none;
+}
+.gh-logo:hover { text-decoration: none; color: rgb(var(--c-leaf)); }
+.gh-top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.gh-search {
+  width: 220px; max-width: 44vw;
+  font-family: var(--mono); font-size: 13px; color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  padding: 5px 10px;
+}
+.gh-search::placeholder { color: rgb(var(--c-faint)); }
+.gh-search:focus { border-color: rgb(var(--c-leaf)); outline: none; }
+.gh-btn {
+  display: inline-block;
+  font: inherit; font-size: 14px; font-weight: 600;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-ink));
+  border-radius: 2px;
+  padding: 5px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 120ms ease, background 120ms ease;
+}
+.gh-btn:hover { background: rgb(var(--c-soft)); color: rgb(var(--c-ink)); text-decoration: none; }
+.gh-btn-primary { background: rgb(var(--c-ink)); color: rgb(var(--c-paper)); border-color: rgb(var(--c-ink)); }
+.gh-btn-primary:hover { background: rgb(var(--c-soft)); color: rgb(var(--c-ink)); }
+.gh-btn-sm { padding: 3px 10px; font-size: 12px; }
+
+/* 二级 tab 栏：激活项墨色加重（公地不做竞速高亮） */
+.gh-tab { background: rgb(var(--c-paper) / 0.92); border-bottom: 1px solid rgb(var(--c-line)); }
+.gh-tab-in { display: flex; gap: 8px; overflow-x: auto; }
+.gh-tab-item {
+  padding: 8px 12px;
+  color: rgb(var(--c-muted));
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+.gh-tab-item:hover { text-decoration: none; color: rgb(var(--c-ink)); }
+.gh-tab-item[aria-current="page"] { font-weight: 650; color: rgb(var(--c-ink)); border-bottom-color: rgb(var(--c-ink)); }
+
+/* 仓库页头：标题 + 描述 + 右侧计数（六页在用，结构不变） */
+.gh-repo-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px 24px;
+  padding: 16px 0 12px;
+  border-bottom: 1px solid rgb(var(--c-line));
+  margin-bottom: 16px;
+}
+.gh-repo-title { font-family: var(--serif); font-size: 30px; font-weight: 400; margin: 0 0 4px; letter-spacing: -0.01em; }
+.gh-repo-title a { text-decoration: none; }
+.gh-repo-head .lede { color: rgb(var(--c-muted)); margin: 0; max-width: 72ch; }
+.gh-repo-head-side { display: flex; align-items: center; }
+.gh-topstats {
+  font-family: var(--mono); font-size: 12px; color: rgb(var(--c-muted));
+  border: 1px solid rgb(var(--c-line)); border-radius: 2px;
+  background: rgb(var(--c-surface));
+  padding: 4px 10px; white-space: nowrap;
+}
+.gh-topstats b { color: rgb(var(--c-ink)); font-weight: 700; }
+
+/* 面包屑 */
+.gh-crumb { font-family: var(--mono); font-size: 13px; color: rgb(var(--c-muted)); margin-bottom: 8px; }
+.gh-crumb-sep { margin: 0 6px; color: rgb(var(--c-line)); }
+
+/* 两栏布局 + About 卡 */
+.gh-layout { display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 24px; align-items: start; }
+.gh-main { min-width: 0; }
+.gh-about {
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  padding: 16px;
+  background: rgb(var(--c-surface));
+}
+.gh-about-title { font-family: var(--serif); font-size: 18px; margin: 0 0 10px; }
+.gh-about .kv { margin-bottom: 10px; }
+.gh-about-note { border-top: 1px solid rgb(var(--c-line)); padding-top: 10px; margin-top: 4px; font-size: 13px; color: rgb(var(--c-muted)); }
+
+/* 文件表图标列：CSS 方块 + 文本符号（不用 SVG/图标字体）；类型 tag 降饱和灰阶 */
+.gh-ficon-cell { width: 36px; text-align: center; }
+.gh-ficon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px;
+  font-family: var(--mono); font-size: 10px;
+  color: rgb(var(--c-muted));
+  background: rgb(var(--c-soft));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+/* ============ 既有组件（Commons 换装，类名保持稳定） ============ */
+
+/* 卡片：白底 + 1px 线；公地不堆卡片，只做必要的分区 */
+.card {
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  padding: 14px 16px;
+  margin: 0 0 20px;
+}
+.card p { margin: 0; }
+.card-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgb(var(--c-line));
+  background: rgb(var(--c-soft));
+  font-family: var(--mono); font-size: 11px; color: rgb(var(--c-faint));
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.card.flush { padding: 0; overflow: hidden; }
+.box {
+  padding: 12px; font-size: 13px; line-height: 1.7;
+  background: rgb(var(--c-surface)); color: rgb(var(--c-ink));
+}
+
+/* 标题与分区：Instrument Serif 只给标题（编辑感，不像 SaaS） */
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(34px, 5vw, 44px); font-weight: 400;
+  line-height: 1.05; margin: 0 0 10px; letter-spacing: -0.01em;
+}
+h2.sec {
+  font-family: var(--serif);
+  font-size: 24px; margin: 32px 0 10px; font-weight: 400;
+  padding-bottom: 6px; border-bottom: 1px solid rgb(var(--c-line));
+}
+.dim { color: rgb(var(--c-muted)); }
+.small { font-size: 13px; color: rgb(var(--c-muted)); }
+.stack > * + * { margin-top: 12px; }
+
+/* 表单 */
+input[type="search"], input[type="text"], input[type="password"], textarea, select {
+  font: inherit; color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  padding: 6px 10px;
+}
+input::placeholder, textarea::placeholder { color: rgb(var(--c-faint)); }
+input:focus, textarea:focus, select:focus { border-color: rgb(var(--c-leaf)); outline: none; }
+textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 12px; }
+.field { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.row-flex { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.grow { flex: 1 1 260px; }
+
+/* 按钮 */
+.btn {
+  display: inline-block;
+  font: inherit; font-size: 14px; font-weight: 600;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-ink));
+  border-radius: 2px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.btn:hover { background: rgb(var(--c-soft)); text-decoration: none; }
+.btn-primary { background: rgb(var(--c-ink)); color: rgb(var(--c-paper)); border-color: rgb(var(--c-ink)); }
+.btn-primary:hover { background: rgb(var(--c-soft)); color: rgb(var(--c-ink)); }
+.btn-sm { padding: 3px 9px; font-size: 12px; }
+
+/* chips：类型分面 / 标签（tag 类 → Martian Mono，灰阶降饱和，不用 HF 彩虹） */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.chip {
+  display: inline-block;
+  font-family: var(--mono); font-size: 12px;
+  color: rgb(var(--c-muted));
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  padding: 2px 10px;
+  text-decoration: none;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.chip:hover { text-decoration: none; border-color: rgb(var(--c-leaf)); color: rgb(var(--c-leaf)); }
+.chip.selected { background: rgb(var(--c-ink)); color: rgb(var(--c-paper)); border-color: rgb(var(--c-ink)); }
+
+/* 索引表（验收门锚点类名 .grid）：书架行载体——1px 线 + 行 hover 底色 */
+.scroll { overflow-x: auto; margin-bottom: 20px; }
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+}
+.grid th {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgb(var(--c-line));
+  color: rgb(var(--c-faint));
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  white-space: nowrap;
+  background: rgb(var(--c-soft));
+}
+.grid td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgb(var(--c-line));
+  vertical-align: top;
+}
+.grid tbody tr { transition: background 120ms ease; }
+.grid tbody tr:hover { background: rgb(var(--c-soft)); }
+.grid .num { text-align: right; white-space: nowrap; font-size: 13px; }
+.grid .id { font-size: 13px; white-space: nowrap; }
+.grid .empty { color: rgb(var(--c-muted)); text-align: center; padding: 20px; }
+
+/* 书架行：作者 · 招式名 — 一句话说明；作者署名用叶绿（leaf 纪律之一） */
+.shelf { min-width: 220px; }
+.who { color: rgb(var(--c-leaf)); font-weight: 600; }
+.grid tbody tr:hover .who { color: rgb(var(--c-leaf)); filter: brightness(0.85); } /* hover 作者名加深 */
+.shelf .dot { color: rgb(var(--c-faint)); }
+.shelf .dash { color: rgb(var(--c-faint)); }
+.reuse { font-family: var(--mono); color: rgb(var(--c-leaf)); } /* 复用计数 → leaf */
+
+/* 键值对 */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; }
+.kv dt { color: rgb(var(--c-faint)); font-size: 13px; }
+.kv dd { margin: 0; font-family: var(--mono); font-size: 13px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; margin-top: 24px; }
+
+/* 状态/结果标签：ok→leaf，blocked/拒收→clay（陶土只做警示） */
+.label {
+  display: inline-block;
+  font-family: var(--mono); font-size: 11px;
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  padding: 1px 7px;
+  color: rgb(var(--c-muted));
+  white-space: nowrap;
+}
+.label-ok { color: rgb(var(--c-leaf)); border-color: rgb(var(--c-leaf)); }
+.label-err { color: rgb(var(--c-clay)); border-color: rgb(var(--c-clay)); }
+.state-ok { color: rgb(var(--c-leaf)); font-weight: 600; }
+.state-due { color: rgb(var(--c-clay)); font-weight: 600; }
+.state-err { color: rgb(var(--c-clay)); font-weight: 600; }
+.flash {
+  border: 1px solid rgb(var(--c-line));
+  border-left: 3px solid rgb(var(--c-ink));
+  border-radius: 2px;
+  background: rgb(var(--c-surface));
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+.flash-err { border-left-color: rgb(var(--c-clay)); }
+.flash-ok { border-left-color: rgb(var(--c-leaf)); }
+.scan-pass { color: rgb(var(--c-leaf)); }
+.scan-fail { color: rgb(var(--c-clay)); }
+
+/* 分页 */
+.pager { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 13px; color: rgb(var(--c-muted)); }
+
+/* 页脚（main.js 注入 foot-in） */
+.foot-in { animation: fade-in 160ms ease-out both; }
+.top-in { animation: fade-in 160ms ease-out both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.foot {
+  border-top: 1px solid rgb(var(--c-line));
+  background: rgb(var(--c-soft));
+  padding: 18px 0 26px;
+  color: rgb(var(--c-muted)); font-size: 13px;
+}
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) {
+  .foot-in, .top-in { animation: none; }
+}
+
+/* ---- ORD-030 首页六块（h-title / h-creed / h-saved / h-start / h-prompt / h-rank）----
+   公地纪律：首屏是「标题 + 理念 + 数字」的单列书架；块间 72px、块内 20/28、1px 分隔线；
+   无 hero 图、无竞速名次列、无入场动效。 */
+.h-block + .h-block { border-top: 1px solid rgb(var(--c-line)); margin-top: 72px; padding-top: 44px; }
+.h-block-title {
+  font-family: var(--mono); font-size: 12px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgb(var(--c-faint));
+  margin: 0 0 20px;
+}
+
+/* ① 标题：Instrument Serif 大标题（44–56 档）+ 公地副题；section 自身挂 serif 供门禁断言 */
+#h-title { font-family: var(--serif); }
+.h-kicker {
+  display: inline-block;
+  font-family: var(--mono); font-size: 12px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgb(var(--c-muted));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 2px;
+  background: rgb(var(--c-surface));
+  padding: 3px 12px;
+  margin: 0 0 20px;
+}
+.lh-title {
+  font-family: var(--serif);
+  font-size: clamp(40px, 9vw, 56px);
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+.h-title-lede, .lede { font-family: var(--sans); font-size: 16px; color: rgb(var(--c-muted)); margin: 0 0 16px; max-width: 72ch; }
+#topstats { margin: 0; font-family: var(--mono); font-size: 12px; }
+
+/* ② 公地三约：真序列编号 01/02/03（编号灰阶，墨色词头，不做竞速感） */
+.h-creed { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.h-creed li { display: grid; grid-template-columns: 56px 1fr; align-items: baseline; gap: 8px; font-size: 16px; }
+.h-no {
+  font-family: var(--mono); font-size: 14px;
+  color: rgb(var(--c-faint));
+  font-variant-numeric: tabular-nums;
+}
+.h-warn { color: rgb(var(--c-clay)); }
+
+/* ③ 公地替大家省下的 token：大数字（Martian Mono 计数体，墨色——不竞技不发光）+ 换算钩子行 */
+.h-big {
+  font-family: var(--mono);
+  font-size: clamp(36px, 9vw, 64px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 4px 0 12px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--c-ink));
+}
+.h-eq { font-size: 16px; margin: 0 0 10px; color: rgb(var(--c-muted)); max-width: 72ch; }
+.h-eq b { color: rgb(var(--c-ink)); }
+.h-cap { color: rgb(var(--c-muted)); margin: 0; font-size: 14px; max-width: 72ch; }
+
+/* 兜底：上一单遗留的 ShinyText（main.js，本单允许改 JS）若再跑会把 #h-saved-num
+   注入 inline 透明字形 + 逐帧渐变——公地不用扫光，这里直接以 !important 压回墨色实心。
+   （main.js 本单已不再调用 shinyText，此规则只作冗余保险。） */
+#h-saved-num {
+  color: rgb(var(--c-ink)) !important;
+  -webkit-text-fill-color: rgb(var(--c-ink)) !important;
+  background-image: none !important;
+}
+
+/* ⑥ 署名墙：不是排行榜——没有名次列，只有署名 + 各自放上来的招式数 */
+.wall-name { color: rgb(var(--c-leaf)); font-weight: 600; }
+.h-wall-note { color: rgb(var(--c-muted)); margin: 0 0 14px; font-size: 14px; }
+.h-rank-foot { text-align: right; margin: 10px 0 0; color: rgb(var(--c-muted)); }
+.h-more { margin-top: 12px; font-size: 14px; }
+.h-more summary { cursor: pointer; }
+
+/* 响应式 */
+@media (max-width: 900px) {
+  .gh-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  h1 { font-size: 30px; }
+  .cols { grid-template-columns: 1fr; }
+  .gh-search { width: 150px; }
+  .gh-repo-head { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .wrap { padding: 0 12px; }
+  .kv { gap: 4px 12px; }
+  .gh-top-actions .gh-search { display: none; }
+  .h-creed li { grid-template-columns: 44px 1fr; font-size: 15px; }
+  .h-block + .h-block { margin-top: 48px; padding-top: 32px; }
+}
+
+/* ============================================================
+   ai.com 皮（ORD-031，lead 亲手收口）
+   做什么：把全站从"公地纸白"翻成 ai.com 的深色骨架：
+           近黑底 + 一句主张 + 荧光绿单一 CTA + 极细白线 + 页脚一行链接
+   怎么删：删掉本段即回到 Commons 纸白（上面的旧规则仍在）
+   纪律：荧光绿只给主按钮与关键数字；无阴影、无渐变、圆角≤2px
+   ============================================================ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("assets/fonts/Inter-Variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --c-void:  10 10 10;
+  --c-panel: 20 20 20;
+  --c-fg:    255 255 255;
+  --c-dim:   168 168 168;
+  --c-faint: 119 119 119;
+  --c-lime:  102 255 0;
+
+  /* 把旧的公地 token 一起重映射，旧规则不用改就跟着变深色 */
+  --c-paper:   10 10 10;
+  --c-surface: 20 20 20;
+  --c-soft:    26 26 26;
+  --c-ink:     255 255 255;
+  --c-muted:   168 168 168;
+  --c-leaf:    102 255 0;
+  --c-clay:    255 120 90;
+}
+
+html, body {
+  background-color: rgb(var(--c-void));
+  color: rgb(var(--c-fg));
+  font-family: "Inter", -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 背景画布：固定满屏，压在内容之下 */
+#h-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .9;
+}
+.gh-top, .gh-tab, .h-wrap, .h-foot, .page-main, .wrap { position: relative; z-index: 1; }
+
+/* 顶栏与 tab：深色 + 一条 rgba 白线 */
+.gh-top {
+  background: rgba(10, 10, 10, .72);
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+.gh-logo { color: rgb(var(--c-fg)); }
+.gh-tab { border-bottom: 1px solid rgba(255, 255, 255, .10); }
+.gh-tab-item { color: rgb(var(--c-dim)); }
+.gh-tab-item:hover { color: rgb(var(--c-fg)); }
+.gh-tab-item[aria-current="page"] {
+  color: rgb(var(--c-fg));
+  border-bottom: 2px solid rgb(var(--c-lime));
+}
+.gh-search {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: rgb(var(--c-fg));
+  border-radius: 2px;
+}
+.gh-search::placeholder { color: rgb(var(--c-faint)); }
+.gh-btn {
+  border: 1px solid rgba(255, 255, 255, .18);
+  color: rgb(var(--c-fg));
+  background: transparent;
+  border-radius: 2px;
+}
+.gh-btn:hover { border-color: rgba(255, 255, 255, .45); }
+.gh-btn-primary {
+  background: rgb(var(--c-lime));
+  border-color: rgb(var(--c-lime));
+  color: #0a0a0a;
+  font-weight: 600;
+}
+.gh-btn-primary:hover { background: #7dff2e; border-color: #7dff2e; }
+
+/* 首页六块：大留白、居中主张、细线分隔 */
+.h-wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 96px; }
+.h-block {
+  padding: 96px 0;
+  border-top: 1px solid rgba(255, 255, 255, .10);
+}
+.h-block:first-of-type { border-top: 0; }
+.h-hero { text-align: center; padding: 132px 0 108px; }
+
+.lh-title {
+  font-family: "Inter", sans-serif;
+  font-size: clamp(34px, 5.2vw, 68px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  margin: 0 0 20px;
+  color: rgb(var(--c-fg));
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.h-sub {
+  font-size: 17px;
+  color: rgb(var(--c-dim));
+  margin: 0 auto 32px;
+  max-width: 30em;
+}
+.h-cta { margin: 0 0 28px; }
+.h-btn-lg { padding: 13px 26px; font-size: 15px; }
+.gh-topstats { color: rgb(var(--c-faint)); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.h-block-title {
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgb(var(--c-faint));
+  margin: 0 0 28px;
+}
+.h-creed { list-style: none; margin: 0; padding: 0; max-width: 56ch; }
+.h-creed li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  color: rgb(var(--c-dim));
+  font-size: 16px;
+  line-height: 1.6;
+}
+.h-creed li b { color: rgb(var(--c-fg)); font-weight: 600; }
+.h-no { font-variant-numeric: tabular-nums; color: rgb(var(--c-lime)); font-size: 13px; padding-top: 3px; }
+.h-warn { color: rgb(var(--c-clay)); }
+
+.h-big {
+  font-family: "Inter", sans-serif;
+  font-size: clamp(48px, 7vw, 76px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0 0 14px;
+  color: rgb(var(--c-lime));
+  font-variant-numeric: tabular-nums;
+}
+.h-eq { color: rgb(var(--c-dim)); font-size: 15px; margin: 0 0 12px; }
+.h-eq b { color: rgb(var(--c-fg)); font-weight: 600; }
+.h-cap { color: rgb(var(--c-faint)); font-size: 13px; line-height: 1.7; margin: 14px 0 0; }
+.h-cap a { color: rgb(var(--c-dim)); border-bottom: 1px solid rgba(255, 255, 255, .2); }
+.h-cap a:hover { color: rgb(var(--c-lime)); border-bottom-color: rgb(var(--c-lime)); }
+
+/* 代码块与卡片：面板底 + 1px 白线 */
+.card, .card.flush { background: rgb(var(--c-panel)); border: 1px solid rgba(255, 255, 255, .10); border-radius: 2px; }
+.card-head { border-bottom: 1px solid rgba(255, 255, 255, .10); color: rgb(var(--c-faint)); font-size: 12px; }
+.box, pre {
+  background: transparent;
+  color: rgb(var(--c-dim));
+  border: 0;
+  font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+#h-prompt-text { max-height: 340px; overflow: auto; }
+.btn { border: 1px solid rgba(255, 255, 255, .18); color: rgb(var(--c-fg)); background: transparent; border-radius: 2px; }
+.btn:hover { border-color: rgba(255, 255, 255, .45); }
+
+/* 表格（署名墙 / 其它页） */
+.grid { border-color: rgba(255, 255, 255, .10); }
+.grid th { color: rgb(var(--c-faint)); border-bottom: 1px solid rgba(255, 255, 255, .14); font-weight: 500; }
+.grid td { border-bottom: 1px solid rgba(255, 255, 255, .08); color: rgb(var(--c-dim)); }
+.grid tbody tr:hover td { background: rgba(255, 255, 255, .03); }
+.grid .id, .grid .num { color: rgb(var(--c-fg)); font-variant-numeric: tabular-nums; }
+
+.h-foot {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  border-top: 1px solid rgba(255, 255, 255, .10);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 12px;
+  color: rgb(var(--c-faint));
+}
+.h-foot a { color: rgb(var(--c-dim)); }
+.h-foot a:hover { color: rgb(var(--c-lime)); }
+
+/* 压掉旧的渐变文字效果（shiny-on）：荧光渐变标题是 AI 味的招牌 */
+.shiny-on { background-image: none !important; -webkit-text-fill-color: currentColor !important; color: inherit !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  #h-bg { display: none; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ---- 顶栏/tab 布局修正（ai.com 皮收口）：一行放完，搜索定宽，状态条不加框 ---- */
+.gh-top {
+  display: flex; align-items: center; gap: 16px;
+  height: 56px; max-width: 1200px; margin: 0 auto; padding: 0 24px;
+  background: transparent; border-bottom: 0;
+}
+.gh-logo { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+.gh-top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.gh-search { width: 200px; height: 32px; padding: 0 10px; font-size: 13px; }
+.gh-btn { display: inline-block; padding: 7px 14px; font-size: 13px; line-height: 1.2; text-decoration: none; }
+.gh-tab {
+  display: flex; gap: 2px; align-items: center;
+  max-width: 1200px; margin: 0 auto; padding: 0 24px 0 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+.gh-tab-item { padding: 11px 12px; font-size: 13px; text-decoration: none; }
+.gh-topstats { border: 0 !important; padding: 0; margin: 6px 0 0; text-align: center; }
+.h-hero { padding: 104px 0 72px; }
+.h-block { padding: 72px 0; }
+
+/* ---- 首屏数据条：中文标签 + 放大数字（取代英文日志行） ---- */
+.h-stats {
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: 0; margin: 40px auto 0; max-width: 720px;
+  border-top: 1px solid rgba(255, 255, 255, .10);
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+}
+.h-stat {
+  flex: 1; padding: 18px 14px 16px;
+  border-right: 1px solid rgba(255, 255, 255, .08);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.h-stat:last-child { border-right: 0; }
+.h-stat b {
+  font-family: "Inter", sans-serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600; line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgb(var(--c-fg));
+  font-variant-numeric: tabular-nums;
+}
+.h-stat:nth-child(2) b { color: rgb(var(--c-lime)); }
+.h-stat span { font-size: 12px; color: rgb(var(--c-faint)); letter-spacing: .02em; }
+@media (max-width: 640px) {
+  .h-stats { flex-direction: column; }
+  .h-stat { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .h-stat:last-child { border-bottom: 0; }
+}
+
+/* ============================================================
+   入场动画层：只动 opacity/transform，无渐变无阴影无大面积色。
+   分寸：hero 依次上浮（主张→副行→CTA→数据条）、理念三行 stagger、
+   表格行按 --i 逐行 45ms 步进（--i 由 main.js 渲染时写入）。
+   prefers-reduced-motion 已由上方全局 `* { animation: none !important }` 覆盖，
+   headless/虚拟时间下动画跑完为稳定终态，DOM 始终在，不影响任何门禁断言。
+   ============================================================ */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* hero 内四段依次上浮（120ms hover 之外唯一的入场节奏） */
+.lh-title { animation: rise-in .6s cubic-bezier(.22, 1, .36, 1) both; }
+.h-sub    { animation: rise-in .6s cubic-bezier(.22, 1, .36, 1) .08s both; }
+.h-cta    { animation: rise-in .6s cubic-bezier(.22, 1, .36, 1) .16s both; }
+.h-stats  { animation: rise-in .6s cubic-bezier(.22, 1, .36, 1) .26s both; }
+
+/* 理念三行 stagger */
+.h-creed li { animation: rise-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+.h-creed li:nth-child(1) { animation-delay: .10s; }
+.h-creed li:nth-child(2) { animation-delay: .18s; }
+.h-creed li:nth-child(3) { animation-delay: .26s; }
+
+/* 首页各区块整体轻淡入（子元素节奏各自叠加） */
+.h-block { animation: fade-in .6s ease both; }
+
+/* 表格行（署名墙 / 市场列表 / 文件清单）：--i 逐行步进，空态行 --i 默认 0 */
+.grid tbody tr { animation: rise-in .45s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* 按钮 hover 微上移（叠加既有 120ms 换色）；按下回落 */
+.gh-btn, .btn { transition: color 120ms ease, background 120ms ease, border-color 120ms ease, transform 120ms ease; }
+.gh-btn:hover, .btn:hover { transform: translateY(-1px); }
+.gh-btn:active, .btn:active { transform: translateY(0); }
+
+/* 卡片 hover 极轻微上浮（价值三卡用；非卡片区块不受影响） */
+.card { transition: transform 120ms ease, border-color 120ms ease; }
+.card:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, .22); }
+
+/* 滚动入场（anime.js 驱动；CSS 兜底路径）：JS 在场才给 .h-block 加 .rv-init，
+   无 JS / anime 加载失败前由 .rv-in 过渡接管，两者终态一致（不透明、复位） */
+.h-block.rv-init { opacity: 0; transform: translateY(18px); }
+.h-block.rv-in { opacity: 1; transform: none; transition: opacity .64s cubic-bezier(.22, 1, .36, 1), transform .64s cubic-bezier(.22, 1, .36, 1); }
+
+/* 页内锚点平滑滚动（reduced-motion 下回落 auto） */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ============================================================
+   商业化层（lead 亲自收口）：徽章 / 双 CTA / 价值三卡 / 三步接入 / 收尾 CTA
+   唯一允许的装饰：hero 背后一处极低透明度径向光晕（商业页需要一点纵深）
+   ============================================================ */
+
+.h-hero { position: relative; }
+.h-hero::before {
+  content: "";
+  position: absolute; inset: -120px 0 auto 50%;
+  width: min(900px, 110vw); height: 520px;
+  transform: translateX(-50%);
+  background: radial-gradient(50% 50% at 50% 40%, rgba(102, 255, 0, .10), rgba(102, 255, 0, 0) 70%);
+  pointer-events: none; z-index: -1;
+}
+
+.h-badge {
+  display: inline-block;
+  margin: 0 0 22px;
+  padding: 5px 12px;
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: rgb(var(--c-dim));
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 2px;
+}
+.h-badge::before { content: "●"; color: rgb(var(--c-lime)); margin-right: 7px; font-size: 9px; vertical-align: 1px; }
+
+.h-head { margin: 0 0 32px; }
+.h-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  color: rgb(var(--c-lime));
+}
+.h-h2 {
+  font-family: "Inter", sans-serif;
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 600; line-height: 1.15; letter-spacing: -0.025em;
+  margin: 0; color: rgb(var(--c-fg));
+}
+.h-sub b { color: rgb(var(--c-fg)); font-weight: 600; }
+
+/* 价值三卡 */
+.h-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.h-card {
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 2px;
+  padding: 22px 20px 24px;
+  background: rgba(255, 255, 255, .02);
+  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+}
+.h-card:hover { border-color: rgba(102, 255, 0, .35); background: rgba(255, 255, 255, .04); transform: translateY(-2px); }
+.h-card-k { font-size: 12px; color: rgb(var(--c-lime)); letter-spacing: .06em; margin-bottom: 12px; }
+.h-card h3 { font-size: 17px; font-weight: 600; margin: 0 0 10px; color: rgb(var(--c-fg)); letter-spacing: -0.01em; }
+.h-card p { margin: 0; font-size: 14px; line-height: 1.65; color: rgb(var(--c-dim)); }
+
+/* 三步接入 */
+.h-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.h-step {
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid rgba(255, 255, 255, .10); border-radius: 2px;
+  padding: 14px 16px;
+}
+.h-step > span {
+  width: 24px; height: 24px; flex: 0 0 24px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(102, 255, 0, .5); color: rgb(var(--c-lime));
+  font-size: 12px; border-radius: 2px;
+}
+.h-step b { display: block; font-size: 14px; color: rgb(var(--c-fg)); margin-bottom: 2px; }
+.h-step code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: rgb(var(--c-faint)); }
+
+/* 收尾 CTA */
+.h-final { text-align: center; padding: 88px 0 40px; }
+.h-final .h-sub { margin: 14px auto 26px; }
+.h-final .h-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+@media (max-width: 820px) {
+  .h-cards, .h-steps { grid-template-columns: 1fr; }
+}

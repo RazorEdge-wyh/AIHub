@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- 开发者注释（四要素）：
+     做什么：资产详情页 —— 页体由 main.js 的 assetPage() 渲染进 #detail（id 标题 + 描述卡 + 安装命令 + 文件表 + manifest）。
+             本页不设 data-source 注入点（验收门明确豁免 asset.html）。
+     依赖什么：assets/css/main.css、assets/js/{api,data,main}.js；?id= 查询参数定位资产。
+     怎么删：整文件删除即可。
+     规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>资产详情 — AIHub</title>
+  <meta name="description" content="资产清单、文件列表与 manifest 全字段。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-page="asset">
+  <header class="gh-top">
+    <div class="wrap gh-top-in">
+      <a class="gh-logo" href="index.html">AIHub</a>
+      <div class="gh-top-actions">
+        <input class="gh-search" type="search" placeholder="搜资产…" aria-label="搜索资产" data-gh-search autocomplete="off">
+        <a class="gh-btn gh-btn-primary" href="upload.html">上传资产</a>
+      </div>
+    </div>
+  </header>
+  <nav class="gh-tab" aria-label="主导航">
+    <div class="wrap gh-tab-in">
+      <a class="gh-tab-item" href="index.html">首页</a>
+      <a class="gh-tab-item" aria-current="page" href="market.html">资产</a>
+      <a class="gh-tab-item" href="spec.html">规范</a>
+      <a class="gh-tab-item" href="api.html">API</a>
+      <a class="gh-tab-item" href="upload.html">上传</a>
+      <a class="gh-tab-item" href="leaderboard.html">贡献</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="wrap page-pad" id="detail">
+      <nav class="gh-crumb" aria-label="breadcrumb"><a href="index.html">AIHub</a><span class="gh-crumb-sep">/</span><a href="market.html">资产</a><span class="gh-crumb-sep">/</span><span id="crumb-id" class="id">…</span></nav>
+      <p class="dim">加载中…</p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pages-patch.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

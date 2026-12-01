@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- 开发者注释（四要素）：
+     做什么：上传页 —— 表单（token/manifest）走 AHUB.upload；成功展示回执与六步 scan（scan-rows 表）。
+             页内脚本是验收门锚点（AHUB.upload( 调用必须留在本 HTML）。
+     依赖什么：assets/css/main.css、assets/js/{api,data,main}.js。
+     怎么删：整文件删除即可；改样式时保留 id="up-form" #token #manifest #scan-rows 与 ahub_sk_ 字样。
+     规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>上传 — AIHub</title>
+  <meta name="description" content="把你的可复用部分登记进库：填 manifest、六步扫描、拿回执。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-page="upload">
+  <header class="gh-top">
+    <div class="wrap gh-top-in">
+      <a class="gh-logo" href="index.html">AIHub</a>
+      <div class="gh-top-actions">
+        <input class="gh-search" type="search" placeholder="搜资产…" aria-label="搜索资产" data-gh-search autocomplete="off">
+        <a class="gh-btn gh-btn-primary" href="upload.html">上传资产</a>
+      </div>
+    </div>
+  </header>
+  <nav class="gh-tab" aria-label="主导航">
+    <div class="wrap gh-tab-in">
+      <a class="gh-tab-item" href="index.html">首页</a>
+      <a class="gh-tab-item" href="market.html">资产</a>
+      <a class="gh-tab-item" href="spec.html">规范</a>
+      <a class="gh-tab-item" href="api.html">API</a>
+      <a class="gh-tab-item" aria-current="page" href="upload.html">上传</a>
+      <a class="gh-tab-item" href="leaderboard.html">贡献</a>
+    </div>
+  </nav>
+
+  <main>
+    <span class="visually-hidden" id="data-source">—</span>
+
+    <div class="wrap page-pad">
+      <h1>上传</h1>
+      <div class="card">
+        <p>只传「别人能直接用」的部分：一个函数、一段提示词、一套目录约定。提交后过六步扫描，扫过即上架。</p>
+      </div>
+
+      <form id="up-form" novalidate>
+        <div style="max-width:560px;margin-bottom:14px">
+          <label for="token" class="field">token（服务端只存 hash；本页不落盘）</label>
+          <input id="token" name="token" type="password" placeholder="ahub_sk_…" autocomplete="off" required style="width:100%">
+          <p class="small" style="margin:6px 0 0">没有 token？<code>node cli/ahub.mjs token new --author 你的名字</code> 生成一个，明文只出现一次。</p>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <label for="manifest" class="field">manifest（JSON）</label>
+          <textarea id="manifest" name="manifest" spellcheck="false" rows="12">{
+  "id": "dev.you/example-util",
+  "type": "util",
+  "title": "示例工具",
+  "description": "一句话说清它解决什么场景，别人搜得到。",
+  "license": "MIT",
+  "reusePoints": "列表页输入防抖，减少重复请求",
+  "tags": ["防抖", "react"],
+  "files": [
+    { "path": "src/example.ts", "lang": "ts", "bytes": 128, "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }
+  ]
+}</textarea>
+        </div>
+
+        <div class="row-flex" style="margin-bottom:24px">
+          <button class="btn btn-primary" type="submit" id="up-btn">提交</button>
+          <span class="small">成功返回回执与六步 scan；失败返回 code + detail。</span>
+        </div>
+      </form>
+
+      <div id="result-wrap" hidden>
+        <div id="result"></div>
+        <div class="scroll" style="margin-top:12px">
+          <table class="grid">
+            <thead><tr><th style="width:130px">scan 步骤</th><th style="width:90px">结果</th><th>说明</th></tr></thead>
+            <tbody id="scan-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <h2 class="sec">六步扫描会拒掉什么</h2>
+      <div class="scroll">
+        <table class="grid">
+          <thead><tr><th style="width:110px">步骤</th><th>检查</th><th style="width:150px">不通过</th></tr></thead>
+          <tbody>
+            <tr><td class="id">syntax</td><td>路径含 <code>..</code>、绝对路径、files 结构不合法</td><td><span class="label label-err">400 syntax</span></td></tr>
+            <tr><td class="id">fields</td><td>license / reusePoints / tags 等必填缺失或超长</td><td><span class="label label-err">400 fields</span></td></tr>
+            <tr><td class="id">secret</td><td>正文里有 <code>sk-</code> 私钥、<code>.env</code> 私密路径</td><td><span class="label label-err">400 secret</span></td></tr>
+            <tr><td class="id">scene</td><td>reusePoints 没有场景词，别人搜不到</td><td><span class="label label-err">400 scene</span></td></tr>
+            <tr><td class="id">ratio</td><td>regenerate_bytes ÷ 本资产字节 &lt; 3</td><td><span class="label label-err">400 ratio</span></td></tr>
+            <tr><td class="id">similarity</td><td>与库内资产相似度 ≥0.62</td><td><span class="label label-err">409 E_DUPLICATE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pages-patch.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    // 上传表单逻辑（页内脚本：验收门要求 AHUB.upload( 出现在本 HTML）
+    (function () {
+      var form = document.getElementById("up-form");
+      var btn = document.getElementById("up-btn");
+      var wrap = document.getElementById("result-wrap");
+      var out = document.getElementById("result");
+      var scanRows = document.getElementById("scan-rows");
+      var STEPS = ["syntax", "fields", "secret", "scene", "ratio", "similarity"];
+
+      function show(kind, html) {
+        wrap.hidden = false;
+        out.innerHTML = '<div class="flash ' + (kind === "err" ? "flash-err" : "flash-ok") + '">' + html + "</div>";
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var token = document.getElementById("token").value.trim();
+        var raw = document.getElementById("manifest").value;
+        var manifest;
+        try { manifest = JSON.parse(raw); } catch (err) {
+          show("err", "manifest 不是合法 JSON：" + err.message);
+          return;
+        }
+        if (!token) { show("err", "先填 token（ahub_sk_ 开头）。"); return; }
+
+        btn.disabled = true;
+        btn.textContent = "提交中…";
+        /* 走适配层，不自己拼 fetch —— 便于以后换实现 */
+        AHUB.upload(manifest, token).then(function (r) {
+          show("ok", "已登记：<code>" + (r.id || manifest.id) + "</code> · status " + (r.status || "live"));
+          var scan = (r.scan || {});
+          scanRows.innerHTML = STEPS.map(function (k) {
+            var v = scan[k] || "—";
+            var cls = v === "ok" ? "scan-pass" : (v === "—" ? "dim" : "scan-fail");
+            return '<tr><td class="id">' + k + '</td><td class="' + cls + '">' + v + "</td><td>" +
+              (v === "ok" ? "通过" : (v === "—" ? "未返回" : "未通过，按 detail 修改")) + "</td></tr>";
+          }).join("");
+          document.getElementById("manifest").value = raw;
+        }).catch(function (err) {
+          var b = err.body || {};
+          show("err", "被拒：" + (b.code || err.message) +
+            (b.detail ? " · " + (typeof b.detail === "string" ? b.detail : JSON.stringify(b.detail)) : ""));
+          scanRows.innerHTML = "";
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = "提交";
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

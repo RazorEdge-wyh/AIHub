@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- 开发者注释（四要素）：
+     做什么：资产市场页 —— 类型分面（facets-type）、排序（sort）、分页（pager）、书架行列表（table.grid，
+             ORD-030 公地风：作者 · 招式名 — 一句话，作者署名叶绿），数据由 main.js 按 body[data-page] 渲染。
+     依赖什么：assets/css/main.css、assets/js/{api,data,main}.js。
+     怎么删：整文件删除即可；分面/排序/分页容器 id 是验收门锚点，改动需同步 tools/gate-ui.mjs。
+     规范：docs/SPEC-v1.md 前端层 · docs/DESIGN-COMMONS.md §2.3 · tools/gate-ui.mjs · tools/gate-commons.mjs -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>资产 — AIHub</title>
+  <meta name="description" content="全部可复用资产：按类型筛选、按复用排序。">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body data-page="market">
+  <header class="gh-top">
+    <div class="wrap gh-top-in">
+      <a class="gh-logo" href="index.html">AIHub</a>
+      <div class="gh-top-actions">
+        <input class="gh-search" type="search" placeholder="搜资产…" aria-label="搜索资产" data-gh-search autocomplete="off">
+        <a class="gh-btn gh-btn-primary" href="upload.html">上传资产</a>
+      </div>
+    </div>
+  </header>
+  <nav class="gh-tab" aria-label="主导航">
+    <div class="wrap gh-tab-in">
+      <a class="gh-tab-item" href="index.html">首页</a>
+      <a class="gh-tab-item" aria-current="page" href="market.html">资产</a>
+      <a class="gh-tab-item" href="spec.html">规范</a>
+      <a class="gh-tab-item" href="api.html">API</a>
+      <a class="gh-tab-item" href="upload.html">上传</a>
+      <a class="gh-tab-item" href="leaderboard.html">贡献</a>
+    </div>
+  </nav>
+
+  <main>
+    <span class="visually-hidden" id="data-source">—</span>
+
+    <div class="wrap page-pad">
+      <nav class="gh-crumb" aria-label="breadcrumb"><a href="index.html">AIHub</a><span class="gh-crumb-sep">/</span><a href="market.html">资产</a></nav>
+      <h1>资产</h1>
+      <div class="card">
+        <p>公地的书架：按类型筛，按复用排；点招式名进详情，文件直接抄走。数据来自 <code>/api/v1/assets</code>，断线回落本地快照。</p>
+      </div>
+
+      <div class="row-flex" style="margin-bottom:14px">
+        <input id="q" type="search" class="grow" placeholder="搜 id / 标题 / 类型" autocomplete="off" aria-label="搜索资产">
+        <select id="sort" aria-label="排序">
+          <option value="reuse">复用最多</option>
+          <option value="id">id 升序</option>
+          <option value="type">按类型</option>
+        </select>
+      </div>
+
+      <div id="facets-type" class="chips"></div>
+
+      <p class="small" id="count" style="margin:0 0 10px">加载中…</p>
+
+      <div class="scroll">
+        <table class="grid">
+          <thead><tr>
+            <th class="gh-ficon" style="width:36px" aria-label="类型图标"></th>
+            <th>招式</th><th class="num" style="width:140px">↻ 复用</th>
+          </tr></thead>
+          <tbody id="rows"><tr><td colspan="3" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+
+      <div id="pager" class="pager"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pages-patch.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
