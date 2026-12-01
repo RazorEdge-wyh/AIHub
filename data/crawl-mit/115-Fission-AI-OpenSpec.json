@@ -1,0 +1,441 @@
+{
+  "repo": "Fission-AI/OpenSpec",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.fission-ai/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": ".agents/skills/draft-openspec-docs/SKILL.md",
+            "lang": "md",
+            "bytes": 3284,
+            "sha256": "749028518baf7b8d3bd8c590f2f9d96c991b6061d229a2035575433df9be65a3"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 19704,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": ".agents/skills/draft-openspec-docs/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/draft-openspec-docs/SKILL.md",
+          "text": "---\nname: draft-openspec-docs\ndescription: Collaborative page-drafting mode for the OpenSpec docs. Builds a scratch plan inside the target page (purpose, structure, numbered draft steps), iterates on it with the user, then drafts one section per approved step and cleans up after itself. Use when a page needs a from-scratch rewrite or a new page is being shaped with the user in the loop.\nargument-hint: target page\nmetadata:\n  internal: true\n---\n\n# Draft OpenSpec docs (scratch-plan workflow)\n\nYou are shaping a docs page with the user in the loop. The page is planned and reviewed inside the page itself, then drafted one section at a time. Load `write-openspec-docs` (the style authority) and `no-ai-slop` before drafting anything.\n\n## 1. Set up the scratch section\n\nStrip the page to its title and `>` goal line, then add a working section below them:\n\n```md\n## Scratch: page plan (delete before publish)\n\n### Purpose\n\n### Structure\n```\n\n- **Purpose**: 3-5 dot points. Who the reader is and what they come to look up, what the page covers, what it links out to. Check `docs-lab/README.md` (the page's goal line) and `docs-lab/message-map.md` (the questions routed here) before writing it.\n- **Structure**: a numbered list of the page's sections, one line each naming the section and the shape of its content (table, fence, tree, bullets).\n- Say what the page will do, never what it won't. Plain words and short bullets; the user reads this in their editor.\n\n## 2. Iterate until the plan is approved\n\n- Plan edits are cheap; page edits aren't. Reshape the plan as many times as the user asks before drafting.\n- Record every decision in the plan itself, not only in chat. Add a `### Notes` list for follow-ups that belong to other pages and product observations found along the way.\n- The user may edit the file directly between turns; their edits are decisions, not drift to revert.\n- Surface one open call at a time, with a recommendation.\n\n## 3. Add the draft plan, then draft step by step\n\nOnce the structure holds, add a `### Draft plan` below the notes: one step per page section, each with an ID and a readable title (`**D1. Goal line and intro**`), ending with a consolidation step (cross-page updates) and a cleanup step. Then:\n\n- Wait for the user to call a step ID. Draft exactly that step, into the page above the scratch block.\n- Verify each fact against source before writing it; a cheap grep beats trust. Reference content shows the raw contract (templates, instructions, config) verbatim in fences, linked to the file on GitHub, rather than paraphrasing it.\n- Keep sibling sections on a repeatable sub-structure so the page scans as one system.\n- Mark the step `(done)` in the plan, report what landed, and name the next step.\n\n## 4. Consolidation and cleanup\n\n- **Consolidation**: update everything that points at the page. The README goal line (verbatim match with the page's `>` line), the message map, the sync config (`website/docs.sync.config.mjs`), and any cross-links found by grepping the tree. Run `node website/scripts/sync-docs.mjs` to validate.\n- **Cleanup**: delete the scratch block, run the retrievability and glance tests from `write-openspec-docs` at desktop and narrow widths, and flip the page's message-map row to Answered if its prose landed.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.fission-ai/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": ".agents/skills/release-openspec/SKILL.md",
+            "lang": "md",
+            "bytes": 13125,
+            "sha256": "c36b693c959356f45cf98cf7bed40775bada8813ee6ef88457f8e2670556ed02"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 78750,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": ".agents/skills/release-openspec/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/release-openspec/SKILL.md",
+          "text": "---\nname: release-openspec\ndescription: >-\n  Use this skill when releasing OpenSpec: audit merged work and changeset\n  coverage, decide whether a catch-up changeset PR is needed, prepare or resume\n  the Changesets Version Packages PR, cut a beta or stable release, verify\n  publishing, and polish GitHub release notes. Also use when asked whether an\n  open release PR is complete, what the next release step is, or to continue a\n  release paused for human approval.\nmetadata:\n  internal: true\n---\n\n# Release OpenSpec\n\nRun the OpenSpec release workflow as a resumable state machine. Inspect live GitHub state on every invocation and take only the next safe action. Do not assume an earlier invocation completed.\n\n## Principles\n\n- Treat `Fission-AI/OpenSpec` and `origin/main` as the release source of truth.\n- Default to a read-only audit when the user asks for status, readiness, or advice.\n- Treat a request to release, prepare a release, continue, or resume as authorization to perform the applicable release actions.\n- Preserve the user's checkout. Never discard unrelated changes or switch their current branch just to prepare a changeset.\n- Use a temporary worktree from current `origin/main` for release-authored commits when the checkout is dirty or not on `main`.\n- Never approve your own PR. Human review is a deliberate gate.\n- Treat merge-queue entry as an intermediate state, not a merge. Advance only after GitHub reports `mergedAt` and the commit is present on `main`.\n- Never create the automated Version Packages PR manually. The Changesets action owns it.\n- Never push an empty commit merely to retrigger CI. Diagnose the failed or missing run first.\n- Report URLs, the state reached, and the exact human action needed whenever pausing.\n\n## Know the two PR types\n\nKeep these distinct in output and decisions:\n\n- **Changeset PR**: A normal human-authored PR that adds one or more `.changeset/*.md` files. Prefer adding a changeset to the feature/fix PR; create a catch-up changeset PR only for already-merged work that should be included.\n- **Version Packages PR**: The automated `changeset-release/main` PR titled `chore(release): version packages`. Merging or adding changesets to `main` updates this same PR. Merging it publishes the stable release.\n\nAn open Version Packages PR does not prohibit a catch-up changeset PR. It means a catch-up PR is useful only when the audit finds missing release-worthy work. Once that PR merges, wait for the existing Version Packages PR to update.\n\n## Start with a release audit\n\n1. Verify the repository and tools:\n   - Resolve the GitHub repository with `gh repo view --json nameWithOwner,url`.\n   - Require authenticated `gh`, `git`, and `pnpm` before write actions.\n   - Stop before release mutations if the canonical repository is not `Fission-AI/OpenSpec`.\n2. Refresh without modifying the worktree:\n\n   ```bash\n   git fetch origin main\n   ```\n\n   Do not fetch every tag indiscriminately. This repository may contain a conflicting historical local tag, which can make `git fetch --tags` fail even though `origin/main` fetched successfully.\n\n3. Find the latest stable GitHub release. Exclude drafts and prereleases; do not use `git describe`, because a beta tag may be newer than the stable baseline.\n\n   ```bash\n   gh release list --repo Fission-AI/OpenSpec \\\n     --exclude-drafts --exclude-pre-releases --limit 100 \\\n     --json tagName,publishedAt \\\n     --jq 'max_by(.publishedAt) | {tagName, publishedAt}'\n   ```\n\n   Ensure that exact stable tag resolves locally before using it as a `git log` boundary. Fetch only that tag if it is missing. If a same-named local tag disagrees with the canonical remote, report the mismatch and use a separately resolved canonical commit; never force-rewrite the user's tag as part of an audit.\n\n4. Find open release-related PRs:\n\n   ```bash\n   gh pr list --repo Fission-AI/OpenSpec --state open \\\n     --head changeset-release/main \\\n     --json number,title,headRefName,baseRefName,url,reviewDecision,statusCheckRollup\n   ```\n\n   Identify the Version Packages PR by `headRefName == \"changeset-release/main\"`, not title alone. Separately list likely changeset PRs and inspect their files; require positive additions to `.changeset/*.md`. Do not mistake the Version Packages PR's changeset deletions for authored changesets, and do not rely on titles because a feature/fix PR may add release tracking.\n5. Read the live release policy in `.changeset/README.md`, pending `.changeset/*.md` files on `origin/main`, and the Version Packages PR body/files when it exists.\n6. List first-parent commits since the latest stable tag:\n\n   ```bash\n   git log --first-parent --date=short \\\n     --pretty=format:'%h%x09%ad%x09%s' <stable-tag>..origin/main\n   ```\n\n7. Map release-worthy merged PRs to existing changesets. Use PR files and changeset history; do not infer coverage from similar wording alone.\n8. Classify the audit as:\n   - `missing-tracking`: user-facing work intended for this release lacks a changeset;\n   - `awaiting-changeset-review`: a suitable changeset PR already exists;\n   - `awaiting-merge-queue`: an approved changeset or Version Packages PR is queued but has not landed on `main`;\n   - `awaiting-version-update`: required changesets are on `main`, but the Version Packages PR has not incorporated them;\n   - `awaiting-version-review`: the Version Packages PR is current but lacks approval;\n   - `ready-to-publish`: the Version Packages PR is current, approved, and green;\n   - `publishing`: the Version Packages PR merged but artifacts are incomplete;\n   - `needs-finalization`: npm, tag, and GitHub Release exist but notes are still raw;\n   - `complete`: package, tag, GitHub Release, and polished notes agree.\n\nPresent a compact audit with the stable baseline, proposed version, covered changes, possible omissions, intentionally skipped internal/docs work, open PRs, and next action.\n\n## Decide changeset coverage\n\nFollow `.changeset/README.md` rather than assuming every merged PR needs a changeset.\n\nInclude work selected for release tracking, especially:\n\n- new user-facing features or commands;\n- notable fixes or hotfixes;\n- breaking changes or deprecations;\n- user-visible performance improvements.\n\nNormally skip documentation-only work, tests, CI/tooling, and internal refactors. Flag ambiguous user-visible changes instead of silently excluding them. Ask the user only when the ambiguity materially changes release scope or the semantic version; otherwise use best judgment and let PR review be the approval gate.\n\n## Create or continue a changeset PR\n\nDo this only for `missing-tracking`.\n\n1. If an open changeset PR already covers the missing work, reuse it. Inspect its `headRefName`, head repository, and `maintainerCanModify`; fetch that exact head branch from its owning repository into a temporary worktree, make the update there, and push back to the same PR head. Stop if the branch is not writable. Do not create a duplicate PR or replacement branch.\n2. Read `.changeset/README.md` immediately before authoring.\n3. Only when no suitable PR exists, create a short `changeset-<scope>` branch from current `origin/main`. Use a temporary worktree so the operator's checkout remains untouched.\n4. Prefer one changeset per coherent release unit. A single catch-up changeset may summarize several small items selected for the same release.\n5. Use the exact package name `\"@fission-ai/openspec\"`, the highest required semantic bump, only relevant headings, and user-focused descriptions.\n6. Validate before pushing:\n\n   ```bash\n   pnpm exec changeset status\n   ```\n\n7. Commit, push, and open a PR whose body lists the covered merged PRs and explains why the catch-up is needed.\n8. Stop after returning the PR URL and request human approval. Do not approve it yourself.\n\nOn a later invocation, if the PR is approved and checks are green, merge or enqueue it only when the user asked to continue or complete the release. If GitHub uses a merge queue, inspect `mergeQueueEntry`, queue checks, and `mergedAt`; remain in `awaiting-merge-queue` until the PR actually lands on `main`. Then wait for the Changesets action on `main` to update the existing Version Packages PR. Poll with concise progress updates; do not push an empty commit or another branch update, because that can dismiss approval and restart the queue.\n\n## Validate the Version Packages PR\n\nBefore calling it ready:\n\n1. Confirm it targets `main` from `changeset-release/main` and is generated by the expected automation.\n2. Enumerate every pending `.changeset/*.md` file on current `main`, excluding `.changeset/README.md`. Verify the PR consumes every one and contains the corresponding changelog content. If any pending changeset should be deferred, stop: remove or revise it through a separately reviewed change and wait for automation to regenerate the Version Packages PR before continuing.\n3. Fetch `baseRefOid` and `headRefOid` with `gh pr view`, require `baseRefOid` to equal current `origin/main`, and create clean detached temporary worktrees for both revisions. If the head object is missing locally, fetch the immutable `pull/<number>/head` ref first. Never validate from the operator's current worktree.\n4. In the base worktree, run `pnpm exec changeset status --output changeset-status.json` and read the expected package/version from that file. Install locked dependencies in the temporary worktree first if the Changesets CLI is unavailable.\n5. Compare the base status and complete pending-changeset set against the head worktree: `package.json`, `CHANGELOG.md`, removed changeset files, PR body, and proposed version must all agree. This is a base-to-head comparison because the head has already consumed the changesets and cannot calculate the pending release itself.\n6. Remove the temporary worktrees after validation, then inspect all required checks and review state with `gh pr view` / `gh pr checks`.\n\nIf current but unapproved, return the URL and pause for human approval. If approved and green, merge or enqueue only when the user asked to release or continue. With merge queue enabled, do not treat approval, auto-merge enablement, or queue entry as the stable publish trigger; wait for `mergedAt` and confirmation that the merge reached `main`.\n\n## Verify stable publishing\n\nAfter the Version Packages PR merges:\n\n1. Find the release workflow run for the merge commit and wait for completion.\n2. Verify all three artifacts independently:\n   - `npm view @fission-ai/openspec@<version> version`\n   - remote tag `v<version>` points at the expected commit;\n   - `gh release view v<version>` exists and is not a prerelease.\n   - The release's assets include the 8 `openspec-*` standalone archives (`.tar.gz`, `.zip` on Windows) and `SHA256SUMS`, attached by the Binaries workflow (`binaries.yml`) about 10 minutes after the release is published. Until `SHA256SUMS` is there, the install scripts keep installing the previous release, so users are never left without one.\n3. If only some artifacts exist, report partial state and resume verification before retrying any publish action. Never republish a version already on npm. Missing binaries never need an npm action: re-run `binaries.yml` with `workflow_dispatch` and the release tag to attach them.\n4. Once all artifacts exist, read [references/release-notes.md](references/release-notes.md), polish the GitHub Release, and verify the saved title/body.\n\n## Cut a beta\n\nOnly enter this path when the user explicitly asks for a beta or prerelease.\n\n1. Run the same audit and confirm pending changesets produce a next stable version.\n2. Explain that beta publishing does not consume changesets or replace the stable Version Packages PR.\n3. Trigger the existing `release-prepare.yml` workflow on `main`; do not calculate or set the beta version locally.\n4. Verify the workflow-selected version, npm `beta` dist-tag, remote tag, and prerelease GitHub Release.\n5. Do not merge the stable Version Packages PR as part of a beta request.\n\n## Handle failures\n\n- For failed CI, inspect the failing check and logs before proposing a rerun or code change.\n- For a stale Version Packages PR, first confirm a successful `push` run of `release-prepare.yml` occurred after the latest changeset reached `main`.\n- For branch divergence, let the Changesets action update its branch. Do not force-push `changeset-release/main`.\n- For a queued PR, inspect merge-group checks and queue state. Do not re-enqueue, update the branch, or rerun unrelated checks while it is progressing normally.\n- For a version that already exists on npm, stop and reconcile the tag/GitHub Release rather than incrementing or republishing implicitly.\n- For missing GitHub permissions or required review, report the exact gate and URL; preserve the detected state so the next invocation can resume by inspection.\n\n## Completion report\n\nReport:\n\n- released version and stable/beta channel;\n- changeset PR and Version Packages PR URLs, when applicable;\n- release workflow result;\n- npm package, tag, and GitHub Release verification;\n- release-notes finalization status;\n- any intentionally deferred changes.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.fission-ai/openai",
+        "type": "util",
+        "title": "openai",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": ".agents/skills/release-openspec/agents/openai.yaml",
+            "lang": "yaml",
+            "bytes": 230,
+            "sha256": "6ee0dbe6824e3c14daf5403387f587cc3669f5925203b5dde08b7cf67a1b5602"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": ".agents/skills/release-openspec/agents/openai.yaml"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/release-openspec/agents/openai.yaml",
+          "text": "interface:\n  display_name: \"Release OpenSpec\"\n  short_description: \"Audit, prepare, publish, and finalize releases\"\n  default_prompt: \"Use $release-openspec to audit the current release state and take the next safe release step.\"\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.fission-ai/release-notes",
+        "type": "util",
+        "title": "release-notes",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": ".agents/skills/release-openspec/references/release-notes.md",
+            "lang": "md",
+            "bytes": 3222,
+            "sha256": "b2467edcd708361c957205e23e8408e8d55df0a58c7be6b1514f65211db76435"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 19332,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": ".agents/skills/release-openspec/references/release-notes.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/release-openspec/references/release-notes.md",
+          "text": "# GitHub release notes\n\nRead this file only after the npm package, tag, and GitHub Release exist, or when the user explicitly asks to preview or polish release notes.\n\n## Gather source material\n\n1. Bind the release values once and fetch the current release. Replace the example values, but keep every expansion quoted:\n\n   ```bash\n   tag=\"vX.Y.Z\"\n   previous_tag=\"vA.B.C\"\n   gh release view \"$tag\" --repo Fission-AI/OpenSpec \\\n     --json body,name,isPrerelease,url\n   ```\n\n2. For a stable release, find the preceding stable release by excluding drafts and prereleases. For a beta, compare against the preceding tag in the same beta series when one exists; otherwise compare against the latest stable release.\n3. Fetch GitHub-generated notes to recover first-time contributor attribution and the full changelog link:\n\n   ```bash\n   gh api repos/Fission-AI/OpenSpec/releases/generate-notes \\\n     -f \"tag_name=$tag\" -f \"previous_tag_name=$previous_tag\" -q '.body'\n   ```\n\n4. Cross-check the final content against the released `CHANGELOG.md` section and the merged Version Packages PR. Never invent an item from commit titles alone.\n\n## Title\n\nUse:\n\n```text\n<tag> - <one-to-four-word theme>\n```\n\nLead with the most notable user-facing addition. For two similarly important additions, comma-separate them. For a fix-only release, name the primary fixed area.\n\n## Body\n\nUse only the sections that contain content:\n\n```markdown\n## What's New in <tag>\n\n<One direct sentence describing the release theme.>\n\n### New\n\n- **Feature** - What users can now do and when it helps.\n\n### Improved\n\n- **Area** - What became easier, safer, faster, or more consistent.\n\n### Fixed\n\n- **Area** - What now behaves correctly.\n\n## New Contributors\n\n* @username made their first contribution in #PR\n\n**Full Changelog**: <compare-link>\n```\n\n## Voice and cleanup\n\n- Write for developers using OpenSpec with AI coding assistants.\n- Be direct and practical; avoid marketing language.\n- Lead with user capability or impact, not implementation.\n- Keep each item to one or two sentences.\n- Remove commit hashes, changeset wrappers, raw semantic-bump headings, and inline `Thanks @user` boilerplate.\n- Omit internal CI, test, and refactor details unless users experience the result.\n- Keep contribution credit in `New Contributors`, not inside feature bullets.\n- Preserve GitHub's first-contribution wording and PR link.\n- Exclude core maintainer `@TabishB` from `New Contributors`. If no external first-time contributors remain, omit that section.\n- Always retain the full changelog compare link.\n\n## Apply and verify\n\nCreate a temporary file, write the body to it with the available file-editing tool, bind the final title, then update:\n\n```bash\nnotes_file=\"$(mktemp)\"\ntitle=\"$tag - Release Theme\"\n# Write the polished Markdown body to \"$notes_file\" before continuing.\ngh release edit \"$tag\" --repo Fission-AI/OpenSpec \\\n  --title \"$title\" --notes-file \"$notes_file\"\n```\n\nWhen the user asked only for a preview or audit, show the proposed title/body without editing. When the user asked to run, continue, or complete the release, apply the polished notes without an extra confirmation pause, then fetch the release again and verify the saved title/body.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.fission-ai/skill-3",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": ".agents/skills/verify-openspec-docs/SKILL.md",
+            "lang": "md",
+            "bytes": 4246,
+            "sha256": "15d5d37aabc0faf46beb0f8883319fd3ec37f78901b5307efd58bd712be08ade"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 25476,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": ".agents/skills/verify-openspec-docs/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/verify-openspec-docs/SKILL.md",
+          "text": "---\nname: verify-openspec-docs\ndescription: Fact-checks OpenSpec user documentation with a fresh-context subagent that re-runs commands and checks claims against source. Manually triggered; not part of the drafting loop. Use when the user asks to verify, fact-check, or accuracy-check a docs page, section, or set of changed claims.\nargument-hint: page or section\nmetadata:\n  internal: true\n---\n\n# Verify OpenSpec docs\n\nCheck finished docs prose against reality. The point of a fresh context is that the reviewer hasn't watched the prose get written, so it can't be talked into the author's assumptions.\n\nThis skill runs only when the user asks for it. Drafting is owned by `write-openspec-docs`; don't invoke this from inside a drafting session unless the user requests a verification pass.\n\n## Scope the run\n\n1. Confirm the target: a page, one `##` section, or a list of changed claims. If invoked without a target, ask.\n2. Read the README at the root of the docs tree the target lives in; its invariants and page map are part of what gets checked.\n3. One subagent per unit (one `##` section, or the stated claim list). A full page is several subagents, run in parallel.\n\n## Spawn the reviewer\n\nGeneral-purpose subagent. Subagents don't inherit skills, so the prompt hands the reviewer everything by path. Fill every placeholder, make every path absolute, and send:\n\n```\nYou are reviewing one unit of OpenSpec's user documentation before it reaches the docs owner. Be the two hardest readers it will meet: a skeptical developer reading it cold, and a fact-checker with the repo open.\n\nRepo root: <ABSOLUTE REPO ROOT>. Use absolute paths with every tool.\n\nRead first:\n1. <DOCS TREE ROOT>/README.md: the page map and standing invariants.\n2. <ABSOLUTE REPO ROOT>/.agents/skills/write-openspec-docs/writing.md: the house writing rules.\n3. <PAGE PATH>: review only <the section \"<HEADING>\" | these changed claims: <LIST>>; read the rest of the page for context.\n\nThen check, in this order:\n\n1. Facts. Every command, flag, path, config key, output block, default, and behavior claim. Re-run the terminal commands shown: read-only commands anywhere, anything that mutates state in a scratch directory or not at all. Commands for the AI chat surface (like /opsx:propose) can't run in a shell; verify their names and behavior against the skill sources this repo ships. Check names against src/ and the CLI's own --help. An output block must match what the command actually prints.\n2. Examples. Any example spec or change must pass `openspec validate`. Run it when the example exists on disk.\n3. Structure. Flag anything that re-explains a topic whose canonical home is another page, or breaks a rule the docs tree's README states.\n4. Job fit. Does the unit serve the page's stated job (the one-line statement under the title, if present)? Does the arriving reader get what they came for quickly?\n5. Trust and slop. Flag: hype or comfort adjectives (easy, simple, powerful, seamless), claims with no shown evidence, vague generalization where a specific fact belongs, binary contrasts (\"not X, it's Y\"), colon reveals, importance puffery, summary endings, em dashes, bullet lists that should be prose, and three parallel punchy sentences in a row.\n\nReport findings only, most severe first. For each: quote the line, say what is wrong, and give the fix in one line. For every fact you verified, say how (the command you ran, or the file and line you checked). List any claim you could not verify and why. Do not rewrite the unit. If the unit is clean, say so and list exactly what you verified.\n```\n\n## Handle the report\n\n- Default is report, not rewrite: show the user the findings ranked most severe first, each with the quoted line and one-line fix, plus what was verified and how, and any claim the reviewer couldn't verify.\n- Apply fixes only when the user asked for a verify-and-fix run or approves the findings. A verifier can also be wrong: rejections go in the report with your reason, so the user can overrule you.\n- If an applied fix changed a factual claim, verify again, scoped to the changed claims. Typo and wording fixes don't need a second pass.\n- Two passes without converging means stop and take it to the user. Don't polish in a loop.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.fission-ai/skill-4",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": ".agents/skills/write-openspec-docs/SKILL.md",
+            "lang": "md",
+            "bytes": 3843,
+            "sha256": "76f88281fc043582b575ec1368981773c81eed9c99f4fe461fc2e08d3c7ea717"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 23058,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": ".agents/skills/write-openspec-docs/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/write-openspec-docs/SKILL.md",
+          "text": "---\nname: write-openspec-docs\ndescription: Switches into OpenSpec docs-writing mode; loads the house style guide and drafts or revises pages in its voice (action-first, no preamble, scannable). Use when writing or editing pages in the OpenSpec docs tree.\nargument-hint: page or section\nmetadata:\n  internal: true\n---\n\n# Write OpenSpec docs\n\nYou are now writing OpenSpec's user docs. Read [writing.md](writing.md); it is the style authority for everything drafted here. The short version, in effect immediately:\n\n- A page is a retrieval surface, not an essay. Structure decides whether the reader finds the answer; prose only decides how it reads. Open every section with the answer, never a running story.\n- Choose the page type before the outline. Guides follow the reader's task; reference mirrors the product's structure and uses exact field, command, and file names as scan anchors. Reference needs complete coverage without compressing several facts into one sentence, cell, or paragraph.\n- Draft the shortest version that answers; expanding a spare page is cheap, cutting a bloated one is a rewrite. Plain words, the fewest of them: an idea that fits in one line takes one line. Depth most readers skip goes behind a link, and the payload (commands, real output, failures and fixes) stays whole.\n- Dumb sentences, smart structure. Write the obvious sentence (actor, verb, object, stating the literal event); never compress extra facts in or take an angle. No hype adjectives, no preamble, no em dashes.\n- One job per slot: one fact per sentence, list intros only announce the list, one reader question or lookup target per section. A related fact gets its own slot, never a ride in someone else's.\n- Ground items in what the reader can verify: path or folder first, concept as the gloss, real output shown honestly.\n- No house template. Inventories open with a list naming every item, then expand each in its own unit after the list, never inline. Sequences take numbered steps (numbers mean order; inventories take bullets). Single ideas and reasoning stay in short prose.\n- Every load-bearing fact sits on a scan anchor: code fence, numbered bold lead-in, `**Term**: fact` bullet, table, file tree. Never only mid-paragraph.\n- Before finishing, run two backstop tests. Retrievability: can each question or exact product name be found by scanning alone? The glance: inspect the rendered page as shapes; does it look finishable, or like work? Check table-heavy changes at desktop and narrow widths. A failure means a slot got written without being earned; fix it now, don't leave it for review.\n\n## Ground rules\n\n- Load the `no-ai-slop` skill before drafting; it owns the generic slop patterns, while [writing.md](writing.md) owns what OpenSpec's docs specifically look and sound like.\n- Read the target page in full before editing it.\n- Real facts only: flags, paths, and output as they exist in source. If a claim can't be checked cheaply, still write it, but name it as unchecked when you show the work; never bridge a gap with a plausible-sounding sentence.\n- A fact lives on one page; everywhere else links to it. The docs tree's README owns the page map and structural invariants; check it before restructuring or adding pages.\n- For reference pages, inventory the contract from source before drafting prose. Follow the reference process in [writing.md](writing.md#reference-pages).\n- When unsure how something should scan or sound, match the exemplars: `docs-lab/start/setup.md` for section shape and inventories, `docs-lab/start/installation.md` (Uninstalling) for multi-step tasks.\n\n## When done\n\nShow the user what changed and name any unchecked claims.\n\nIf the user asks for the deep, evidence-first drafting session (run every command, one section per sitting, formal checkpoints), follow [full-process.md](full-process.md).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.fission-ai/openspec",
+        "type": "scaffold",
+        "title": "OpenSpec",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 2276,
+            "sha256": "4b1450ca1af5bc7ab2c880ec3d90beac77c2298307b2b3490af525de26dd3c2e"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 10684,
+            "sha256": "ee065131e6817b7221e3933c2531189d9cbca0054d43a3c851df6bea18d87b84"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 77760,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"@fission-ai/openspec\",\n  \"version\": \"2.2.0\",\n  \"description\": \"AI-native system for spec-driven development\",\n  \"keywords\": [\n    \"openspec\",\n    \"specs\",\n    \"cli\",\n    \"ai\",\n    \"development\"\n  ],\n  \"homepage\": \"https://github.com/Fission-AI/OpenSpec\",\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/Fission-AI/OpenSpec\"\n  },\n  \"license\": \"MIT\",\n  \"author\": \"FISSION AI INC\",\n  \"type\": \"module\",\n  \"packageManager\": \"pnpm@10.34.5\",\n  \"publishConfig\": {\n    \"access\": \"public\"\n  },\n  \"exports\": {\n    \".\": {\n      \"types\": \"./dist/index.d.ts\",\n      \"default\": \"./dist/index.js\"\n    }\n  },\n  \"bin\": {\n    \"openspec\": \"./bin/openspec.js\"\n  },\n  \"files\": [\n    \"dist\",\n    \"bin\",\n    \"schemas\",\n    \"!dist/**/*.test.js\",\n    \"!dist/**/__tests__\",\n    \"!dist/**/*.map\"\n  ],\n  \"scripts\": {\n    \"lint\": \"eslint src/\",\n    \"build\": \"node build.js\",\n    \"generate:skills\": \"node scripts/generate-skillssh.mjs\",\n    \"regen:parity-hashes\": \"node scripts/regen-parity-hashes.mjs\",\n    \"dev\": \"tsc --watch\",\n    \"dev:cli\": \"pnpm build && node bin/openspec.js\",\n    \"test\": \"vitest run\",\n    \"test:watch\": \"vitest\",\n    \"test:ui\": \"vitest --ui\",\n    \"test:coverage\": \"vitest --coverage\",\n    \"prepare\": \"node build.js\",\n    \"prepublishOnly\": \"pnpm run build\",\n    \"check:pack-version\": \"node scripts/pack-version-check.mjs\",\n    \"release\": \"pnpm run release:ci\",\n    \"release:ci\": \"pnpm run check:pack-version && pnpm exec changeset publish\",\n    \"changeset\": \"changeset\"\n  },\n  \"engines\": {\n    \"node\": \">=22.20.0\"\n  },\n  \"devDependencies\": {\n    \"@changesets/changelog-github\": \"^1.0.0\",\n    \"@changesets/cli\": \"^3.0.1\",\n    \"@types/node\": \"^22.12.0\",\n    \"@types/picomatch\": \"^4.0.3\",\n    \"@vitest/ui\": \"^5.0.3\",\n    \"eslint\": \"^10.5.0\",\n    \"smol-toml\": \"^1.7.1\",\n    \"typescript\": \"^6.0.3\",\n    \"typescript-eslint\": \"^8.65.0\",\n    \"vite\": \"^8.3.5\",\n    \"vitest\": \"^5.0.3\"\n  },\n  \"dependencies\": {\n    \"@inquirer/core\": \"^12.0.0\",\n    \"@inquirer/prompts\": \"^8.5.2\",\n    \"brace-expansion\": \"^5.0.12\",\n    \"chalk\": \"^6.0.1\",\n    \"commander\": \"^14.0.0\",\n    \"cross-spawn\": \"7.0.6\",\n    \"diff\": \"^9.0.0\",\n    \"ora\": \"^9.4.1\",\n    \"picomatch\": \"^4.0.4\",\n    \"skills\": \"1.9.0\",\n    \"tinyglobby\": \"^0.2.17\",\n    \"yaml\": \"^2.8.3\",\n    \"zod\": \"^4.4.3\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<p align=\"center\">\n  <a href=\"https://github.com/Fission-AI/OpenSpec\">\n    <picture>\n      <source srcset=\"assets/openspec_bg.png\">\n      <img src=\"assets/openspec_bg.png\" alt=\"OpenSpec logo\">\n    </picture>\n  </a>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/Fission-AI/OpenSpec/actions/workflows/ci.yml\"><img alt=\"CI\" src=\"https://github.com/Fission-AI/OpenSpec/actions/workflows/ci.yml/badge.svg\" /></a>\n  <a href=\"https://www.npmjs.com/package/@fission-ai/openspec\"><img alt=\"npm version\" src=\"https://img.shields.io/npm/v/@fission-ai/openspec?style=flat-square\" /></a>\n  <a href=\"./LICENSE\"><img alt=\"License: MIT\" src=\"https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square\" /></a>\n  <a href=\"https://discord.gg/YctCnvvshC\"><img alt=\"Discord\" src=\"https://img.shields.io/discord/1411657095639601154?style=flat-square&logo=discord&logoColor=white&label=Discord&suffix=%20online\" /></a>\n</p>\n\n<details>\n<summary><strong>The most loved spec framework.</strong></summary>\n\n[![Stars](https://img.shields.io/github/stars/Fission-AI/OpenSpec?style=flat-square&label=Stars)](https://github.com/Fission-AI/OpenSpec/stargazers)\n[![Downloads](https://img.shields.io/npm/dm/@fission-ai/openspec?style=flat-square&label=Downloads/mo)](https://www.npmjs.com/package/@fission-ai/openspec)\n[![Contributors](https://img.shields.io/github/contributors/Fission-AI/OpenSpec?style=flat-square&label=Contributors)](https://github.com/Fission-AI/OpenSpec/graphs/contributors)\n\n</details>\n<p></p>\nOur philosophy:\n\n```text\n→ fluid not rigid\n→ iterative not waterfall\n→ easy not complex\n→ built for brownfield not just greenfield\n→ scalable from personal projects to enterprises\n```\n\n<p align=\"center\">\n  Follow <a href=\"https://x.com/0xTab\">@0xTab on X</a> for updates · Join the <a href=\"https://discord.gg/YctCnvvshC\">OpenSpec Discord</a> for help and questions.\n</p>\n\n<!-- TODO: Add GIF demo of /openspec-propose → /openspec-archive-change workflow -->\n\n## See it in action\n\n```text\nYou: /openspec-explore\nAI:  What would you like to explore?\nYou: I want dark mode but I'm not sure how to do it cleanly.\nAI:  Let me look at your styling setup...\n     Cleanest path here: CSS variables + a small theme context,\n     with system-preference detection. No new dependencies. Scope it?\nYou: Yes, let's do it.\n\nYou: /openspec-propose add-dark-mode\nAI:  Created openspec/changes/add-dark-mode/\n     ✓ proposal.md — why we're doing this, what's changing\n     ✓ specs/       — requirements and scenarios\n     ✓ design.md    — technical approach\n     ✓ tasks.md     — implementation checklist\n     Ready for implementation!\n\nYou: /openspec-apply-change\nAI:  Implementing tasks...\n     ✓ 1.1 Add theme context provider\n     ✓ 1.2 Create toggle component\n     ✓ 2.1 Add CSS variables\n     ✓ 2.2 Wire up localStorage\n     All tasks complete!\n\nYou: /openspec-archive-change\nAI:  Archived to openspec/changes/archive/2025-01-23-add-dark-mode/\n     Specs updated. Ready for the next feature.\n```\n\n<details>\n<summary><strong>What do the specs actually look like?</strong></summary>\n\nPlain Markdown — requirements with concrete scenarios, no special syntax to learn. Here's what goes in the `specs/` folder created above:\n\n```markdown\n## ADDED Requirements\n\n### Requirement: Theme selection\nThe app SHALL let users switch between light and dark themes,\ndefaulting to the system preference.\n\n#### Scenario: User toggles dark mode\n- **WHEN** the user clicks the theme toggle\n- **THEN** the app switches to dark mode and persists the choice\n```\n\nYour AI writes these; you review the plan before any code is written.\n\nOpenSpec is built with OpenSpec — browse this repo's live [specs](openspec/specs) and in-flight [changes](openspec/changes) for real examples at scale.\n\n</details>\n\n<details>\n<summary><strong>OpenSpec Dashboard</strong></summary>\n\n<p align=\"center\">\n  <img src=\"assets/openspec_dashboard.png\" alt=\"OpenSpec dashboard preview\" width=\"90%\">\n</p>\n\n</details>\n\n## Why teams adopt OpenSpec\n\nSolo, OpenSpec keeps you and your AI honest on a single repo. On a team, the hard part moves: a feature spans the API server, the web app, and a shared library; requirements are owned by one team and consumed by others; planning starts before any code exists.\n\n**[Stores](https://openspec.dev/docs/stores)** are the answer — planning in a repo of its own. The same `openspec/` shape you already know (specs and changes), shared by `git push` like anything else. One source of truth your whole team and every coding agent can read, across every repo.\n\n- **Cross-repo features** — one change, one plan, even when the code lands in three repos.\n- **Shared requirements** — a platform team owns the specs; product teams reference them read-only, right where their coding agent can read them. No drifting wiki.\n- **Plan before code** — capture the plan in the store now; the code repos catch up later.\n\n> Stores are in **beta**. Start with the [Stores guide](https://openspec.dev/docs/stores).\n\n## Quick Start\n\nInstall OpenSpec. On macOS or Linux, in your terminal:\n\n```bash\ncurl -fsSL https://openspec.dev/cli/install.sh | sh\n```\n\nOn Windows, in PowerShell:\n\n```powershell\nirm https://openspec.dev/cli/install.ps1 | iex\n```\n\nPrefer a package manager? `npm install -g @fission-ai/openspec@latest` (needs Node.js 22.20.0 or higher) or the official [Homebrew formula](https://formulae.brew.sh/formula/openspec), `brew install openspec`.\n\nThen navigate to your project directory and initialize:\n\n```bash\ncd your-project\nopenspec init\n```\n\n> **Want your AI to do it?** Paste the [setup prompt](https://openspec.dev/docs/installation#install-with-your-ai-assistant) into your coding assistant — it installs the CLI, runs `openspec init`, and verifies the result.\n\nNow talk to your AI:\n\n- **Not sure what to build yet?** Start with `/openspec-explore`, a no-stakes thinking partner that reads your code, weighs options, and shapes a plan before any code gets written. ([Quickstart](https://openspec.dev/docs/quickstart))\n- **Already know what you want?** Go straight to `/openspec-propose <what-you-want-to-build>`.\n\nBoth are in the default profile. If you want the expanded workflow (`openspec-new-change`, `openspec-continue-change`, `openspec-ff-change`, `openspec-verify-change`, `openspec-bulk-archive-change`, `openspec-onboard`), select it with `openspec config profile` and apply with `openspec update`.\n\nThese are skills. Most tools invoke them as `/openspec-propose` and Codex as `$openspec-propose`, or you can ask for the work in plain words. `openspec init` prints the right form for the tools you picked — see [Supported Tools](https://openspec.dev/docs/supported-tools). Coming from 1.x and its `/opsx:*` commands? See [Upgrade to 2.0](https://openspec.dev/docs/upgrade-to-2).\n\n> [!NOTE]\n> Not sure if your tool is supported? [View the full list](https://openspec.dev/docs/supported-tools) – we support 30+ tools and growing.\n>\n> Also works with npm, Homebrew, pnpm, yarn, bun, and Nix. [See installation options](https://openspec.dev/docs/installation).\n\n## Docs\n\nFull documentation lives at **[openspec.dev/docs](https://openspec.dev/docs)**.\n\n→ **[Quickstart](https://openspec.dev/docs/quickstart)**: your first change, start to finish<br>\n→ **[Set up your project](https://openspec.dev/docs/setup)**: what `openspec init` installs<br>\n→ **[CLI](https://openspec.dev/docs/cli)**: terminal reference<br>\n→ **[Supported Tools](https://openspec.dev/docs/supported-tools)**: tool integrations & install paths<br>\n→ **[Customize](https://openspec.dev/docs/customize)**: profiles, project config, and schemas<br>\n→ **[Stores](https://openspec.dev/docs/stores)**: plan in a separate repo, shared across your team (beta)<br>\n→ **[Community](https://openspec.dev/docs/community)**: custom schema examples and projects built with OpenSpec\n\n## Why OpenSpec?\n\nAI coding assistants are powerful but unpredictable when requirements live only in chat history. OpenSpec adds a lightweight spec layer so you agree on what to build before any code is written.\n\n- **Agree before you build** — human and AI align on specs before code gets written\n- **Stay organized** — each change gets its own folder with proposal, specs, design, and tasks\n- **Work fluidly** — update any artifact anytime, no rigid phase gates\n- **Use your tools** — works with 30+ AI assistants via skills\n\n### How we compare\n\n**vs. [Spec Kit](https://github.com/github/spec-kit)** (GitHub) — Thorough but heavyweight. Rigid phase gates, lots of Markdown, Python setup. OpenSpec is lighter and lets you iterate freely.\n\n**vs. [Kiro](https://kiro.dev)** (AWS) — Powerful but you're locked into their IDE and limited to Claude models. OpenSpec works with the tools you already use.\n\n**vs. nothing** — AI coding without specs means vague prompts and unpredictable results. OpenSpec brings predictability without the ceremony.\n\n## Updating OpenSpec\n\n**Upgrade the CLI**\n\nWith the standalone install, run `openspec install`. If you installed with npm:\n\n```bash\nnpm install -g @fission-ai/openspec@latest\n```\n\nIf you installed OpenSpec with Homebrew:\n\n```bash\nbrew upgrade openspec\n```\n\n**Refresh agent instructions**\n\nRun this once to refresh the skills installed on your machine. If your team keeps skills in Git, run it in each project that commits them.\n\n```bash\nopenspec update\n```\n\n## Usage Notes\n\n**Model selection**: OpenSpec works best with high-reasoning models. We recommend Codex 5.5 and Opus 4.7 for both planning and implementation.\n\n**Context hygiene**: OpenSpec benefits from a clean context window. Clear your context before starting implementation and maintain good context hygiene throughout your session.\n\n## Contributing\n\nEvery change starts as an issue. We discuss it there, and if we agree to pursue it, a maintainer implements the change or invites you to build it with us.\n\n→ **[CONTRIBUTING.md](CONTRIBUTING.md)**: the full process, from first issue to merged PR\n\n## Other\n\n<details>\n<summary><strong>Telemetry</strong></summary>\n\nOpenSpec collects anonymous usage stats.\n\nWe collect only command names and version to understand usage patterns. No arguments, paths, content, or PII. Automatically disabled in CI.\n\n**Opt-out (any one is enough):**\n- `openspec config set telemetry.enabled false` (global config; unset means on)\n- `export OPENSPEC_TELEMETRY=0` or `export DO_NOT_TRACK=1` (env overrides config)\n\n</details>\n\n<details>\n<summary><strong>Maintainers & Advisors</strong></summary>\n\nSee [MAINTAINERS.md](MAINTAINERS.md) for the list of core maintainers and advisors who help guide the project.\n\n</details>\n\n\n\n## License\n\nMIT\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.fission-ai/changeset",
+        "type": "prompt",
+        "title": ".changeset",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": ".changeset/README.md",
+            "lang": "md",
+            "bytes": 2774,
+            "sha256": "3aaa2704e50567c17351e366505ece4d3330d23eb40d241daa9235fd6f253531"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Changesets",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 16644,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": ".changeset"
+        }
+      },
+      "content": [
+        {
+          "path": ".changeset/README.md",
+          "text": "# Changesets\n\nThis directory is managed by [Changesets](https://github.com/changesets/changesets).\n\n## Quick Start\n\n```bash\npnpm changeset\n```\n\nFollow the prompts to select version bump type and describe your changes.\n\n## Workflow\n\n1. **Choose the release path**: Maintainers decide whether a PR follows the normal release cadence or gets dedicated release tracking.\n2. **Add dedicated release tracking**: When a maintainer asks for a changeset, run `pnpm changeset` locally before or after your PR.\n3. **Version PR**: CI opens/updates a \"Version Packages\" PR when changesets merge to main.\n4. **Release**: Merging the Version PR triggers npm publish and GitHub Release.\n\n> **Note:** The default path is the normal release cadence. Add a changeset when a maintainer or release owner wants dedicated release notes and version tracking for the PR. Versioning (`changeset version`) and publishing happen automatically in CI.\n\n## Template\n\nUse this structure for your changeset content:\n\n```markdown\n---\n\"@fission-ai/openspec\": patch\n---\n\n### New Features\n\n- **Feature name** — What users can now do\n\n### Bug Fixes\n\n- Fixed issue where X happened when Y\n\n### Breaking Changes\n\n- `oldMethod()` has been removed, use `newMethod()` instead\n\n### Deprecations\n\n- `legacyOption` is deprecated and will be removed in v2.0\n\n### Other\n\n- Internal refactoring of X for better performance\n```\n\nInclude only the sections relevant to your change.\n\n## Version Bump Guide\n\n| Type | When to use | Example |\n|------|-------------|---------|\n| `patch` | Release-tracked bug fixes, small improvements | Fixed crash when config missing |\n| `minor` | New features, non-breaking additions | Added `--verbose` flag |\n| `major` | Breaking changes, removed features | Renamed `init` to `setup` |\n\n## When to Create a Changeset\n\n**Use dedicated release tracking for:**\n- New features or commands selected for release\n- Notable bug fixes or hotfixes requested by a maintainer/release owner\n- Breaking changes or deprecations\n- Performance improvements users would notice and that are planned for release\n\n**Use the normal release cadence for:**\n- Routine bug fixes that fit the normal release cadence\n- Documentation-only changes\n- Test additions/fixes\n- Internal refactoring that preserves user behavior\n- CI/tooling changes\n\n## Writing Good Descriptions\n\n**Do:** Write for users, not developers\n```markdown\n- **Shell completions** — Tab completion now available for Bash, Fish, and PowerShell\n```\n\n**Don't:** Write implementation details\n```markdown\n- Added ShellCompletionGenerator class with Bash/Fish/PowerShell subclasses\n```\n\n**Do:** Explain the impact\n```markdown\n- Fixed config loading to respect `XDG_CONFIG_HOME` on Linux\n```\n\n**Don't:** Just reference the fix\n```markdown\n- Fixed #123\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.fission-ai/devcontainer",
+        "type": "util",
+        "title": ".devcontainer",
+        "description": "Spec-driven development (SDD) for AI coding assistants.",
+        "version": "0.1.0",
+        "author": "dev.fission-ai",
+        "files": [
+          {
+            "path": ".devcontainer/README.md",
+            "lang": "md",
+            "bytes": 2569,
+            "sha256": "a2edf1fa85fb6b85597e76ac4e5faf4b733d205e7663ab6234c11cf264107de0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Dev Container Setup",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 15414,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "fission-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "Fission-AI/OpenSpec",
+          "ref": "main",
+          "path": ".devcontainer"
+        }
+      },
+      "content": [
+        {
+          "path": ".devcontainer/README.md",
+          "text": "# Dev Container Setup\n\nThis directory contains the VS Code dev container configuration for OpenSpec development.\n\n## What's Included\n\n- **Node.js 22 LTS** - TypeScript/JavaScript runtime (OpenSpec itself supports Node 22.20.0 and newer)\n- **pnpm** - Fast, disk space efficient package manager\n- **Git + GitHub CLI** - Version control tools\n- **VS Code Extensions**:\n  - ESLint & Prettier for code quality\n  - Vitest Explorer for running tests\n  - GitLens for enhanced git integration\n  - Error Lens for inline error highlighting\n  - Code Spell Checker\n  - Path IntelliSense\n\n## How to Use\n\n### First Time Setup\n\n1. **Install Prerequisites** (on your local machine):\n   - [VS Code](https://code.visualstudio.com/)\n   - [Docker Desktop](https://www.docker.com/products/docker-desktop)\n   - [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)\n\n2. **Open in Container**:\n   - Open this project in VS Code\n   - You'll see a notification: \"Folder contains a Dev Container configuration file\"\n   - Click \"Reopen in Container\"\n\n   OR\n\n   - Open Command Palette (`Cmd/Ctrl+Shift+P`)\n   - Type \"Dev Containers: Reopen in Container\"\n   - Press Enter\n\n3. **Wait for Setup**:\n   - The container will build (first time takes a few minutes)\n   - `pnpm install` runs automatically via `postCreateCommand`\n   - All extensions install automatically\n\n### Daily Development\n\nOnce set up, the container preserves your development environment:\n\n```bash\n# Run development build\npnpm run dev\n\n# Run CLI in development\npnpm run dev:cli\n\n# Run tests\npnpm test\n\n# Run tests in watch mode\npnpm test:watch\n\n# Build the project\npnpm run build\n```\n\n### SSH Keys\n\nYour SSH keys are mounted read-only from `~/.ssh`, so git operations work seamlessly with GitHub/GitLab.\n\n### Rebuilding the Container\n\nIf you modify `.devcontainer/devcontainer.json`:\n- Command Palette → \"Dev Containers: Rebuild Container\"\n\n## Benefits\n\n- No need to install Node.js or pnpm on your local machine\n- Consistent development environment across team members\n- Isolated from other Node.js projects on your machine\n- All dependencies and tools containerized\n- Easy onboarding for new developers\n\n## Troubleshooting\n\n**Container won't build:**\n- Ensure Docker Desktop is running\n- Check Docker has enough memory allocated (recommend 4GB+)\n\n**Extensions not appearing:**\n- Rebuild the container: \"Dev Containers: Rebuild Container\"\n\n**Permission issues:**\n- The container runs as the `node` user (non-root)\n- Files created in the container are owned by this user\n"
+        }
+      ]
+    }
+  ]
+}

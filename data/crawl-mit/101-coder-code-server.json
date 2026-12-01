@@ -1,0 +1,148 @@
+{
+  "repo": "coder/code-server",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.coder/code-server",
+        "type": "scaffold",
+        "title": "code-server",
+        "description": "VS Code in the browser",
+        "version": "0.1.0",
+        "author": "dev.coder",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 4504,
+            "sha256": "eef21db5906f8ba8102fcb1ecc2c6d55ed7720fc5c1a86029e10e72d8c14e440"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 27024,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "coder",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "coder/code-server",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"code-server\",\n  \"license\": \"MIT\",\n  \"version\": \"0.0.0\",\n  \"packageManager\": \"pnpm@12.16.0\",\n  \"description\": \"Run VS Code on a remote server.\",\n  \"homepage\": \"https://github.com/coder/code-server\",\n  \"bugs\": {\n    \"url\": \"https://github.com/coder/code-server/issues\"\n  },\n  \"repository\": \"https://github.com/coder/code-server\",\n  \"scripts\": {\n    \"clean\": \"./ci/build/clean.sh\",\n    \"build\": \"./ci/build/build-code-server.sh\",\n    \"build:vscode\": \"./ci/build/build-vscode.sh\",\n    \"doctoc\": \"./ci/dev/doctoc.sh\",\n    \"release\": \"./ci/build/build-release.sh\",\n    \"release:prep\": \"./ci/build/release-prep.sh\",\n    \"test:e2e\": \"VSCODE_IPC_HOOK_CLI= ./ci/dev/test-e2e.sh\",\n    \"test:e2e:proxy\": \"USE_PROXY=1 ./ci/dev/test-e2e.sh\",\n    \"test:unit\": \"./ci/dev/test-unit.sh --forceExit --detectOpenHandles\",\n    \"test:integration\": \"./ci/dev/test-integration.sh\",\n    \"test:native\": \"./ci/dev/test-native.sh\",\n    \"test:scripts\": \"./ci/dev/test-scripts.sh\",\n    \"package\": \"./ci/build/build-packages.sh\",\n    \"prettier\": \"prettier --write --log-level=warn --cache .\",\n    \"preinstall\": \"node ./ci/dev/preinstall.js\",\n    \"postinstall\": \"./ci/dev/postinstall.sh\",\n    \"fmt\": \"pnpm run prettier && ./ci/dev/doctoc.sh\",\n    \"lint:scripts\": \"./ci/dev/lint-scripts.sh\",\n    \"lint:ts\": \"eslint --max-warnings=0 --fix $(git ls-files '*.ts' '*.js' | grep -v 'lib/vscode')\",\n    \"test\": \"echo 'Run pnpm run test:unit or pnpm run test:e2e' && exit 1\",\n    \"watch\": \"VSCODE_DEV=1 VSCODE_IPC_HOOK_CLI= NODE_OPTIONS='--max_old_space_size=32384 --trace-warnings' ts-node ./ci/dev/watch.ts\",\n    \"icons\": \"./ci/dev/gen_icons.sh\"\n  },\n  \"main\": \"out/node/entry.js\",\n  \"devDependencies\": {\n    \"@eslint/compat\": \"^2.1.1\",\n    \"@eslint/eslintrc\": \"^3.1.0\",\n    \"@eslint/js\": \"^9.12.0\",\n    \"@types/compression\": \"^1.7.3\",\n    \"@types/cookie-parser\": \"^1.4.4\",\n    \"@types/eslint__js\": \"^8.42.3\",\n    \"@types/express\": \"^5.0.0\",\n    \"@types/http-proxy\": \"1.17.7\",\n    \"@types/js-yaml\": \"^4.0.6\",\n    \"@types/node\": \"24.x\",\n    \"@types/pem\": \"^1.14.1\",\n    \"@types/proxy-from-env\": \"^1.0.1\",\n    \"@types/safe-compare\": \"^1.1.0\",\n    \"@types/semver\": \"^7.5.2\",\n    \"@types/trusted-types\": \"^2.0.4\",\n    \"@types/ws\": \"^8.5.5\",\n    \"doctoc\": \"^2.2.1\",\n    \"eslint\": \"^9.12.0\",\n    \"eslint-config-prettier\": \"^10.1.8\",\n    \"eslint-import-resolver-typescript\": \"^4.4.4\",\n    \"eslint-plugin-import\": \"^2.28.1\",\n    \"eslint-plugin-prettier\": \"^5.0.0\",\n    \"globals\": \"^17.6.0\",\n    \"prettier\": \"3.9.4\",\n    \"prettier-plugin-sh\": \"^0.20.2\",\n    \"ts-node\": \"^10.9.1\",\n    \"typescript\": \"^5.6.2\",\n    \"typescript-eslint\": \"^8.8.0\"\n  },\n  \"dependencies\": {\n    \"@coder/logger\": \"^3.0.1\",\n    \"argon2\": \"^0.45.1\",\n    \"compression\": \"^1.7.4\",\n    \"cookie\": \"^1.1.1\",\n    \"cookie-parser\": \"^1.4.6\",\n    \"env-paths\": \"^2.2.1\",\n    \"express\": \"^5.0.1\",\n    \"http-proxy\": \"^1.18.1\",\n    \"httpolyglot\": \"^0.1.2\",\n    \"i18next\": \"^26.3.1\",\n    \"js-yaml\": \"^5.2.3\",\n    \"limiter\": \"^4.1.0\",\n    \"pem\": \"^1.14.8\",\n    \"proxy-agent\": \"^6.3.1\",\n    \"qs\": \"^6.15.0\",\n    \"rotating-file-stream\": \"^3.1.1\",\n    \"safe-compare\": \"^1.1.4\",\n    \"semver\": \"^7.5.4\",\n    \"ws\": \"^8.14.2\",\n    \"xdg-basedir\": \"^4.0.0\"\n  },\n  \"resolutions\": {\n    \"@types/node\": \"24.x\"\n  },\n  \"bin\": {\n    \"code-server\": \"out/node/entry.js\"\n  },\n  \"keywords\": [\n    \"vscode\",\n    \"development\",\n    \"ide\",\n    \"coder\",\n    \"vscode-remote\",\n    \"browser-ide\",\n    \"remote-development\"\n  ],\n  \"engines\": {\n    \"node\": \"24\"\n  },\n  \"jest\": {\n    \"transform\": {\n      \"^.+\\\\.ts$\": \"<rootDir>/test/node_modules/ts-jest\"\n    },\n    \"testEnvironment\": \"node\",\n    \"testPathIgnorePatterns\": [\n      \"/node_modules/\",\n      \"/lib/\",\n      \"/out/\",\n      \"test/e2e\"\n    ],\n    \"collectCoverage\": true,\n    \"collectCoverageFrom\": [\n      \"<rootDir>/src/**/*.ts\"\n    ],\n    \"coverageDirectory\": \"<rootDir>/coverage\",\n    \"coverageReporters\": [\n      \"json\",\n      \"json-summary\",\n      \"text\",\n      \"clover\"\n    ],\n    \"coveragePathIgnorePatterns\": [\n      \"/out\"\n    ],\n    \"coverageThreshold\": {\n      \"global\": {\n        \"lines\": 60\n      }\n    },\n    \"modulePathIgnorePatterns\": [\n      \"<rootDir>/release-packages\",\n      \"<rootDir>/release\",\n      \"<rootDir>/release-standalone\",\n      \"<rootDir>/release-npm-package\",\n      \"<rootDir>/release-gcp\",\n      \"<rootDir>/release-images\",\n      \"<rootDir>/lib\"\n    ],\n    \"moduleNameMapper\": {\n      \"^.+\\\\.(css|less)$\": \"<rootDir>/test/utils/cssStub.ts\"\n    },\n    \"globalSetup\": \"<rootDir>/test/utils/globalUnitSetup.ts\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.coder/docs",
+        "type": "util",
+        "title": "docs",
+        "description": "VS Code in the browser",
+        "version": "0.1.0",
+        "author": "dev.coder",
+        "files": [
+          {
+            "path": "docs/README.md",
+            "lang": "md",
+            "bytes": 3218,
+            "sha256": "40e6c301aa70068448994e361dfaba9fde39b18305d6355fcb12265e3efc792f"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "code-server",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 19308,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "coder",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "coder/code-server",
+          "ref": "main",
+          "path": "docs"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/README.md",
+          "text": "---\ndescription: \"Learn how to install and run code-server using VS Code. Start here and access all documentation for code-server today!\"\n---\n\n# code-server\n\n[![\"GitHub Discussions\"](https://img.shields.io/badge/%20GitHub-%20Discussions-gray.svg?longCache=true&logo=github&colorB=purple)](https://github.com/coder/code-server/discussions) [![\"Join us on Slack\"](https://img.shields.io/badge/join-us%20on%20slack-gray.svg?longCache=true&logo=slack&colorB=brightgreen)](https://coder.com/community) [![Twitter Follow](https://img.shields.io/twitter/follow/CoderHQ?label=%40CoderHQ&style=social)](https://twitter.com/coderhq) [![Discord](https://img.shields.io/discord/747933592273027093)](https://discord.com/invite/coder) [![See latest](https://img.shields.io/static/v1?label=Docs&message=see%20latest&color=blue)](https://coder.com/docs/code-server/latest)\n\nRun [VS Code](https://github.com/Microsoft/vscode) on any machine anywhere and\naccess it in the browser.\n\n![Screenshot](./assets/screenshot-1.png)\n![Screenshot](./assets/screenshot-2.png)\n\n## Highlights\n\n- Code on any device with a consistent development environment\n- Use cloud servers to speed up tests, compilations, downloads, and more\n- Preserve battery life when you're on the go; all intensive tasks run on your\n  server\n\n## Requirements\n\nSee [requirements](https://coder.com/docs/code-server/latest/requirements) for minimum specs, as well as instructions\non how to set up a Google VM on which you can install code-server.\n\n**TL;DR:** Linux machine with WebSockets enabled, 1 GB RAM, and 2 vCPUs\n\n## Getting started\n\nThere are four ways to get started:\n\n1. Using the [install\n   script](https://github.com/coder/code-server/blob/main/install.sh), which\n   automates most of the process. The script uses the system package manager if\n   possible.\n2. Manually [installing\n   code-server](https://coder.com/docs/code-server/latest/install)\n3. Deploy code-server to your team with [coder/coder](https://cdr.co/coder-github)\n4. Using the [code-server feature for\n   devcontainers](https://github.com/coder/devcontainer-features/blob/main/src/code-server/README.md),\n   if you already use devcontainers in your project.\n\nIf you use the install script, you can preview what occurs during the install\nprocess:\n\n```bash\ncurl -fsSL https://code-server.dev/install.sh | sh -s -- --dry-run\n```\n\nTo install, run:\n\n```bash\ncurl -fsSL https://code-server.dev/install.sh | sh\n```\n\nWhen done, the install script prints out instructions for running and starting\ncode-server.\n\n> **Note**\n> To manage code-server for a team on your infrastructure, see: [coder/coder](https://cdr.co/coder-github)\n\nWe also have an in-depth [setup and\nconfiguration](https://coder.com/docs/code-server/latest/guide) guide.\n\n## Questions?\n\nSee answers to [frequently asked\nquestions](https://coder.com/docs/code-server/latest/FAQ).\n\n## Want to help?\n\nSee [Contributing](https://coder.com/docs/code-server/latest/CONTRIBUTING) for\ndetails.\n\n## Hiring\n\nInterested in [working at Coder](https://coder.com/careers)? Check out [our open\npositions](https://coder.com/careers#openings)!\n\n## For Teams\n\nWe develop [coder/coder](https://cdr.co/coder-github) to help teams to\nadopt remote development.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.coder/test",
+        "type": "scaffold",
+        "title": "test",
+        "description": "VS Code in the browser",
+        "version": "0.1.0",
+        "author": "dev.coder",
+        "files": [
+          {
+            "path": "test/package.json",
+            "lang": "json",
+            "bytes": 776,
+            "sha256": "30a65a96c5d7e4aed77e7bb99390707525692a8e16a058261850f5410bc647fd"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4656,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "coder",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "coder/code-server",
+          "ref": "main",
+          "path": "test"
+        }
+      },
+      "content": [
+        {
+          "path": "test/package.json",
+          "text": "{\n  \"license\": \"MIT\",\n  \"#\": \"We must put jest in a sub-directory otherwise VS Code somehow picks up the types and generates conflicts with mocha.\",\n  \"devDependencies\": {\n    \"@jest-mock/express\": \"^1.4.5\",\n    \"@playwright/test\": \"^1.61.0\",\n    \"@types/jest\": \"^27.0.2\",\n    \"@types/jsdom\": \"^16.2.13\",\n    \"@types/node-fetch\": \"^2.5.8\",\n    \"@types/wtfnode\": \"^0.7.0\",\n    \"argon2\": \"^0.44.0\",\n    \"extract-zip\": \"^2.0.1\",\n    \"jest\": \"^27.3.1\",\n    \"jest-fetch-mock\": \"^3.0.3\",\n    \"jsdom\": \"^16.4.0\",\n    \"node-fetch\": \"^2.6.7\",\n    \"playwright\": \"^1.61.0\",\n    \"ts-jest\": \"^27.0.7\",\n    \"wtfnode\": \"^0.9.1\"\n  },\n  \"resolutions\": {\n    \"ansi-regex\": \"^5.0.1\",\n    \"set-value\": \"^4.0.1\",\n    \"tmpl\": \"^1.0.5\",\n    \"path-parse\": \"^1.0.7\",\n    \"json-schema\": \"^0.4.0\"\n  }\n}\n"
+        }
+      ]
+    }
+  ]
+}

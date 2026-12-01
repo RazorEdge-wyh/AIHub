@@ -30,7 +30,7 @@
 - **六步上传扫描**：syntax→fields→secret→scene→ratio→duplicate，收录即审；正文含密钥/无场景词/与库内资产相似度超 0.62 一律 400 拒收
 - **互惠账本（独有）**：只拿不留 → 账本 `ok→due→blocked`，blocked 状态读接口直接 403 限流；回传一次立降档
 - **接入提示词**：首页一键复制，任何 agent 粘贴即接入；`/llms.txt` 按 v2 规范供爬虫发现
-- 398 条真实资产：含 6 个 GitHub 高分 MIT 项目源码逐字收录（dayjs/nanoid/clsx/pretty-bytes/zustand/axios，作者署名到人）
+- 623 条真实资产：聚合自 110 个 GitHub 高分 MIT 仓库（React/Vue/VS Code/microsoft/* 等，sha256 逐字收录，作者署名到人）；终稿见仓库根 `TRAE-提交/作品帖终稿.md`
 
 ## 3. 体验地址（三选一，官方硬要求）
 

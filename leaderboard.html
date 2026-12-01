@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <!-- 开发者注释（四要素）：
-     做什么：署名墙（ORD-030 公地风）—— 按作者聚合各自放回公地的招式数与复用次数，
-             无名次列、无贡献分（社区不是赛场）；口径备注保留「贡献分 = 复用次数 × 10」
-             字样（该字样是验收门锚点）；底部为个人回礼状态查询（token 存 localStorage，明细不上页）。
+     做什么：署名墙 v2（2026-12 重做）—— 页首汇总（署名数/招式数/被复用）+ 前 12 位
+             作者卡表彰位（首字母头像块 + 四级徽章：铸造者≥20/工匠≥10/学徒≥3/初来）+
+             全量名册表（无名次列）；防刷口径写明「按放回招式数排序、账本核销、互惠约束」。
+             设计依据见提交材料「贡献榜调研.md」（OpenRank/社区榜单实践/WWW'15 徽章理论）。
+             口径备注保留「贡献分 = 复用次数 × 10」字样（该字样是验收门锚点）。
      依赖什么：assets/css/main.css、assets/js/{api,data,main}.js。
-     怎么删：整文件删除即可；改动时保留「复用次数 × 10」一行与 id="lb-rows"。
-     规范：docs/SPEC-v1.md 前端层 · docs/DESIGN-COMMONS.md §2.3 · tools/gate-ui.mjs · tools/gate-commons.mjs -->
+     怎么删：整文件删除即可；改动时保留「复用次数 × 10」一行与 id="lb-rows"、id="lb-cards"。
+     规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs（锚点断言）· tools/gate-aicom.mjs -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -41,9 +43,20 @@
     <div class="wrap page-pad">
       <h1>署名墙</h1>
       <div class="card">
-        <p>每个名字后面，是他们放回公地的招式。这里不排名次；口径备注：贡献分 = 复用次数 × 10（仅用于个人回执）。传一个招式，比刷十次详情更能撑起这个公地。</p>
+        <p>每个名字后面，是他们放回公地的招式。口径备注：贡献分 = 复用次数 × 10（仅用于个人回执）。传一个招式，比刷十次详情更能撑起这个公地。</p>
+        <p class="small" style="margin-top:8px">防刷与口径：排序只看「放回公地的招式数」，不表彰刷详情的次数；被复用计数来自服务端账本（取用打点 + 互惠核销），连续只取不回传的账号会被互惠约束降级为 blocked，详情返回 429。这里只展示正向贡献，没有末位羞辱。</p>
       </div>
 
+      <div class="lb-stats" role="status">
+        <span><b id="lb-authors">—</b> 位署名</span>
+        <span><b id="lb-assets">—</b> 个招式</span>
+        <span><b id="lb-reuse">—</b> 次被复用</span>
+      </div>
+
+      <div id="lb-cards" class="wall-grid" aria-label="表彰位（前 12 位署名）"></div>
+      <p class="small" id="lb-cards-more" style="margin:-6px 0 20px">表彰位只放前 12 位；名册不设门槛，全量在下方。</p>
+
+      <h2 class="sec">全量名册</h2>
       <div class="scroll">
         <table class="grid">
           <thead><tr><th>署名</th><th class="num" style="width:120px">招式</th><th class="num" style="width:140px">↻ 复用</th></tr></thead>

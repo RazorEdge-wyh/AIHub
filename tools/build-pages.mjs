@@ -38,9 +38,11 @@ for (const f of ["index.html", "market.html", "asset.html", "spec.html", "api.ht
 cpSync(join(ROOT, "assets"), join(OUT, "assets"), { recursive: true });
 cpSync(join(ROOT, "vendor/anime"), join(OUT, "vendor/anime"), { recursive: true });
 
-/* CSS 字体路径修正：Pages 项目页在 /<repo>/ 子路径下，根绝对路径 /assets/ 会 404 */
+/* CSS 字体路径修正：Pages 项目页在 /<repo>/ 子路径下，根绝对路径 /assets/ 会 404。
+   注意 url() 相对的是 CSS 文件位置（assets/css/）而非页面——必须写 ../fonts/（css 相对解析教训：
+   ../vendor/ 教训同源），页面根相对 assets/fonts/ 在子路径下同样解析错误。 */
 const cssPath = join(OUT, "assets/css/main.css");
-writeFileSync(cssPath, readFileSync(cssPath, "utf8").replaceAll('"/assets/fonts/', '"assets/fonts/'));
+writeFileSync(cssPath, readFileSync(cssPath, "utf8").replaceAll('"/assets/fonts/', '"../fonts/'));
 console.log("[2/4] 静态骨架拷贝完成（css 字体路径已改相对）");
 
 /* [3/4] 重写 data.js：全量完整 manifest 快照 */

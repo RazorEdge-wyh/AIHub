@@ -1,0 +1,158 @@
+{
+  "repo": "vitejs/vite",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.vitejs/vite",
+        "type": "scaffold",
+        "title": "vite",
+        "description": "Next generation frontend tooling. It's fast!",
+        "version": "0.1.0",
+        "author": "dev.vitejs",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 2926,
+            "sha256": "8e78e3a37ebd117aa922888ea0dd27f196433135f3d6ffbd825343a3b46ea16f"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 3416,
+            "sha256": "588718673f32a3691b8e75b93fb4c2f8e8bc9a6dc0bf61794ba7b6c006594111"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Vite ⚡",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 38052,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "vitejs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vitejs/vite",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"@vitejs/vite-monorepo\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"engines\": {\n    \"node\": \"^20.19.0 || >=22.12.0\"\n  },\n  \"homepage\": \"https://vite.dev/\",\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/vitejs/vite.git\"\n  },\n  \"keywords\": [\n    \"frontend\",\n    \"hmr\",\n    \"dev-server\",\n    \"build-tool\",\n    \"vite\"\n  ],\n  \"scripts\": {\n    \"preinstall\": \"npx only-allow pnpm\",\n    \"postinstall\": \"simple-git-hooks\",\n    \"format\": \"oxfmt\",\n    \"lint\": \"oxlint .\",\n    \"typecheck\": \"tsc -p scripts && pnpm -r --parallel run typecheck\",\n    \"test\": \"pnpm test-unit && pnpm test-e2e\",\n    \"test-e2e\": \"vitest run -c vitest.config.e2e.ts\",\n    \"test-serve\": \"vitest run -c vitest.config.e2e.ts --project serve\",\n    \"test-serve-bundled\": \"vitest run -c vitest.config.e2e.ts --project serve-bundled\",\n    \"test-build\": \"vitest run -c vitest.config.e2e.ts --project build\",\n    \"test-unit\": \"vitest run\",\n    \"test-docs\": \"pnpm run docs-build\",\n    \"debug-serve\": \"VITE_DEBUG_SERVE=1 pnpm run test-serve\",\n    \"debug-build\": \"VITE_PRESERVE_BUILD_ARTIFACTS=1 pnpm run test-build\",\n    \"docs\": \"pnpm --filter=./docs run docs\",\n    \"docs-build\": \"pnpm --filter=./docs run docs-build\",\n    \"docs-serve\": \"pnpm --filter=./docs run docs-serve\",\n    \"build\": \"pnpm -r --filter='./packages/*' run build\",\n    \"dev\": \"pnpm -r --parallel --filter='./packages/*' run dev\",\n    \"ci-publish\": \"tsx scripts/publishCI.ts\",\n    \"ci-docs\": \"pnpm build && pnpm docs-build\",\n    \"merge-changelog\": \"tsx scripts/mergeChangelog.ts\"\n  },\n  \"devDependencies\": {\n    \"@e18e/eslint-plugin\": \"^0.8.1\",\n    \"@type-challenges/utils\": \"^0.1.1\",\n    \"@types/babel__core\": \"^7.20.5\",\n    \"@types/babel__preset-env\": \"^7.10.0\",\n    \"@types/convert-source-map\": \"^2.0.3\",\n    \"@types/etag\": \"^1.8.4\",\n    \"@types/less\": \"^3.0.8\",\n    \"@types/node\": \"^26.6.11\",\n    \"@types/picomatch\": \"^4.0.3\",\n    \"@types/stylus\": \"^0.48.43\",\n    \"@types/ws\": \"^8.18.2\",\n    \"@vitejs/release-scripts\": \"^1.10.0\",\n    \"eslint-plugin-n\": \"^18.6.0\",\n    \"eslint-plugin-regexp\": \"^3.3.3\",\n    \"lint-staged\": \"^17.6.3\",\n    \"oxfmt\": \"^0.80.0\",\n    \"oxlint\": \"^1.95.0\",\n    \"picocolors\": \"^1.1.1\",\n    \"playwright-chromium\": \"^1.65.1\",\n    \"rolldown\": \"~1.3.4\",\n    \"rollup\": \"^4.59.0\",\n    \"simple-git-hooks\": \"^2.14.0\",\n    \"tsrs\": \"7.1.0-beta.tsrs6\",\n    \"tsx\": \"^4.23.15\",\n    \"typescript\": \"~7.0.2\",\n    \"vite\": \"workspace:*\",\n    \"vitest\": \"^5.1.2\"\n  },\n  \"simple-git-hooks\": {\n    \"pre-commit\": \"pnpm exec lint-staged --concurrent false\"\n  },\n  \"lint-staged\": {\n    \"*\": [\n      \"oxfmt --no-error-on-unmatched-pattern\"\n    ],\n    \"packages/*/{src,types}/**/*.ts\": [\n      \"oxlint --fix\"\n    ],\n    \"packages/**/*.d.ts\": [\n      \"oxlint --fix\"\n    ],\n    \"playground/**/__tests__/**/*.ts\": [\n      \"oxlint --fix\"\n    ]\n  },\n  \"packageManager\": \"pnpm@12.23.0\",\n  \"stackblitz\": {\n    \"startCommand\": \"pnpm --filter='./packages/vite' run dev\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<p align=\"center\">\n  <br>\n  <br>\n  <a href=\"https://vite.dev\" target=\"_blank\" rel=\"noopener noreferrer\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://vite.dev/vite-light.svg\">\n      <source media=\"(prefers-color-scheme: light)\" srcset=\"https://vite.dev/vite-dark.svg\">\n      <img alt=\"vite logo\" src=\"https://vite.dev/vite-dark.svg\" height=\"60\">\n    </picture>\n  </a>\n  <br>\n  <br>\n</p>\n<br/>\n<p align=\"center\">\n  <a href=\"https://npmjs.com/package/vite\"><img src=\"https://img.shields.io/npm/v/vite.svg\" alt=\"npm package\"></a>\n  <a href=\"https://nodejs.org/en/about/previous-releases\"><img src=\"https://img.shields.io/node/v/vite.svg\" alt=\"node compatibility\"></a>\n  <a href=\"https://github.com/vitejs/vite/actions/workflows/ci.yml\"><img src=\"https://github.com/vitejs/vite/actions/workflows/ci.yml/badge.svg?branch=main\" alt=\"build status\"></a>\n  <a href=\"https://chat.vite.dev\"><img src=\"https://img.shields.io/badge/chat-discord-blue?style=flat&logo=discord\" alt=\"discord chat\"></a>\n</p>\n<br/>\n\n# Vite ⚡\n\n> Next Generation Frontend Tooling\n\n- 💡 Instant Server Start\n- ⚡️ Lightning Fast HMR\n- 🛠️ Rich Features\n- 📦 Optimized Build\n- 🔩 Universal Plugin Interface\n- 🔑 Fully Typed APIs\n\nVite (French word for \"quick\", pronounced [`/viːt/`](https://cdn.jsdelivr.net/gh/vitejs/vite@main/docs/public/vite.mp3), like \"veet\") is a build tool that aims to provide a faster and leaner development experience for modern web projects. It consists of two major parts:\n\n- A dev server that provides [rich feature enhancements](https://vite.dev/guide/features) over [native ES modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules), for example extremely fast [Hot Module Replacement (HMR)](https://vite.dev/guide/features#hot-module-replacement).\n\n- A build command that bundles your code with [Rolldown](https://rolldown.rs), pre-configured to output highly optimized static assets for production.\n\nIn addition, Vite is highly extensible via its [Plugin API](https://vite.dev/guide/api-plugin.html) and [JavaScript API](https://vite.dev/guide/api-javascript.html) with full typing support.\n\n[Read the Docs to Learn More](https://vite.dev).\n\n## Packages\n\n| Package                                         | Version (click for changelogs)                                                                                                    |\n| ----------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |\n| [vite](packages/vite)                           | [![vite version](https://img.shields.io/npm/v/vite.svg?label=%20)](packages/vite/CHANGELOG.md)                                    |\n| [@vitejs/plugin-legacy](packages/plugin-legacy) | [![plugin-legacy version](https://img.shields.io/npm/v/@vitejs/plugin-legacy.svg?label=%20)](packages/plugin-legacy/CHANGELOG.md) |\n| [create-vite](packages/create-vite)             | [![create-vite version](https://img.shields.io/npm/v/create-vite.svg?label=%20)](packages/create-vite/CHANGELOG.md)               |\n\n## Contribution\n\nSee [Contributing Guide](CONTRIBUTING.md).\n\n## License\n\n[MIT](LICENSE).\n\n## Sponsors\n\n<p align=\"center\">\n  <a target=\"_blank\" href=\"https://github.com/sponsors/vitejs\">\n    <img alt=\"sponsors\" src=\"https://sponsors.vite.dev/sponsors.svg\">\n  </a>\n</p>\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vitejs/docs",
+        "type": "scaffold",
+        "title": "docs",
+        "description": "Next generation frontend tooling. It's fast!",
+        "version": "0.1.0",
+        "author": "dev.vitejs",
+        "files": [
+          {
+            "path": "docs/package.json",
+            "lang": "json",
+            "bytes": 643,
+            "sha256": "af8536d66e4eaa546912af6ec2a42a5e1201623e285e402fb8e46a405a1843eb"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3858,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "vitejs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vitejs/vite",
+          "ref": "main",
+          "path": "docs"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/package.json",
+          "text": "{\n  \"name\": \"@vitejs/monorepo-docs\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"docs\": \"vitepress dev\",\n    \"docs-build\": \"vitepress build\",\n    \"docs-serve\": \"vitepress serve\"\n  },\n  \"devDependencies\": {\n    \"@iconify/vue\": \"^5.0.5\",\n    \"@shikijs/vitepress-twoslash\": \"^4.6.0\",\n    \"@types/express\": \"^5.0.6\",\n    \"@voidzero-dev/vitepress-theme\": \"^5.0.7\",\n    \"feed\": \"^6.0.0\",\n    \"typescript\": \"~6.0.3\",\n    \"vitepress\": \"^2.0.0-alpha.21\",\n    \"vitepress-plugin-graphviz\": \"^0.1.0\",\n    \"vitepress-plugin-group-icons\": \"^1.8.2\",\n    \"vitepress-plugin-llms\": \"^1.15.0\",\n    \"vue\": \"^3.5.46\",\n    \"vue-tsc\": \"^3.3.14\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vitejs/playground",
+        "type": "scaffold",
+        "title": "playground",
+        "description": "Next generation frontend tooling. It's fast!",
+        "version": "0.1.0",
+        "author": "dev.vitejs",
+        "files": [
+          {
+            "path": "playground/package.json",
+            "lang": "json",
+            "bytes": 319,
+            "sha256": "54d121f6b63fa083375010e26403ae0a4f3bb0f2835d4c3d7de35920b04df236"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1914,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "vitejs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vitejs/vite",
+          "ref": "main",
+          "path": "playground"
+        }
+      },
+      "content": [
+        {
+          "path": "playground/package.json",
+          "text": "{\n  \"name\": \"@vitejs/vite-playground\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"version\": \"1.0.0\",\n  \"scripts\": {\n    \"typecheck\": \"tsc\"\n  },\n  \"devDependencies\": {\n    \"convert-source-map\": \"^2.0.0\",\n    \"css-color-names\": \"^1.0.1\",\n    \"kill-port\": \"^1.6.1\",\n    \"rolldown\": \"~1.3.4\",\n    \"tinyexec\": \"^1.4.0\"\n  }\n}\n"
+        }
+      ]
+    }
+  ]
+}

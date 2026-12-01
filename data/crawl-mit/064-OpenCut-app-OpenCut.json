@@ -1,0 +1,148 @@
+{
+  "repo": "OpenCut-app/OpenCut",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.opencut-app/opencut",
+        "type": "util",
+        "title": "OpenCut",
+        "description": "The open-source CapCut alternative",
+        "version": "0.1.0",
+        "author": "dev.opencut-app",
+        "files": [
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 2661,
+            "sha256": "95ccfeb63ebca77afdde080e2923b5f29b680db6b42a9be8b9098ea7ba25c050"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 15966,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "opencut-app",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "OpenCut-app/OpenCut",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "README.md",
+          "text": "<table width=\"100%\">\n  <tr>\n    <td align=\"left\" width=\"120\">\n      <img src=\"https://assets.opencut.app/branding/symbol.svg\" alt=\"OpenCut Logo\" width=\"100\" />\n    </td>\n    <td align=\"right\">\n      <h1>OpenCut</h1>\n      <h3 style=\"margin-top: -10px;\">A free and open source video editor for web, desktop, and mobile.</h3>\n    </td>\n  </tr>\n</table>\n\n[![Discord](https://img.shields.io/discord/1386309140057690133?label=Discord&logo=discord&logoColor=fff&color=5865F2&style=flat)](https://discord.gg/zmR9N35cjK)\n[![X](https://img.shields.io/badge/follow-%40opencutapp-000?logo=x&logoColor=fff&style=flat)](https://x.com/opencutapp)\n[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat)](LICENSE)\n\n## Status\n\n**OpenCut is being rewritten from the ground up.** What's coming:\n\n- An Editor API\n- First-class third party plugins (made possible by a plugin-first architecture)\n- Desktop, mobile, and browser from one codebase (Rust core)\n- MCP server (for AI agents)\n- Headless mode (automation, batch rendering)\n- A scripting tab directly in the editor\n\nYou can still find the previous version at [opencut-app/opencut-classic](https://github.com/opencut-app/opencut-classic), which is the one to reach for today. [opencut.app](https://opencut.app) still runs the classic version. The rewrite will live at [new.opencut.app](https://new.opencut.app) until it's ready to take over.\n\n## Development\n\nInstall [proto](https://moonrepo.dev/proto) if you haven't already:\n\n**Linux, macOS, WSL:**\n\n```sh\nbash <(curl -fsSL https://moonrepo.dev/install/proto.sh)\n```\n\n**Windows (PowerShell):**\n\n```powershell\nirm https://moonrepo.dev/install/proto.ps1 | iex\n```\n\nIf shims fail to run, allow local scripts for your user:\n\n```powershell\nSet-ExecutionPolicy -Scope CurrentUser RemoteSigned\n```\n\nFrom the repo root:\n\n```sh\nproto use    # installs the tools pinned in .prototools\n```\n\n```sh\nmoon run web:dev       # localhost:5173\nmoon run api:dev       # localhost:8787\nmoon run desktop:dev   # see apps/desktop/README.md\n```\n\n## Contributing\n\nWe're not set up to take outside contributions yet while the architecture is being designed. If you want to follow along, ask questions, or just hang out, [join the Discord](https://discord.gg/zmR9N35cjK) or [open an issue](https://github.com/opencut-app/opencut/issues).\n\n## Sponsors\n\nOpenCut is supported by companies that believe in open source creator tools.\n\n- [**fal.ai**](https://fal.ai?utm_source=github-opencut&utm_campaign=oss): Generative image, video, and audio models all in one place.\n\nWant your logo here? Reach out at [sponsor@opencut.app](mailto:sponsor@opencut.app).\n\n## License\n\n[MIT](LICENSE)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.opencut-app/api",
+        "type": "scaffold",
+        "title": "api",
+        "description": "The open-source CapCut alternative",
+        "version": "0.1.0",
+        "author": "dev.opencut-app",
+        "files": [
+          {
+            "path": "apps/api/package.json",
+            "lang": "json",
+            "bytes": 335,
+            "sha256": "047997b496ea0173b45bb1f76a4e208d8953825f7c963517657eafa4ebb6c461"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 2010,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "opencut-app",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "OpenCut-app/OpenCut",
+          "ref": "main",
+          "path": "apps/api"
+        }
+      },
+      "content": [
+        {
+          "path": "apps/api/package.json",
+          "text": "{\n  \"name\": \"@opencut/api\",\n  \"private\": true,\n  \"version\": \"0.0.1\",\n  \"scripts\": {\n    \"dev\": \"wrangler dev\",\n    \"deploy\": \"wrangler deploy\",\n    \"build\": \"wrangler deploy --dry-run\"\n  },\n  \"dependencies\": {\n    \"elysia\": \"latest\"\n  },\n  \"devDependencies\": {\n    \"@cloudflare/workers-types\": \"latest\",\n    \"wrangler\": \"latest\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.opencut-app/desktop",
+        "type": "util",
+        "title": "desktop",
+        "description": "The open-source CapCut alternative",
+        "version": "0.1.0",
+        "author": "dev.opencut-app",
+        "files": [
+          {
+            "path": "apps/desktop/README.md",
+            "lang": "md",
+            "bytes": 1012,
+            "sha256": "043012bfdcdb8bfa9d258b426b05e4be8487ce845117b4d32848241676e4d195"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "OpenCut Desktop",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 6072,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "opencut-app",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "OpenCut-app/OpenCut",
+          "ref": "main",
+          "path": "apps/desktop"
+        }
+      },
+      "content": [
+        {
+          "path": "apps/desktop/README.md",
+          "text": "# OpenCut Desktop\n\nBuilt with [GPUI](https://www.gpui.rs).\n\n> [!WARNING]\n> Very early. Right now this is just a window that opens.\n\n## Running\n\nRust is pinned in `.prototools` at the repo root (`proto use` installs it).\n\n```sh\nmoon run desktop:dev     # cargo run\nmoon run desktop:check   # cargo check\nmoon run desktop:build   # cargo build --release\n```\n\nThe first build compiles GPUI from source and takes a while. The root `Cargo.lock` is committed.\n\n## Platform requirements\n\n- **macOS**: Xcode command line tools (Metal renderer).\n- **Windows**: no extra dependencies (Win32 + DirectWrite).\n- **Linux**: renders via Vulkan (Blade), windows via Wayland or X11 (both enabled by default). System packages (Debian/Ubuntu names): `libvulkan1` + working Vulkan drivers, `libwayland-dev`, `libx11-xcb-dev`, `libxkbcommon-x11-dev`, `libfontconfig-dev`, plus a C toolchain and `cmake`.\n- **WSL2/WSLg**: uses XWayland automatically when available. GPUI 0.2.2 requires `xdg_wm_base` v2–5, while WSLg advertises v1.\n"
+        }
+      ]
+    }
+  ]
+}

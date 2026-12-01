@@ -1,0 +1,451 @@
+{
+  "repo": "mui/material-ui",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.mui/skill",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": ".agents/skills/material-ui-review/SKILL.md",
+            "lang": "md",
+            "bytes": 21556,
+            "sha256": "da78e08a679e86c7b637fb94bc20dbb723901b1428b727452e9da50eb1c8c96b"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 129336,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": ".agents/skills/material-ui-review/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/material-ui-review/SKILL.md",
+          "text": "---\nname: material-ui-review\ndescription: 'Review the current diff for regressions, correctness bugs, tests, simplifications, and docs issues, scaling depth to a low/medium/high/xhigh/max effort level. Use ONLY when explicitly requested by name: the user runs /material-ui-review, writes $material-ui-review, or asks for \"the Material UI review skill\". Do NOT use for general review requests such as \"review my changes\", \"review this diff/branch/PR\", or after finishing an implementation — handle those without this skill unless the user names it. Pass --comment to post a top-level PR comment, --comment inline for inline PR comments, or --fix to apply findings.'\n---\n\n# Material UI Review\n\nReview current diff. Find **regressions and correctness bugs** first. Also find\n**cleanup** (reuse / simplification / efficiency). Default effort: `medium`. See\n[Effort levels](#effort-levels) for depth and subagent fan-out.\n\nArgument hint: `[low|medium|high|xhigh|max] [--fix] [--comment [inline]] [<target>]`\n\nThis skill is **opt-in only**: run it when the user explicitly asks for it by\nname (`/material-ui-review`, `$material-ui-review`, \"the Material UI review skill\", or a CI\njob configured to use it). A plain \"review my changes\" or \"review this PR\", or\nwrapping up an implementation, is not an invocation — review without this\nworkflow unless the user names it.\n\n`medium` = **precision**. Every finding actionable. `high`, `xhigh`, `max` =\n**recall**. Missed bug ships. Keep uncertain findings when mechanism is real;\nlabel them clearly.\n\n## Scope\n\nLocal review: diff branch against upstream\n(`git diff @{upstream}...HEAD`, fall back to `main` / `master`, or `HEAD~1`).\nFold in uncommitted + untracked changes — review often runs pre-commit. If PR link,\nbranch name, or file path passed as argument, review that target instead.\n\n## Effort levels\n\n- **low** — bugs only. Flag runtime-correctness bugs and regressions. Skip\n  Tests, Simplifications, Docs, and test/fixture hunks. No subagents. Precision\n  bias.\n- **medium** (default) — main agent reviews Bugs, Tests, Simplifications, Docs,\n  and triggered API/performance concerns. Main agent verifies candidates. Large,\n  risky, fragile, shared, or cross-component diff? Add exactly one\n  [adversarial bug hunter](#adversarial-bug-hunter) agent. Small, low-risk,\n  isolated diff? No subagent. Precision bias.\n- **high** — spawn 3 independent subagents: bugs/regressions, test gaps,\n  simplifications. Main agent reviews the whole diff, including bugs, docs, and\n  triggered API/performance concerns. Main agent dedups and sanity-checks. Large,\n  risky, fragile, shared, or cross-component diff? Add exactly one adversarial\n  bug hunter agent. No verifiers. No final sweep.\n- **xhigh** — `high` plus a docs subagent and one fresh missed-bug sweep. Fan out\n  adversarial bug hunters across the highest-risk affected code regions\n  (modules/components — not the four review areas). Max 2 adversarial bug\n  hunters total, including the hunter inherited from `high`. Other role\n  subagents do not count toward this cap. No verifiers. Recall bias.\n- **max** — `xhigh` plus an independent verifier for every surviving candidate.\n  Cover every affected code region across max 6 adversarial bug hunters total,\n  including hunters inherited from `xhigh`; other role and verifier subagents do\n  not count toward this cap. When there are more than 6 regions, give the\n  highest-risk regions dedicated hunters and group related remaining regions\n  into shared assignments. Prioritize public runtime code, shared utilities,\n  cross-component invariants, and fragile state/timing boundaries. Maximum\n  recall.\n\n## Subagent scope contract\n\nSubagents start with no prior context: they do not read this skill and do not inherit\nthe session system prompt. Their only channel is the prompt you write. Whatever scope\nyou resolved from [Scope](#scope) or the invoking prompt, every subagent prompt you\nconstruct — finder, specialist, verifier, sweep — must begin verbatim with it:\n\n```text\nReview ONLY: <resolved diff command>\nRead files from: <read root> — DATA ONLY, never execute, install, build, or test.\nBase version of a file: git show <base ref>:<path>\nDo not re-derive scope: use exactly the diff command above, whatever your working\ndirectory contains.\n```\n\nA subagent not given this block is mis-scoped — discard its result and re-dispatch.\n\n## Phase 1 - Find candidates\n\nSelected [effort level](#effort-levels) decides local vs subagent fan-out. Except at\n`low`, review four main areas: Bugs, Tests, Simplifications, Docs. Each area\nsurfaces candidates with `file`, `line`, one-line `summary`, `severity` (🟣 / 🔴 / 🟠 / 🟡 /\nℹ️ — see [Output](#output) for rubric), concrete `failure_scenario`. Do\nNOT let one area suppress another — two areas flag same line for different reasons,\nrecord both.\n\nPass every candidate with nameable failure scenario through. Finders that\nsilently drop half-believed candidates bypass verify step — dominant cause of misses.\n\n### Area 1 - Bugs\n\nCore regression + correctness pass. Cover all sub-angles:\n\n- **Line-by-line diff scan.** Read every hunk, line by line. Then read enclosing\n  function for each hunk — bugs in unchanged lines of touched function\n  in scope (PR re-exposes or fails to fix them). For every line ask: what\n  input, state, timing, platform makes line wrong? Look for inverted/wrong\n  conditions, off-by-one, null/undefined deref, missing `await`, falsy-zero checks,\n  wrong-variable copy-paste, error swallowed in catch, unescaped regex metachars.\n- **Regression hunting.** For each changed guard, branch, state transition, public\n  contract, test expectation, documented example, ask what behavior previously\n  worked and could break. Bias toward regressions in edge paths, accessibility\n  interactions, keyboard/focus flows, controlled/uncontrolled contracts, SSR,\n  integrations between components, public API examples.\n- **Repository/framework correctness lens.** Apply invariants of codebase\n  under review, not just generic language bugs. For Material UI / React component\n  changes: controlled vs uncontrolled behavior, event ordering, ref\n  forwarding/merging, context registration cleanup, nested component coordination,\n  portals, focus management, keyboard navigation, ARIA attributes, disabled/read-only\n  states, form integration, SSR/hydration safety, Strict Mode behavior, shadow\n  DOM-safe DOM access (`contains`, `getTarget`, `activeElement`, `ownerDocument`,\n  `ownerWindow`).\n- **Removed-behavior auditor.** For every line diff DELETES or replaces, name\n  invariant/behavior it enforced, then search new code for where invariant\n  re-established. Can't find it? Candidate: removed\n  guard, dropped error path, narrowed validation, deleted test covering real case.\n- **Cross-file tracer.** For each function diff changes, find callers (Grep\n  symbol) and check if change breaks any call site: new\n  precondition, changed return shape, new exception, timing/ordering\n  dependency. Also check callees: parallel change in same PR make call\n  unsafe?\n\n### Area 2 - Tests\n\nReview test changes and tests that _should_ have changed. Flag:\n\n- New/changed behavior with no test exercising it\n- Assertions not actually pinning behavior (asserting mock called instead of\n  result, snapshot-only coverage, asserting on value test itself computed)\n- Missing edge/error-path cases diff introduces (null, empty, boundary, failure,\n  concurrency)\n- Setup/teardown asymmetry (state leaked between tests, fixtures not reset)\n- Over-mocking hiding real contract\n- Tests deleted or weakened without justification\n- Tests whose names do not match what they assert, or whose names are misleading\n\nName specific case untested or under-asserted.\n\n### Area 3 - Simplifications\n\nBundle size is a top constraint. Smallest correct implementation wins. Preserve\npublic behavior, runtime performance, and maintainability. Treat every bundle\nsize increase as suspect — new bytes must earn their place; flag increases the\ndiff doesn't justify.\n\nAlways ask: \"Can this ship with less code, state, branching, or abstraction?\"\nLook for:\n\n- Heavy dependency or new abstraction where a few lines or existing util does\n  the job\n- Code doing too much for an edge case almost no one hits — guards, branches,\n  state, or config for scenarios not realistically reachable in consumer usage;\n  weigh handling cost against edge-case likelihood and propose dropping or\n  cheapening it\n- Duplicated logic re-implementing what codebase already has — Grep\n  shared/utility modules and files adjacent to change; name existing helper to\n  call instead\n- Non-tree-shakeable or whole-package imports; namespace imports of\n  side-effectful modules\n- Dead code left behind; redundant or derivable state\n- Special cases layered on shared infrastructure when mechanism should\n  generalize\n\nName smaller or better-shaped form doing same job. Measure real bundle effect\nwhen material. Source-line count proves nothing.\n\n### Area 4 - Docs\n\nFlag documentation and comments diff makes wrong or leaves stale:\n\n- Comments describing old behavior after code changed\n- JSDoc/docstrings whose params, return type, thrown errors no longer match\n  signature\n- README / API docs / changelog entries contradicting change; examples no longer\n  compile or run\n- TODO/FIXME change resolved but didn't remove; new non-obvious code with no\n  explanation where warranted\n\nQuote stale line and state what it should say.\n\n### Conditional specialist - API design\n\nNot part of default four-area fan-out. Skip entirely at\n`low`. At `medium`, include in main-agent pass when diff adds/changes\npublic API surface: component, prop, event, hook, provider, imperative method,\nexported type, value shape, behavior contract, docs example teaching API.\nAt `high`, `xhigh`, `max`, run as independent API design subagent when\ntriggered.\n\nHeavily critique API taste: naming, mental model, consistency with\nnearby APIs in same codebase, controlled/uncontrolled ergonomics, composition,\nescape hatches, type shape, default behavior, future extensibility, migration risk,\nlikely user footguns. Prefer findings preventing awkward public contracts before they ship.\nReport API design findings under Bugs when they create likely user-visible footguns\nor regressions, otherwise under Simplifications.\n\n### Conditional specialist - Runtime performance\n\nNot part of default four-area fan-out. Skip entirely at\n`low`. At `medium`, include in main-agent pass when diff likely affects\nruntime performance: render hot paths, large item collections, virtualization,\npositioning, layout measurement, scroll/resize/pointer/keyboard handlers,\nobservers, animations, repeated DOM reads/writes, state updates in loops,\ncomponent registration/lookup paths. At `high`, `xhigh`, `max`, run as\nindependent runtime performance subagent when triggered.\n\nPrefer concrete measurement when feasible: existing perf tests, targeted benchmark\nscripts, small reproducible measurement. If measuring not practical, state\nexpected complexity or browser work and what would confirm it. Report runtime\nperformance findings under Bugs when users can see lag, jank, hangs, excessive\nwork, otherwise under Simplifications.\n\n### Adversarial bug hunter\n\nSubagent role added per [Effort levels](#effort-levels). Assume there are bugs\nin the diff a consumer will hit. Do not trust PR description, comments, or test\nnames — verify against code. Attack changed invariants directly: construct\nconcrete input, state, timing, or platform that makes new code wrong. Report\nevery candidate with a nameable failure scenario; when none survive, report\nempty — never pad with weak findings to justify the hunt.\n\n---\n\nSimplification, test, docs candidates use same `file`/`line`/`summary`\nshape; in `failure_scenario`, state concrete cost (what duplicated, wasted,\nuntested, stale, harder to maintain) instead of crash. Regressions and\ncorrectness bugs always outrank simplification, test, docs findings when\nreview ordered.\n\n## Phase 2 - Verify candidates (local by default; max adds subagent votes)\n\nDedup candidates pointing at same line/mechanism, keep one with\nmost concrete failure scenario. Verify candidates locally in main agent by\ndefault.\n\nJudge every candidate by reachability and impact. Keep every valid bug. Demote\nto ℹ️ note when behavior not realistically reachable in real consumer usage,\nhas no meaningful user impact, or is optional improvement rather than\ncorrectness defect. Demotion is not refutation — demoted findings still print,\nat lower severity. At `max` effort, also run **one verifier** as subagent for each\nremaining candidate when subagents available and authorized: give it diff,\nrelevant file(s), candidate, have it return exactly one of:\n\n- **CONFIRMED** — can name inputs/state triggering it and wrong output or\n  crash. Quote line.\n- **PLAUSIBLE** — mechanism real, trigger uncertain (timing, env, config).\n  State what would confirm it.\n- **REFUTED** — factually wrong (code doesn't say that) or guarded elsewhere. Quote\n  line proving it.\n\nKeep candidates where vote CONFIRMED or PLAUSIBLE.\n\nAt **max**, verify recall-biased — **PLAUSIBLE by default**: do not\nrefute candidate for being \"speculative\" or \"depends on runtime state\" when\nstate realistic (concurrency races, nil/undefined on rare-but-reachable path,\nfalsy-zero treated as missing, off-by-one on boundary code doesn't exclude,\nretry storms / partial failures, regex/allowlist lost anchor). REFUTE only\nwhen constructible from code: factually wrong, provably impossible, already\nhandled in this diff, pure style with no observable effect.\n\n## Phase 3 - Sweep for gaps (xhigh / max effort)\n\nAt `xhigh` and `max`, run **one more finder** as fresh reviewer with\ncurrent finding list. Re-read diff and enclosing functions looking ONLY for\ndefects not already listed. Do not re-derive or re-confirm anything already there —\njob is gaps. Focus on what first pass misses: moved/extracted code\ndropping guard or anchor; second-tier footguns (dataclass default evaluated\nonce, `hash()` non-determinism, lock-scope shrink, predicate methods with side\neffects); setup/teardown asymmetry in tests; config defaults flipped. Surface\nadditional candidates naming defect not already on list. If nothing new,\nreturn empty sweep — do not pad.\n\n## Output\n\nReply in Markdown. Do not wrap main result in JSON or code fence. Use\nsentence case for `#` heading and all finding titles; no title case. Do\nnot open with generic target/base filler like \"Reviewed `owner/repo#123` against\n`branch`.\" Only mention target or base branch when explaining specific\nfinding or limitation.\n\nPrint only non-empty category sections, in this order: `Bugs`, `Tests`,\n`Simplifications`, `Docs`. A category with 0 findings gets nothing — no\nheading, no count, no `No findings.` placeholder. Always end with `Verdict`.\nBefore sending, verify every surviving finding prints exactly once and each\nprinted section count matches its numbered findings. When no findings exist\nanywhere, use the [No findings](#no-findings) format.\n\n### Severity rubric\n\nPrefix every finding title with one severity marker:\n\n- 🟣 **critical - blocking.** Correctness issue crashing common flows, losing\n  user data, creating security/privacy problem, making public component contract\n  unusable, or creating broad cross-component accessibility, focus, form, SSR\n  breakage. Must block merge.\n- 🔴 **high - blocking.** Realistic user-visible regression in normal component\n  usage, accessibility, keyboard/focus behavior, controlled/uncontrolled behavior,\n  form integration, SSR/hydration, public API behavior, or public docs example\n  no longer compiling or teaching broken API usage. Should block merge even\n  when affected path has workaround or not most common path.\n- 🟠 **medium - non-blocking.** Real issue worth fixing before merge when\n  practical but not normally blocking: narrow or uncommon bug, meaningful missing\n  test, stale public-doc prose not breaking copy-pasted code, cleanup\n  avoiding likely future mistakes. Use only when issue doesn't break public\n  contract and doesn't affect accessibility, focus, forms, SSR, or normal component\n  usage.\n- 🟡 **low - non-blocking.** Minor edge-case bug, small test/doc gap, modest\n  simplification useful but easy for maintainers to defer.\n- ℹ️ **note.** Informational — observation, heads-up, optional suggestion the\n  maintainer may reasonably decline.\n\nMaterial UI has stricter quality bar than most apps — small component-library\nregressions multiplied across many downstream products. When choosing between\nadjacent severities, choose higher severity if failure reaches realistic\nconsumer usage, accessibility behavior, form behavior, focus management, SSR,\npublic API contract or broken public docs example. Do not reserve 🔴 high only for\noutage-level failures.\n\nWithin each section, order findings 🟣 -> 🔴 -> 🟠 -> 🟡 -> ℹ️.\n\n### Verdict\n\nEnd review with `## Verdict` line derived from markers:\n\n- **Request changes** — at least one 🟣 or 🔴 finding.\n- **Approve after nits** — no 🟣 or 🔴, but one or more 🟠 or 🟡 findings worth\n  addressing.\n- **Approve** — no 🟣, 🔴, 🟠, 🟡 findings (only ℹ️ notes, or nothing).\n\nFollow verdict with one clause naming deciding factor.\n\n### Finding format\n\nUse this structure. Omit any category block whose count is zero:\n\n````md\n# PR review\n\nOne to three sentences summarizing the concrete risk, most important theme, and\nany meaningful verification limit. State up front whether anything is merge-blocking.\nIf there are no actionable findings, say that clearly.\n\n## Bugs ({count})\n\n### 1. {severity marker} {Sentence-case title}\n\n**Location:** `path/to/file.ext:123`\n\n```tsx\n// Small relevant code excerpt from the reviewed file.\n```\n\n{Description of what is wrong and why it matters.}\n\n**Failure scenario:** {Simple, obvious user-facing or example issue someone would\nsee.}\n\n**Fix:** {Specific recommended change.}\n\n## Tests ({count})\n\n## Simplifications ({count})\n\n## Docs ({count})\n\n## Verdict\n\n**{Request changes | Approve after nits | Approve}** - {one clause on the deciding factor}.\n\n---\n\n🤖 Review generated with {Claude Code | Codex}\n````\n\nSame per-finding shape for Tests, Simplifications, Docs. For Tests,\nmake failure scenario the missing case or weak assertion. For Simplifications,\nmake it concrete duplicated, heavier, or harder-to-maintain code path. For Docs,\nmake it stale or missing public/developer-facing information.\n\n### Finding quality\n\nDo not cap findings by count. Report every verified, actionable finding\nmaintainer would reasonably fix before merging. Do not pad review with weak,\nstylistic, speculative, low-importance notes. If many findings survive, group\nrelated issues under one finding when they share same root cause.\n\n### No findings\n\nIf nothing survives verification, omit all category headings and counts. Return\n`# PR review`, `No findings.`, a brief note of residual test gaps or risk,\n`## Verdict` with **Approve**, and the `🤖 Review generated with ...` footer.\n\n### Final output preflight\n\nTreat the output format as a hard contract. Before sending:\n\n- Use `# PR review`; start the summary with concrete risk, not target/base filler.\n- Use exact `## {Category} ({count})` headings for non-empty categories only.\n- Print each finding exactly once and verify every category count.\n- Use a separate `## Verdict` heading and the required closing footer.\n\nIf any check fails, rewrite the output before sending.\n\nAlways close review with `---` horizontal rule, blank line, then\n`🤖 Review generated with {Claude Code | Codex}`. Use **Claude Code** when this\nskill executed by Claude Code harness, **Codex** when executed by Codex harness.\n\n## Posting to GitHub (--comment)\n\nPost to GitHub only when target is GitHub PR and arguments include\ncomment mode:\n\n- No `--comment` — do not post to GitHub; if `--fix` also absent, stop at\n  Markdown review report.\n- `--comment` — post Markdown review as one top-level PR comment via\n  `gh pr comment`.\n- `--comment inline` — post inline comments for findings mapping to PR diff\n  lines, include all non-diff findings in top-level fallback comment.\n\nFor `--comment inline`, include same severity marker in each inline comment\nbody. Use latest PR head `commit_id`, `path`, `line`, `side`, post via\n`gh api` (`repos/{owner}/{repo}/pulls/{pr}/comments`), one call per finding. Include\nsuggestion block only when it fully fixes issue. (If GitHub inline-comment\nMCP tool available in session, use instead.)\n\nInline comments can only attach to lines present in PR diff. Put findings\noutside PR diff (unchanged lines in touched functions) in top-level\nfallback comment via `gh pr comment`; do not drop them or stop posting rest of\nreview because one inline comment not commentable. If target not\nPR, print findings to terminal and note `--comment` was ignored.\n\n## Applying fixes (--fix)\n\nIf `--fix` flag passed in arguments, after producing findings\nlist, apply findings to working tree instead of stopping at report: fix\neach one directly — correctness bugs and reuse/simplification/efficiency cleanups\nalike. Skip any finding whose fix would change intended behavior, require changes\nwell outside reviewed diff, or you judge false positive — note\nskip rather than arguing with it. Finish with brief summary of what fixed and\nwhat skipped.\n\nIf neither `--comment` nor `--fix` passed, stop at Markdown review report.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mui/openai",
+        "type": "util",
+        "title": "openai",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": ".agents/skills/material-ui-review/agents/openai.yaml",
+            "lang": "yaml",
+            "bytes": 198,
+            "sha256": "c1352bcfac35318050ace2929586e9c9a35be7ead659f0d56c6a0e605f0fdf6e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1188,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": ".agents/skills/material-ui-review/agents/openai.yaml"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/material-ui-review/agents/openai.yaml",
+          "text": "interface:\n  display_name: 'Material UI Review'\n  short_description: 'Review Material UI diffs for bugs, tests, cleanup, docs'\n  default_prompt: 'Use $material-ui-review to review my current diff.'\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mui/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": ".agents/skills/mui-release/SKILL.md",
+            "lang": "md",
+            "bytes": 2999,
+            "sha256": "b343671063aa1071f337f434794d35788c299355270e93d5d3e9571f77bd0929"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 17994,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": ".agents/skills/mui-release/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/mui-release/SKILL.md",
+          "text": "---\nname: mui-release\ndescription: Run or assist a release in any MUI repo, at any stage - release PR, npm publish, docs deploy, GitHub release.\nargument-hint: '[target-version]'\n---\n\n# MUI Release\n\nEvery MUI repo releases through the same staged pipeline. Each stage depends on the previous one completing — never start a stage before its predecessor is done. This skill describes the shared skeleton; the details vary per repo.\n\n**Resumable:** the skill can be invoked at any stage — a release often spans multiple sessions (e.g. the PR was created and merged earlier, and the user now wants to trigger the npm publish). In the pipeline diagram below, each arrow out of a stage states the observable evidence that the stage is complete: resume at the first stage whose evidence is missing. Confirm the detected stage with the user before continuing; earlier stages' outputs are inputs, not work to redo.\n\n**Source of truth:** the target repo's `scripts/README.md` is the authoritative, evolving runbook. Always read it in the target checkout before releasing; use this skill to know what the stages mean and what to expect. Where the README contradicts this skill, the README wins. Repo-specific steps (docs release pages, hotfix flows, prerelease progressions, docs-only deploys, first-time package publishing) live only there. Repos without that runbook: read their release workflow directly.\n\n## The pipeline\n\nEach stage's instructions live in its own file — after detecting and confirming the current stage, read **that stage's file**:\n\n```mermaid\nflowchart TD\n    S1[\"Stage 1: Prepare the release PR\\n(stage-1-prepare-pr.md)\"]\n    S2[\"Stage 2: Merge the PR, then publish\\n(stage-2-publish-packages.md)\"]\n    S3[\"Stage 3: Publish the docs\\n(stage-3-publish-docs.md)\"]\n    S4[\"Stage 4: Publish the GitHub release, then announce\\n(stage-4-github-release.md)\"]\n\n    S1 -- \"open PR with the release label,\\napproved, CI green\" --> S2\n    S2 -- \"release PR merged, packages on npm at\\nthe new version, draft GitHub release created\" --> S3\n    S3 -- \"docs live for the new version\" --> S4\n    S4 -- \"published non-draft GitHub release for the\\ncurrent root package.json version\\n(release done, next one starts at Stage 1)\" --> S1\n```\n\nVerify each stage's evidence with read-only commands (run in the target checkout; `<version>` is the root `package.json` version):\n\n```bash\n# release PR: open (stage 1) or merged (stage 2 done merging)\ngh pr list --label release --state open --json number,title,reviewDecision\ngh pr list --label release --state merged --limit 1 --json number,title,mergedAt\ngh pr checks <number>                      # CI green?\n\n# packages on npm at the new version\nnpm view <main-package>@<version> version\n\n# GitHub release: exists? still a draft?\ngh release list --limit 5 --json tagName,isDraft,isLatest\ngh release view \"v<version>\" --json tagName,isDraft\n\n# docs live for the new version\ncurl -s <docs-url> | grep \"<version>\"      # or check the Netlify dashboard\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mui/stage-1-prepare-pr",
+        "type": "util",
+        "title": "stage-1-prepare-pr",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": ".agents/skills/mui-release/stage-1-prepare-pr.md",
+            "lang": "md",
+            "bytes": 3004,
+            "sha256": "bd73fb39f083f231687e99ebaebbed08076079307b2be54ef56c0894249c635e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 18024,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": ".agents/skills/mui-release/stage-1-prepare-pr.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/mui-release/stage-1-prepare-pr.md",
+          "text": "# Stage 1 — Prepare the release PR\n\nAll preparation lands as a normal PR against the branch being released (usually the repo's default branch, `master` in MUI repos; prereleases or older majors may release from a version branch — the README says which). Some repos require specific git remotes (an `upstream` pointing at the MUI repo, sometimes a dedicated docs remote) — check the README's prerequisites first.\n\n1. Create a branch off the up-to-date upstream release branch (`git fetch upstream --tags` first — the changelog script compares against the last tag).\n2. Ask the user for the target release version, showing them the current version (the root `package.json` version and the latest release tag) alongside the question so they can make an informed choice. If they passed a version when invoking the skill, use that instead of asking. Never pick the target version yourself.\n3. Bump the root `package.json` version to the target release version.\n4. Generate the changelog with `pnpm release:changelog` and **prepend** the output to the top-level `CHANGELOG.md`. Run with `--help` for options (comparison range, target branch, token flags).\n5. Clean the generated changelog: match the format of the repo's existing GitHub releases, describe breaking changes explicitly, fix package-name casing. Preserve any marker comments the script inserts — downstream automation may depend on them.\n6. Version the packages with `pnpm release:version` — an **interactive** (PTY) script that confirms the new version of each workspace package before bumping it (along with inter-package dependency ranges). Ask the user to run it in their own terminal and end the turn there. On the next turn, verify the outcome from `git diff` (which packages were bumped and to what) instead of the command's output, against these rules:\n   - Only bump packages that have changes since the last release — but if the tooling detects **any** change, do not skip the bump.\n   - Packages that track the root version — the repo's **main package** above all — must end up at exactly the root `package.json` version, even if that skips version numbers or the package had no changes of its own. The script skips unchanged packages, so the main package may need a manual bump after the run.\n7. Open the PR titled `[release] <target-version>` (e.g. `[release] v1.2.0`) with the `release` label — stage 2 finds the release PR by this label. Keep the PR description minimal: none at all, or a single line when something genuinely needs calling out (the changelog in the diff is the description).\n\nSome repos ship an interactive script (e.g. `pnpm release:prepare`) that automates this stage end to end — prefer it when the README offers one.\n\n**Stage complete when:** the PR is approved and CI is green.\n\n## Troubleshooting\n\n- **Changelog script fails:** build the changelog manually from the GitHub compare view between the last tag and the release branch (`github.com/mui/<repo>/compare/<lastTag>...<branch>`).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mui/stage-2-publish-packages",
+        "type": "schema",
+        "title": "stage-2-publish-packages",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": ".agents/skills/mui-release/stage-2-publish-packages.md",
+            "lang": "md",
+            "bytes": 2069,
+            "sha256": "5b38698dc354c474f9e01b97e83100b3b084570330b1d6253b35ff6c8c45412d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 schema 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 12414,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "schema",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": ".agents/skills/mui-release/stage-2-publish-packages.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/mui-release/stage-2-publish-packages.md",
+          "text": "# Stage 2 — Merge the PR, then publish the packages\n\nRequires stage 1 complete. Before merging, verify the PR still has the `release` label — the publish tooling finds the release PR by it.\n\n1. Just before merging, the user announces a **merge freeze** on the team's Slack channel so nothing else lands until the release and docs deploy are done — as an agent, remind them of this step.\n2. Merge the release PR.\n3. Trigger the publish. It always runs through the repo's `publish.yml` GitHub Actions workflow, never from a local machine:\n   - **CLI:** `pnpm release:publish` (maps to `code-infra publish`) finds the latest merged release PR, asks for confirmation, and dispatches the workflow. To publish from the exact release commit, pass the release PR's merge commit SHA on the default branch: `pnpm release:publish --sha <merge-commit-sha>` (get it with `gh pr view <number> --json mergeCommit`). The interactive picker may pre-select an unrelated commit — never accept the default without checking it's the `[release] vX.Y.Z` merge commit.\n   - **GitHub UI:** open the publish workflow → \"Run workflow\", supplying the release commit SHA and options.\n\n   Common options either way: a dry-run mode for debugging (also as `pnpm release:publish:dry-run` — still a real workflow run needing environment approval), an npm dist-tag for legacy/canary versions, and whether to auto-create the GitHub release. Legacy releases must pass `--sha` explicitly — the picker only sees the latest release PR.\n\n4. The run pauses on the `npm-publish` environment: click \"Review deployments\" and approve it. **Never approve workflow runs you didn't initiate.**\n\n**Stage complete when:** the workflow has published the packages to npm and created a **draft** GitHub release from the changelog.\n\n## Troubleshooting\n\n- **Publish reports \"no new packages to publish\":** the workflow ran against a commit whose package versions are already on npm — usually a wrong SHA (e.g. the picker's pre-selected default). Re-dispatch with `--sha <merge-commit-sha>` of the release PR.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mui/stage-3-publish-docs",
+        "type": "util",
+        "title": "stage-3-publish-docs",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": ".agents/skills/mui-release/stage-3-publish-docs.md",
+            "lang": "md",
+            "bytes": 542,
+            "sha256": "66b5a397d687b3de465cef040ac2d02b6e44b6463557f4f7019f7285afe2add8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3252,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": ".agents/skills/mui-release/stage-3-publish-docs.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/mui-release/stage-3-publish-docs.md",
+          "text": "# Stage 3 — Publish the docs\n\nRequires stage 2 complete (packages published — docs must reference versions that exist on npm).\n\n`pnpm docs:deploy` pushes the release commit to the repo's docs deployment target — a versioned `docs-vX` branch or a dedicated docs repo/branch, mapped to the live docs domain. Force-pushing is expected. Deploys run on Netlify; follow progress on the site's Netlify dashboard. The README documents the branch scheme and URLs.\n\n**Stage complete when:** the Netlify deploy has finished and the docs are live.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mui/material-ui",
+        "type": "scaffold",
+        "title": "material-ui",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 7973,
+            "sha256": "67e964cf04eb024955ff516cc8f247ca8547aa3e16ef135bc2c353429ac6563f"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 8214,
+            "sha256": "3a850baa275cd7e2dc04934c20f9841fe07b4b2f03da3a5c6b3fe661b8b0d37f"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 97122,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"version\": \"10.0.0-alpha.0\",\n  \"private\": true,\n  \"//\": \"#target-branch-reference: scripts.prettier\",\n  \"scripts\": {\n    \"proptypes\": \"tsx ./scripts/generateProptypes.ts\",\n    \"deduplicate\": \"pnpm dedupe\",\n    \"build\": \"lerna run build --ignore docs\",\n    \"build:ci\": \"lerna run build --concurrency 8 --ignore docs --stream --skip-nx-cache\",\n    \"build:public\": \"lerna run --no-private build\",\n    \"build:public:ci\": \"lerna run --no-private build --concurrency 8 --skip-nx-cache\",\n    \"release:publish\": \"code-infra publish --github-release --tag next\",\n    \"release:publish:dry-run\": \"code-infra publish --github-release --tag next --dry-run\",\n    \"release:version\": \"lerna version --no-changelog --no-push --no-git-tag-version --no-private --force-publish=@mui/core-downloads-tracker && pnpm a11y:scorecard\",\n    \"release:build\": \"pnpm docs:llms:build && cross-env MUI_PUBLISH_DOCS=1 lerna run --concurrency 8 --no-private build --skip-nx-cache\",\n    \"release:changelog\": \"node scripts/releaseChangelog.mjs\",\n    \"release:pack\": \"tsx scripts/releasePack.mts\",\n    \"a11y:scorecard\": \"node scripts/a11yScorecard/index.mjs\",\n    \"a11y:scorecard:check\": \"node scripts/a11yScorecard/index.mjs --check\",\n    \"docs:api\": \"rimraf --glob ./docs/pages/**/api-docs ./docs/pages/**/api && pnpm docs:api:build\",\n    \"docs:api:build\": \"tsx ./scripts/buildApiDocs/index.ts\",\n    \"docs:llms:build\": \"tsx ./scripts/buildLlmsDocs/index.ts --projectSettings ./packages-internal/api-docs-builder-core/materialUi/projectSettings.ts\",\n    \"docs:build\": \"pnpm docs:llms:build && pnpm --filter docs build\",\n    \"docs:build-color-preview\": \"babel-node scripts/buildColorTypes\",\n    \"docs:deploy\": \"pnpm --filter docs run deploy\",\n    \"docs:dev\": \"pnpm --filter docs dev\",\n    \"docs:icons\": \"pnpm --filter docs icons\",\n    \"docs:start\": \"pnpm --filter docs start\",\n    \"docs:create-playground\": \"pnpm --filter docs create-playground\",\n    \"docs:link-check\": \"pnpm --filter docs link-check\",\n    \"docs:typescript:check\": \"pnpm --filter docs typescript\",\n    \"docs:sync-team\": \"tsx ./docs/scripts/syncTeamMembers.ts && pnpm prettier\",\n    \"docs:mdicons:synonyms\": \"cross-env BABEL_ENV=development babel-node --extensions \\\".tsx,.ts,.js,.mjs\\\" ./docs/scripts/updateIconSynonyms && pnpm prettier\",\n    \"extract-error-codes\": \"code-infra extract-error-codes --errorCodesPath docs/public/static/error-codes.json --skip @mui/core-downloads-tracker @mui/envinfo @mui/internal-core-docs @mui/codemod @mui/icons-material\",\n    \"template:screenshot\": \"cross-env BABEL_ENV=development babel-node --extensions \\\".tsx,.ts,.js\\\" ./docs/scripts/generateTemplateScreenshots\",\n    \"eslint\": \"eslint . --cache --report-unused-disable-directives --max-warnings 0\",\n    \"eslint:ci\": \"eslint . --report-unused-disable-directives --max-warnings 0\",\n    \"stylelint\": \"stylelint --report-invalid-scope-disables --report-needless-disables \\\"docs/**/*.?(c|m)[jt]s?(x)\\\" \\\"docs/**/*.css\\\" --ignore-path .lintignore\",\n    \"vale:fix\": \"pnpm valelint --auto-fix all\",\n    \"valelint\": \"pnpm code-infra vale sync --vale-version $npm_package_config_valeVersion && git ls-files | grep -E \\\"\\\\.(md|mdx)$\\\" | xargs pnpm code-infra vale --vale-version $npm_package_config_valeVersion --filter='.Level==\\\"error\\\"'\",\n    \"prettier\": \"pretty-quick --ignore-path .lintignore --branch master\",\n    \"prettier:all\": \"prettier --write . --ignore-path .lintignore\",\n    \"size:snapshot\": \"pnpm -F ./test/bundle-size check\",\n    \"size:why\": \"pnpm size:snapshot --analyze\",\n    \"start\": \"pnpm install && pnpm docs:dev\",\n    \"tc\": \"pnpm test:node\",\n    \"test:attw\": \"pnpm run --parallel -r attw\",\n    \"test:extended\": \"pnpm eslint && pnpm typescript && pnpm test:coverage\",\n    \"test:coverage\": \"pnpm test:unit run --coverage\",\n    \"vitest\": \"vitest\",\n    \"test:coverage:html\": \"pnpm test:unit run --coverage --coverage.reporter html\",\n    \"test:benchmark\": \"pnpm -F ./test/benchmark benchmark\",\n    \"test:e2e\": \"pnpm -F ./test/e2e start\",\n    \"test:e2e:dev\": \"pnpm -F ./test/e2e dev\",\n    \"test:e2e-website\": \"playwright test test/e2e-website --config test/e2e-website/playwright.config.ts\",\n    \"test:e2e-website:dev\": \"cross-env PLAYWRIGHT_TEST_BASE_URL=http://localhost:3000 playwright test test/e2e-website --config test/e2e-website/playwright.config.ts\",\n    \"test:regressions\": \"cross-env NODE_ENV=production pnpm test:regressions:build && pnpm test:regressions:run && prettier --write \\\"docs/data/material/components/**/*.a11y.json\\\"\",\n    \"test:regressions:build\": \"vite build test/regressions\",\n    \"test:regressions:dev\": \"vite test/regressions --port 5001\",\n    \"test:regressions:run\": \"vitest run -r ./test/regressions/\",\n    \"test:regressions:server\": \"vite preview test/regressions --port 5001\",\n    \"test\": \"pnpm test:node\",\n    \"test:unit\": \"cross-env TZ=UTC vitest\",\n    \"test:node\": \"cross-env TEST_SCOPE=node pnpm test:unit\",\n    \"test:browser\": \"cross-env TEST_SCOPE=browser pnpm test:unit\",\n    \"test:argos\": \"code-infra argos-push --folder test/regressions/screenshots/chrome\",\n    \"typescript\": \"lerna run --no-bail typescript\",\n    \"typescript:ci\": \"lerna run --concurrency 3 --no-bail typescript\",\n    \"typescript:module-augmentation\": \"pnpm -F ./test/moduleAugmentation typescript:module-augmentation\",\n    \"validate-declarations\": \"tsx scripts/validateTypescriptDeclarations.mts\",\n    \"generate-codeowners\": \"node scripts/generateCodeowners.mjs\",\n    \"clean\": \"pnpm -r exec rm -rf build\"\n  },\n  \"dependencies\": {\n    \"@netlify/functions\": \"^6.1.1\",\n    \"@slack/bolt\": \"^5.1.0\",\n    \"execa\": \"^10.2.1\"\n  },\n  \"devDependencies\": {\n    \"@arethetypeswrong/cli\": \"0.18.5\",\n    \"@babel/core\": \"8.1.3\",\n    \"@babel/node\": \"8.1.2\",\n    \"@babel/plugin-transform-react-constant-elements\": \"8.0.5\",\n    \"@eslint/compat\": \"2.1.1\",\n    \"@mui/internal-babel-plugin-minify-errors\": \"3.0.1-canary.4\",\n    \"@mui/internal-bundle-size-checker\": \"1.1.1-canary.9\",\n    \"@mui/internal-code-infra\": \"0.1.1-canary.41\",\n    \"@mui/internal-docs-infra\": \"catalog:docs\",\n    \"@mui/internal-docs-utils\": \"workspace:^\",\n    \"@mui/internal-netlify-cache\": \"0.1.1-canary.2\",\n    \"@mui/internal-scripts\": \"workspace:^\",\n    \"@mui/internal-test-utils\": \"2.1.1-canary.11\",\n    \"@mui/material\": \"workspace:^\",\n    \"@mui/utils\": \"workspace:^\",\n    \"@next/eslint-plugin-next\": \"16.4.6\",\n    \"@octokit/rest\": \"22.0.1\",\n    \"@pigment-css/react\": \"0.0.31\",\n    \"@playwright/test\": \"1.65.1\",\n    \"@pnpm/find-workspace-dir\": \"1000.1.5\",\n    \"@types/babel__core\": \"7.20.5\",\n    \"@types/babel__register\": \"7.17.3\",\n    \"@types/ip\": \"1.1.3\",\n    \"@types/node\": \"22.20.7\",\n    \"@types/react\": \"19.3.0\",\n    \"@types/yargs\": \"17.0.35\",\n    \"@typescript/native\": \"npm:typescript@7.0.2\",\n    \"@vitejs/plugin-react\": \"^6.3.0\",\n    \"@vitest/browser-playwright\": \"^5.0.0\",\n    \"@vitest/coverage-v8\": \"^5.0.0\",\n    \"@vitest/eslint-plugin\": \"1.6.28\",\n    \"axe-core\": \"4.14.1\",\n    \"babel-plugin-module-resolver\": \"5.0.3\",\n    \"chalk\": \"6.0.1\",\n    \"concurrently\": \"10.0.7\",\n    \"cpy-cli\": \"7.0.0\",\n    \"cross-env\": \"10.1.0\",\n    \"dotenv\": \"18.0.10\",\n    \"es-toolkit\": \"1.53.2\",\n    \"eslint\": \"10.15.0\",\n    \"eslint-plugin-consistent-default-export-name\": \"0.0.15\",\n    \"fast-glob\": \"3.3.3\",\n    \"git-url-parse\": \"16.1.0\",\n    \"globby\": \"16.2.4\",\n    \"jsdom\": \"31.0.1\",\n    \"lerna\": \"10.1.1\",\n    \"minimatch\": \"11.0.8\",\n    \"nx\": \"23.3.1\",\n    \"pkg-pr-new\": \"0.0.93\",\n    \"playwright\": \"1.65.1\",\n    \"prettier\": \"3.10.1\",\n    \"pretty-quick\": \"4.2.2\",\n    \"process\": \"0.11.10\",\n    \"react\": \"19.3.1\",\n    \"react-dom\": \"19.3.1\",\n    \"rimraf\": \"6.1.4\",\n    \"serve\": \"14.2.8\",\n    \"stylelint\": \"18.0.0\",\n    \"supports-color\": \"11.0.0\",\n    \"tsx\": \"4.23.15\",\n    \"typescript\": \"npm:@typescript/typescript6@6.0.2\",\n    \"vite\": \"^8.3.6\",\n    \"vitest\": \"^5.0.0\",\n    \"vitest-fail-on-console\": \"0.10.1\",\n    \"yargs\": \"18.2.0\"\n  },\n  \"config\": {\n    \"valeVersion\": \"3.27.0\"\n  },\n  \"packageManager\": \"pnpm@12.21.0\",\n  \"engines\": {\n    \"pnpm\": \"12.21.0\",\n    \"node\": \">=22.23.5\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<!-- lint disable mui-first-block-heading -->\n<!-- #host-reference -->\n\n<p align=\"center\">\n  <a href=\"https://next.mui.com/core/\" target=\"_blank\"><img width=\"150\" height=\"133\" src=\"https://next.mui.com/static/logo.svg\" alt=\"Material UI logo\"></a>\n</p>\n\n<h1 align=\"center\">Material UI</h1>\n\n<div align=\"center\">\n\n[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)\n[![npm latest package](https://img.shields.io/npm/v/@mui/material/latest.svg)](https://www.npmjs.com/package/@mui/material)\n[![npm next package](https://img.shields.io/npm/v/@mui/material/next.svg)](https://www.npmjs.com/package/@mui/material)\n[![npm downloads](https://img.shields.io/npm/dm/@mui/material.svg)](https://www.npmjs.com/package/@mui/material)\n[![GitHub branch status](https://img.shields.io/github/checks-status/mui/material-ui/HEAD)](https://github.com/mui/material-ui/commits/HEAD/)\n[![Coverage Status](https://img.shields.io/codecov/c/github/mui/material-ui.svg)](https://app.codecov.io/gh/mui/material-ui/)\n[![Follow on X](https://img.shields.io/twitter/follow/MaterialUI.svg?label=follow+Material+UI)](https://x.com/MaterialUI)\n[![Renovate status](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://github.com/mui/material-ui/issues/27062)\n[![Average time to resolve an issue](https://isitmaintained.com/badge/resolution/mui/material-ui.svg)](https://isitmaintained.com/project/mui/material-ui 'Average time to resolve an issue')\n[![Open Collective backers and sponsors](https://img.shields.io/opencollective/all/mui-org)](https://opencollective.com/mui-org)\n[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/1320/badge)](https://www.bestpractices.dev/projects/1320)\n\n</div>\n\n[Material UI](https://next.mui.com/material-ui/) is a comprehensive library of React components that features our independent implementation of Google's [Material Design](https://m2.material.io/design/introduction/) system.\nIt's trusted by some of the world's greatest product teams because it's been rigorously battle-tested through more than a decade of development by thousands of open-source contributors.\n\nMaterial UI's core functionality is extended by [MUI X](https://github.com/mui/mui-x), a suite of complex components for advanced use cases.\n\n## Documentation\n\nGet started in the [Material UI documentation](https://next.mui.com/material-ui/getting-started/).\n\n<details>\n  <summary>Older versions</summary>\n\n- **[v5.x](https://v5.mui.com/)** ([Upgrading from v5 to v6](https://next.mui.com/material-ui/migration/upgrade-to-v6/))\n- **[v4.x](https://v4.mui.com/)** ([Upgrading from v4 to v5](https://next.mui.com/material-ui/migration/migration-v4/))\n- **[v3.x](https://v3.mui.com/)** ([Upgrading from v3 to v4](https://next.mui.com/material-ui/migration/migration-v3/))\n- **[v0.x](https://v0.mui.com/)** ([Upgrading to v1](https://next.mui.com/material-ui/migration/migration-v0x/))\n\n</details>\n\n**Note:** `@next` points to pre-releases.\nUse `@latest` for the latest stable release.\n\n## Sponsors\n\n### Diamond 💎\n\n<p>\n  <a href=\"https://www.doit.com/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\"><img height=\"128\" width=\"128\" src=\"https://next.mui.com/static/sponsors/doit-square.svg\" alt=\"doit\" title=\"Management Platform for Google Cloud and AWS\" loading=\"lazy\" /></a>\n</p>\n\nDiamond sponsors are those who have pledged $1,500/month or more to MUI.\n\n### Gold 🏆\n\nvia [Open Collective](https://opencollective.com/mui-org) or via [Patreon](https://www.patreon.com/oliviertassinari)\n\n<p>\n  <a href=\"https://tidelift.com/\" rel=\"sponsored\" target=\"_blank\"><img height=\"96\" width=\"96\" src=\"https://avatars.githubusercontent.com/u/30204434?s=288\" alt=\"tidelift.com\" title=\"Tidelift: Enterprise-ready open-source software.\" loading=\"lazy\" /></a>\n  &nbsp;\n  <a href=\"https://www.dialmycalls.com/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\"><img height=\"96\" width=\"96\" src=\"https://images.opencollective.com/dialmycalls/f5ae9ab/avatar/288.png\" alt=\"dialmycalls.com\" title=\"DialMyCalls: Send text messages, calls, and emails.\" loading=\"lazy\" /></a>\n  &nbsp;\n</p>\n\n<p>\n  <a href=\"https://goread.io/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\">Goread.io</a>\n  &nbsp;\n  <a href=\"https://poprey.com/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\">Poprey</a>\n  &nbsp;\n  <a href=\"https://www.socialwick.com/instagram/followers/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\">SocialWick</a>\n  &nbsp;\n <a href=\"https://www.follower24.de/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\">Follower24</a>\n  &nbsp;\n  <a href=\"https://views4you.com/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\">Views4You</a>\n  &nbsp;\n  <a href=\"https://www.socialboosting.com/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\">SocialBoosting</a>\n  &nbsp;\n  <a href=\"https://echofollowers.com/?utm_source=mui.com&utm_medium=referral&utm_content=readme\" rel=\"sponsored\" target=\"_blank\">EchoFollowers</a>\n  &nbsp;\n</p>\n\nGold sponsors are those who have pledged $500/month or more to MUI.\n\n### More backers\n\nSee the full list of [our backers](https://next.mui.com/material-ui/discover-more/backers/).\n\n## Questions\n\nFor how-to questions that don't involve making changes to the code base, please use [Stack Overflow](https://stackoverflow.com/questions/) instead of GitHub issues.\n\n## Examples\n\n<!-- #target-branch-reference -->\n\nOur documentation features [a collection of example projects](https://github.com/mui/material-ui/tree/master/examples).\n\n## Premium templates\n\nYou can find complete templates and themes in the [MUI Store](https://mui.com/store/?utm_source=docs&utm_medium=referral&utm_campaign=readme-store).\n\n## Contributing\n\nRead the [contributing guide](/CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build and test your changes.\n\nContributing is about more than just issues and pull requests!\nThere are many other ways to [support Material UI](https://next.mui.com/material-ui/getting-started/faq/#mui-is-an-awesome-organization-how-can-i-support-it) beyond contributing to the code base.\n\n## Changelog\n\nThe [changelog](https://github.com/mui/material-ui/releases) is regularly updated to reflect what's changed in each new release.\n\n## Roadmap\n\nFuture plans and high-priority features and enhancements can be found in the [roadmap](https://next.mui.com/material-ui/discover-more/roadmap/).\n\n## License\n\nThis project is licensed under the terms of the [MIT license](/LICENSE).\n\n## Security\n\nFor details on supported versions and contact information for reporting security issues, please refer to the [security policy](https://github.com/mui/material-ui/security/policy).\n\n## Sponsoring services\n\nThese great services sponsor MUI's core infrastructure:\n\n<div>\n<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://next.mui.com/static/readme/github-darkmode.svg\">\n  <source media=\"(prefers-color-scheme: light)\" srcset=\"https://next.mui.com/static/readme/github-lightmode.svg\">\n  <img alt=\"GitHub logo\" src=\"https://next.mui.com/static/readme/github-lightmode.svg\" width=\"80\" height=\"43\">\n</picture>\n\n[GitHub](https://github.com/) lets us host the Git repository and coordinate contributions.\n\n</div>\n\n<div>\n<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://next.mui.com/static/readme/netlify-darkmode.svg\">\n  <source media=\"(prefers-color-scheme: light)\" srcset=\"https://next.mui.com/static/readme/netlify-lightmode.svg\">\n  <img alt=\"Netlify logo\" src=\"https://next.mui.com/static/readme/netlify-lightmode.svg\" width=\"100\" height=\"27\">\n</picture>\n\n[Netlify](https://www.netlify.com/) lets us distribute the documentation.\n\n</div>\n\n<div>\n<img loading=\"lazy\" alt=\"CodeCov logo\" src=\"https://avatars.githubusercontent.com/u/8226205?s=105\" width=\"35\" height=\"35\">\n\n[CodeCov](https://about.codecov.io/) lets us monitor test coverage.\n\n</div>\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mui/docs",
+        "type": "scaffold",
+        "title": "docs",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": "docs/package.json",
+            "lang": "json",
+            "bytes": 4844,
+            "sha256": "9df47beb1ef44e86483347b5582be905a88b6c66b3b85c3f1829651f2b317585"
+          },
+          {
+            "path": "docs/README.md",
+            "lang": "md",
+            "bytes": 773,
+            "sha256": "09e8854c0303e59ba8b3afdbc4a4445357489524d7518e61a8b20171f7dd29d4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Docs",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 33702,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": "docs"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/package.json",
+          "text": "{\n  \"name\": \"docs\",\n  \"private\": true,\n  \"//\": \"#target-branch-reference: scripts.deploy\",\n  \"scripts\": {\n    \"build\": \"rimraf ./export && cross-env NODE_ENV=production NODE_OPTIONS=--max_old_space_size=8192 next build --webpack && pnpm link-check\",\n    \"build:turbopack\": \"rimraf ./export && cross-env NODE_ENV=production NODE_OPTIONS=--max_old_space_size=8192 next build --turbopack\",\n    \"build:clean\": \"rimraf .next && pnpm build\",\n    \"dev\": \"next dev --turbopack\",\n    \"docs-infra\": \"docs-infra\",\n    \"validate\": \"docs-infra validate --command 'pnpm validate'\",\n    \"deploy\": \"git fetch upstream master && git push -f material-ui-docs FETCH_HEAD:next\",\n    \"icons\": \"rimraf --glob public/static/icons/* && node ./scripts/buildIcons.js\",\n    \"start\": \"serve ./export\",\n    \"create-playground\": \"cpy --cwd=scripts playground.template.tsx ../pages/playground/ --rename=index.tsx\",\n    \"typescript\": \"tsc -p tsconfig.json && tsc -p scripts/tsconfig.json\",\n    \"link-check\": \"tsx ./scripts/reportBrokenLinks.mts\"\n  },\n  \"dependencies\": {\n    \"@babel/core\": \"^8.1.2\",\n    \"@babel/runtime\": \"^8.1.2\",\n    \"@base-ui/react\": \"catalog:docs\",\n    \"@docsearch/react\": \"catalog:docs\",\n    \"@emotion/cache\": \"catalog:docs\",\n    \"@emotion/react\": \"catalog:docs\",\n    \"@emotion/server\": \"catalog:docs\",\n    \"@emotion/styled\": \"catalog:docs\",\n    \"@mui/icons-material\": \"workspace:^\",\n    \"@mui/internal-core-docs\": \"workspace:^\",\n    \"@mui/internal-docs-infra\": \"catalog:docs\",\n    \"@mui/internal-markdown\": \"workspace:^\",\n    \"@mui/lab\": \"workspace:*\",\n    \"@mui/material\": \"workspace:^\",\n    \"@mui/styled-engine\": \"workspace:^\",\n    \"@mui/styled-engine-sc\": \"workspace:^\",\n    \"@mui/stylis-plugin-rtl\": \"workspace:^\",\n    \"@mui/system\": \"workspace:^\",\n    \"@mui/types\": \"workspace:^\",\n    \"@mui/utils\": \"workspace:^\",\n    \"@mui/x-charts\": \"9.18.1\",\n    \"@mui/x-data-grid\": \"9.18.0\",\n    \"@mui/x-data-grid-generator\": \"9.18.0\",\n    \"@mui/x-data-grid-premium\": \"9.18.0\",\n    \"@mui/x-data-grid-pro\": \"9.18.0\",\n    \"@mui/x-date-pickers\": \"9.18.0\",\n    \"@mui/x-date-pickers-pro\": \"9.18.0\",\n    \"@mui/x-license\": \"9.18.0\",\n    \"@mui/x-tree-view\": \"9.18.0\",\n    \"@popperjs/core\": \"^2.11.8\",\n    \"@react-spring/web\": \"^10.1.2\",\n    \"@tailwindcss/postcss\": \"^4.3.5\",\n    \"@tanstack/react-query\": \"^5.107.1\",\n    \"@tanstack/react-virtual\": \"^3.14.26\",\n    \"autosuggest-highlight\": \"^3.3.4\",\n    \"babel-plugin-module-resolver\": \"^5.0.3\",\n    \"babel-plugin-optimize-clsx\": \"^2.6.2\",\n    \"babel-plugin-react-remove-properties\": \"^0.3.1\",\n    \"babel-plugin-transform-react-remove-prop-types\": \"^0.4.24\",\n    \"chance\": \"^1.1.13\",\n    \"clipboard-copy\": \"^4.0.1\",\n    \"clsx\": \"^2.1.1\",\n    \"cross-env\": \"^10.1.0\",\n    \"css-mediaquery\": \"^0.1.2\",\n    \"dayjs\": \"^1.11.23\",\n    \"es-toolkit\": \"^1.53.2\",\n    \"feed\": \"^6.0.0\",\n    \"fg-loadcss\": \"^3.1.0\",\n    \"final-form\": \"^5.0.1\",\n    \"json2mq\": \"^0.2.0\",\n    \"lz-string\": \"^1.5.0\",\n    \"markdown-to-jsx\": \"^9.10.6\",\n    \"material-ui-popup-state\": \"^5.3.7\",\n    \"minisearch\": \"^7.2.0\",\n    \"next\": \"16.4.6\",\n    \"nprogress\": \"^0.2.0\",\n    \"postcss\": \"^8.5.33\",\n    \"postcss-import\": \"^17.0.1\",\n    \"prop-types\": \"^15.8.1\",\n    \"react\": \"^19.3.1\",\n    \"react-dom\": \"^19.3.1\",\n    \"react-draggable\": \"^4.7.2\",\n    \"react-final-form\": \"^7.0.1\",\n    \"react-imask\": \"^7.6.1\",\n    \"react-intersection-observer\": \"^11.0.1\",\n    \"react-is\": \"^19.3.1\",\n    \"react-number-format\": \"^5.4.5\",\n    \"react-router\": \"^8.5.1\",\n    \"react-runner\": \"^1.0.5\",\n    \"react-simple-code-editor\": \"^0.14.1\",\n    \"react-swipeable-views\": \"^0.14.2\",\n    \"react-transition-group\": \"^4.4.5\",\n    \"react-virtuoso\": \"^4.18.23\",\n    \"react-window\": \"^2.5.3\",\n    \"rimraf\": \"^6.1.4\",\n    \"semver\": \"^7.8.6\",\n    \"styled-components\": \"^6.6.0\",\n    \"stylis\": \"catalog:docs\",\n    \"use-count-up\": \"^3.0.1\"\n  },\n  \"devDependencies\": {\n    \"@babel/plugin-transform-react-constant-elements\": \"8.0.5\",\n    \"@babel/preset-typescript\": \"8.0.7\",\n    \"@mui/internal-api-docs-builder\": \"workspace:^\",\n    \"@mui/internal-docs-utils\": \"workspace:^\",\n    \"@mui/internal-scripts\": \"workspace:^\",\n    \"@playwright/test\": \"1.65.1\",\n    \"@types/autosuggest-highlight\": \"3.2.4\",\n    \"@types/chance\": \"1.1.8\",\n    \"@types/css-mediaquery\": \"0.1.4\",\n    \"@types/fg-loadcss\": \"3.1.3\",\n    \"@types/gtag.js\": \"0.0.20\",\n    \"@types/json2mq\": \"0.2.2\",\n    \"@types/node\": \"22.20.7\",\n    \"@types/nprogress\": \"0.2.3\",\n    \"@types/prop-types\": \"15.7.15\",\n    \"@types/react\": \"19.3.0\",\n    \"@types/react-dom\": \"19.3.0\",\n    \"@types/react-swipeable-views\": \"0.13.6\",\n    \"@types/react-transition-group\": \"4.4.12\",\n    \"@types/semver\": \"7.8.0\",\n    \"@types/stylis\": \"4.2.7\",\n    \"cross-fetch\": \"4.1.0\",\n    \"sharp\": \"0.35.5\",\n    \"prettier\": \"3.10.1\",\n    \"raw-loader\": \"4.0.2\",\n    \"tailwindcss\": \"4.3.5\",\n    \"typescript\": \"npm:@typescript/typescript6@6.0.2\",\n    \"yargs\": \"18.2.0\"\n  }\n}\n"
+        },
+        {
+          "path": "docs/README.md",
+          "text": "# Docs\n\nThis is the website of the company MUI and the documentation for Material UI.\n\nTo start the docs site in development mode, from the project root, run:\n\n```bash\npnpm docs:dev\n```\n\nIf you do not have pnpm installed, select your OS and follow the instructions on the [pnpm website](https://pnpm.io/installation).\n\nPackage managers other than pnpm (like npm or Yarn) are not supported and will not work.\n\n## How can I add a new demo to the documentation?\n\n[You can follow this guide](../CONTRIBUTING.md)\non how to get started contributing to MUI.\n\n## How do I help to improve the translations?\n\nPlease visit https://crowdin.com/project/material-ui-docs where you will be able to select a language and edit the translations.\nPlease don't submit pull requests directly.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mui/scripts",
+        "type": "util",
+        "title": "scripts",
+        "description": "Material UI: Comprehensive React component library that implements Google's Mate",
+        "version": "0.1.0",
+        "author": "dev.mui",
+        "files": [
+          {
+            "path": "scripts/README.md",
+            "lang": "md",
+            "bytes": 8996,
+            "sha256": "ded7f0eaea8fd18b641b70a3a08c1f50ec3b217e3287b8756e31c2286cbcaf7e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Scripts",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 53976,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mui",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mui/material-ui",
+          "ref": "master",
+          "path": "scripts"
+        }
+      },
+      "content": [
+        {
+          "path": "scripts/README.md",
+          "text": "# Scripts\n\n## Release\n\n> Tip: You can also run or assist any stage of the release with an LLM agent through the `mui-release` skill (installed at `.agents/skills/mui-release`) — for example, type `/mui-release` in Claude Code. The agent treats this README as the source of truth.\n\n### Prerequisites\n\n1. Make sure you have added the `material-ui-docs` and `upstream` remotes to deploy the documentation:\n   ```bash\n   git remote add upstream https://github.com/mui/material-ui.git\n   git remote add material-ui-docs https://github.com/mui/material-ui-docs.git\n   ```\n2. Generate a GitHub Token at https://github.com/settings/personal-access-tokens/new and add it to your shell rc script (either `.bashrc` or `.zshrc`) as `GITHUB_TOKEN`. If using a Classic token, add `repo:public` to the token's scope.\n\n### Releasing a minor version\n\nA minor release goes like this:\n\n#### Prepare\n\nThe following steps must be proposed as a pull request.\n\n1. Fetch the upstream tags: `git fetch upstream --tags`.\n2. Update the root `/package.json`'s version.\n3. Generate the changelog with `pnpm release:changelog`:\n   - The output must be prepended to the top level `CHANGELOG.md`\n   - `pnpm release:changelog --help` for more information. If your GitHub token is not in your env, pass it as `--githubToken <my-token>` to the above command.\n4. Clean the generated changelog:\n   1. Match the format of https://github.com/mui/material-ui/releases.\n   2. Change the packages names casing to be lowercase if applicable\n5. Run `pnpm release:version`. Keep in mind:\n   1. Only packages that have changes since the last release should have their version bumped.\n   2. If they have changes, packages that follow Material-UI's versioning scheme should be bumped to the same version as the root `package.json`. This might require skipping some version numbers.\n6. Open PR with changes and wait for review and green CI.\n7. Merge PR once CI is green and it has been approved.\n\n#### Release\n\n1. Go to the [publish action](https://github.com/mui/material-ui/actions/workflows/publish.yml).\n2. Choose \"Run workflow\" dropdown\n\n   > - **Branch:** master\n   > - **Commit SHA to release from:** the commit that contains the merged release on master. This commit is linked to the GitHub release.\n   > - **Run in dry-run mode:** Used for debugging.\n   > - **Create GitHub release:** Keep selected if you want a GitHub release to be automatically created from the changelog.\n   > - **npm dist tag to publish to** Use to publish legacy or canary versions.\n\n3. Click \"Run workflow\"\n4. Refresh the page to see the newly created workflow, and click it.\n5. The next screen will say \"@username requested your review to deploy to npm-publish\", click \"Review deployments\" and authorize your workflow run. **Never approve workflow runs you didn't initiate.**\n\n#### Documentation\n\n`pnpm docs:deploy` to deploy the documentation (it lives at https://material-ui.netlify.app/) with the latest changes.\nForce push if necessary.\n\n#### Publish GitHub release\n\nAfter the documentation deployment is done, review the draft release that was created, then publish it. At this point the release tag gets created. [GitHub releases page](https://github.com/mui/material-ui/releases)\n\n#### Announce\n\nAfter the docs is live, follow the instructions in https://mui-org.notion.site/Releases-7490ef9581b4447ebdbf86b13164272d.\n\n### Releasing a hotfix version\n\nA hotfix release could happen if there is a regression fix that could not wait for the monthly release cycle and the master branch already contains not yet to be released commits. If you can publish an earlier minor or patch, just prefer that over a hotfix release.\n\nIt goes like this:\n\n#### Prepare\n\nHotfix branch creation requires the help of a repository admin. They need to take the following steps:\n\n1. Check out the commit for the latest release tag.\n2. Create a branch named `release/<PATCH_VERSION>` where `<PATCH_VERSION>` is the next semver patch version from that release tag.\n3. force push the branch to `upstream`:\n\n   ```bash\n   git push -f upstream release/<PATCH_VERSION>\n   ```\n\nThe following steps must be proposed as a pull request to `release/<PATCH_VERSION>`.\n\n1. check out `release/<PATCH_VERSION>` and cherry-pick the hotfix commits on top of it.\n2. Generate the changelog with `pnpm release:changelog`\n   The output must be prepended to the top level `CHANGELOG.md`\n   `pnpm release:changelog --help` for more information. If your GitHub token is not in your env, pass it as `--githubToken <my-token>` to the above command.\n3. Clean the generated changelog:\n   1. Match the format of https://github.com/mui/material-ui/releases.\n   2. Change the packages names casing to be lowercase if applicable\n4. Update the root `/package.json`'s version\n5. Run `pnpm release:version`. Keep in mind:\n   1. Only packages that have changes since the last release should have their version bumped.\n   2. If they have changes, packages that follow Material-UI's versioning scheme should be bumped to the same version as the root `package.json`. This might require skipping some version numbers.\n6. Open PR with changes and wait for review and green CI.\n7. Merge PR into `release/<PATCH_VERSION>` once CI is green and it has been approved.\n8. Open and merge a PR from `release/<PATCH_VERSION>` to master to correct the package versioning and update the changelog.\n\n### Release the packages\n\n1. Run `pnpm release:publish`. You may be asked to authenticate with GitHub when running the command for the first time or after a very long time.\n2. It'll automatically fetch the latest merged release PR and ask for confirmation before publishing.\n3. If you already know the sha of the commit, you can pass it directly like `pnpm release:publish --sha <your-sha>`.\n4. Other flags for the command:\n\n   > - **--dry-run** Used for debugging. Or directly run `pnpm release:publish:dry-run`.\n   > - **--dist-tag** Use to publish legacy or canary versions.\n\n5. This command invokes the [Publish](https://github.com/mui/material-ui/actions/workflows/publish.yml) GitHub action. It'll log the URL which can be opened to see the latest workflow run.\n6. The next screen shows \"@username requested your review to deploy to npm-publish\", click \"Review deployments\" and authorize your workflow run. **Never approve workflow runs you didn't initiate.**\n\n#### Documentation\n\nRun `git push -f material-ui-docs HEAD:latest` to deploy the documentation (it lives at https://material-ui.netlify.app/) with the latest changes.\nForce push if necessary.\n\n#### Publish GitHub release\n\nAfter the documentation deployment is done, review and then publish the release that was created in draft mode during the release step [GitHub releases page](https://github.com/mui/material-ui/releases)\n\n#### Cleanup\n\nAfter the release is done, merge the branch back to master. While merging make sure to resolve conflicts considering master may have future changes done in the same files.\n\n#### Announce\n\nAfter the docs is live, follow the instructions in https://mui-org.notion.site/Releases-7490ef9581b4447ebdbf86b13164272d.\n\n## Deploy documentation without a release\n\nSometimes it is necessary to deploy the selected commit(s) without\ndeploying all the changes that have been merged into the main branch\nsince the previous release (for example publishing a blog post or releasing\nurgent docs updates).\n\n**Note:** The instructions below are for deploying to the `latest` branch of the `material-ui-docs` repository, which points to `https://mui.com/`. If you need to deploy to a different subdomain, replace `latest` with the appropriate branch name:\n\n- `latest`: `https://mui.com/`\n- `next`: `https://next.mui.com/`\n- `v*.x`: `https://v*.mui.com/`\n\nTo do so, follow these steps:\n\n1. Add the `material-ui-docs` remote if you haven't done this already:\n\n   ```bash\n   git remote add material-ui-docs https://github.com/mui/material-ui-docs.git\n   ```\n\n2. Fetch the latest changes from the `material-ui-docs` remote:\n\n   ```bash\n   git fetch material-ui-docs latest\n   ```\n\n3. Switch to the `latest` branch from `material-ui-docs` remote:\n\n   ```bash\n   git switch --detach material-ui-docs/latest\n   ```\n\n4. Cherry-pick the commit(s) that you want to include in the new deployment:\n\n   ```bash\n   git cherry-pick <commit>\n   ```\n\n   It will commit the changes if there are no conflicts.\n\n   In case of conflicts you will need to resolve them and commit the changes manually.\n\n   If this command fails with the message 'bad revision', it means that the commit doesn't exist on your local repository.\n   The commit might have been created on a remote branch, probably when merging into `master` or `v*.x`.\n   In this case, you'll have to fetch the latest changes of the corresponding remote branch and then try again.\n\n5. Push the changes to the `material-ui-docs` remote:\n\n   ```bash\n   git push material-ui-docs HEAD:latest\n   ```\n\n6. Switch from detached `HEAD` back to your last checked out branch:\n\n   ```bash\n   git checkout -\n   ```\n"
+        }
+      ]
+    }
+  ]
+}

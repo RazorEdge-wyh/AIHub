@@ -1,0 +1,394 @@
+{
+  "repo": "colbymchenry/codegraph",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.colbymchenry/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, C",
+        "version": "0.1.0",
+        "author": "dev.colbymchenry",
+        "files": [
+          {
+            "path": ".claude/skills/add-lang/SKILL.md",
+            "lang": "md",
+            "bytes": 11070,
+            "sha256": "bd9c5a194c762dbc637d752c424652a73d3c945bb1a081e97baa2e9d9baad1a0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 66420,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "colbymchenry",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "colbymchenry/codegraph",
+          "ref": "main",
+          "path": ".claude/skills/add-lang/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/add-lang/SKILL.md",
+          "text": "---\nname: add-lang\ndescription: Add tree-sitter language support to codegraph end-to-end — wire the grammar + extractor, write tests, then benchmark extraction quality and retrieval value on 3 popular real-world repos. Use when the user runs /add-lang <language> or asks to add/support a new language (e.g. Lua, Elixir, Zig, OCaml) in codegraph.\n---\n\n# Add a language to CodeGraph\n\nWire a new tree-sitter language into codegraph's extraction pipeline, prove it\nextracts real symbols on popular repos, and prove it beats no-codegraph for an\nagent. Runs **fully autonomously** — pick repos, benchmark, update docs, then\nreport. **Never commit, push, publish, or tag** (house rule); leave all changes\nfor the user to review.\n\nThe argument is the language token used throughout the `Language` union, e.g.\n`lua`, `elixir`, `zig`. If none was given, ask which language. Use the lowercase\nsingle-token form everywhere (`csharp`, not `c#`).\n\n## Prerequisites\n- Run from the codegraph repo root. `node`, `git`, `gh`, and a logged-in\n  `claude` CLI (the benchmark spawns real `claude -p` runs).\n- The benchmark uses the local dev build — Step 8 builds + links it on PATH.\n\n## Workflow\n\nCopy this checklist and work through it in order:\n```\n- [ ] 1. Resolve language; bail early if already supported (just benchmark)\n- [ ] 2. Find a grammar + health-check it (ABI / heap corruption)\n- [ ] 3. Discover the grammar's AST node types (dump-ast.mjs)\n- [ ] 4. Wire the language (4 files; sometimes a 5th core touch)\n- [ ] 5. Build + verify-extraction loop until PASS\n- [ ] 6. Add extraction tests; make them green\n- [ ] 7. Auto-pick 3 popular repos by size tier; add to corpus.json\n- [ ] 8. Benchmark all 3: extraction + with/without A/B\n- [ ] 9. Update README + CHANGELOG\n- [ ] 10. Report; do NOT commit\n```\n\n### Step 1 — Resolve + short-circuit\n\nCheck whether the language is already wired: look for the token in the\n`LANGUAGES` const (`src/types.ts`) and the `EXTRACTORS` map\n(`src/extraction/languages/index.ts`). If it is already supported (e.g.\n`typescript`, `rust`), **skip Steps 2–6** and go straight to benchmarking\n(Steps 7–8) to validate/measure it — note in the report that no code changed.\n\n### Step 2 — Find a grammar, then health-check it\n\n```bash\nls node_modules/tree-sitter-wasms/out/ | grep -i <lang>   # csharp -> c_sharp\n```\n- **Present** → likely off-the-shelf; `grammars.ts` resolves it from\n  `tree-sitter-wasms` automatically. (Many languages: elixir, zig, ocaml,\n  solidity, toml, yaml, …)\n- **Absent** → vendor a `.wasm` into `src/extraction/wasm/` (like `pascal` /\n  `scala` / `lua`) and add the token to the vendored branch in Step 4.\n\n**Always health-check before writing an extractor — a *present* grammar can\nstill be unusable:**\n```bash\nnode scripts/add-lang/check-grammar.mjs <lang> path/to/valid-sample.<ext>\n```\nIt prints the grammar's ABI version and runs it the way indexing does: in a\nchild process with indexing's V8 flags, beside the vendored grammars, parsing a\nvalid sample many times and once at the 1 MiB file-size limit. If it **FAILs**\n(ERROR trees, or later parses giving a different tree, on valid code — an old ABI\ncorrupting the shared WASM heap, which silently drops nested calls/imports on\nevery file after the first; e.g. the tree-sitter-wasms **Lua** grammar is ABI 13\nand fails — or the process running it crashing or hanging, even after every\nparse finished), do NOT use that wasm. **Vendor a newer (ABI 14/15) build instead:**\n```bash\nnpm pack @tree-sitter-grammars/tree-sitter-<lang>   # often ships a prebuilt *.wasm\n# or build one: npx tree-sitter build --wasm   (needs Docker/emscripten)\ncp <the>.wasm src/extraction/wasm/tree-sitter-<lang>.wasm\n```\nthen add the token to the vendored branch in Step 4 and re-run check-grammar on\nthe vendored path until it PASSes. **If you cannot obtain a healthy wasm, STOP\nand tell the user.**\n\n### Step 3 — Discover AST node types\n\nGet a representative source file (write a small sample covering functions,\nclasses/structs, imports, enums; or `curl` a raw file from a known repo), then:\n```bash\nnode scripts/add-lang/dump-ast.mjs <lang> path/to/sample.<ext>\n# vendored grammar: pass the wasm path instead of the token\nnode scripts/add-lang/dump-ast.mjs src/extraction/wasm/tree-sitter-<lang>.wasm sample.<ext>\n```\nThe frequency table + field names (`name:`, `parameters:`, `body:`,\n`return_type:`) tell you what to map. Open the existing extractor closest to the\nlanguage's paradigm as a model: `rust.ts`/`scala.ts` (functional, traits),\n`java.ts`/`csharp.ts` (OO), `python.ts`/`ruby.ts` (scripting), `go.ts`\n(top-level methods + receivers).\n\n### Step 4 — Wire the language (4 files)\n\nThese are exact, fragile wiring — match the existing style precisely:\n\n1. **`src/types.ts`** — TWO edits:\n   - add `'<lang>',` to the `LANGUAGES` const (before `'unknown'`);\n   - add `'**/*.<ext>',` to `DEFAULT_CONFIG.include`. **Don't skip this** — it's\n     the file-scan allowlist; without the glob, `codegraph init` finds **0\n     files** even though detection/extraction are wired.\n2. **`src/extraction/grammars.ts`** — three maps:\n   - `WASM_GRAMMAR_FILES`: `<lang>: 'tree-sitter-<lang>.wasm',`\n   - `EXTENSION_MAP`: each file extension → `'<lang>'` (e.g. `'.lua': 'lua',`)\n   - `getLanguageDisplayName`: `<lang>: '<Display Name>',`\n   - **vendored only**: add `<lang>` to the\n     `(lang === 'pascal' || lang === 'scala' || …)` wasm-path branch.\n3. **`src/extraction/languages/<lang>.ts`** — new file exporting\n   `export const <lang>Extractor: LanguageExtractor = { … }`. Map the node types\n   from Step 3. Required fields: `functionTypes`, `classTypes`, `methodTypes`,\n   `interfaceTypes`, `structTypes`, `enumTypes`, `typeAliasTypes`,\n   `importTypes`, `callTypes`, `variableTypes`, `nameField`, `bodyField`,\n   `paramsField`. Add hooks as the grammar needs them (`getSignature`,\n   `getVisibility`, `isExported`, `extractImport`, `visitNode`, `getReceiverType`,\n   `interfaceKind`, `enumMemberTypes`, etc. — see\n   `src/extraction/tree-sitter-types.ts`).\n4. **`src/extraction/languages/index.ts`** — `import { <lang>Extractor } from\n   './<lang>';` and add `<lang>: <lang>Extractor,` to `EXTRACTORS`.\n\n**Sometimes a 5th, core touch in `src/extraction/tree-sitter.ts`** — variable\nextraction has per-language branches in `extractVariable` (the generic fallback\nonly finds direct `identifier`/`variable_declarator` children). If the grammar\nnests declared names (e.g. Lua's `variable_declaration → variable_list`), add a\n`} else if (this.language === '<lang>')` branch there, mirroring the existing\nts/python/go ones. Import forms that aren't a distinct node (Lua/Ruby `require`\nis a *call*) are handled in the extractor's `visitNode` hook instead.\n\n### Step 5 — Build + verify loop\n\n```bash\nnpm run build            # tsc + copy-assets (copies any vendored *.wasm into dist/)\n```\nIndex a small sample repo and check extraction:\n```bash\n( cd <sample-repo> && codegraph init )\nnode scripts/add-lang/verify-extraction.mjs <sample-repo> <lang>\n```\n`verify-extraction.mjs` fails (exit 1) if the language isn't detected or only\n`file`/`import` nodes were produced — the classic symptom of wrong node-type\nnames. On FAIL or a thin WARN: re-run `dump-ast.mjs` on a richer file, fix the\nmappings in `<lang>.ts`, `npm run build`, re-index, re-verify. **Repeat until\nPASS.**\n\n### Step 6 — Tests\n\nAdd to `__tests__/extraction.test.ts`, modeled on the `Rust Extraction` block:\n- a `detectLanguage` assertion in `describe('Language Detection')`\n- a `describe('<Lang> Extraction')` block asserting functions/classes/imports\n  are extracted from an inline source string.\n```bash\nnpx vitest run __tests__/extraction.test.ts\n```\nGreen before continuing.\n\n### Step 7 — Auto-pick 3 repos + corpus\n\nPick **without asking**. Find candidates, then curate 3 that are genuinely\n`<lang>`-dominant, one per size tier:\n```bash\ngh search repos --language=<lang> --sort=stars --limit 40 \\\n  --json fullName,stargazerCount,description\n```\nTiers (match `corpus.json`): **Small** <~150 files · **Medium** ~150–1500 ·\n**Large** >~1500. Skip repos that are tagged `<lang>` but mostly another\nlanguage. Write one cross-file architecture **question** per repo (the kind that\nneeds tracing across files). Add a `\"<Language>\"` block to\n`.claude/skills/agent-eval/corpus.json` (fields: `name`, `repo`, `size`,\n`files`, `question`) so `/agent-eval` can reuse them.\n\n### Step 8 — Benchmark all 3 (extraction + A/B)\n\nMake the dev build the codegraph on PATH **once**, then loop:\n```bash\nnpm run build && ./scripts/local-install.sh\nscripts/add-lang/bench.sh <lang> <name> <url> \"<question>\" headless   # ×3\n```\n`bench.sh` clones (shared `/tmp/codegraph-corpus`), wipes + indexes, runs\n`verify-extraction.mjs`, then the with/without retrieval A/B via\n`scripts/agent-eval/run-all.sh` (skips the paid A/B if extraction is broken).\nRead each `parse-run.mjs` summary printed by `run-all.sh`: tool calls, file\n`Read`s, Grep/Bash, codegraph-tool calls, duration, and **cost** — for both the\n`with` and `without` arms. After the loop, restore the dev link if needed:\n`./scripts/local-install.sh`.\n\n### Step 9 — Docs + CHANGELOG\n\n- **README.md**: add `<Lang>` to the \"19+ Languages\" feature bullet, and add a\n  row to the **Supported Languages** table:\n  `| <Lang> | \\`.ext\\` | Full support (classes, methods, …) |`.\n- **CHANGELOG.md**: add an `## [Unreleased]` section at the top (above the\n  latest version) with `### Added` → a user-perspective bullet, e.g.\n  *\"CodeGraph now indexes **<Lang>** (`.ext`) — functions, classes, imports, and\n  call edges.\"* If `## [Unreleased]` already exists, append under it. (It's\n  folded into the next versioned block at release time.)\n\n### Step 10 — Report (do NOT commit)\n\nSummarize for review:\n- **Files changed**: the 4 wiring edits + new extractor + tests + README +\n  CHANGELOG + corpus.json (+ any vendored `.wasm`).\n- **Extraction** per repo: files / nodes / edges / `verify-extraction` result.\n- **A/B** per repo: `with` vs `without` (tool calls, file Reads, cost) and a\n  one-line verdict — did codegraph reduce effort, and did both arms reach a\n  correct answer?\n- **Gaps / follow-ups** (node types not yet mapped, resolution edges missing,\n  framework routes, etc.).\n\nHand the changes to the user. **Do not** run `git commit`/`push` or publish —\nreleases go through the GitHub Actions Release workflow.\n\n## Notes\n- The A/B spawns real **paid** `claude -p` runs (opus, `--max-budget-usd`),\n  2 arms × 3 repos. The corpus dir `/tmp/codegraph-corpus` is shared with\n  `/agent-eval`, so clones are reused across runs.\n- Any new `*.wasm` must live in `src/extraction/wasm/` — `copy-assets` (run by\n  `npm run build`) ships it; otherwise it won't be in `dist/`.\n- An index must be served by the **same** binary that built it. Step 8 builds +\n  links the dev build first, so this holds.\n- If a grammar can't be obtained, or extraction can't reach PASS, **STOP and\n  report** — don't ship a half-wired language.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.colbymchenry/skill-2",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, C",
+        "version": "0.1.0",
+        "author": "dev.colbymchenry",
+        "files": [
+          {
+            "path": ".claude/skills/agent-eval/SKILL.md",
+            "lang": "md",
+            "bytes": 3840,
+            "sha256": "26c1bba3df4e19d1bf4764a7dd0a4b3e73b38acc84119cb63ff7a9bbd2245ed0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 23040,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "colbymchenry",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "colbymchenry/codegraph",
+          "ref": "main",
+          "path": ".claude/skills/agent-eval/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/agent-eval/SKILL.md",
+          "text": "---\nname: agent-eval\ndescription: Benchmark CodeGraph retrieval quality on a real codebase by comparing agent behavior with vs without CodeGraph. Use when the user runs /agent-eval or asks to test, benchmark, audit, or validate a codegraph version (the local dev build or a published npm version) against a language's repo.\n---\n\n# CodeGraph Quality Audit\n\nMeasures how much CodeGraph helps an agent versus plain grep/read, for a chosen\ncodegraph version on a chosen real-world repo. Drives the harness in\n`scripts/agent-eval/`.\n\n## Prerequisites\n- `tmux` 3+, a logged-in `claude` CLI, `node`, `git` (macOS/Linux).\n- Run from the codegraph repo root.\n\n## Workflow\n\nCopy this checklist:\n```\n- [ ] 1. Pick version (local or npm)\n- [ ] 2. Pick language\n- [ ] 3. Pick repo by size\n- [ ] 4. Pick harness (headless / tmux / both)\n- [ ] 5. Run audit.sh in the background\n- [ ] 6. Report results\n```\n\n**Step 1 — version.** Ask with `AskUserQuestion`: which codegraph version to test.\nOffer \"Local dev build\" and \"Latest published\"; the free-text \"Other\" lets the\nuser type a specific version (e.g. `0.7.10`). Map the answer to a VERSION token:\n- \"Local dev build\" → `local`\n- \"Latest published\" → `latest`\n- a typed version → that string (e.g. `0.7.10`)\n\n**Step 2 — language.** Read `.claude/skills/agent-eval/corpus.json`. Ask with\n`AskUserQuestion` which language to test, listing the languages that have entries.\n\n**Step 3 — repo.** From the chosen language's entries, ask which repo. Label each\noption with its size and file count, e.g. `excalidraw — Medium (~600 files)`.\nEach entry carries the `repo` URL and a representative `question`.\n\n**Step 4 — harness.** Ask with `AskUserQuestion` which harness to run, and map\nthe answer to a MODE token:\n- \"Headless\" → `headless` — `claude -p` with stream-json: exact tokens/cost and a\n  clean tool sequence (2 runs, fast, no TTY).\n- \"Interactive (tmux)\" → `tmux` — drives the real Claude TUI in tmux: faithful\n  Explore-subagent behavior, metrics from session logs (2 runs, slower).\n- \"Both\" → `all` — headless + interactive (4 runs).\n\n**Step 5 — run.** Launch in the background (sets the version, clones if missing,\nwipes + re-indexes, runs the chosen arms — several minutes):\n```bash\nscripts/agent-eval/audit.sh <VERSION> <repo-name> <repo-url> \"<question>\" <MODE>\n```\n\n**Step 6 — report.** When the job finishes, read the log and report per arm:\n- Headless (`parse-run.mjs`): total tool calls, file `Read`s, Grep/Bash,\n  codegraph-tool calls, duration, **total cost**.\n- Interactive (`parse-session.mjs`): the `VERDICT: codegraph_explore used Nx |\n  Read N | Grep/Bash N` and `TOKENS:` lines.\n- Both paths also print the three feedback metrics — residual context occupancy,\n  explore sufficiency, allocation efficiency — and a headless A/B ends with a\n  side-by-side `ARM COMPARISON` table. Report that table, and check its\n  contamination row first: `CLI calls that RETURNED output` > 0 means the arm\n  reached codegraph through Bash and its numbers are void. How to read the rest:\n  `docs/benchmarks/agent-eval-feedback-metrics.md`.\n\nLead with cost + tool/Read counts — they are the reliable signals; raw token\nin/out are confounded by subagent delegation and prompt caching. State whether\ncodegraph reduced effort and whether both arms reached a correct answer.\n\n## Notes\n- The index is rebuilt every run (`audit.sh` wipes `.codegraph`) — different\n  versions extract differently, so an index must be served by the same binary\n  that built it.\n- `audit.sh` temporarily mutates the global `codegraph` install for the test,\n  then restores your dev link via `local-install.sh`.\n- Corpus repos are cloned to `/tmp/codegraph-corpus` (reused if already present).\n- Add or edit repos in `corpus.json` (fields: `name`, `repo`, `size`, `files`,\n  `question`).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.colbymchenry/corpus",
+        "type": "util",
+        "title": "corpus",
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, C",
+        "version": "0.1.0",
+        "author": "dev.colbymchenry",
+        "files": [
+          {
+            "path": ".claude/skills/agent-eval/corpus.json",
+            "lang": "json",
+            "bytes": 22255,
+            "sha256": "5213fc0f9c08b8227a75897523ea6842d102982bea7e1bb908b8f4dd4c8ebda4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 133530,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "colbymchenry",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "colbymchenry/codegraph",
+          "ref": "main",
+          "path": ".claude/skills/agent-eval/corpus.json"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/agent-eval/corpus.json",
+          "text": "{\n  \"_comment\": \"Test corpus for /agent-eval. Add entries freely. size: Small (<~150 files), Medium (~150-1500), Large (>~1500). 'question' is a representative architectural question that exercises cross-file understanding.\",\n  \"TypeScript\": [\n    {\n      \"name\": \"ky\",\n      \"repo\": \"https://github.com/sindresorhus/ky\",\n      \"size\": \"Small\",\n      \"files\": \"~25\",\n      \"question\": \"How does ky implement request retries and timeouts?\"\n    },\n    {\n      \"name\": \"excalidraw\",\n      \"repo\": \"https://github.com/excalidraw/excalidraw\",\n      \"size\": \"Medium\",\n      \"files\": \"~600\",\n      \"question\": \"How does Excalidraw render and update canvas elements?\"\n    },\n    {\n      \"name\": \"vscode\",\n      \"repo\": \"https://github.com/microsoft/vscode\",\n      \"size\": \"Large\",\n      \"files\": \"~10000\",\n      \"question\": \"How does the extension host communicate with the main process?\"\n    }\n  ],\n  \"JavaScript\": [\n    {\n      \"name\": \"express\",\n      \"repo\": \"https://github.com/expressjs/express\",\n      \"size\": \"Small\",\n      \"files\": \"~50\",\n      \"question\": \"How does Express route a request through its middleware stack?\"\n    }\n  ],\n  \"Go\": [\n    {\n      \"name\": \"cobra\",\n      \"repo\": \"https://github.com/spf13/cobra\",\n      \"size\": \"Small\",\n      \"files\": \"~50\",\n      \"question\": \"How does cobra parse commands and flags?\"\n    },\n    {\n      \"name\": \"gin\",\n      \"repo\": \"https://github.com/gin-gonic/gin\",\n      \"size\": \"Medium\",\n      \"files\": \"~150\",\n      \"question\": \"How does gin route requests through its middleware chain?\"\n    },\n    {\n      \"name\": \"terraform\",\n      \"repo\": \"https://github.com/hashicorp/terraform\",\n      \"size\": \"Large\",\n      \"files\": \"~4000\",\n      \"question\": \"How does Terraform build and walk the resource dependency graph?\"\n    },\n    {\n      \"name\": \"cosmos-sdk\",\n      \"repo\": \"https://github.com/cosmos/cosmos-sdk\",\n      \"size\": \"Large\",\n      \"files\": \"~5000\",\n      \"question\": \"How does a bank module MsgSend message reach the account balance update? Trace the cross-module call path from the bank keeper's Send handler through to the account/balance store update.\"\n    }\n  ],\n  \"Python\": [\n    {\n      \"name\": \"click\",\n      \"repo\": \"https://github.com/pallets/click\",\n      \"size\": \"Small\",\n      \"files\": \"~60\",\n      \"question\": \"How does click parse command-line arguments into commands?\"\n    },\n    {\n      \"name\": \"flask\",\n      \"repo\": \"https://github.com/pallets/flask\",\n      \"size\": \"Medium\",\n      \"files\": \"~90\",\n      \"question\": \"How does Flask dispatch a request to a view function?\"\n    },\n    {\n      \"name\": \"django\",\n      \"repo\": \"https://github.com/django/django\",\n      \"size\": \"Large\",\n      \"files\": \"~2700\",\n      \"question\": \"How does Django's ORM build and execute a query from a QuerySet?\"\n    }\n  ],\n  \"Rust\": [\n    {\n      \"name\": \"clap\",\n      \"repo\": \"https://github.com/clap-rs/clap\",\n      \"size\": \"Medium\",\n      \"files\": \"~200\",\n      \"question\": \"How does clap parse arguments against a derived command definition?\"\n    },\n    {\n      \"name\": \"tokio\",\n      \"repo\": \"https://github.com/tokio-rs/tokio\",\n      \"size\": \"Large\",\n      \"files\": \"~700\",\n      \"question\": \"How does tokio schedule and run async tasks on its runtime?\"\n    },\n    {\n      \"name\": \"deno\",\n      \"repo\": \"https://github.com/denoland/deno\",\n      \"size\": \"Large\",\n      \"files\": \"~1500\",\n      \"question\": \"How does Deno load and execute a TypeScript module?\"\n    }\n  ],\n  \"Java\": [\n    {\n      \"name\": \"gson\",\n      \"repo\": \"https://github.com/google/gson\",\n      \"size\": \"Medium\",\n      \"files\": \"~200\",\n      \"question\": \"How does Gson serialize an object to JSON?\"\n    },\n    {\n      \"name\": \"okhttp\",\n      \"repo\": \"https://github.com/square/okhttp\",\n      \"size\": \"Medium\",\n      \"files\": \"~640\",\n      \"question\": \"How does OkHttp process a request through its interceptor chain?\"\n    },\n    {\n      \"name\": \"guava\",\n      \"repo\": \"https://github.com/google/guava\",\n      \"size\": \"Large\",\n      \"files\": \"~3000\",\n      \"question\": \"How does Guava's CacheBuilder build and configure a cache?\"\n    }\n  ],\n  \"Kotlin\": [\n    {\n      \"name\": \"koin\",\n      \"repo\": \"https://github.com/InsertKoinIO/koin\",\n      \"size\": \"Medium\",\n      \"files\": \"~300\",\n      \"question\": \"How does Koin resolve and inject dependencies?\"\n    },\n    {\n      \"name\": \"leakcanary\",\n      \"repo\": \"https://github.com/square/leakcanary\",\n      \"size\": \"Medium\",\n      \"files\": \"~250\",\n      \"question\": \"How does LeakCanary detect and analyze a memory leak?\"\n    }\n  ],\n  \"Swift\": [\n    {\n      \"name\": \"alamofire\",\n      \"repo\": \"https://github.com/Alamofire/Alamofire\",\n      \"size\": \"Small\",\n      \"files\": \"~100\",\n      \"question\": \"How does Alamofire build, send, and validate a request?\"\n    }\n  ],\n  \"C#\": [\n    {\n      \"name\": \"serilog\",\n      \"repo\": \"https://github.com/serilog/serilog\",\n      \"size\": \"Medium\",\n      \"files\": \"~250\",\n      \"question\": \"How does Serilog route a log event to its sinks?\"\n    },\n    {\n      \"name\": \"jellyfin\",\n      \"repo\": \"https://github.com/jellyfin/jellyfin\",\n      \"size\": \"Large\",\n      \"files\": \"~2500\",\n      \"question\": \"How does Jellyfin scan and identify items in a media library?\"\n    }\n  ],\n  \"Ruby\": [\n    {\n      \"name\": \"sinatra\",\n      \"repo\": \"https://github.com/sinatra/sinatra\",\n      \"size\": \"Small\",\n      \"files\": \"~60\",\n      \"question\": \"How does Sinatra match a request to a route handler?\"\n    },\n    {\n      \"name\": \"discourse\",\n      \"repo\": \"https://github.com/discourse/discourse\",\n      \"size\": \"Large\",\n      \"files\": \"~3000\",\n      \"question\": \"How does Discourse create and render a new post?\"\n    }\n  ],\n  \"PHP\": [\n    {\n      \"name\": \"slim\",\n      \"repo\": \"https://github.com/slimphp/Slim\",\n      \"size\": \"Small\",\n      \"files\": \"~80\",\n      \"question\": \"How does Slim handle a request through its middleware?\"\n    },\n    {\n      \"name\": \"laravel\",\n      \"repo\": \"https://github.com/laravel/framework\",\n      \"size\": \"Large\",\n      \"files\": \"~3000\",\n      \"question\": \"How does Laravel resolve and dispatch a route to a controller?\"\n    }\n  ],\n  \"C\": [\n    {\n      \"name\": \"redis\",\n      \"repo\": \"https://github.com/redis/redis\",\n      \"size\": \"Large\",\n      \"files\": \"~600\",\n      \"question\": \"How does Redis parse and dispatch a client command?\"\n    }\n  ],\n  \"C++\": [\n    {\n      \"name\": \"json\",\n      \"repo\": \"https://github.com/nlohmann/json\",\n      \"size\": \"Small\",\n      \"files\": \"~100\",\n      \"question\": \"How does nlohmann::json parse a JSON string into a value?\"\n    },\n    {\n      \"name\": \"grpc\",\n      \"repo\": \"https://github.com/grpc/grpc\",\n      \"size\": \"Large\",\n      \"files\": \"~3000\",\n      \"question\": \"How does gRPC dispatch an incoming RPC to its handler?\"\n    }\n  ],\n  \"Dart\": [\n    {\n      \"name\": \"flutter\",\n      \"repo\": \"https://github.com/flutter/flutter\",\n      \"size\": \"Large\",\n      \"files\": \"~6000\",\n      \"question\": \"How does Flutter build and lay out a widget tree?\"\n    }\n  ],\n  \"Svelte\": [\n    {\n      \"name\": \"shadcn-svelte\",\n      \"repo\": \"https://github.com/huntabyte/shadcn-svelte\",\n      \"size\": \"Medium\",\n      \"files\": \"~600\",\n      \"question\": \"How do shadcn-svelte components compose and apply their styling?\"\n    }\n  ],\n  \"Lua\": [\n    {\n      \"name\": \"lualine.nvim\",\n      \"repo\": \"https://github.com/nvim-lualine/lualine.nvim\",\n      \"size\": \"Small\",\n      \"files\": \"~120\",\n      \"question\": \"How does lualine assemble and render its statusline sections and components?\"\n    },\n    {\n      \"name\": \"telescope.nvim\",\n      \"repo\": \"https://github.com/nvim-telescope/telescope.nvim\",\n      \"size\": \"Medium\",\n      \"files\": \"~80\",\n      \"question\": \"How does Telescope wire a picker to its finder, sorter, and previewer?\"\n    },\n    {\n      \"name\": \"kong\",\n      \"repo\": \"https://github.com/Kong/kong\",\n      \"size\": \"Large\",\n      \"files\": \"~1330\",\n      \"question\": \"How does Kong execute plugins across a request's lifecycle phases?\"\n    }\n  ],\n  \"Luau\": [\n    {\n      \"name\": \"Knit\",\n      \"repo\": \"https://github.com/Sleitnick/Knit\",\n      \"size\": \"Small\",\n      \"files\": \"~10\",\n      \"question\": \"How does Knit register services and expose them to clients?\"\n    },\n    {\n      \"name\": \"vide\",\n      \"repo\": \"https://github.com/centau/vide\",\n      \"size\": \"Small\",\n      \"files\": \"~40\",\n      \"question\": \"How does vide track reactive sources and re-run effects when state changes?\"\n    },\n    {\n      \"name\": \"Fusion\",\n      \"repo\": \"https://github.com/dphfox/Fusion\",\n      \"size\": \"Medium\",\n      \"files\": \"~115\",\n      \"question\": \"How does Fusion build and update its reactive UI graph from state objects?\"\n    }\n  ],\n  \"Objective-C\": [\n    {\n      \"name\": \"Masonry\",\n      \"repo\": \"https://github.com/SnapKit/Masonry\",\n      \"size\": \"Small\",\n      \"files\": \"~50\",\n      \"question\": \"How does Masonry build and activate Auto Layout constraints from its block DSL?\"\n    },\n    {\n      \"name\": \"FMDB\",\n      \"repo\": \"https://github.com/ccgus/fmdb\",\n      \"size\": \"Medium\",\n      \"files\": \"~80\",\n      \"question\": \"How does FMDB execute a prepared SQL statement and bind parameters?\"\n    },\n    {\n      \"name\": \"SDWebImage\",\n      \"repo\": \"https://github.com/SDWebImage/SDWebImage\",\n      \"size\": \"Large\",\n      \"files\": \"~400\",\n      \"question\": \"How does SDWebImage download, cache, and decode an image for a UIImageView?\"\n    }\n  ],\n  \"Mixed iOS (Swift+ObjC)\": [\n    {\n      \"name\": \"Charts\",\n      \"repo\": \"https://github.com/danielgindi/Charts\",\n      \"size\": \"Small\",\n      \"files\": \"~270\",\n      \"question\": \"How does the ChartsDemo ObjC demo controller drive the Swift Charts library to animate and notify a data update?\"\n    },\n    {\n      \"name\": \"realm-swift\",\n      \"repo\": \"https://github.com/realm/realm-swift\",\n      \"size\": \"Medium\",\n      \"files\": \"~370\",\n      \"question\": \"How does a Swift `Realm.write { realm.add(obj) }` reach the Objective-C persistence layer?\"\n    },\n    {\n      \"name\": \"wikipedia-ios\",\n      \"repo\": \"https://github.com/wikimedia/wikipedia-ios\",\n      \"size\": \"Large\",\n      \"files\": \"~1700\",\n      \"question\": \"How does tapping a search result reach the article-fetch network call across the Swift / ObjC boundary?\"\n    }\n  ],\n  \"React Native (legacy bridge + TurboModule)\": [\n    {\n      \"name\": \"@react-native-async-storage\",\n      \"repo\": \"https://github.com/react-native-async-storage/async-storage\",\n      \"size\": \"Small\",\n      \"files\": \"~60\",\n      \"question\": \"How does `setItem` in JS reach the native `legacy_multiSet` implementation?\"\n    },\n    {\n      \"name\": \"react-native-svg\",\n      \"repo\": \"https://github.com/software-mansion/react-native-svg\",\n      \"size\": \"Medium\",\n      \"files\": \"~700\",\n      \"question\": \"How does a JS `Svg.getTotalLength(...)` reach the iOS / Android native implementation via TurboModule?\"\n    },\n    {\n      \"name\": \"react-native-firebase\",\n      \"repo\": \"https://github.com/invertase/react-native-firebase\",\n      \"size\": \"Large\",\n      \"files\": \"~1100\",\n      \"question\": \"How does a native iOS push notification reach the JS `messaging().onMessage(...)` listener?\"\n    }\n  ],\n  \"Expo Modules\": [\n    {\n      \"name\": \"expo-haptics\",\n      \"repo\": \"https://github.com/expo/expo/tree/main/packages/expo-haptics\",\n      \"size\": \"Small\",\n      \"files\": \"~15\",\n      \"question\": \"How does `Haptics.notificationAsync(...)` in JS reach `UINotificationFeedbackGenerator` in the Swift Module?\"\n    },\n    {\n      \"name\": \"expo-camera\",\n      \"repo\": \"https://github.com/expo/expo/tree/main/packages/expo-camera\",\n      \"size\": \"Medium\",\n      \"files\": \"~70\",\n      \"question\": \"How does a JS `CameraView.takePictureAsync(options)` reach the native AVCaptureSession / CameraDevice call?\"\n    }\n  ],\n  \"React Native Fabric (view components)\": [\n    {\n      \"name\": \"react-native-segmented-control\",\n      \"repo\": \"https://github.com/react-native-segmented-control/segmented-control\",\n      \"size\": \"Small\",\n      \"files\": \"~25\",\n      \"question\": \"How does JSX `<SegmentedControl onChange={cb}/>` reach the native onChange handler on iOS/Android?\"\n    },\n    {\n      \"name\": \"react-native-screens\",\n      \"repo\": \"https://github.com/software-mansion/react-native-screens\",\n      \"size\": \"Medium\",\n      \"files\": \"~1200\",\n      \"question\": \"How does JSX `<ScreenStack>` reach the native RNSScreenStackView component?\"\n    },\n    {\n      \"name\": \"react-native-skia\",\n      \"repo\": \"https://github.com/Shopify/react-native-skia\",\n      \"size\": \"Large\",\n      \"files\": \"~1000\",\n      \"question\": \"How does a `<SkiaPictureView/>` JSX usage reach the iOS / Android native renderer?\"\n    }\n  ],\n  \"R\": [\n    {\n      \"name\": \"AnomalyDetection\",\n      \"repo\": \"https://github.com/twitter/AnomalyDetection\",\n      \"size\": \"Small\",\n      \"files\": \"~24\",\n      \"question\": \"How does AnomalyDetectionTs go from the exported entry function to the underlying S-H-ESD statistical test? Name the functions on the path in order.\"\n    },\n    {\n      \"name\": \"dplyr\",\n      \"repo\": \"https://github.com/tidyverse/dplyr\",\n      \"size\": \"Medium\",\n      \"files\": \"~450\",\n      \"question\": \"When mutate() is called on a grouped data frame, which functions handle the grouping and expression evaluation, in order, from mutate() down?\"\n    },\n    {\n      \"name\": \"ggplot2\",\n      \"repo\": \"https://github.com/tidyverse/ggplot2\",\n      \"size\": \"Large\",\n      \"files\": \"~1150\",\n      \"question\": \"When a ggplot object is printed, how does the plot actually get built and drawn — trace the path from print/plot to where geoms render. Name the key functions in order.\"\n    }\n  ],\n  \"COBOL\": [\n    {\n      \"name\": \"cics-genapp\",\n      \"repo\": \"https://github.com/cicsdev/cics-genapp\",\n      \"size\": \"Small\",\n      \"files\": \"~60\",\n      \"question\": \"When a new insurance policy is added through the LGTESTP1 CICS test harness, which programs handle the request on the way to the DB2 insert? Trace the path and name the programs in order.\"\n    },\n    {\n      \"name\": \"carddemo\",\n      \"repo\": \"https://github.com/aws-samples/aws-mainframe-modernization-carddemo\",\n      \"size\": \"Medium\",\n      \"files\": \"~75\",\n      \"question\": \"How does the online bill-payment flow work — from the COBIL00C screen program to the transaction record being written? Name the paragraphs performed in order and the copybooks that define the records involved.\"\n    },\n    {\n      \"name\": \"CobolCraft\",\n      \"repo\": \"https://github.com/meyfa/CobolCraft\",\n      \"size\": \"Medium\",\n      \"files\": \"~270\",\n      \"question\": \"How does an incoming player chat message travel from packet handling to being broadcast to the other connected players? Name the programs on the path in order.\"\n    }\n  ],\n  \"VB.NET\": [\n    {\n      \"name\": \"policyplus\",\n      \"repo\": \"https://github.com/Fleex255/PolicyPlus\",\n      \"size\": \"Small\",\n      \"files\": \"~94\",\n      \"question\": \"When the user toggles a policy to Enabled in the policy-setting editor and clicks OK, how does the new state end up written into the loaded policy source (POL file or registry)? Trace the path from the EditSetting dialog to the concrete write.\"\n    },\n    {\n      \"name\": \"scrawler\",\n      \"repo\": \"https://github.com/AAndyProgram/SCrawler\",\n      \"size\": \"Medium\",\n      \"files\": \"~320\",\n      \"question\": \"When a user download is started for a Reddit user, how does the request flow from the user-level download entry point through the shared downloader base into the Reddit site plugin, and where do downloaded media items get appended to the user's content list?\"\n    },\n    {\n      \"name\": \"staxrip\",\n      \"repo\": \"https://github.com/staxrip/staxrip\",\n      \"size\": \"Medium\",\n      \"files\": \"~145\",\n      \"question\": \"When a job finishes video encoding, how does staxrip decide which muxer runs and how does the muxer command line get built and executed? Trace from job processing to the mkvmerge invocation.\"\n    }\n  ],\n  \"Erlang\": [\n    {\n      \"name\": \"cowboy\",\n      \"repo\": \"https://github.com/ninenines/cowboy\",\n      \"size\": \"Small\",\n      \"files\": \"~190\",\n      \"question\": \"How does an incoming HTTP request travel from cowboy's connection process to a user-defined handler's init/2 callback? Trace the path through the stream handler and middleware chain.\"\n    },\n    {\n      \"name\": \"ejabberd\",\n      \"repo\": \"https://github.com/processone/ejabberd\",\n      \"size\": \"Medium\",\n      \"files\": \"~410\",\n      \"question\": \"When a client sends a chat message, how does the stanza get from the receiving C2S process to the recipient's session on the same node? Trace the path through the router and session manager.\"\n    },\n    {\n      \"name\": \"emqx\",\n      \"repo\": \"https://github.com/emqx/emqx\",\n      \"size\": \"Large\",\n      \"files\": \"~2450\",\n      \"question\": \"How does a PUBLISH packet from an MQTT client reach the sessions of matching subscribers? Trace the flow from the connection/channel layer through the broker's routing to session delivery.\"\n    }\n  ],\n  \"Solidity\": [\n    {\n      \"name\": \"solmate\",\n      \"repo\": \"https://github.com/transmissions11/solmate\",\n      \"size\": \"Small\",\n      \"files\": \"~60\",\n      \"question\": \"How does solmate's ERC20 transferFrom enforce allowance and update balances? Trace the flow including the permit() signature path.\"\n    },\n    {\n      \"name\": \"solady\",\n      \"repo\": \"https://github.com/Vectorized/solady\",\n      \"size\": \"Medium\",\n      \"files\": \"~270\",\n      \"question\": \"How does solady's ERC20 implementation handle a permit() call — from signature recovery through nonce update to allowance write?\"\n    },\n    {\n      \"name\": \"openzeppelin-contracts\",\n      \"repo\": \"https://github.com/OpenZeppelin/openzeppelin-contracts\",\n      \"size\": \"Large\",\n      \"files\": \"~400\",\n      \"question\": \"How does an OpenZeppelin AccessControl-protected function check the caller's role? Trace from the onlyRole modifier through hasRole to the role storage.\"\n    }\n  ],\n  \"CUDA\": [\n    {\n      \"name\": \"llm.c\",\n      \"repo\": \"https://github.com/karpathy/llm.c\",\n      \"size\": \"Small\",\n      \"files\": \"~76\",\n      \"question\": \"How does the attention forward pass reach the GPU in the CUDA training path? Trace from attention_forward to the kernels it launches, and explain where softmax happens.\"\n    },\n    {\n      \"name\": \"flash-attention\",\n      \"repo\": \"https://github.com/Dao-AILab/flash-attention\",\n      \"size\": \"Medium\",\n      \"files\": \"~900\",\n      \"question\": \"How does a Python call to flash_attn_func reach the CUDA kernel that computes forward attention? Trace the dispatch path from the Python API through the C++ binding to the kernel launch.\"\n    },\n    {\n      \"name\": \"cutlass\",\n      \"repo\": \"https://github.com/NVIDIA/cutlass\",\n      \"size\": \"Large\",\n      \"files\": \"~2700\",\n      \"question\": \"When a cutlass device-level GEMM (cutlass::gemm::device::Gemm) is invoked, how does it reach the GPU kernel? Trace from the operator() call to the kernel entry point and its launch site.\"\n    }\n  ],\n  \"Terraform\": [\n    {\n      \"name\": \"terraform-aws-vpc\",\n      \"repo\": \"https://github.com/terraform-aws-modules/terraform-aws-vpc\",\n      \"size\": \"Small\",\n      \"files\": \"~77\",\n      \"question\": \"How does the private_subnets variable shape the NAT gateway setup? Trace from the variable through the subnet and NAT gateway resources to the outputs that expose the private subnets.\"\n    },\n    {\n      \"name\": \"cloud-foundation-fabric\",\n      \"repo\": \"https://github.com/GoogleCloudPlatform/cloud-foundation-fabric\",\n      \"size\": \"Medium\",\n      \"files\": \"~990\",\n      \"question\": \"In the project module (modules/project), how does the iam variable turn into actual IAM bindings on the project, and what depends on the module's project_id output elsewhere in the repo?\"\n    },\n    {\n      \"name\": \"terraform-aws-components\",\n      \"repo\": \"https://github.com/cloudposse/terraform-aws-components\",\n      \"size\": \"Large\",\n      \"files\": \"~1800\",\n      \"question\": \"In the eks/cluster component, how does the cluster IAM role get created and reach the EKS cluster resource, and which outputs expose cluster identity to other components?\"\n    }\n  ],\n  \"ArkTS\": [\n    {\n      \"name\": \"HarmoneyOpenEye\",\n      \"repo\": \"https://github.com/WinWang/HarmoneyOpenEye\",\n      \"size\": \"Small\",\n      \"files\": \"~82\",\n      \"question\": \"How does the home page get its feed data from the network layer, and how does that data end up rendered as the list on screen? Trace the flow from the HTTP request through the view model into the home page UI.\"\n    },\n    {\n      \"name\": \"CoolMallArkTS\",\n      \"repo\": \"https://github.com/Joker-x-dev/CoolMallArkTS\",\n      \"size\": \"Medium\",\n      \"files\": \"~528\",\n      \"question\": \"When the user adds a product to the cart from the goods detail page, how does the item travel from the UI action to persistent storage? Trace the flow across the feature and core modules.\"\n    },\n    {\n      \"name\": \"applications_app_samples\",\n      \"repo\": \"https://github.com/openharmony/applications_app_samples\",\n      \"size\": \"Large\",\n      \"files\": \"~9500\",\n      \"question\": \"In the OrangeShopping sample app, how does the product detail page's bottom bar (add to cart / buy) lead to the order placement flow? Trace from the bottom navigation component to where the order is created.\"\n    }\n  ],\n  \"Nix\": [\n    {\n      \"name\": \"agenix\",\n      \"repo\": \"https://github.com/ryantm/agenix\",\n      \"size\": \"Small\",\n      \"files\": \"~13\",\n      \"question\": \"When a NixOS system activates, how does a secret declared under age.secrets get decrypted and installed at its runtime path? Trace the flow from the age.secrets option definition to the activation machinery that performs the decryption.\"\n    },\n    {\n      \"name\": \"nix-darwin\",\n      \"repo\": \"https://github.com/nix-darwin/nix-darwin\",\n      \"size\": \"Medium\",\n      \"files\": \"~207\",\n      \"question\": \"How does setting services.yabai.enable = true become a running launchd service? Trace the flow from the yabai module's options to the launchd daemon definition that generates the plist.\"\n    },\n    {\n      \"name\": \"home-manager\",\n      \"repo\": \"https://github.com/nix-community/home-manager\",\n      \"size\": \"Large\",\n      \"files\": \"~3390\",\n      \"question\": \"How does programs.git.enable produce the final git config file in the user's home directory? Trace the flow from the git program module to the home-files machinery that links generated files into place.\"\n    }\n  ]\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.colbymchenry/claude",
+        "type": "util",
+        "title": "CLAUDE",
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, C",
+        "version": "0.1.0",
+        "author": "dev.colbymchenry",
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "lang": "md",
+            "bytes": 735,
+            "sha256": "fe478c47fb6c6e3d55147720b68d8b9fa45e7b128531f26121b8f1794e8a05cf"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4410,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "colbymchenry",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "colbymchenry/codegraph",
+          "ref": "main",
+          "path": "CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": "CLAUDE.md",
+          "text": "# CLAUDE.md\n\nClaude Code project guidance for this repository.\n\nPrimary instructions live in the canonical agent guide — import it:\n\n@AGENTS.md\n\n## Claude-only notes\n\n- Prefer the repo-root `AGENTS.md` as the source of truth for build/test/architecture/house rules. Edit that file (not this wrapper) when guidance changes.\n- Claude Code can `@`-import nested guides too (e.g. `@docs/AGENTS.md`) when working on design/eval docs; Codex loads nested `AGENTS.md` automatically when the session cwd is under that directory.\n- Do not reintroduce a duplicated `## CodeGraph` MCP tool-guidance block here — `src/mcp/server-instructions.ts` is the single source of truth (issue #529); the installer strips legacy marker blocks on upgrade.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.colbymchenry/agents",
+        "type": "prompt",
+        "title": "AGENTS",
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, C",
+        "version": "0.1.0",
+        "author": "dev.colbymchenry",
+        "files": [
+          {
+            "path": "docs/AGENTS.md",
+            "lang": "md",
+            "bytes": 6885,
+            "sha256": "7241e4e811cae67048dd77ca3d232b2a1f981767d17f8564c49ba4b88fbe1e94"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 41310,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "colbymchenry",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "colbymchenry/codegraph",
+          "ref": "main",
+          "path": "docs/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/AGENTS.md",
+          "text": "# AGENTS.md (docs/)\n\nNested Codex guidance under `docs/`. Loaded with the repo-root `AGENTS.md` when cwd is under `docs/` (Codex walks root to cwd; shared `project_doc_max_bytes` budget).\n\nRoot `AGENTS.md` already carries the non-negotiable retrieval principles (adapt-the-tool, explore budgets, end-to-end synthesis). This file holds the longer validation methodology and Excalidraw worked example that were moved out of root to fit the budget.\n\n### Validation methodology (REQUIRED for every new language/framework)\n\nFor each **language × framework**, validate on **small, medium, and large** real repos with **≥3 different flow prompts** each:\n\n1. **Pick the canonical flow** for the framework (\"how does X reach Y\": state→render, request→handler→view, query→SQL, action→reducer→store…).\n2. **Deterministic probes** (`scripts/agent-eval/probe-{node,explore}.mjs` against the built `dist/`): `codegraph_explore` with the flow's symbol names connects from→to end-to-end with no break (its Flow section shows the path); **no node explosion** (`select count(*) from nodes` stable before/after re-index); synthesized-edge **precision** spot-check (`select … where provenance='heuristic'`).\n3. **Agent A/B** (`scripts/agent-eval/run-all.sh <repo> \"<Q>\"`): with vs without codegraph, **≥2 runs/arm** (run-to-run variance is large — never conclude from n=1). Record **duration, total tool calls, Read, Grep**. Optional forced-Read-0 sufficiency proof via the block-read hook (`scripts/agent-eval/hook-settings.json`).\n   - **Every run also reports three feedback metrics** — residual context occupancy, explore sufficiency (what the agent did NEXT after each explore), and allocation efficiency (share of returned bytes the answer cited) — under each run, plus a side-by-side arm table (`compare-arms.mjs`). Entry point: `docs/benchmarks/agent-eval-feedback-metrics.md`. Reading them: `Read a file we returned` is an allocation miss, `Read a file we did NOT return`/`Grep` is recall; allocation efficiency is **relative** (attribution is by citation) so it is only valid between builds on the same question; occupancy *shares* are Claude Code / 200k and don't transfer to another host — the arm ratio does.\n   - **The `codegraph` CLI is blocked in every arm** (`no-cli-shim.sh`: sanitized PATH + a PreToolUse hook, shared by both harnesses). Without it 14 of 15 without-arm runs in one 7-repo pass reached codegraph through Bash. Check the contamination row before believing any number: `CLI calls that RETURNED output` > 0 invalidates the run (in a new-vs-baseline A/B it silently drops calls from all three metrics, since a CLI explore is not a tool call).\n   - **Model policy — every A/B arm runs Claude with `--model sonnet --effort high`. Always. Never Opus/Fable.** All `scripts/agent-eval/*.sh` default to this (`MODEL`/`EFFORT` env override exists — don't raise it without an explicit reason from the maintainer). Two reasons, and the second matters more than cost: (a) Sonnet doesn't burn tokens; (b) **Sonnet is the deliberate floor model** — codegraph's real users attach it to whatever agent they already run (Cursor Composer, Gemini, etc.), so we validate on a \"dumber\" model on purpose: a stronger model's tool-use covers up the salience/sufficiency problems a weaker one exposes. An affordance that lands on Sonnet generalizes up to every host; one that only works on Opus/Fable doesn't generalize down to the agents most users actually have. Both arms always use the same model.\n   - **MCP attach is a startup-latency issue, not a hard block.** On a multi-step task the agent dives into Read/grep before codegraph finishes its ~2-3s startup (worse when the eval is itself run nested inside a Claude session, under CPU contention), so it runs with no codegraph. Fix: **pre-warm a persistent daemon** for the target (`CODEGRAPH_DAEMON_IDLE_TIMEOUT_MS` high; spawn `serve --mcp --path <target> </dev/null &`; wait for `.codegraph/daemon.sock`) **and skip the startup re-exec** (`CODEGRAPH_WASM_RELAUNCHED=1`) so claude connects before the agent's first turn. Don't trust claude's `init` snapshot — it can read `status:\"pending\"` / 0 tools even when it then connects; judge by actual codegraph usage in `parse-run.mjs`'s `by type`. To isolate a change — **new-build vs baseline-build, both codegraph-on** (vs run-all.sh's with-vs-without) — use `scripts/agent-eval/ab-new-vs-baseline.sh <indexed-repo> \"<task>\" [baseline-ref]` (it bakes in the pre-warm).\n4. **Pass bar:** a normal flow question reaches **~0 Read/Grep within the repo's explore-call budget**, runs **faster** than without-codegraph, and shows **no regression on a control repo**. Record the numbers in `docs/design/dynamic-dispatch-coverage-playbook.md` (the coverage matrix).\n\nFull playbook + per-mechanism design: `docs/design/dynamic-dispatch-coverage-playbook.md` and `docs/design/callback-edge-synthesis.md`.\n\n### Worked example — Excalidraw (TS/React, medium, 643 files)\n\nThe template to replicate per language/framework. Question: *\"how does updating an element re-render the canvas on screen?\"* (the full flow crosses three React boundaries: observer callback, `setState`→`render`, and JSX child).\n\n| Stage | duration | Read | Grep | codegraph |\n|---|---|---|---|---|\n| Without codegraph | 115–139s | 9–10 | 10–11 | 0 |\n| Broken (explore-budget regression) | 131–139s | 5–10 | 3–5 | 6–14 |\n| Fixed (budget + msgs + synthesis) | 64–112s | 0–2 | 2–4 | 3–**10** |\n| + trace-first steering | **51–74s** | **0–2** | 0–4 | **3–4** |\n\nn=4 unhooked runs/stage, same prompt. After steering flow questions to `codegraph_trace` first: **best run 0 Read / 0 Grep / 3 codegraph / 51s**; **2 of 4 fully clean** (0 Read, 0 Grep). Steering eliminated the over-drill variance — call count tightened from 3–10 to 3–4, trace adoption went 3/4 → 4/4, and the `search`+`callers` path-reconstruction floundering dropped to 0. Run-to-run variance is still real; report the range, never a single run. **Residual reads/greps are all the nonce data-flow** (`canvasNonce` — a local prop with no graph edges); that's the def-use/data-flow frontier, left deliberately uncovered (tracking every local would explode the graph). Validated: `trace(mutateElement, renderStaticScene)` connects in **6 hops** across all three boundaries (`mutateElement → triggerUpdate → [callback] triggerRender → [react-render] render → [jsx] StaticCanvas → renderStaticScene`), each hop showing inline source + the wiring site; node count stable at 9,289; 1 callback + 46 react-render + 280 jsx-render synthesized edges (no explosion, precision-checked).\n\n\nAlso see: `docs/design/dynamic-dispatch-coverage-playbook.md`, `docs/design/callback-edge-synthesis.md`, `docs/benchmarks/call-sequence-analysis.md`, `docs/benchmarks/agent-eval-feedback-metrics.md`.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.colbymchenry/codegraph",
+        "type": "scaffold",
+        "title": "codegraph",
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, C",
+        "version": "0.1.0",
+        "author": "dev.colbymchenry",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 2593,
+            "sha256": "32f0b6518d0ee8a329f5ccd2e1154be1d9516cf0e53edf59ca280566fc6e6045"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 15558,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "colbymchenry",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "colbymchenry/codegraph",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"@colbymchenry/codegraph\",\n  \"version\": \"1.6.7\",\n  \"description\": \"Supercharge AI coding agents with semantic code intelligence — surgical context, fewer tool calls, faster answers. 100% local.\",\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/colbymchenry/codegraph.git\"\n  },\n  \"main\": \"dist/index.js\",\n  \"types\": \"dist/index.d.ts\",\n  \"bin\": {\n    \"codegraph\": \"./dist/bin/codegraph.js\"\n  },\n  \"files\": [\n    \"dist\",\n    \"scripts\",\n    \"README.md\"\n  ],\n  \"workspaces\": [\n    \"ui\"\n  ],\n  \"devEngines\": {\n    \"runtime\": {\n      \"name\": \"node\",\n      \"version\": \">=22.12.0\",\n      \"onFail\": \"error\"\n    }\n  },\n  \"scripts\": {\n    \"build\": \"tsc && tsc --emitDeclarationOnly --noCheck --removeComments false && npm run copy-assets && npm run build:ui && node -e \\\"require('fs').chmodSync('dist/bin/codegraph.js', 0o755)\\\"\",\n    \"build:ui\": \"cd ui && npm run build && cd .. && node scripts/check-ui-build.mjs\",\n    \"build:lib\": \"cd ui && npm run build:lib\",\n    \"preuninstall\": \"node dist/bin/uninstall.js\",\n    \"copy-assets\": \"node -e \\\"const fs=require('fs');fs.mkdirSync('dist/db',{recursive:true});fs.copyFileSync('src/db/schema.sql','dist/db/schema.sql');fs.mkdirSync('dist/extraction/wasm',{recursive:true});fs.readdirSync('src/extraction/wasm').filter(f=>f.endsWith('.wasm')).forEach(f=>fs.copyFileSync('src/extraction/wasm/'+f,'dist/extraction/wasm/'+f))\\\"\",\n    \"dev\": \"tsc --watch\",\n    \"build:kernel\": \"bash scripts/build-kernel.sh\",\n    \"cli\": \"npm run build && node dist/bin/codegraph.js\",\n    \"test\": \"vitest run\",\n    \"test:watch\": \"vitest\",\n    \"test:eval\": \"vitest run __tests__/evaluation/\",\n    \"gate\": \"node scripts/regression/gate.mjs dist\",\n    \"eval\": \"npm run build && npx tsx __tests__/evaluation/runner.ts\",\n    \"clean\": \"node -e \\\"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true})\\\"\"\n  },\n  \"keywords\": [\n    \"code-intelligence\",\n    \"knowledge-graph\",\n    \"static-analysis\"\n  ],\n  \"author\": \"\",\n  \"license\": \"MIT\",\n  \"dependencies\": {\n    \"@clack/prompts\": \"^1.3.0\",\n    \"commander\": \"^14.0.2\",\n    \"fast-string-width\": \"^3.0.2\",\n    \"fast-wrap-ansi\": \"^0.2.0\",\n    \"ignore\": \"^7.0.14\",\n    \"jsonc-parser\": \"^3.3.1\",\n    \"picomatch\": \"^4.0.3\",\n    \"sisteransi\": \"^1.0.5\",\n    \"tree-sitter-wasms\": \"^0.1.11\",\n    \"web-tree-sitter\": \"^0.25.3\"\n  },\n  \"devDependencies\": {\n    \"@sveltejs/vite-plugin-svelte\": \"^6.2.4\",\n    \"@types/node\": \"^20.19.30\",\n    \"@types/picomatch\": \"^4.0.2\",\n    \"jsdom\": \"^25.0.1\",\n    \"typescript\": \"^5.0.0\",\n    \"vitest\": \"^4.1.11\"\n  },\n  \"engines\": {\n    \"node\": \">=20.0.0 <25.0.0\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.colbymchenry/docs",
+        "type": "util",
+        "title": "docs",
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, C",
+        "version": "0.1.0",
+        "author": "dev.colbymchenry",
+        "files": [
+          {
+            "path": "docs/README.md",
+            "lang": "md",
+            "bytes": 1739,
+            "sha256": "d3d4429b1f503703146c3e1e336a29a4115836b1bb2cf01a0b30e33c9be6de7b"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Documentation",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 10434,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "colbymchenry",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "colbymchenry/codegraph",
+          "ref": "main",
+          "path": "docs"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/README.md",
+          "text": "# Documentation\n\nTo install and use CodeGraph, start with the [project README](../README.md). To build it and send a change, see [Contributing](../CONTRIBUTING.md).\n\n## Guides\n\n| Topic | Where to start |\n|-------|----------------|\n| Architecture, build rules and platform validation | [Project guide](../AGENTS.md) |\n| Distribution and release packaging | [Bundling](../BUNDLING.md) |\n| What telemetry collects, and how to turn it off | [Telemetry](../TELEMETRY.md) |\n| Release history | [Changelog](../CHANGELOG.md) |\n| Entries held for the viewer's launch | [Viewer changelog](viewer-launch-changelog.md) |\n| What languages and frameworks cover, and what's left | [Framework coverage](design/framework-coverage.md) |\n| Validating a language or framework on real repositories | [Validation guide](AGENTS.md) and [coverage playbook](design/dynamic-dispatch-coverage-playbook.md) |\n| Checking a language by hand | [Language verification guide](SEARCH_QUALITY_LOOP.md) |\n| The browser viewer's design | [Viewer design spec](design/codegraph-ui-design-spec.md) |\n| The native extraction kernel | [Kernel design](design/native-extraction-kernel.md) |\n| Keeping indexing time in proportion to a file's size | [Large-file performance](design/large-file-performance.md) |\n\n## Supporting material\n\n- [Design](design/): architecture notes and feature proposals. Some describe planned work rather than what has shipped.\n- [Benchmarks](benchmarks/): measurements and how they were taken. Read each against the revision and setup it records.\n- [Grammars](grammars/): notes and patches for the parser grammars CodeGraph builds itself.\n- [Plans](plans/): implementation plans.\n- [Discussion notes](from-chat/): supporting notes from design discussions.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.colbymchenry/site",
+        "type": "scaffold",
+        "title": "site",
+        "description": "Pre-indexed code knowledge graph, auto syncs on code changes, for Claude Code, C",
+        "version": "0.1.0",
+        "author": "dev.colbymchenry",
+        "files": [
+          {
+            "path": "site/package.json",
+            "lang": "json",
+            "bytes": 411,
+            "sha256": "804542929ee9e9c93c9449fb849f00637d088152d1166f97c90ad7f62234a064"
+          },
+          {
+            "path": "site/README.md",
+            "lang": "md",
+            "bytes": 1863,
+            "sha256": "4817bd9256b72dc69d41668e46469b3e6cc2a1c90b9138aad863b2f7b152d7a0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Starlight Starter Kit: Basics",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 13644,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "colbymchenry",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "colbymchenry/codegraph",
+          "ref": "main",
+          "path": "site"
+        }
+      },
+      "content": [
+        {
+          "path": "site/package.json",
+          "text": "{\n  \"name\": \"site\",\n  \"type\": \"module\",\n  \"version\": \"0.0.1\",\n  \"scripts\": {\n    \"dev\": \"astro dev\",\n    \"start\": \"astro dev\",\n    \"build\": \"astro build\",\n    \"preview\": \"astro preview\",\n    \"astro\": \"astro\"\n  },\n  \"dependencies\": {\n    \"@astrojs/starlight\": \"^0.39.2\",\n    \"@fontsource-variable/archivo\": \"^5.2.8\",\n    \"@fontsource/ibm-plex-mono\": \"^5.2.7\",\n    \"astro\": \"^6.3.1\",\n    \"sharp\": \"^0.34.5\"\n  }\n}\n"
+        },
+        {
+          "path": "site/README.md",
+          "text": "# Starlight Starter Kit: Basics\n\n[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)\n\n```\nnpm create astro@latest -- --template starlight\n```\n\n> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!\n\n## 🚀 Project Structure\n\nInside of your Astro + Starlight project, you'll see the following folders and files:\n\n```\n.\n├── public/\n├── src/\n│   ├── assets/\n│   ├── content/\n│   │   └── docs/\n│   └── content.config.ts\n├── astro.config.mjs\n├── package.json\n└── tsconfig.json\n```\n\nStarlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.\n\nImages can be added to `src/assets/` and embedded in Markdown with a relative link.\n\nStatic assets, like favicons, can be placed in the `public/` directory.\n\n## 🧞 Commands\n\nAll commands are run from the root of the project, from a terminal:\n\n| Command                   | Action                                           |\n| :------------------------ | :----------------------------------------------- |\n| `npm install`             | Installs dependencies                            |\n| `npm run dev`             | Starts local dev server at `localhost:4321`      |\n| `npm run build`           | Build your production site to `./dist/`          |\n| `npm run preview`         | Preview your build locally, before deploying     |\n| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |\n| `npm run astro -- --help` | Get help using the Astro CLI                     |\n\n## 👀 Want to learn more?\n\nCheck out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).\n"
+        }
+      ]
+    }
+  ]
+}

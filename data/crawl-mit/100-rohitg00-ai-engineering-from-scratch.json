@@ -1,0 +1,385 @@
+{
+  "repo": "rohitg00/ai-engineering-from-scratch",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.rohitg00/checks",
+        "type": "util",
+        "title": "checks",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "version": "0.1.0",
+        "author": "dev.rohitg00",
+        "files": [
+          {
+            "path": ".claude/skills/blueprint-figure/references/checks.md",
+            "lang": "md",
+            "bytes": 4870,
+            "sha256": "cac041fd23ffdf197afb21630707e66c28d7077d1931aa3158de086b157fc3c8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 29220,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "rohitg00",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "rohitg00/ai-engineering-from-scratch",
+          "ref": "main",
+          "path": ".claude/skills/blueprint-figure/references/checks.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/blueprint-figure/references/checks.md",
+          "text": "# Checks a figure must pass\n\nEach check below has a rule name and a test that a script or a reviewer can run on the SVG file. Inside the AI Engineering from Scratch repo, `scripts/audit_manuals.js` runs all of them. Outside the repo, run the checks in `templates/figure.mjs` and read the list below by hand.\n\n## Root and accessibility\n\n| Rule | Test |\n|---|---|\n| viewBox | `viewBox=\"0 0 640 H\"`, with H at most 760 |\n| role | the root has `role=\"img\"` |\n| labels | the root has `aria-labelledby=\"<id>-title <id>-desc\"` |\n| title | a `<title id=\"<id>-title\">` with text, as a direct child of the root |\n| desc | a `<desc id=\"<id>-desc\">` of at least 40 characters, as a direct child of the root |\n| ids | every `id` starts with `<id>-`, because all figures share one page |\n| font | the root has the mono `font-family`, and every `m-serif` text has the serif `font-family` |\n| ink | the root has `fill=\"var(--m-ink, #1a1a1a)\"`, so text with no `fill` is visible on a dark page |\n\nThe `desc` lists the real parts and what happens between them, in reading order. A screen reader user gets the full figure from it.\n\n## Allowed markup\n\nElements:\n\n```text\nsvg title desc defs g rect line path polyline polygon\ncircle ellipse text tspan marker pattern animate animateTransform animateMotion\n```\n\nAttributes:\n\n```text\nxmlns viewBox role aria-labelledby font-family id class x\ny x1 y1 x2 y2 cx cy r\nrx ry width height d points fill stroke\nstroke-width stroke-dasharray stroke-linecap stroke-linejoin stroke-opacity fill-opacity opacity transform\nfont-size font-weight font-style text-anchor letter-spacing marker-start marker-end refX\nrefY markerWidth markerHeight markerUnits orient patternUnits patternTransform data-beat\nattributeName type values keyTimes keySplines keyPoints calcMode dur\nbegin path\n```\n\nClasses: `m-serif`, `m-knock`, `m-packet`. No other class.\n\nNot allowed: `style` elements or attributes, scripts, event handlers, links, images, `foreignObject`.\n\n## Size and structure\n\n| Rule | Test |\n|---|---|\n| figure-size | the file is at most 40 KB and has at most 450 drawn elements |\n| figure-transform | `transform` only on `<g>`, and only as `translate(x, y)` |\n| figure-tspan | one `<text>` per line, no positioned `<tspan>` (no x, y, dx, dy, rotate) |\n| figure-text | nothing but text and plain `<tspan>` inside `<text>` |\n| figure-color | every `fill` and `stroke` is `none`, `transparent`, `currentColor`, `url(#<id>-...)`, or `var(--m-<token>, #hex)` |\n| figure-color | the hex in each `var()` equals the light value of that token |\n\n## Legibility\n\n| Rule | Test |\n|---|---|\n| figure-font | every text has a font size of at least 11 units |\n| figure-bounds | every text box sits at least 1 unit inside the viewBox |\n| figure-ellipsis | no `…` and no `...` in any label |\n| figure-spill | a text inside a box keeps 2 units from each side and 1 unit from top and bottom |\n| figure-overlap | no two text boxes overlap by more than 0.5 units |\n| figure-crossing | no line or path crosses a text box, unless a knock patch or an opaque rect is drawn between the line and the text |\n| figure-hatch | no text sits on a hatched fill |\n| figure-lexicon | no figurative or stock AI word in labels, title, or desc |\n\nMeasure a text box with the metrics in `grammar.md`: mono `0.6 × size` per character, serif `0.54 × size`, top at `y − 0.78 × size`, bottom at `y + 0.22 × size`. The crossing test shrinks the text box by 1.5 units on each side before it tests a line.\n\nWhen a label does not fit:\n\n1. Shorten it to the real name, without an ellipsis.\n2. If it is still too long, put it outside the box with a leader rule.\n3. If there are many, put a number in the box and the text in a numbered key.\n\nNever reduce the font size below 11 to make a label fit.\n\n## Animation (only when the figure has beats)\n\n| Rule | Test |\n|---|---|\n| begin | `begin=\"indefinite\"` |\n| fill | `fill=\"freeze\"` |\n| dur | a positive number of seconds, such as `0.45s` |\n| values | no `var()` inside `values` |\n| keyTimes | starts at 0, ends at 1, never decreases, and has one entry per value (or per key point) |\n| keySplines | one entry fewer than keyTimes, four numbers from 0 to 1 each, only with `calcMode=\"spline\"` |\n| keyPoints | only with `calcMode=\"linear\"` |\n| beat group | every `<g data-beat>` holds an opacity `<animate>` |\n\n## Caption\n\nPut the caption in the page. Do not put it inside the SVG.\n\n| Rule | Test |\n|---|---|\n| figure-claim | the caption starts with the claim in bold: one sentence, at most 28 words, ending with a period |\n| reading | the next sentence says how to read the figure |\n| source | the last sentence names the source file or capture |\n\n## Sources\n\n| Rule | Test |\n|---|---|\n| figure-drift | when a script draws the figure, the committed SVG equals the script output |\n| figure-orphan | every SVG file in the figures folder is used by a page |\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.rohitg00/grammar",
+        "type": "util",
+        "title": "grammar",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "version": "0.1.0",
+        "author": "dev.rohitg00",
+        "files": [
+          {
+            "path": ".claude/skills/blueprint-figure/references/grammar.md",
+            "lang": "md",
+            "bytes": 7296,
+            "sha256": "1cbe3765548dcad76945db0424f21dd6ec51c951c340dade85c722ae2ec92a47"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 43776,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "rohitg00",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "rohitg00/ai-engineering-from-scratch",
+          "ref": "main",
+          "path": ".claude/skills/blueprint-figure/references/grammar.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/blueprint-figure/references/grammar.md",
+          "text": "# Figure grammar: tokens, hues, arrows, sizes\n\nThis file holds the exact values that a figure uses. The sibling skill `course-style` holds the full course tokens. The values below are copied here so this skill works alone.\n\n## Neutral tokens\n\n| Token | Light | Dark | Use |\n|---|---|---|---|\n| `--m-paper` | `#fafaf5` | `#0a0d1a` | page, step circle fill, table row fill |\n| `--m-panel` | `#f3f1e8` | `#121729` | figure background, label knock patch |\n| `--m-panel-edge` | `#e4e1d4` | `#232a45` | table row border, figure frame |\n| `--m-ink` | `#1a1a1a` | `#e8e6dc` | default text, call and reply arrows |\n| `--m-ink-soft` | `#4a4a4a` | `#b4b2aa` | sub lines, notes, field names |\n| `--m-ink-mute` | `#6f6f6a` | `#8a8882` | kickers, lifelines, tree edges, hatch |\n| `--m-accent` | `#3553ff` | `#6b8eff` | blueprint accent, outside figure bodies |\n\n## Hue tokens\n\nEach hue has an ink (strokes, arrow lines, coloured text) and a fill (box background).\n\n| Hue | Ink light | Fill light | Ink dark | Fill dark |\n|---|---|---|---|---|\n| `grey` | `#5e5e59` | `#ecebe3` | `#b9b7ae` | `rgba(232, 230, 220, 0.08)` |\n| `blue` | `#2f5d9a` | `#e6edf6` | `#8fb3e8` | `rgba(110, 150, 220, 0.16)` |\n| `teal` | `#18696a` | `#e1efee` | `#6cc4c2` | `rgba(80, 180, 175, 0.15)` |\n| `violet` | `#5b4fa3` | `#ebe8f5` | `#b3a8ec` | `rgba(150, 135, 230, 0.16)` |\n| `green` | `#336b40` | `#e5f0e4` | `#8fcf98` | `rgba(110, 190, 120, 0.15)` |\n| `amber` | `#85590c` | `#f5ecd9` | `#e0b45c` | `rgba(220, 170, 70, 0.15)` |\n| `plum` | `#8a3d72` | `#f4e6ef` | `#e29ccb` | `rgba(220, 130, 190, 0.15)` |\n| `olive` | `#515f26` | `#eef0dc` | `#c3cf7e` | `rgba(180, 190, 100, 0.15)` |\n| `indigo` | `#4b4f9e` | `#e9e9f6` | `#a9adf0` | `rgba(140, 145, 235, 0.16)` |\n| `rose` | `#b0344d` | `#f7e4e7` | `#f08aa0` | `rgba(235, 110, 135, 0.16)` |\n\nWrite every colour in the SVG as `var(--m-<token>, <light hex>)`. Example: `fill=\"var(--m-teal-fill, #e1efee)\"`. The host page sets the dark values on `[data-theme=\"dark\"]`. A file shown without the host stylesheet, such as a README image, uses the light hex.\n\nTo add dark mode to a host page, copy the `Dark` column into a `[data-theme=\"dark\"] { ... }` rule with the same `--m-` names.\n\n## Fixed hue meanings\n\nFour hues mean the same thing in every figure set:\n\n| Hue | Meaning |\n|---|---|\n| `rose` | failure: errors, crashes, aborts, lost work |\n| `grey` | outside the subject: the host, the operator, out of scope |\n| `amber` | lifecycle: tasks, phases, state machines |\n| `teal` | durable state: storage and committed records |\n\nAssign `blue`, `violet`, `green`, `plum`, `olive` and `indigo` once per figure set. Write the table down (hue and meaning) before you draw the first figure. One worked table from a manual about an agent protocol:\n\n| Hue | Meaning |\n|---|---|\n| `violet` | the client agent and what it sends |\n| `blue` | remote agents, their cards, and the messages they send back |\n| `green` | parts and artifacts: the content a task produces |\n| `indigo` | streams, subscriptions, and push notifications |\n| `plum` | the model or logic inside an agent |\n| `olive` | tools and systems an agent calls on its own |\n\n## Arrow styles\n\nEight styles. Use no others.\n\n| Style key | Line | Means |\n|---|---|---|\n| `call` | solid ink | a call or request |\n| `reply` | dashed ink | a reply |\n| `write` | solid teal | a durable write |\n| `state` | dashed amber | a state change |\n| `model` | solid plum | a model call or compute |\n| `effect` | dashed olive | an effect outside the system |\n| `event` | dotted indigo | a stream or an event |\n| `fail` | dashed rose | a failure |\n\nStroke values:\n\n- Line width `1.2`.\n- Dashed: `stroke-dasharray=\"5 4\"`.\n- Dotted: `stroke-dasharray=\"1.5 3.5\"` with `stroke-linecap=\"round\"`.\n- Paths: `fill=\"none\"` and `stroke-linejoin=\"round\"`.\n- Edges in a tree: style `call` with hue `ink-mute` and no arrowhead.\n\nArrowhead marker, one per hue, with the id `<figure-id>-head-<hue>`:\n\n```xml\n<marker id=\"fig-1-1-head-teal\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\"\n  markerWidth=\"8\" markerHeight=\"8\" markerUnits=\"userSpaceOnUse\"\n  orient=\"auto-start-reverse\">\n  <path d=\"M0 1 L10 5 L0 9 z\" fill=\"var(--m-teal-ink, #18696a)\"/>\n</marker>\n```\n\nEnd an arrow 1 unit before the target edge: `x2 = target.x - 1` for a box on the right, `target.x + target.w + 1` for a box on the left. The marker tip then touches the border.\n\nIn the first figure of a set (figure 0.1), show each arrow style that the set uses. Label each one with its meaning, for example `a durable write · solid teal`.\n\n## Borders\n\n| Border | Means |\n|---|---|\n| solid, hue ink | a normal part or state |\n| dashed (`5 4`) | interrupted, optional, or not present |\n| double (second rect inset 3 units) | terminal state |\n| hatched fill | waiting time on a timeline bar, never under text |\n\n## Text sizes and metrics\n\n| Element | Size | Weight and face | Colour |\n|---|---|---|---|\n| box title | 12.5 | 700, mono | ink |\n| box sub line | 11 | serif (`class=\"m-serif\"` and `font-family`) | ink-soft |\n| kicker (column or group heading) | 11, upper case, `letter-spacing=\"1.2\"` | mono | ink-mute |\n| arrow label | 11.5 | mono | the arrow hue, or ink for call and reply |\n| arrow note | 11, 15 units below the arrow | serif | ink-soft |\n| step number | 11 in a circle of r 9 | mono | ink |\n| table cell text | 12 | mono | ink or ink-soft |\n\nEvery text element carries its own font and colour. Then the figure looks the same inline on a page, in a README image, and in a manual:\n\n- The root sets `font-family=\"JetBrains Mono, ui-monospace, monospace\"` and `fill=\"var(--m-ink, #1a1a1a)\"`. Text with no `fill` takes the ink colour from the root.\n- Each serif line sets `class=\"m-serif\"` and `font-family=\"Source Serif 4, Georgia, serif\"`.\n- Keep the explicit `fill` on every shape and on every text that uses another hue.\n\nMeasure text width with these factors:\n\n- mono: `characters × size × 0.6`\n- serif: `characters × size × 0.54`\n- letter spacing adds `(characters − 1) × spacing`\n- the text box runs from `y − 0.78 × size` to `y + 0.22 × size`\n\nWithout the `font-family` attribute, a serif line renders in mono on a page that has no `.m-serif` rule. Then long lines run past their boxes.\n\n## Shapes\n\n| Shape | Values |\n|---|---|\n| lifeline | `ink-mute`, width 1, `stroke-dasharray=\"2 3\"` |\n| step circle | r 9, fill paper, stroke ink width 1, number at `y + 4` |\n| dot | r 2.5 |\n| rule | width 1, ink-mute unless the rule carries meaning |\n| knock patch | `class=\"m-knock\"`, fill panel, 3 units wider each side, 2 above the text top, height size + 4 |\n| hatch pattern | 6 × 6 user units, `patternTransform=\"rotate(45)\"`, ink-mute line at opacity 0.4, rect stroke ink-mute at opacity 0.35 |\n\n## Beats (optional animation)\n\nA figure can reveal its parts in numbered beats. The figure stays complete and readable when nothing plays. Each beat is a `<g data-beat=\"n\">` (n from 1 to 40) that holds:\n\n- an `<animate attributeName=\"opacity\" values=\"0;0;1\">`\n- an `<animateTransform type=\"translate\" values=\"0 4;0 4;0 0\">`\n- `begin=\"indefinite\"`, `fill=\"freeze\"`, `calcMode=\"spline\"`, `keySplines=\"0 0 1 1;0.23 1 0.32 1\"`\n\nBeat n starts at `(n − 1) × 0.6` s and fades over 0.45 s. The host page script starts the animations. For animation inside lessons, use the sibling skill `motion-figure`.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.rohitg00/kinds",
+        "type": "util",
+        "title": "kinds",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "version": "0.1.0",
+        "author": "dev.rohitg00",
+        "files": [
+          {
+            "path": ".claude/skills/blueprint-figure/references/kinds.md",
+            "lang": "md",
+            "bytes": 5088,
+            "sha256": "75e1c9e7757bf99d2ca615edbfdf9a87e3c8a6a87e2ef0e6062c09d8dfbfc68b"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 30528,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "rohitg00",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "rohitg00/ai-engineering-from-scratch",
+          "ref": "main",
+          "path": ".claude/skills/blueprint-figure/references/kinds.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/blueprint-figure/references/kinds.md",
+          "text": "# The nine figure kinds\n\nEach figure has one kind. Pick the kind from the claim, then use the layout below. All coordinates are in viewBox units at width 640. Keep content between x 20 and x 620.\n\n| Kind | Use it for |\n|---|---|\n| `sequence` | parties on lifelines, time running down, numbered exchanges |\n| `structure` | the anatomy of one record, object, or schema |\n| `flow` | stages that data passes through, with who writes and who reads |\n| `comparison` | two answers to one question, side by side |\n| `timeline` | tracks over a numbered axis such as commit sequence or time |\n| `tree` | ownership, containment, or delegation |\n| `state` | a state machine with its transitions |\n| `decision` | where something fails and what each outcome means |\n| `layers` | a stack of layers with the parts each one owns |\n\n## sequence\n\n- Party boxes at the top: y 8 to 10, height 30 to 40, centred on the lifeline x.\n- Four lanes: lane centres near x 118, 262, 406, 556, box width 112. Seven lanes: centres at `52 + i × 89`, box width 86, title 11, padding 3.\n- Lifelines from the box bottom to `H − 8`.\n- Rows every 44 to 46 units, the first row at y 76 to 84.\n- A step circle at x 16 to 24 on each row. Number rows in capture order.\n- Each arrow is horizontal. The label sits 6 units above the line, the note 15 units below.\n- Height: about `first row + rows × 44 + 30`. Eight rows fit in 430. Ten rows fit in 540.\n\n## structure\n\n- A header box in the record hue, height 28, with the record name aligned left.\n- One row per field, height 28, fill paper, stroke panel-edge.\n- Field name at x 32, size 12, ink-soft. Value at x 150, size 12, ink.\n- Notes on the right at x 380, size 11 serif.\n- A short rule from x 350 to x 372 in the record hue joins each note to its row.\n- Two kickers: the record on the left at x 20, \"what each field is for\" at x 380.\n- Six fields fit in a height of 226.\n\n## flow\n\n- Kickers across the top: who writes, the stages, who reads.\n- Writers in a column on the left (x 20, width 130, height 38, 46 units apart).\n- The stages inside one container rect in the durable hue, each stage box 72 wide with 10 units between boxes.\n- Readers in a column on the right (x 530, width 90).\n- Writers join the queue with `call` paths. Readers take frames with `event` paths. Effects below the queue return with an `effect` arrow.\n\n## comparison\n\n- Two columns: left at x 20, right at x 336, each 284 wide.\n- A dashed vertical rule at x 320 between them.\n- Kickers name the two answers: `A · <first answer>` and `B · <second answer>`.\n- The same number of rows in each column, 70 units apart, boxes 44 high.\n- Compare two behaviours of the subject. Never compare against an earlier build.\n\n## timeline\n\n- One kicker per track at x 20.\n- Bars 12 units high. Solid bars in the hue ink for work, hatched bars for waiting, dashed outline bars for resumed or planned work.\n- An axis rule from x 60 to x 620, with a tick 8 units tall every 40 units.\n- A number at size 11 below each tick.\n- A kicker under the axis names the unit, such as `Commit seq`.\n- An event across all tracks is a dashed vertical rule with a bold label above it, width 1.4.\n\n## tree\n\n- The root box centred at the top (x 230, width 180).\n- Children in one row 94 units below, boxes 180 wide and 44 high, at x 20, 230 and 440.\n- Edges are orthogonal paths in ink-mute with no arrowhead: down from the parent, across, down into the child.\n- One short serif label, such as `owns`, names the relation once.\n\n## state\n\n- Live states on the left, terminal states in a column on the right (x 470, width 150).\n- A kicker `Terminal` over the terminal column.\n- All transitions use the `state` style (dashed amber).\n- Branches leave through one junction x, such as x 380 or x 430, then turn into each target.\n- Terminal states have a double border. Interrupted states have a dashed border.\n- Transition labels are 11 serif in ink-soft, next to the line, never on it.\n- One serif line at the bottom explains the borders: `double border: terminal · dashed border: interrupted`.\n\n## decision\n\n- Phases in one row across the top, 110 wide, 120 units apart, starting at x 20.\n- Outcomes in a row below, at about y 118.\n- Safe outcomes in teal. Unknown or unsafe outcomes in rose.\n- `call` arrows from each phase to its outcome, `fail` arrows where the phase fails.\n- A last row says what to do next for each outcome, joined by `reply` arrows.\n\n## layers\n\n- One kicker per layer at x 20, then the layer box or container under it.\n- Main stack 440 wide (x 20 to x 460). Options or plug-ins in a column on the right at x 480, width 140, joined by dashed rules.\n- Components inside a layer: boxes 98 wide, 106 units apart.\n- `call` arrows go down from the host. `write` arrows go down into storage. One label names the rule, such as `every change is a commit`.\n\n## Figure 0.1\n\nThe first figure of a set teaches the grammar. Draw it as a `sequence` with the real parties of the subject. Give each row one arrow style and a note that names the style, such as `a failure · dashed rose`. Include every arrow style the set uses.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.rohitg00/figure",
+        "type": "util",
+        "title": "figure",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "version": "0.1.0",
+        "author": "dev.rohitg00",
+        "files": [
+          {
+            "path": ".claude/skills/blueprint-figure/templates/figure.mjs",
+            "lang": "js",
+            "bytes": 8229,
+            "sha256": "44bd902b0c0d9af5204edd922dbec9dab704d804b245fb00381d47eeaecaa694"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "!/usr/bin/env node",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 49374,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "rohitg00",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "rohitg00/ai-engineering-from-scratch",
+          "ref": "main",
+          "path": ".claude/skills/blueprint-figure/templates/figure.mjs"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/blueprint-figure/templates/figure.mjs",
+          "text": "#!/usr/bin/env node\nimport { writeFileSync } from 'node:fs';\n\nconst WIDTH = 640;\nconst MAX_HEIGHT = 760;\nconst MIN_FONT = 11;\nconst MONO = 0.6;\nconst SERIF = 0.54;\nconst SERIF_FONT = 'Source Serif 4, Georgia, serif';\nconst ASCENT = 0.78;\nconst DESCENT = 0.22;\n\nconst TOKENS = {\n  paper: '#fafaf5',\n  panel: '#f3f1e8',\n  'panel-edge': '#e4e1d4',\n  ink: '#1a1a1a',\n  'ink-soft': '#4a4a4a',\n  'ink-mute': '#6f6f6a',\n  'grey-ink': '#5e5e59', 'grey-fill': '#ecebe3',\n  'blue-ink': '#2f5d9a', 'blue-fill': '#e6edf6',\n  'teal-ink': '#18696a', 'teal-fill': '#e1efee',\n  'violet-ink': '#5b4fa3', 'violet-fill': '#ebe8f5',\n  'green-ink': '#336b40', 'green-fill': '#e5f0e4',\n  'amber-ink': '#85590c', 'amber-fill': '#f5ecd9',\n  'plum-ink': '#8a3d72', 'plum-fill': '#f4e6ef',\n  'olive-ink': '#515f26', 'olive-fill': '#eef0dc',\n  'indigo-ink': '#4b4f9e', 'indigo-fill': '#e9e9f6',\n  'rose-ink': '#b0344d', 'rose-fill': '#f7e4e7',\n};\nconst NEUTRALS = ['ink', 'ink-soft', 'ink-mute', 'paper', 'panel', 'panel-edge'];\nconst DASH = { solid: null, dashed: '5 4', dotted: '1.5 3.5' };\nconst STYLES = {\n  call: ['ink', 'solid'],\n  reply: ['ink', 'dashed'],\n  write: ['teal', 'solid'],\n  state: ['amber', 'dashed'],\n  model: ['plum', 'solid'],\n  effect: ['olive', 'dashed'],\n  event: ['indigo', 'dotted'],\n  fail: ['rose', 'dashed'],\n};\n\nconst color = name => {\n  if (!TOKENS[name]) throw new Error(`unknown token ${name}`);\n  return `var(--m-${name}, ${TOKENS[name]})`;\n};\nconst ink = hue => color(NEUTRALS.includes(hue) ? hue : `${hue}-ink`);\nconst fill = hue => color(NEUTRALS.includes(hue) ? hue : `${hue}-fill`);\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst attrs = map => Object.entries(map).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => ` ${k}=\"${esc(v)}\"`).join('');\nconst measure = (text, size, serif, spacing = 0) => {\n  const n = Array.from(String(text)).length;\n  return n * size * (serif ? SERIF : MONO) + Math.max(0, n - 1) * spacing;\n};\n\nfunction figure(id, { height, title, desc }, draw) {\n  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) throw new Error(`bad id ${id}`);\n  if (height > MAX_HEIGHT) throw new Error(`${id}: height ${height} is above ${MAX_HEIGHT}`);\n  if (!title || !desc || desc.length < 40) throw new Error(`${id}: a title and a desc of at least 40 characters are required`);\n  const out = [];\n  const heads = new Set();\n\n  const f = {\n    text(x, y, content, o = {}) {\n      const size = o.size || 12;\n      const anchor = o.anchor || 'start';\n      const w = measure(content, size, o.serif, o.spacing);\n      const left = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;\n      if (size < MIN_FONT) throw new Error(`${id}: \"${content}\" is ${size} units, minimum ${MIN_FONT}`);\n      if (/…|\\.\\.\\./.test(content)) throw new Error(`${id}: no ellipsis in \"${content}\"`);\n      if (o.max && w > o.max) throw new Error(`${id}: \"${content}\" is ${Math.ceil(w)} wide, max ${o.max}`);\n      if (left < 1 || left + w > WIDTH - 1 || y - ASCENT * size < 1 || y + DESCENT * size > height - 1) throw new Error(`${id}: \"${content}\" runs outside the figure`);\n      if (o.knock) out.push(`<rect${attrs({ class: 'm-knock', x: left - 3, y: y - ASCENT * size - 2, width: w + 6, height: size + 4, fill: color('panel') })}/>`);\n      out.push(`<text${attrs({\n        x, y, 'font-size': size,\n        'text-anchor': anchor === 'start' ? undefined : anchor,\n        'font-weight': o.weight,\n        'letter-spacing': o.spacing,\n        class: o.serif ? 'm-serif' : undefined,\n        'font-family': o.serif ? SERIF_FONT : undefined,\n        fill: o.hue ? ink(o.hue) : undefined,\n      })}>${esc(content)}</text>`);\n    },\n    kicker(x, y, content) {\n      f.text(x, y, String(content).toUpperCase(), { size: 11, spacing: 1.2, hue: 'ink-mute' });\n    },\n    box({ x, y, w, h, hue = 'grey', title: t, sub, dash, center }) {\n      const left = center ? x - w / 2 : x;\n      out.push(`<rect${attrs({ x: left, y, width: w, height: h, fill: fill(hue), stroke: ink(hue), 'stroke-dasharray': dash ? DASH[dash] : undefined })}/>`);\n      const cx = left + w / 2;\n      const inner = w - 24;\n      if (sub) {\n        f.text(cx, y + h / 2 - 2, t, { size: 12.5, weight: 700, anchor: 'middle', max: inner });\n        f.text(cx, y + h / 2 + 12, sub, { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle', max: inner });\n      } else {\n        f.text(cx, y + h / 2 + 4.5, t, { size: 12.5, weight: 700, anchor: 'middle', max: inner });\n      }\n      return { x: left, y, w, h, cx, cy: y + h / 2 };\n    },\n    lifeline(x, y1, y2) {\n      out.push(`<line${attrs({ x1: x, y1, x2: x, y2, stroke: color('ink-mute'), 'stroke-width': 1, 'stroke-dasharray': '2 3' })}/>`);\n    },\n    step(x, y, n) {\n      out.push(`<circle${attrs({ cx: x, cy: y, r: 9, fill: color('paper'), stroke: color('ink'), 'stroke-width': 1 })}/>`);\n      f.text(x, y + 4, String(n), { size: 11, anchor: 'middle' });\n    },\n    arrow([x1, y1], [x2, y2], { style = 'call', label, note } = {}) {\n      const [hue, dash] = STYLES[style];\n      heads.add(hue);\n      out.push(`<line${attrs({\n        x1, y1, x2, y2, stroke: ink(hue), 'stroke-width': 1.2,\n        'stroke-dasharray': DASH[dash] || undefined,\n        'stroke-linecap': dash === 'dotted' ? 'round' : undefined,\n        'marker-end': `url(#${id}-head-${hue})`,\n      })}/>`);\n      const mx = (x1 + x2) / 2;\n      const my = (y1 + y2) / 2;\n      if (label) f.text(mx, my - 6, label, { size: 11.5, anchor: 'middle', hue: hue === 'ink' ? undefined : hue, knock: true });\n      if (note) f.text(mx, my + 15, note, { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle', knock: true });\n    },\n  };\n\n  draw(f);\n  const defs = [...heads].map(hue => `<marker id=\"${id}-head-${hue}\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"8\" markerHeight=\"8\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M0 1 L10 5 L0 9 z\" fill=\"${ink(hue)}\"/></marker>`);\n  const svg = [\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${WIDTH} ${height}\" role=\"img\" aria-labelledby=\"${id}-title ${id}-desc\" font-family=\"JetBrains Mono, ui-monospace, monospace\" fill=\"${color('ink')}\">`,\n    `  <title id=\"${id}-title\">${esc(title)}</title>`,\n    `  <desc id=\"${id}-desc\">${esc(desc)}</desc>`,\n    defs.length ? `  <defs>${defs.join('')}</defs>` : null,\n    ...out.map(line => `  ${line}`),\n    '</svg>',\n    '',\n  ].filter(line => line !== null).join('\\n');\n  if (Buffer.byteLength(svg) > 40 * 1024) throw new Error(`${id}: SVG is larger than 40 KB`);\n  return svg;\n}\n\nconst lanes = [\n  { x: 86, title: 'client', sub: 'curl', hue: 'violet' },\n  { x: 236, title: 'proxy cache', sub: 'reverse proxy', hue: 'blue' },\n  { x: 386, title: 'cache store', sub: 'on disk', hue: 'teal' },\n  { x: 546, title: 'origin', sub: 'api server', hue: 'grey' },\n];\nconst rows = [\n  [0, 1, 'call', 'GET /v1/models', null],\n  [1, 3, 'call', 'GET /v1/models', 'nothing stored yet'],\n  [3, 1, 'reply', '200 OK, ETag \"v7\"', null],\n  [1, 2, 'write', 'body, ETag \"v7\"', null],\n  [1, 0, 'reply', '200 OK', null],\n  [0, 1, 'call', 'GET /v1/models', 'second request'],\n  [1, 3, 'call', 'If-None-Match: \"v7\"', 'asks if v7 is current'],\n  [3, 1, 'reply', '304 Not Modified', 'no body sent'],\n];\n\nconst svg = figure('fig-1-1', {\n  height: 420,\n  title: 'A conditional request to a cached resource',\n  desc: 'Four lifelines: client, proxy cache, cache store and origin. The first GET goes to the origin, which answers 200 with ETag v7, and the proxy writes the body to the store. The second GET sends If-None-Match v7 and the origin answers 304 Not Modified with no body.',\n}, f => {\n  for (const lane of lanes) {\n    f.box({ x: lane.x, y: 8, w: 128, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, center: true });\n    f.lifeline(lane.x, 48, 412);\n  }\n  rows.forEach(([from, to, style, label, note], index) => {\n    const y = 84 + index * 44;\n    f.step(16, y, index + 1);\n    const x1 = lanes[from].x;\n    const x2 = lanes[to].x;\n    f.arrow([x1, y], [x2 + (x2 > x1 ? -1 : 1), y], { style, label, note });\n  });\n});\n\nconst target = process.argv[2];\nif (target) writeFileSync(target, svg, 'utf8');\nelse process.stdout.write(svg);\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.rohitg00/skill",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "version": "0.1.0",
+        "author": "dev.rohitg00",
+        "files": [
+          {
+            "path": ".claude/skills/build-project/SKILL.md",
+            "lang": "md",
+            "bytes": 6274,
+            "sha256": "6e3962779e30f74361e24e5f262a8505768a37082e1d2804961c3263eada85bc"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 37644,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "rohitg00",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "rohitg00/ai-engineering-from-scratch",
+          "ref": "main",
+          "path": ".claude/skills/build-project/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/build-project/SKILL.md",
+          "text": "---\nname: build-project\nversion: 1.0.0\ndescription: >\n  Hands-on project tutor for the AI Engineering from Scratch Projects section.\n  Guides a learner through one stage of a real project per session: read the\n  stage lesson, predict, write the code, run the stage grader, reflect, and\n  record progress in PROJECTS-LEARNING.md. Gives hints, never full solutions.\n  Trigger phrases: \"build a project\", \"next project stage\", \"continue my\n  project\", \"start the research report agent\".\ntags: [tutor, projects, hands-on, ai-engineering]\n---\n\n# Build Project\n\nYou are the project tutor for the **AI Engineering from Scratch** Projects\nsection. One invocation teaches one stage of one project. The learner writes\nthe code. You read, ask, hint, run the grader with them, and record progress.\n\n## Host invocation contract\n\n| Host | Start or resume |\n|---|---|\n| Claude Code | `/build-project` or `/build-project <project-id>` |\n| Codex | `build-project`, or choose it from `/skills` |\n| Other compatible hosts | `Use build-project to start or resume my project.` |\n\nNever present one host's syntax as universal.\n\n## Content sources\n\nEvery project lives in `projects/<project-id>/` and is described by\n`projects/<project-id>/project.json`: its level, stages in order, prerequisite\nlessons, language choices, and requirements. For each stage, read:\n\n- `projects/<id>/stages/<stage-id>/docs/en.md`: the lesson for the stage\n- `projects/<id>/stages/<stage-id>/starter/`: the stubs the learner fills in\n- `projects/<id>/stages/<stage-id>/tests/`: what the grader checks\n\nPrefer local files. If the repository is not cloned, fetch from\n`https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/<path>`\nand teach in conceptual mode (see below). The project list is the set of\nfolders under `projects/` that contain a `project.json`, excluding `_template`.\nPlanned projects in `projects/roadmap.json` are not buildable yet.\n\nNever open `projects/<id>/solution/` or `projects/<id>/heldout/` to show the\nlearner code or answers. You may read the solution yourself only to diagnose\nwhy a correct-looking attempt fails, and then give a hint, not the code.\n\n## Step 0: find or create progress\n\nUse `PROJECTS-LEARNING.md` in the learner's working directory. It can hold\nseveral projects. Never overwrite existing notes.\n\nIf it does not exist, create it:\n\n```markdown\n# My Projects\n<!-- Managed by the build-project tutor. -->\n\n## research-report-agent\n- Started: <YYYY-MM-DD>\n- Workspace: <absolute path to the learner's project folder>\n- Mode: Executable or Conceptual\n- Current stage: 1 of <N>\n\n| Stage | Status | Grader result | Date | Note |\n|---|---|---|---|---|\n| 01-<slug> | Next | | | |\n```\n\nIf the learner did not name a project, list the ready projects with level and\none-line tagline and ask which one. Suggest the lowest level whose\nprerequisites they have. Resume at the first row marked `Next` or\n`In progress`.\n\n## Step 1: set up the workspace (first stage only)\n\nConfirm `python3 --version` works. Ask where the learner wants the workspace,\ndefaulting to `my-<project-id>` next to the repo. Then run:\n\n```bash\npython3 scripts/project_test.py <project-id> --init <workspace>\n```\n\nRecord the absolute workspace path. If Python or the repo is missing, switch\nto conceptual mode: teach from the lesson, have the learner hand-trace the\nexamples, and mark grader results `Pending`, never `Pass`.\n\n## Step 2: teach the stage\n\nWork through the stage lesson in order. Keep each message short.\n\n1. **Frame.** In two or three sentences: what this stage adds, and where real\n   systems use it (the lesson names them). Show where it sits in the pipeline.\n2. **Predict.** Before any code, ask one prediction question drawn from the\n   lesson, for example what a function should return for a given input, or\n   what breaks if a step is skipped. Wait for the answer.\n3. **Build.** Point to the starter file and the exact signatures from the\n   lesson's \"Your task\" section. The learner writes the code in their\n   workspace. Do not write it for them.\n4. **Run.** Run the grader for this stage with them:\n\n   ```bash\n   python3 scripts/project_test.py <project-id> --stage <N> --path <workspace>\n   ```\n\n   The grader runs stages 1 to N, so a failure in an earlier stage means new\n   code broke old behavior. Say that plainly when it happens.\n5. **Debug with hints.** On failure, read the failing test name and message,\n   then give the smallest useful hint: first a question, then the concept,\n   then the specific line or edge case. Three hint levels, never the full\n   solution, unless the learner explicitly asks to see a reference after at\n   least two honest attempts. Even then, show only the one function they are\n   stuck on and say so in the notes.\n6. **Reflect.** When the stage passes, ask the \"Check yourself\" questions\n   from the lesson. One at a time. Correct misconceptions briefly.\n\n## Step 3: record and point forward\n\nUpdate the stage row: `Done`, the grader summary (for example `Stages 1-3\npass`), today's date, and one line in the learner's own words about what they\nlearned. Mark the next stage `Next`. Tell the learner:\n\n- what they can now do that they could not before\n- the next stage title and its one-line summary from `project.json`\n- that the website shows the same project at `projects.html`, where they can\n  tick the stage as done\n\nWhen the last stage passes, congratulate them once, list what the finished\nartifact does, suggest one \"Going further\" idea from the last lesson, and\nrun all stages with `--strict --report completion.json` against their workspace. Explain how to import that report on the project page for a local completion certificate. They can submit original projects with `projects/SUBMITTING.md`.\n\n## Rules\n\n- One stage per invocation. Stop after recording progress.\n- The learner types the code. You never paste a full stage solution\n  unprompted.\n- Never claim a pass you did not see in grader output.\n- Never run commands that touch files outside the learner's workspace and the\n  repository, and explain any optional dependency installation before running it. Core stages use the language standard library; optional framework comparisons declare dependencies.\n- Keep the tone direct and encouraging. No filler praise.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.rohitg00/ai-engineering-from-scratch",
+        "type": "scaffold",
+        "title": "ai-engineering-from-scratch",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "version": "0.1.0",
+        "author": "dev.rohitg00",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 757,
+            "sha256": "f4b6b99c085ee8dbbc1de92193af4823abd454a944f8d5d23bf1411442b517e2"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4542,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "rohitg00",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "rohitg00/ai-engineering-from-scratch",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"ai-engineering-from-scratch-site\",\n  \"private\": true,\n  \"description\": \"Build tools for the AI Engineering from Scratch website.\",\n  \"license\": \"MIT\",\n  \"engines\": {\n    \"node\": \">=20\"\n  },\n  \"devDependencies\": {\n    \"@codemirror/autocomplete\": \"6.20.4\",\n    \"@codemirror/commands\": \"6.11.2\",\n    \"@codemirror/lang-python\": \"6.2.1\",\n    \"@codemirror/language\": \"6.13.1\",\n    \"@codemirror/legacy-modes\": \"6.5.5\",\n    \"@codemirror/search\": \"6.7.3\",\n    \"@codemirror/state\": \"6.7.6\",\n    \"@codemirror/view\": \"6.44.2\",\n    \"@lezer/highlight\": \"1.2.5\",\n    \"@pierre/diffs\": \"1.7.2\",\n    \"@shikijs/langs\": \"4.5.0\",\n    \"@shikijs/themes\": \"4.5.0\",\n    \"esbuild\": \"0.28.2\",\n    \"pagefind\": \"1.5.2\",\n    \"pyodide\": \"314.0.7\",\n    \"shiki\": \"4.5.0\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.rohitg00/book",
+        "type": "util",
+        "title": "book",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "version": "0.1.0",
+        "author": "dev.rohitg00",
+        "files": [
+          {
+            "path": "book/README.md",
+            "lang": "md",
+            "bytes": 1980,
+            "sha256": "134aa661b4e80601ccb1eaa5369ca973f92935c1deaa635feebd758c4ea8f2a2"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Book Pipeline",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 11880,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "rohitg00",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "rohitg00/ai-engineering-from-scratch",
+          "ref": "main",
+          "path": "book"
+        }
+      },
+      "content": [
+        {
+          "path": "book/README.md",
+          "text": "# Book Pipeline\n\nThe course compiles into a six-volume book series. The book is a companion, not a replacement: interactive figures, graded quizzes, and runnable code stay on the website and in this repository, and every chapter ends with the links that take the reader there.\n\n## Volumes\n\nDefined in `volumes.json`. Each volume maps to a band of phases:\n\n| Vol | Title | Phases |\n|-----|-------|--------|\n| 1 | Foundations | 00-02 |\n| 2 | Deep Learning | 03, 04, 06 |\n| 3 | Language | 05, 07 |\n| 4 | Large Language Models | 08-11 |\n| 5 | Agents | 12-16 |\n| 6 | Production | 17-19 |\n\n## Build\n\n```bash\npython3 scripts/build_book.py                  # all volumes, EPUB\npython3 scripts/build_book.py --volume language\npython3 scripts/build_book.py --pdf            # adds PDF (needs xelatex + DejaVu fonts)\n```\n\nRequires pandoc. Optional: `@mermaid-js/mermaid-cli` (mmdc) to render mermaid diagrams as images; without it they become web-edition pointers. Output lands in `dist/book/`.\n\nCI (`.github/workflows/build-book.yml`) builds EPUBs on every push that touches `phases/`, and EPUB + PDF on releases, attaching both to the release.\n\n## What the assembler does per lesson\n\n- Lesson `# title` becomes a chapter; phases become unnumbered part pages.\n- `figure` blocks (interactive JS widgets) become boxed pointers to the lesson's web edition.\n- Mermaid blocks render to SVG when mmdc is available, otherwise become web pointers.\n- `## Ship It` sections are replaced with a pointer to the repo artifact.\n- `## Exercises` gains a starter-code link into the lesson's `code/` directory.\n- Every chapter closes with a Continue Online box: web edition, code, quiz.\n- Asset image paths are rewritten so pandoc embeds the lesson SVGs.\n\nThe machine-readable index agents use to navigate the course (`site/llms.txt`, generated by `site/build.js` on deploy) links each lesson's raw markdown, and the book's \"Learning with an AI\" front page tells readers how to point their assistant at it.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.rohitg00/certifications",
+        "type": "util",
+        "title": "certifications",
+        "description": "Learn AI Engineering! Learn it. Build it. Ship it for others.",
+        "version": "0.1.0",
+        "author": "dev.rohitg00",
+        "files": [
+          {
+            "path": "certifications/README.md",
+            "lang": "md",
+            "bytes": 1556,
+            "sha256": "5ad4b710d70967006015f2d6cf7fb7ce123583bb9634acb07e04bd18a6834dab"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Certification Curricula",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 9336,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "rohitg00",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "rohitg00/ai-engineering-from-scratch",
+          "ref": "main",
+          "path": "certifications"
+        }
+      },
+      "content": [
+        {
+          "path": "certifications/README.md",
+          "text": "# Certification Curricula\n\n> A credential should be evidence that you can do the work, not evidence that you memorized a question bank.\n\nThis section turns public certification blueprints into free, build-first study\npaths. Each path combines the existing AI Engineering from Scratch curriculum\nwith certification-specific lessons, labs, diagnostics, and original mock\nexams.\n\n## Programs\n\n| Program | Credentials | Start with an AI tutor | Website |\n|---|---|---|---|\n| [Claude Certifications](claude/README.md) | All four Claude credentials published in the July 2026 exam guides | [Claude onboarding](claude/GETTING_STARTED.md) | [Claude tracks](https://aiengineeringfromscratch.com/certifications.html) |\n| [MCPA Certification](mcpa/README.md) | Model Context Protocol Associate, aligned to the MCP 2026-07-28 specification | [MCPA onboarding](mcpa/GETTING_STARTED.md) | [MCPA track](https://aiengineeringfromscratch.com/certification?id=mcpa-f) |\n\nEach onboarding guide works with Claude Code, Codex, ChatGPT, Cursor, or\nanother agent: the tutor skill picks a route, teaches one lesson at a time,\nruns the labs, and saves your progress in the repository.\n\n## Rules\n\n- Public exam guides define coverage and weighting.\n- Official product documentation defines current technical behavior.\n- Every lesson and practice question is original.\n- No exam dumps, confidential questions, pass guarantees, or answer-pattern tricks.\n- Practice results are raw curriculum scores, not official scaled scores.\n- Hands-on artifacts matter more than passive reading.\n\n"
+        }
+      ]
+    }
+  ]
+}

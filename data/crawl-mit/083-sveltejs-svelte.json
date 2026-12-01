@@ -1,0 +1,262 @@
+{
+  "repo": "sveltejs/svelte",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.sveltejs/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "web development for the rest of us",
+        "version": "0.1.0",
+        "author": "dev.sveltejs",
+        "files": [
+          {
+            "path": ".agents/skills/performance-investigation/SKILL.md",
+            "lang": "md",
+            "bytes": 2312,
+            "sha256": "50824e19afc4bac7887f28345f8e4023239c057cde56b31cf915e5e47e20055c"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 13872,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "sveltejs",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sveltejs/svelte",
+          "ref": "main",
+          "path": ".agents/skills/performance-investigation/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/performance-investigation/SKILL.md",
+          "text": "---\nname: performance-investigation\ndescription: Investigate performance regressions and find opportunities for optimization\n---\n\n## Quick start\n\n1. Start from a branch you want to measure (for example `foo`).\n2. Run:\n\n```sh\npnpm bench:compare main foo\n```\n\nIf you pass one branch, `bench:compare` automatically compares it to `main`.\n\n## Where outputs go\n\n- Summary report: `benchmarking/compare/.results/report.txt`\n- Raw benchmark numbers:\n  - `benchmarking/compare/.results/main.json`\n  - `benchmarking/compare/.results/<your-branch>.json`\n- CPU profiles (per benchmark, per branch):\n  - `benchmarking/compare/.profiles/main/*.cpuprofile`\n  - `benchmarking/compare/.profiles/main/*.md`\n  - `benchmarking/compare/.profiles/<your-branch>/*.cpuprofile`\n  - `benchmarking/compare/.profiles/<your-branch>/*.md`\n\nThe `.md` files are generated summaries of the CPU profile and are usually the fastest way to inspect hotspots.\n\n## Suggested investigation flow\n\n1. Open `benchmarking/compare/.results/report.txt` and identify largest regressions first.\n2. For each high-delta benchmark, compare:\n   - `benchmarking/compare/.profiles/main/<benchmark>.md`\n   - `benchmarking/compare/.profiles/<branch>/<benchmark>.md`\n3. Look for changes in self/inclusive hotspot share in runtime internals (`runtime.js`, `reactivity/batch.js`, `reactivity/deriveds.js`, `reactivity/sources.js`).\n4. Make one optimization change at a time, then re-run targeted benches before re-running full compare.\n\n## Fast benchmark loops\n\nRun only selected reactivity benchmarks by substring:\n\n```sh\npnpm bench kairo_mux kairo_deep kairo_broad kairo_triangle\npnpm bench repeated_deps sbench_create_signals mol_owned\n```\n\n## Tests to run after perf changes\n\nRuntime reactivity regressions are most likely in runes runtime tests:\n\n```sh\npnpm test runtime-runes\n```\n\n## Helpful script\n\nFor quick cpuprofile hotspot deltas between two branches:\n\n```sh\nnode benchmarking/compare/profile-diff.mjs kairo_mux_owned main foo\n```\n\nThis prints top function sample-share deltas for the selected benchmark.\n\n## Practical gotchas\n\n- `bench:compare` checks out branches while running. Avoid uncommitted changes (or stash them) so branch switching is safe.\n- Each `bench:compare` run rewrites `benchmarking/compare/.results` and `benchmarking/compare/.profiles`.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.sveltejs/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "web development for the rest of us",
+        "version": "0.1.0",
+        "author": "dev.sveltejs",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 1551,
+            "sha256": "43c41bd42734c4c16ea310d605724975caf927eced93f7ce2039b4f273c24d28"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 9306,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "sveltejs",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sveltejs/svelte",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# Svelte Coding Agent Guide\n\nThis guide is for AI coding agents working in the Svelte monorepo.\n\n**Important:** Read and follow [`CONTRIBUTING.md`](./CONTRIBUTING.md) as well - it contains essential information about testing, code structure, and contribution guidelines that applies here.\n\nWhen submitting a PR, you **MUST** read [`PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md) and fill it out correctly. **DO NOT** submit a PR without running the full test suite.\n\n## Security Policy\n\nSee https://github.com/sveltejs/svelte/security/policy.\n\n## Quick Reference\n\nIf asked to do a performance investigation, use the `performance-investigation` skill.\n\n## Tests\n\nMost commonly, new tests will go in the `runtime-runes` suite. Observe the conventions established by existing tests, but don't be beholden to them — a lot of mistakes were made while building the test suite. In particular:\n\n- prefer `<script lang=\"ts\">`\n- try to put everything in a single `main.svelte` file unless you are specifically testing cross-module or child component behaviour, so the test is more portable.\n- Avoid using `props` unless necessary, and use buttons and inputs to change state rather than component exports\n- put the expected contents in an `<output>` element, get a reference to it with `const [output] = target.querySelectorAll('output')` (unlike `querySelector`, this tricks TypeScript into believing it exists, without non-null assertions). You can then `assert.htmlEqual(output.innerHTML, ...)` without having to include all the buttons etc\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.sveltejs/svelte",
+        "type": "scaffold",
+        "title": "svelte",
+        "description": "web development for the rest of us",
+        "version": "0.1.0",
+        "author": "dev.sveltejs",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 1846,
+            "sha256": "5950dde1afe5b5fe5ee5f985385e253508553894989fdd926d5c7c6ef4421037"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 1730,
+            "sha256": "f58cdd71cf9dfac9397cc683e5116cd100e685c329db534cca6781ff16894b73"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 21456,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "sveltejs",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sveltejs/svelte",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"svelte-monorepo\",\n  \"version\": \"0.0.1\",\n  \"description\": \"monorepo for svelte and friends\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"license\": \"MIT\",\n  \"packageManager\": \"pnpm@10.33.4+sha512.1c67b3b359b2d408119ba1ed289f34b8fc3c6873412bec6fd264fbdc82489e510fcbecb9ce9d22dae7f3b76269d8441046014bdca53b9979cd7a561ad631b800\",\n  \"engines\": {\n    \"pnpm\": \">=9.0.0\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/sveltejs/svelte.git\"\n  },\n  \"scripts\": {\n    \"build\": \"pnpm -r --filter=./packages/* build\",\n    \"check\": \"cd packages/svelte && pnpm build && cd ../../ && pnpm -r check\",\n    \"lint\": \"eslint && rsvelte format --check\",\n    \"format\": \"rsvelte format\",\n    \"test\": \"vitest run\",\n    \"profile:compiler\": \"node ./benchmarking/profile-compiler.js\",\n    \"changeset:version\": \"changeset version && pnpm -r generate:version && git add --all\",\n    \"changeset:publish\": \"changeset publish\",\n    \"bench\": \"NODE_ENV=production node --allow-natives-syntax ./benchmarking/run.js\",\n    \"bench:compare\": \"NODE_ENV=production node --allow-natives-syntax ./benchmarking/compare/index.js\",\n    \"bench:debug\": \"NODE_ENV=production node --allow-natives-syntax --inspect-brk ./benchmarking/run.js\"\n  },\n  \"devDependencies\": {\n    \"@changesets/changelog-github\": \"1.0.0-next.6\",\n    \"@changesets/cli\": \"^2.29.8\",\n    \"@eslint/js\": \"^10.0.0\",\n    \"@rsvelte/cli\": \"^0.5.2\",\n    \"@sveltejs/eslint-config\": \"^9.0.0\",\n    \"@types/node\": \"^20.11.5\",\n    \"@types/picomatch\": \"^4.0.2\",\n    \"@vitest/coverage-v8\": \"^4.1.7\",\n    \"eslint\": \"^10.0.0\",\n    \"eslint-plugin-lube\": \"^0.5.1\",\n    \"eslint-plugin-svelte\": \"^3.15.0\",\n    \"jsdom\": \"25.0.1\",\n    \"playwright\": \"^1.62.0\",\n    \"svelte\": \"workspace:^\",\n    \"typescript\": \"^5.5.4\",\n    \"typescript-eslint\": \"^8.56.0\",\n    \"v8-natives\": \"^1.2.5\",\n    \"vitest\": \"^4.1.11\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<a href=\"https://svelte.dev\">\n\t<picture>\n\t\t<source media=\"(prefers-color-scheme: dark)\" srcset=\"assets/banner_dark.png\">\n\t\t<img src=\"assets/banner.png\" alt=\"Svelte - web development for the rest of us\" />\n\t</picture>\n</a>\n\n[![License](https://img.shields.io/npm/l/svelte.svg)](LICENSE.md) [![Chat](https://img.shields.io/discord/457912077277855764?label=chat&logo=discord)](https://svelte.dev/chat)\n\n## What is Svelte?\n\nSvelte is a new way to build web applications. It's a compiler that takes your declarative components and converts them into efficient JavaScript that surgically updates the DOM.\n\nLearn more at the [Svelte website](https://svelte.dev), or stop by the [Discord chatroom](https://svelte.dev/chat).\n\n## Supporting Svelte\n\nSvelte is an MIT-licensed open source project with its ongoing development made possible entirely by fantastic volunteers. If you'd like to support their efforts, please consider:\n\n- [Becoming a backer on Open Collective](https://opencollective.com/svelte).\n\nFunds donated via Open Collective will be used for compensating expenses related to Svelte's development such as hosting costs. If sufficient donations are received, funds may also be used to support Svelte's development more directly.\n\n## Roadmap\n\nYou may view [our roadmap](https://svelte.dev/roadmap) if you'd like to see what we're currently working on.\n\n## Contributing\n\nPlease see the [Contributing Guide](CONTRIBUTING.md) and the [`svelte`](packages/svelte) package for information on contributing to Svelte.\n\n## Is svelte.dev down?\n\nProbably not, but it's possible. If you can't seem to access any `.dev` sites, check out [this SuperUser question and answer](https://superuser.com/q/1413402).\n\n## License\n\n[MIT](LICENSE.md)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.sveltejs/changeset",
+        "type": "util",
+        "title": ".changeset",
+        "description": "web development for the rest of us",
+        "version": "0.1.0",
+        "author": "dev.sveltejs",
+        "files": [
+          {
+            "path": ".changeset/README.md",
+            "lang": "md",
+            "bytes": 510,
+            "sha256": "bf33c79d7e0477dcad0e0b98c8d364db6fdb794d62ef68b6153d61e868b3bdf0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Changesets",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3060,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "sveltejs",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sveltejs/svelte",
+          "ref": "main",
+          "path": ".changeset"
+        }
+      },
+      "content": [
+        {
+          "path": ".changeset/README.md",
+          "text": "# Changesets\n\nHello and welcome! This folder has been automatically generated by `@changesets/cli`, a build tool that works\nwith multi-package repos, or single-package repos to help you version and publish your code. You can\nfind the full documentation for it [in our repository](https://github.com/changesets/changesets)\n\nWe have a quick list of common questions to get you started engaging with this project in\n[our documentation](https://github.com/changesets/changesets/blob/main/docs/common-questions.md)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.sveltejs/svelte-2",
+        "type": "scaffold",
+        "title": "svelte",
+        "description": "web development for the rest of us",
+        "version": "0.1.0",
+        "author": "dev.sveltejs",
+        "files": [
+          {
+            "path": "packages/svelte/package.json",
+            "lang": "json",
+            "bytes": 6679,
+            "sha256": "52292433931793c02319decd67d7e4bf48c1ae6a8327f99b85cf70af77e95662"
+          },
+          {
+            "path": "packages/svelte/README.md",
+            "lang": "md",
+            "bytes": 1844,
+            "sha256": "3c5c08986dc0a45061b426e6e153d8839db4bb213f7665c7e61098180f8acb24"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 51138,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "sveltejs",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sveltejs/svelte",
+          "ref": "main",
+          "path": "packages/svelte"
+        }
+      },
+      "content": [
+        {
+          "path": "packages/svelte/package.json",
+          "text": "{\n  \"name\": \"svelte\",\n  \"description\": \"Cybernetically enhanced web apps\",\n  \"license\": \"MIT\",\n  \"version\": \"5.59.2\",\n  \"type\": \"module\",\n  \"types\": \"./types/index.d.ts\",\n  \"engines\": {\n    \"node\": \">=18\"\n  },\n  \"files\": [\n    \"*.d.ts\",\n    \"src\",\n    \"!src/**/*.test.*\",\n    \"!src/**/*.d.ts\",\n    \"types\",\n    \"compiler\",\n    \"README.md\"\n  ],\n  \"module\": \"src/index-client.js\",\n  \"main\": \"src/index-client.js\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./types/index.d.ts\",\n      \"svelte-custom-renderer\": \"./src/index-client.js\",\n      \"worker\": \"./src/index-server.js\",\n      \"browser\": \"./src/index-client.js\",\n      \"default\": \"./src/index-server.js\"\n    },\n    \"./package.json\": \"./package.json\",\n    \"./action\": {\n      \"types\": \"./types/index.d.ts\"\n    },\n    \"./animate\": {\n      \"types\": \"./types/index.d.ts\",\n      \"default\": \"./src/animate/index.js\"\n    },\n    \"./attachments\": {\n      \"types\": \"./types/index.d.ts\",\n      \"default\": \"./src/attachments/index.js\"\n    },\n    \"./compiler\": {\n      \"types\": \"./types/index.d.ts\",\n      \"require\": \"./compiler/index.js\",\n      \"default\": \"./src/compiler/index.js\"\n    },\n    \"./easing\": {\n      \"types\": \"./types/index.d.ts\",\n      \"default\": \"./src/easing/index.js\"\n    },\n    \"./elements\": {\n      \"types\": \"./elements.d.ts\"\n    },\n    \"./internal\": {\n      \"default\": \"./src/internal/index.js\"\n    },\n    \"./internal/client\": {\n      \"default\": \"./src/internal/client/index.js\"\n    },\n    \"./internal/disclose-version\": {\n      \"default\": \"./src/internal/disclose-version.js\"\n    },\n    \"./internal/init-operations\": {\n      \"svelte-custom-renderer\": \"./src/internal/init-operations.js\",\n      \"browser\": \"./src/internal/init-operations.js\",\n      \"default\": \"./src/internal/server/init-operations.js\"\n    },\n    \"./internal/flags/async\": {\n      \"default\": \"./src/internal/flags/async.js\"\n    },\n    \"./internal/flags/legacy\": {\n      \"default\": \"./src/internal/flags/legacy.js\"\n    },\n    \"./internal/flags/tracing\": {\n      \"default\": \"./src/internal/flags/tracing.js\"\n    },\n    \"./internal/flags/custom-renderer\": {\n      \"svelte-custom-renderer\": \"./src/internal/flags/custom-renderer.js\",\n      \"browser\": \"./src/internal/flags/custom-renderer.js\",\n      \"default\": \"./src/internal/flags/custom-renderer-server.js\"\n    },\n    \"./internal/server\": {\n      \"default\": \"./src/internal/server/index.js\"\n    },\n    \"./legacy\": {\n      \"types\": \"./types/index.d.ts\",\n      \"svelte-custom-renderer\": \"./src/legacy/legacy-client.js\",\n      \"worker\": \"./src/legacy/legacy-server.js\",\n      \"browser\": \"./src/legacy/legacy-client.js\",\n      \"default\": \"./src/legacy/legacy-server.js\"\n    },\n    \"./motion\": {\n      \"types\": \"./types/index.d.ts\",\n      \"default\": \"./src/motion/index.js\"\n    },\n    \"./reactivity\": {\n      \"types\": \"./types/index.d.ts\",\n      \"svelte-custom-renderer\": \"./src/reactivity/index-client.js\",\n      \"worker\": \"./src/reactivity/index-server.js\",\n      \"browser\": \"./src/reactivity/index-client.js\",\n      \"default\": \"./src/reactivity/index-server.js\"\n    },\n    \"./reactivity/window\": {\n      \"types\": \"./types/index.d.ts\",\n      \"default\": \"./src/reactivity/window/index.js\"\n    },\n    \"./renderer\": {\n      \"types\": \"./types/index.d.ts\",\n      \"svelte-custom-renderer\": \"./src/renderer/index.js\",\n      \"browser\": \"./src/renderer/index.js\",\n      \"default\": \"./src/renderer/index-server.js\"\n    },\n    \"./server\": {\n      \"types\": \"./types/index.d.ts\",\n      \"default\": \"./src/server/index.js\"\n    },\n    \"./store\": {\n      \"types\": \"./types/index.d.ts\",\n      \"svelte-custom-renderer\": \"./src/store/index-client.js\",\n      \"worker\": \"./src/store/index-server.js\",\n      \"browser\": \"./src/store/index-client.js\",\n      \"default\": \"./src/store/index-server.js\"\n    },\n    \"./transition\": {\n      \"types\": \"./types/index.d.ts\",\n      \"default\": \"./src/transition/index.js\"\n    },\n    \"./events\": {\n      \"types\": \"./types/index.d.ts\",\n      \"default\": \"./src/events/index.js\"\n    }\n  },\n  \"imports\": {\n    \"#client\": \"./src/internal/client/types.d.ts\",\n    \"#client/constants\": \"./src/internal/client/constants.js\",\n    \"#compiler\": {\n      \"types\": \"./src/compiler/private.d.ts\",\n      \"default\": \"./src/compiler/index.js\"\n    },\n    \"#compiler/builders\": \"./src/compiler/utils/builders.js\",\n    \"#server\": \"./src/internal/server/types.d.ts\",\n    \"#shared\": \"./src/internal/shared/types.d.ts\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/sveltejs/svelte.git\",\n    \"directory\": \"packages/svelte\"\n  },\n  \"bugs\": {\n    \"url\": \"https://github.com/sveltejs/svelte/issues\"\n  },\n  \"homepage\": \"https://svelte.dev\",\n  \"keywords\": [\n    \"svelte\",\n    \"UI\",\n    \"framework\",\n    \"templates\",\n    \"templating\"\n  ],\n  \"scripts\": {\n    \"build\": \"rollup -c && pnpm generate && node scripts/check-treeshakeability.js\",\n    \"dev\": \"node scripts/process-messages -w & rollup -cw\",\n    \"check\": \"tsc --project tsconfig.runtime.json && tsc && cd ./tests/types && tsc && tsc -p tsconfig.non-strict.json\",\n    \"check:tsgo\": \"tsgo --project tsconfig.runtime.json --skipLibCheck && tsgo --skipLibCheck\",\n    \"check:watch\": \"tsc --watch\",\n    \"generate\": \"node scripts/process-messages && node ./scripts/generate-types.js && pnpm generate:browser-support\",\n    \"generate:version\": \"node ./scripts/generate-version.js\",\n    \"generate:types\": \"node ./scripts/generate-types.js && tsc -p tsconfig.generated.json\",\n    \"generate:browser-support\": \"node ./scripts/generate-browser-support.ts\",\n    \"prepublishOnly\": \"pnpm build\",\n    \"knip\": \"pnpm dlx knip\"\n  },\n  \"devDependencies\": {\n    \"@jridgewell/trace-mapping\": \"^0.3.25\",\n    \"@playwright/test\": \"^1.62.0\",\n    \"@rollup/plugin-commonjs\": \"^28.0.1\",\n    \"@rollup/plugin-node-resolve\": \"^15.3.0\",\n    \"@rollup/plugin-terser\": \"^0.4.4\",\n    \"@rollup/plugin-virtual\": \"^3.0.2\",\n    \"@types/aria-query\": \"^5.0.4\",\n    \"@types/node\": \"^20.11.5\",\n    \"@types/trusted-types\": \"^2.0.7\",\n    \"baseline-browser-mapping\": \"^2.11.0\",\n    \"dts-buddy\": \"^0.5.5\",\n    \"esbuild\": \"^0.28.1\",\n    \"rollup\": \"^4.59.0\",\n    \"source-map\": \"^0.7.4\",\n    \"tinyglobby\": \"^0.2.12\",\n    \"typescript\": \"^5.5.4\",\n    \"vitest\": \"^4.1.11\",\n    \"web-features\": \"^3.29.0\"\n  },\n  \"dependencies\": {\n    \"@jridgewell/remapping\": \"^2.3.5\",\n    \"@jridgewell/sourcemap-codec\": \"^1.6.0\",\n    \"@sveltejs/acorn-typescript\": \"^1.0.13\",\n    \"@types/estree\": \"^1.0.9\",\n    \"acorn\": \"^8.18.0\",\n    \"aria-query\": \"5.3.1\",\n    \"axobject-query\": \"^4.1.0\",\n    \"clsx\": \"^2.1.1\",\n    \"devalue\": \"^6.0.4\",\n    \"esm-env\": \"^1.2.1\",\n    \"esrap\": \"^2.4.2\",\n    \"is-reference\": \"^3.0.3\",\n    \"locate-character\": \"^3.0.0\",\n    \"magic-string\": \"^0.30.11\",\n    \"zimmerframe\": \"^1.1.2\"\n  }\n}\n"
+        },
+        {
+          "path": "packages/svelte/README.md",
+          "text": "<a href=\"https://svelte.dev\">\n\t<picture>\n\t\t<source media=\"(prefers-color-scheme: dark)\" srcset=\"../../assets/banner_dark.png\">\n\t\t<img src=\"../../assets/banner.png\" alt=\"Svelte - web development for the rest of us\" />\n\t</picture>\n</a>\n\n[![npm version](https://img.shields.io/npm/v/svelte.svg)](https://www.npmjs.com/package/svelte) [![license](https://img.shields.io/npm/l/svelte.svg)](https://github.com/sveltejs/svelte/blob/main/LICENSE.md) [![Chat](https://img.shields.io/discord/457912077277855764?label=chat&logo=discord)](https://svelte.dev/chat)\n\n## What is Svelte?\n\nSvelte is a new way to build web applications. It's a compiler that takes your declarative components and converts them into efficient JavaScript that surgically updates the DOM.\n\nLearn more at the [Svelte website](https://svelte.dev), or stop by the [Discord chatroom](https://svelte.dev/chat).\n\n## Getting started\n\nYou can play around with Svelte in the [tutorial](https://svelte.dev/tutorial), [examples](https://svelte.dev/examples), and [REPL](https://svelte.dev/repl).\n\nWhen you're ready to build a full-fledge application, we recommend using [SvelteKit](https://svelte.dev/docs/kit):\n\n```sh\nnpx sv create my-app\ncd my-app\nnpm install\nnpm run dev\n```\n\nSee [the SvelteKit documentation](https://svelte.dev/docs/kit) to learn more.\n\n## Changelog\n\n[The Changelog for this package is available on GitHub](https://github.com/sveltejs/svelte/blob/main/packages/svelte/CHANGELOG.md).\n\n## Supporting Svelte\n\nSvelte is an MIT-licensed open source project with its ongoing development made possible entirely by fantastic volunteers. If you'd like to support their efforts, please consider:\n\n- [Becoming a backer on Open Collective](https://opencollective.com/svelte).\n\nFunds donated via Open Collective will be used for compensating expenses related to Svelte's development.\n"
+        }
+      ]
+    }
+  ]
+}

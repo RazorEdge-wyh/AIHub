@@ -1,0 +1,64 @@
+{
+  "repo": "typicode/json-server",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.typicode/json-server",
+        "type": "scaffold",
+        "title": "json-server",
+        "description": "Get a full fake REST API with zero coding in less than 30 seconds (seriously)",
+        "version": "0.1.0",
+        "author": "dev.typicode",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 1624,
+            "sha256": "1fc52ab556c1682778278b2f9a32160205abb14f2625e7d23a7f03f84f3f2025"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 8202,
+            "sha256": "38ef834447dc93033ed80cbc578cdad8de63eb62a32d282edfd82c109d313b5d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "JSON-Server",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 58956,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "typicode",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "typicode/json-server",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"json-server\",\n  \"version\": \"1.0.0-beta.15\",\n  \"description\": \"\",\n  \"keywords\": [\n    \"JSON\",\n    \"server\",\n    \"fake\",\n    \"REST\",\n    \"API\",\n    \"prototyping\",\n    \"mock\",\n    \"mocking\",\n    \"test\",\n    \"testing\",\n    \"rest\",\n    \"data\",\n    \"dummy\"\n  ],\n  \"license\": \"MIT\",\n  \"author\": \"typicode <typicode@gmail.com>\",\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/typicode/json-server.git\"\n  },\n  \"bin\": {\n    \"json-server\": \"lib/bin.js\"\n  },\n  \"files\": [\n    \"lib\",\n    \"views\",\n    \"schema.json\"\n  ],\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"node --watch --experimental-strip-types src/bin.ts fixtures/db.json\",\n    \"build\": \"rm -rf lib && tsc\",\n    \"prepublishOnly\": \"rm -rf lib && tsc\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"test\": \"node --experimental-strip-types --test src/*.test.ts\",\n    \"lint\": \"oxlint src\",\n    \"fmt\": \"oxfmt\",\n    \"fmt:check\": \"oxfmt --check\",\n    \"prepare\": \"husky\"\n  },\n  \"dependencies\": {\n    \"@tinyhttp/app\": \"^3.0.1\",\n    \"@tinyhttp/cors\": \"^2.0.1\",\n    \"@tinyhttp/logger\": \"^2.1.0\",\n    \"chalk\": \"^5.6.2\",\n    \"chokidar\": \"^5.0.0\",\n    \"dot-prop\": \"^10.1.0\",\n    \"eta\": \"^4.5.0\",\n    \"inflection\": \"^3.0.2\",\n    \"json5\": \"^2.2.3\",\n    \"lowdb\": \"^7.0.1\",\n    \"milliparsec\": \"^5.1.0\",\n    \"sirv\": \"^3.0.2\",\n    \"sort-on\": \"^7.0.0\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"^25.0.8\",\n    \"concurrently\": \"^9.2.1\",\n    \"get-port\": \"^7.1.0\",\n    \"husky\": \"^9.1.7\",\n    \"oxfmt\": \"^0.24.0\",\n    \"oxlint\": \"^1.39.0\",\n    \"tempy\": \"^3.1.0\",\n    \"type-fest\": \"^5.4.0\",\n    \"typescript\": \"^5.9.3\"\n  },\n  \"engines\": {\n    \"node\": \">=22.12.0\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "# JSON-Server\n\n[![Node.js CI](https://github.com/typicode/json-server/actions/workflows/node.js.yml/badge.svg)](https://github.com/typicode/json-server/actions/workflows/node.js.yml)\n\n> [!IMPORTANT]\n> Viewing beta v1 documentation – usable but expect breaking changes. For stable version, see [here](https://github.com/typicode/json-server/tree/v0.17.4)\n\n> [!NOTE]\n> Using React ⚛️ and tired of CSS-in-JS? See [MistCSS](https://github.com/typicode/mistcss) 👀\n\n## Install\n\n```shell\nnpm install json-server\n```\n\n## Usage\n\nCreate a `db.json` or `db.json5` file\n\n```json\n{\n  \"$schema\": \"./node_modules/json-server/schema.json\",\n  \"posts\": [\n    { \"id\": \"1\", \"title\": \"a title\", \"views\": 100 },\n    { \"id\": \"2\", \"title\": \"another title\", \"views\": 200 }\n  ],\n  \"comments\": [\n    { \"id\": \"1\", \"text\": \"a comment about post 1\", \"postId\": \"1\" },\n    { \"id\": \"2\", \"text\": \"another comment about post 1\", \"postId\": \"1\" }\n  ],\n  \"profile\": {\n    \"name\": \"typicode\"\n  }\n}\n```\n\n<details>\n\n<summary>View db.json5 example</summary>\n\n```json5\n{\n  posts: [\n    { id: \"1\", title: \"a title\", views: 100 },\n    { id: \"2\", title: \"another title\", views: 200 },\n  ],\n  comments: [\n    { id: \"1\", text: \"a comment about post 1\", postId: \"1\" },\n    { id: \"2\", text: \"another comment about post 1\", postId: \"1\" },\n  ],\n  profile: {\n    name: \"typicode\",\n  },\n}\n```\n\nYou can read more about JSON5 format [here](https://github.com/json5/json5).\n\n</details>\n\nStart JSON Server\n\n```bash\nnpx json-server db.json\n```\n\nThis starts the server at `http://localhost:3000`. You should see:\n```\nJSON Server started on PORT :3000\nhttp://localhost:3000\n```\n\nAccess your REST API:\n\n```bash\ncurl http://localhost:3000/posts/1\n```\n\n**Response:**\n```json\n{\n  \"id\": \"1\",\n  \"title\": \"a title\",\n  \"views\": 100\n}\n```\n\nRun `json-server --help` for a list of options\n\n## Sponsors ✨\n\n### Gold\n\n|                                                                                                                                                            |\n| :--------------------------------------------------------------------------------------------------------------------------------------------------------: |\n|               <a href=\"https://mockend.com/\" target=\"_blank\"><img src=\"https://jsonplaceholder.typicode.com/mockend.svg\" height=\"100px\"></a>               |\n| <a href=\"https://zuplo.link/json-server-gh\"><img src=\"https://github.com/user-attachments/assets/adfee31f-a8b6-4684-9a9b-af4f03ac5b75\" height=\"100px\"></a> |\n|     <a href=\"https://www.mintlify.com/\"><img src=\"https://github.com/user-attachments/assets/bcc8cc48-b2d9-4577-8939-1eb4196b7cc5\" height=\"100px\"></a>     |\n| <a href=\"http://git-tower.com/?utm_source=husky&utm_medium=referral\"><img height=\"100px\" alt=\"tower-dock-icon-light\" src=\"https://jsonplaceholder.typicode.com/tower-icon-and-logo-1400x260.png\" /></a> |\n| <a href=\"https://serpapi.com/?utm_source=typicode\"><img height=\"100px\" src=\"https://github.com/user-attachments/assets/52b3039d-1e4c-4c68-951c-93f0f1e73611\" /></a>\n\n\n### Silver\n\n|                                                                                                                                                                                                                                         |\n| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |\n| <a href=\"https://requestly.com?utm_source=githubsponsor&utm_medium=jsonserver&utm_campaign=jsonserver\"><img src=\"https://github.com/user-attachments/assets/f7e7b3cf-97e2-46b8-81c8-cb3992662a1c\" style=\"height:70px; width:auto;\"></a> |\n\n### Bronze\n\n|                                                                                                                                                                                |                                                                                                                                                                              |\n| :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |\n| <a href=\"https://www.storyblok.com/\" target=\"_blank\"><img src=\"https://github.com/typicode/json-server/assets/5502029/c6b10674-4ada-4616-91b8-59d30046b45a\" height=\"35px\"></a> | <a href=\"https://betterstack.com/\" target=\"_blank\"><img src=\"https://github.com/typicode/json-server/assets/5502029/44679f8f-9671-470d-b77e-26d90b90cbdc\" height=\"35px\"></a> |\n\n[Become a sponsor and have your company logo here](https://github.com/users/typicode/sponsorship)\n\n## Query Capabilities\n\nJSON Server supports advanced querying out of the box:\n\n```http\nGET /posts?views:gt=100                  # Filter by condition\nGET /posts?_sort=-views                  # Sort by field (descending)\nGET /posts?_page=1&_per_page=10          # Pagination\nGET /posts?_embed=comments               # Include relations\nGET /posts?_where={\"or\":[...]}           # Complex queries\n```\n\nSee detailed documentation below for each feature.\n\n## Routes\n\n### Array Resources\n\nFor array resources like `posts` and `comments`:\n\n```http\nGET    /posts\nGET    /posts/:id\nPOST   /posts\nPUT    /posts/:id\nPATCH  /posts/:id\nDELETE /posts/:id\n```\n\n### Object Resources\n\nFor singular object resources like `profile`:\n\n```http\nGET   /profile\nPUT   /profile\nPATCH /profile\n```\n\n## Query params\n\n### Conditions\n\nUse `field:operator=value`.\n\nOperators:\n\n- no operator -> `eq` (equal)\n- `lt` less than, `lte` less than or equal\n- `gt` greater than, `gte` greater than or equal\n- `eq` equal, `ne` not equal\n- `in` included in comma-separated list\n- `contains` string contains (case-insensitive)\n- `startsWith` string starts with (case-insensitive)\n- `endsWith` string ends with (case-insensitive)\n\nExamples:\n\n```http\nGET /posts?views:gt=100\nGET /posts?title:eq=Hello\nGET /posts?id:in=1,2,3\nGET /posts?author.name:eq=typicode\nGET /posts?title:contains=hello\nGET /posts?title:startsWith=Hello\nGET /posts?title:endsWith=world\n```\n\n### Sort\n\n```http\nGET /posts?_sort=title\nGET /posts?_sort=-views\nGET /posts?_sort=author.name,-views\n```\n\n### Pagination\n\n```http\nGET /posts?_page=1&_per_page=25\n```\n\n**Response:**\n```json\n{\n  \"first\": 1,\n  \"prev\": null,\n  \"next\": 2,\n  \"last\": 4,\n  \"pages\": 4,\n  \"items\": 100,\n  \"data\": [\n    { \"id\": \"1\", \"title\": \"...\", \"views\": 100 },\n    { \"id\": \"2\", \"title\": \"...\", \"views\": 200 }\n  ]\n}\n```\n\n**Notes:**\n- `_per_page` defaults to `10` if not specified\n- Invalid `_page` or `_per_page` values are automatically normalized to valid ranges\n\n### Embed\n\n```http\nGET /posts?_embed=comments\nGET /comments?_embed=post\n```\n\n### Complex filter with `_where`\n\n`_where` accepts a JSON object and overrides normal query params when valid.\n\n```http\nGET /posts?_where={\"or\":[{\"views\":{\"gt\":100}},{\"author\":{\"name\":{\"lt\":\"m\"}}}]}\n```\n\n## Delete dependents\n\n```http\nDELETE /posts/1?_dependent=comments\n```\n\n## Static Files\n\nJSON Server automatically serves files from the `./public` directory.\n\nTo serve additional static directories:\n\n```bash\njson-server db.json -s ./static\njson-server db.json -s ./static -s ./node_modules\n```\n\nStatic files are served with standard MIME types and can include HTML, CSS, JavaScript, images, and other assets.\n\n## Migration Notes (v0 → v1)\n\nIf you are upgrading from json-server v0.x, note these behavioral changes:\n\n- **ID handling:** `id` is always a string and will be auto-generated if not provided\n- **Pagination:** Use `_per_page` with `_page` instead of the deprecated `_limit` parameter\n- **Relationships:** Use `_embed` instead of `_expand` for including related resources\n- **Request delays:** Use browser DevTools (Network tab > throttling) instead of the removed `--delay` CLI option\n\n> **New to json-server?** These notes are for users migrating from v0. If this is your first time using json-server, you can ignore this section.\n"
+        }
+      ]
+    }
+  ]
+}

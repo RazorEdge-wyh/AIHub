@@ -1,0 +1,178 @@
+{
+  "repo": "hoppscotch/hoppscotch",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.hoppscotch/hoppscotch",
+        "type": "scaffold",
+        "title": "hoppscotch",
+        "description": "Open-Source API Development Ecosystem • https://hoppscotch.io • Offline, On-Prem",
+        "version": "0.1.0",
+        "author": "dev.hoppscotch",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 3414,
+            "sha256": "73878216c974716d0a2ef6ebe223446da8055d9af5cb700b3eca1959aed2c16d"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 11653,
+            "sha256": "f943825e526b79841882127fbf6a3c043359efd1ca6f47794c851f827a6373b4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 90402,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "hoppscotch",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "hoppscotch/hoppscotch",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"hoppscotch-app\",\n  \"version\": \"3.0.1\",\n  \"description\": \"Open source API development ecosystem\",\n  \"author\": \"Hoppscotch (support@hoppscotch.io)\",\n  \"private\": true,\n  \"license\": \"MIT\",\n  \"packageManager\": \"pnpm@10.34.9\",\n  \"scripts\": {\n    \"preinstall\": \"npx only-allow pnpm\",\n    \"prepare\": \"husky\",\n    \"dev\": \"pnpm -r do-dev\",\n    \"gen-gql\": \"cross-env GQL_SCHEMA_EMIT_LOCATION='../../../gql-gen/backend-schema.gql' pnpm -r generate-gql-sdl\",\n    \"generate\": \"pnpm -r do-build-prod\",\n    \"start\": \"http-server packages/hoppscotch-selfhost-web/dist -p 3000\",\n    \"lint\": \"pnpm -r do-lint\",\n    \"typecheck\": \"pnpm -r do-typecheck\",\n    \"lintfix\": \"pnpm -r do-lintfix\",\n    \"pre-commit\": \"pnpm -r do-lint && pnpm -r do-typecheck\",\n    \"test\": \"pnpm -r do-test\",\n    \"generate-ui\": \"pnpm -r do-build-ui\"\n  },\n  \"workspaces\": [\n    \"./packages/*\"\n  ],\n  \"devDependencies\": {\n    \"@commitlint/cli\": \"20.5.2\",\n    \"@commitlint/config-conventional\": \"20.5.0\",\n    \"@hoppscotch/ui\": \"0.2.6\",\n    \"@types/node\": \"24.10.1\",\n    \"cross-env\": \"10.1.0\",\n    \"http-server\": \"14.1.1\",\n    \"husky\": \"9.1.7\",\n    \"lint-staged\": \"16.4.0\"\n  },\n  \"pnpm\": {\n    \"overrides\": {\n      \"@babel/plugin-transform-modules-systemjs@<7.29.4\": \"7.29.8\",\n      \"@fastify/busboy@<3.2.1\": \"3.2.3\",\n      \"@graphql-tools/executor-legacy-ws@<1.1.35\": \"1.1.39\",\n      \"@graphql-tools/utils@<12.0.2\": \"12.1.0\",\n      \"@protobufjs/utf8@<=1.1.0\": \"1.1.2\",\n      \"@xmldom/xmldom\": \"0.8.15\",\n      \"apiconnect-wsdl\": \"2.0.36\",\n      \"axios@<1.20.0\": \"1.20.0\",\n      \"body-parser\": \"2.4.0\",\n      \"brace-expansion@<5.0.12\": \"5.0.12\",\n      \"browserslist@<4.28.7\": \"4.29.3\",\n      \"cross-spawn\": \"7.0.6\",\n      \"deepmerge-ts@<8.0.0\": \"8.0.1\",\n      \"dompurify@<3.4.17\": \"3.4.17\",\n      \"execa@<2.0.0\": \"2.0.0\",\n      \"fast-uri@>=3.0.0 <3.1.7\": \"3.1.8\",\n      \"find-my-way@9.6.0\": \"9.7.0\",\n      \"follow-redirects@<1.16.1\": \"1.16.1\",\n      \"form-data@>=4.0.0 <4.0.6\": \"4.0.6\",\n      \"glob@>=11.0.0 <11.1.0\": \"11.1.0\",\n      \"handlebars@<4.7.10\": \"4.7.10\",\n      \"immutable@<3.8.4\": \"3.8.4\",\n      \"immutable@>=5.0.0 <5.1.8\": \"5.1.9\",\n      \"js-yaml@>=3.0.0 <3.15.2\": \"3.15.2\",\n      \"js-yaml@>=4.0.0 <4.3.2\": \"4.3.2\",\n      \"js-yaml@>=5.0.0 <=5.2.1\": \"5.2.2\",\n      \"linkify-it@<=5.0.1\": \"5.0.2\",\n      \"liquidjs@<10.27.2\": \"10.27.2\",\n      \"lodash@<4.18.0\": \"4.18.1\",\n      \"markdown-it@<14.3.3\": \"14.3.3\",\n      \"minimatch@>=4.0.0 <4.2.5\": \"4.2.5\",\n      \"mjml@<5.0.0-alpha.9\": \"5.4.0\",\n      \"multer@<2.5.0\": \"2.5.0\",\n      \"mysql2@<3.22.0\": \"3.23.1\",\n      \"nodemailer@<10.6.0\": \"10.6.0\",\n      \"postcss@<=8.5.22\": \"8.5.26\",\n      \"proxy-addr@<2.0.8\": \"2.0.8\",\n      \"qs@>=6.11.1 <6.16.0\": \"6.16.0\",\n      \"serialize-javascript@<7.0.7\": \"7.0.7\",\n      \"shell-quote@<1.9.0\": \"1.12.0\",\n      \"socket.io-parser@>=4.0.0 <4.2.7\": \"4.2.7\",\n      \"source-map-js@<1.2.2\": \"1.2.2\",\n      \"svgo@>=4.0.0 <4.1.0\": \"4.1.0\",\n      \"undici@>=6.0.0 <6.29.1\": \"6.29.1\",\n      \"uuid@9.0.1\": \"11.1.1\",\n      \"valibot@<=1.4.1\": \"1.4.2\",\n      \"vite@>=7.0.0 <7.3.7\": \"7.3.7\",\n      \"vue\": \"3.5.44\",\n      \"ws\": \"8.21.0\"\n    },\n    \"onlyBuiltDependencies\": [\n      \"@apollo/protobufjs\",\n      \"@import-meta-env/unplugin\",\n      \"@nestjs/core\",\n      \"@prisma/client\",\n      \"@prisma/engines\",\n      \"@swc/core\",\n      \"argon2\",\n      \"bcrypt\",\n      \"canvas\",\n      \"core-js\",\n      \"esbuild\",\n      \"isolated-vm\",\n      \"prisma\",\n      \"vue-demi\"\n    ]\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<div align=\"center\">\n  <a href=\"https://hoppscotch.io\">\n    <img\n      src=\"https://avatars.githubusercontent.com/u/56705483\"\n      alt=\"Hoppscotch\"\n      height=\"64\"\n    />\n  </a>\n  <h3>\n    <b>\n      Hoppscotch\n    </b>\n  </h3>\n  <b>\n    Open Source API Development Ecosystem\n  </b>\n  <p>\n\n[![contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen?logo=github)](CODE_OF_CONDUCT.md) [![Website](https://img.shields.io/website?url=https%3A%2F%2Fhoppscotch.io&logo=hoppscotch)](https://hoppscotch.io) [![Tests](https://github.com/hoppscotch/hoppscotch/actions/workflows/tests.yml/badge.svg)](https://github.com/hoppscotch/hoppscotch/actions) [![Tweet](https://img.shields.io/twitter/url?url=https%3A%2F%2Fhoppscotch.io%2F)](https://x.com/share?text=%F0%9F%91%BD%20Hoppscotch%20%E2%80%A2%20Open%20source%20API%20development%20ecosystem%20-%20Helps%20you%20create%20requests%20faster,%20saving%20precious%20time%20on%20development.&url=https://hoppscotch.io&hashtags=hoppscotch&via=hoppscotch_io)\n\n  </p>\n  <p>\n    <sub>\n      Built with ❤︎ by\n      <a href=\"https://github.com/hoppscotch/hoppscotch/graphs/contributors\">\n        contributors\n      </a>\n    </sub>\n  </p>\n  <br />\n  <p>\n    <a href=\"https://hoppscotch.io\">\n      <picture>\n        <source media=\"(prefers-color-scheme: dark)\" srcset=\"./packages/hoppscotch-common/public/images/banner-dark.png\">\n        <source media=\"(prefers-color-scheme: light)\" srcset=\"./packages/hoppscotch-common/public/images/banner-light.png\">\n        <img alt=\"Hoppscotch\" src=\"./packages/hoppscotch-common/public/images/banner-dark.png\">\n      </picture>\n    </a>\n  </p>\n</div>\n\n_We highly recommend you take a look at the [**Hoppscotch Documentation**](https://docs.hoppscotch.io) to learn more about the app._\n\n#### **Support**\n\n[![Chat on Discord](https://img.shields.io/badge/chat-Discord-7289DA?logo=discord)](https://hoppscotch.io/discord) [![Chat on Telegram](https://img.shields.io/badge/chat-Telegram-2CA5E0?logo=telegram)](https://hoppscotch.io/telegram) [![Discuss on GitHub](https://img.shields.io/badge/discussions-GitHub-333333?logo=github)](https://github.com/hoppscotch/hoppscotch/discussions)\n\n### **Features**\n\n❤️ **Lightweight:** Crafted with minimalistic UI design.\n\n⚡️ **Fast:** Send requests and get responses in real time.\n\n🗄️ **HTTP Methods:** Request methods define the type of action you are requesting to be performed.\n\n- `GET` - Requests retrieve resource information\n- `POST` - The server creates a new entry in a database\n- `PUT` - Updates an existing resource\n- `PATCH` - Very similar to `PUT` but makes a partial update on a resource\n- `DELETE` - Deletes resource or related component\n- `HEAD` - Retrieve response headers identical to those of a GET request, but without the response body.\n- `CONNECT` - Establishes a tunnel to the server identified by the target resource\n- `OPTIONS` - Describe the communication options for the target resource\n- `TRACE` - Performs a message loop-back test along the path to the target resource\n- `<custom>` - Some APIs use custom request methods such as `LIST`. Type in your custom methods.\n\n🌈 **Theming:** Customizable combinations for background, foreground, and accent colors — [customize now](https://hoppscotch.io/settings).\n\n- Choose a theme: System preference, Light, Dark, and Black\n- Choose accent colors: Green, Teal, Blue, Indigo, Purple, Yellow, Orange, Red, and Pink\n- Distraction-free Zen mode\n\n_Customized themes are synced with your cloud/local session._\n\n🔥 **PWA:** Install as a [Progressive Web App](https://web.dev/progressive-web-apps) on your device.\n\n- Instant loading with Service Workers\n- Offline support\n- Low RAM/memory and CPU usage\n- Add to Home Screen\n- Desktop PWA\n\n🚀 **Request:** Retrieve response from endpoint instantly.\n\n1. Choose `method`\n2. Enter `URL`\n3. Send\n\n- Copy/share public \"Share URL\"\n- Generate/copy request code snippets for 10+ languages and frameworks\n- Import `cURL`\n- Label requests\n\n🔌 **WebSocket:** Establish full-duplex communication channels over a single TCP connection.\n\n📡 **Server-Sent Events:** Receive a stream of updates from a server over an HTTP connection without resorting to polling.\n\n🌩 **Socket.IO:** Send and Receive data with the SocketIO server.\n\n🦟 **MQTT:** Subscribe and Publish to topics of an MQTT Broker.\n\n🔮 **GraphQL:** GraphQL is a query language for APIs and a runtime for fulfilling those queries with your existing data.\n\n- Set endpoint and get schema\n- Multi-column docs\n- Set custom request headers\n- Query schema\n- Get query response\n\n🔐 **Authorization:** Allows to identify the end-user.\n\n- None\n- Basic\n- Bearer Token\n- OAuth 2.0\n- OIDC Access Token/PKCE\n\n📢 **Headers:** Describes the format the body of your request is being sent in.\n\n📫 **Parameters:** Use request parameters to set varying parts in simulated requests.\n\n📃 **Request Body:** Used to send and receive data via the REST API.\n\n- Set `Content Type`\n- FormData, JSON, and many more\n- Toggle between key-value and RAW input parameter list\n\n📮 **Response:** Contains the status line, headers, and the message/response body.\n\n- Copy the response to the clipboard\n- Download the response as a file\n- View response headers\n- View raw and preview HTML, image, JSON, and XML responses\n\n⏰ **History:** Request entries are synced with your cloud/local session storage.\n\n📁 **Collections:** Keep your API requests organized with collections and folders. Reuse them with a single click.\n\n- Unlimited collections, folders, and requests\n- Nested folders\n- Export and import as a file or GitHub gist\n\n_Collections are synced with your cloud/local session storage._\n\n📜 **Pre-Request Scripts:** Snippets of code associated with a request that is executed before the request is sent.\n\n- Set environment variables\n- Include timestamp in the request headers\n- Send a random alphanumeric string in the URL parameters\n- Any JavaScript functions\n\n👨‍👩‍👧‍👦 **Teams:** Helps you collaborate across your teams to design, develop, and test APIs faster.\n\n- Create unlimited teams\n- Create unlimited shared collections\n- Create unlimited team members\n- Role-based access control\n- Cloud sync\n- Multiple devices\n\n👥 **Workspaces:** Organize your personal and team collections environments into workspaces. Easily switch between workspaces to manage multiple projects.\n\n- Create unlimited workspaces\n- Switch between personal and team workspaces\n\n⌨️ **Keyboard Shortcuts:** Optimized for efficiency.\n\n> **[Read our documentation on Keyboard Shortcuts](https://docs.hoppscotch.io/documentation/features/shortcuts)**\n\n🌐 **Proxy:** Enable Proxy Mode from Settings to access blocked APIs.\n\n- Hide your IP address\n- Fixes [`CORS`](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) (Cross-Origin Resource Sharing) issues\n- Access APIs served in non-HTTPS (`http://`) endpoints\n- Use your Proxy URL\n\n_Official proxy server is hosted by Hoppscotch - **[GitHub](https://github.com/hoppscotch/proxyscotch)** - **[Privacy Policy](https://docs.hoppscotch.io/support/privacy)**._\n\n🌎 **i18n:** Experience the app in your language.\n\nHelp us to translate Hoppscotch. Please read [`TRANSLATIONS`](TRANSLATIONS.md) for details on our [`CODE OF CONDUCT`](CODE_OF_CONDUCT.md) and the process for submitting pull requests to us.\n\n☁️ **Auth + Sync:** Sign in and sync your data in real-time across all your devices.\n\n**Sign in with:**\n\n- GitHub\n- Google\n- Microsoft\n- Email\n- SSO (Single Sign-On)[^EE]\n\n**🔄 Synchronize your data:** Handoff to continue tasks on your other devices.\n\n- Workspaces\n- History\n- Collections\n- Environments\n- Settings\n\n✅ **Post-Request Tests:** Write tests associated with a request that is executed after the request's response.\n\n- Check the status code as an integer\n- Filter response headers\n- Parse the response data\n- Set environment variables\n- Write JavaScript code\n\n🌱 **Environments:** Environment variables allow you to store and reuse values in your requests and scripts.\n\n- Unlimited environments and variables\n- Initialize through the pre-request script\n- Export as / import from GitHub gist\n\n<details>\n  <summary><i>Use-cases</i></summary>\n\n---\n\n- By storing a value in a variable, you can reference it throughout your request section\n- If you need to update the value, you only have to change it in one place\n- Using variables increases your ability to work efficiently and minimizes the likelihood of error\n\n---\n\n</details>\n\n🚚 **Bulk Edit:** Edit key-value pairs in bulk.\n\n- Entries are separated by newline\n- Keys and values are separated by `:`\n- Prepend `#` to any row you want to add but keep disabled\n\n🎛️ **Admin dashboard:** Manage your team and invite members.\n\n- Insights\n- Manage users\n- Manage teams\n\n📦 **Add-ons:** Official add-ons for hoppscotch.\n\n- **[Hoppscotch CLI](https://github.com/hoppscotch/hoppscotch/tree/main/packages/hoppscotch-cli)** - Command-line interface for Hoppscotch.\n- **[Proxy](https://github.com/hoppscotch/proxyscotch)** - A simple proxy server created for Hoppscotch.\n- **[Browser Extensions](https://github.com/hoppscotch/hoppscotch-extension)** - Browser extensions that enhance your Hoppscotch experience.\n\n  [![Firefox](https://raw.github.com/alrra/browser-logos/master/src/firefox/firefox_16x16.png) **Firefox**](https://addons.mozilla.org/en-US/firefox/addon/hoppscotch) &nbsp;|&nbsp; [![Chrome](https://raw.github.com/alrra/browser-logos/master/src/chrome/chrome_16x16.png) **Chrome**](https://chrome.google.com/webstore/detail/hoppscotch-extension-for-c/amknoiejhlmhancpahfcfcfhllgkpbld)\n\n  > **Extensions fix `CORS` issues.**\n\n_Add-ons are developed and maintained under **[Hoppscotch Organization](https://github.com/hoppscotch)**._\n\n**For a complete list of features, please read our [documentation](https://docs.hoppscotch.io).**\n\n## **Demo**\n\n- Web : [hoppscotch.io](https://hoppscotch.io)\n- Windows/Linux/macOS : [Desktop Apps](https://docs.hoppscotch.io/documentation/clients/desktop#download-hoppscotch-desktop-app)\n\n## Usage\n\n1. Provide your API endpoint in the URL field\n2. Click \"Send\" to simulate the request\n3. View the response\n\n## Developing\n\nFollow our [self-hosting documentation](https://docs.hoppscotch.io/documentation/self-host/getting-started) to get started with the development environment.\n\n## Contributing\n\nPlease contribute using [GitHub Flow](https://guides.github.com/introduction/flow). Create a branch, add commits, and [open a pull request](https://github.com/hoppscotch/hoppscotch/compare).\n\nPlease read [`CONTRIBUTING`](CONTRIBUTING.md) for details on our [`CODE OF CONDUCT`](CODE_OF_CONDUCT.md), and the process for submitting pull requests to us.\n\n## Continuous Integration\n\nWe use [GitHub Actions](https://github.com/features/actions) for continuous integration. Check out our [build workflows](https://github.com/hoppscotch/hoppscotch/actions).\n\n## Changelog\n\nSee the [`CHANGELOG`](CHANGELOG.md) file for details.\n\n## Authors\n\nThis project owes its existence to the collective efforts of all those who contribute — [contribute now](CONTRIBUTING.md).\n\n<div align=\"center\">\n  <a href=\"https://github.com/hoppscotch/hoppscotch/graphs/contributors\">\n    <img src=\"https://opencollective.com/hoppscotch/contributors.svg?width=840&button=false\"\n      alt=\"Contributors\"\n      width=\"100%\" />\n  </a>\n</div>\n\n## License\n\nThis project is licensed under the [MIT License](https://opensource.org/licenses/MIT) — see the [`LICENSE`](LICENSE) file for details.\n\n[^EE]: Enterprise edition feature. [Learn more](https://docs.hoppscotch.io/documentation/self-host/getting-started).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.hoppscotch/codemirror-lang-graphql",
+        "type": "scaffold",
+        "title": "codemirror-lang-graphql",
+        "description": "Open-Source API Development Ecosystem • https://hoppscotch.io • Offline, On-Prem",
+        "version": "0.1.0",
+        "author": "dev.hoppscotch",
+        "files": [
+          {
+            "path": "packages/codemirror-lang-graphql/package.json",
+            "lang": "json",
+            "bytes": 810,
+            "sha256": "7a926c478d7f3138d4b2049597faab5afe2a1e103da27eb99446d8ab55052262"
+          },
+          {
+            "path": "packages/codemirror-lang-graphql/README.md",
+            "lang": "md",
+            "bytes": 70,
+            "sha256": "9e32942a2604daef325c462dd5e49985efee6e094616257c58a53fb6ce6a2f4a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 5280,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "hoppscotch",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "hoppscotch/hoppscotch",
+          "ref": "main",
+          "path": "packages/codemirror-lang-graphql"
+        }
+      },
+      "content": [
+        {
+          "path": "packages/codemirror-lang-graphql/package.json",
+          "text": "{\n  \"name\": \"@hoppscotch/codemirror-lang-graphql\",\n  \"version\": \"0.2.0\",\n  \"description\": \"GraphQL language support for CodeMirror\",\n  \"author\": \"Hoppscotch (support@hoppscotch.io)\",\n  \"license\": \"MIT\",\n  \"scripts\": {\n    \"prepare\": \"rollup -c && tsc --emitDeclarationOnly --declaration\"\n  },\n  \"type\": \"module\",\n  \"main\": \"dist/index.cjs\",\n  \"module\": \"dist/index.js\",\n  \"exports\": {\n    \"import\": \"./dist/index.js\",\n    \"require\": \"./dist/index.cjs\"\n  },\n  \"types\": \"dist/index.d.ts\",\n  \"sideEffects\": false,\n  \"dependencies\": {\n    \"@codemirror/language\": \"6.11.3\",\n    \"@lezer/highlight\": \"1.2.1\",\n    \"@lezer/lr\": \"1.4.2\"\n  },\n  \"devDependencies\": {\n    \"@lezer/generator\": \"1.8.0\",\n    \"@rollup/plugin-typescript\": \"12.1.4\",\n    \"mocha\": \"11.8.0\",\n    \"rollup\": \"4.59.0\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n"
+        },
+        {
+          "path": "packages/codemirror-lang-graphql/README.md",
+          "text": "A [CodeMirror 6](https://codemirror.net/6) language plugin for GraphQL"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.hoppscotch/hoppscotch-agent",
+        "type": "scaffold",
+        "title": "hoppscotch-agent",
+        "description": "Open-Source API Development Ecosystem • https://hoppscotch.io • Offline, On-Prem",
+        "version": "0.1.0",
+        "author": "dev.hoppscotch",
+        "files": [
+          {
+            "path": "packages/hoppscotch-agent/package.json",
+            "lang": "json",
+            "bytes": 1483,
+            "sha256": "ee1488c111d0cd30f02359698e6fdff2fbca3e36e27d760c99a46013a18e3d7b"
+          },
+          {
+            "path": "packages/hoppscotch-agent/README.md",
+            "lang": "md",
+            "bytes": 11351,
+            "sha256": "73df38aa75cf8810cd5fa29dc12440eabc3d689ebcacaf2c22d3299e005fadf4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Clone the repository",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 77004,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "hoppscotch",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "hoppscotch/hoppscotch",
+          "ref": "main",
+          "path": "packages/hoppscotch-agent"
+        }
+      },
+      "content": [
+        {
+          "path": "packages/hoppscotch-agent/package.json",
+          "text": "{\n  \"name\": \"hoppscotch-agent\",\n  \"private\": true,\n  \"version\": \"0.1.18\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vue-tsc --noEmit && vite build\",\n    \"preview\": \"vite preview\",\n    \"tauri\": \"tauri\",\n    \"lint\": \"eslint src\",\n    \"lint:ts\": \"vue-tsc --noEmit\",\n    \"lintfix\": \"eslint --fix src\",\n    \"prod-lint\": \"cross-env HOPP_LINT_FOR_PROD=true pnpm run lint\",\n    \"do-lint\": \"pnpm run prod-lint\",\n    \"do-typecheck\": \"pnpm run lint:ts\",\n    \"do-lintfix\": \"pnpm run lintfix\"\n  },\n  \"dependencies\": {\n    \"@hoppscotch/ui\": \"0.2.6\",\n    \"@tauri-apps/api\": \"2.1.1\",\n    \"@tauri-apps/plugin-shell\": \"2.3.3\",\n    \"@vueuse/core\": \"14.4.0\",\n    \"axios\": \"1.19.0\",\n    \"fp-ts\": \"2.16.11\",\n    \"lodash-es\": \"4.18.1\",\n    \"vue\": \"3.5.41\"\n  },\n  \"devDependencies\": {\n    \"@iconify-json/lucide\": \"1.2.125\",\n    \"@tauri-apps/cli\": \"2.9.3\",\n    \"@types/lodash-es\": \"4.17.12\",\n    \"@types/node\": \"24.10.1\",\n    \"@typescript-eslint/eslint-plugin\": \"8.64.0\",\n    \"@typescript-eslint/parser\": \"8.64.0\",\n    \"@vitejs/plugin-vue\": \"6.0.8\",\n    \"@vue/eslint-config-typescript\": \"14.9.0\",\n    \"autoprefixer\": \"10.5.4\",\n    \"cross-env\": \"10.1.0\",\n    \"eslint\": \"9.39.2\",\n    \"eslint-plugin-prettier\": \"5.5.6\",\n    \"eslint-plugin-vue\": \"10.10.0\",\n    \"globals\": \"16.5.0\",\n    \"postcss\": \"8.5.26\",\n    \"tailwindcss\": \"3.4.16\",\n    \"typescript\": \"5.9.3\",\n    \"unplugin-icons\": \"22.5.0\",\n    \"unplugin-vue-components\": \"30.0.0\",\n    \"vite\": \"7.3.2\",\n    \"vue-tsc\": \"2.2.0\"\n  }\n}\n"
+        },
+        {
+          "path": "packages/hoppscotch-agent/README.md",
+          "text": "<div align=\"center\">\n   <img align=\"center\" width=\"128px\" src=\"public/icon.png\" />\n   <h1 align=\"center\"><b>Hoppscotch Agent</b></h1>\n   <h2 align=\"center\">\n      <a href=\"https://github.com/hoppscotch/agent-releases\">Download</a> |\n      <a href=\"https://docs.hoppscotch.io/documentation/clients/agent\">Official Docs</a>\n   </h2>\n</div>\n\n<br/>\n\n#### Hoppscotch Agent is a cross-platform HTTP request relay for Hoppscotch built with [Tauri V2](https://v2.tauri.app/) that adds capabilities like custom headers, certificates, proxies, and local access typically restricted in browsers.\n\nThe agent runs as a local system service on port `9119`, acting as an intermediary between the Hoppscotch web application and target APIs. It establishes an encrypted communication channel authenticated via an OTP registration process.\n\n## Installation\n\n### Standard Installation\n\n1. Download the latest version of Hoppscotch Agent from [releases](https://github.com/hoppscotch/agent-releases)\n2. Run the installer\n3. Follow the installation wizard to complete setup\n4. The agent automatically starts and appears in your system tray\n\n### Portable Version\n\nThe portable version runs without installation and does not include automatic updates.\n\n1. Download the portable version for your operating system\n2. Extract the archive to your desired location\n3. Run the executable directly\n4. The agent will start and appear in your system tray\n\n> [!Note]\n> The portable version uses a separate configuration (`tauri.portable.conf.json`) that disables bundling and updater functionality.\n\n## Getting Started\n\n### Registration\n\n1. Open Hoppscotch web app and navigate to **Settings** → **Interceptors**\n2. Select **Agent** from the available interceptors  \n3. Click **Register Agent** button\n4. The agent window displays a 6-digit verification code\n5. Enter the verification code in the OTP input field\n6. Click the confirm button to establish connection\n7. The agent displays a masked auth key hash when successfully registered\n\n### Usage\n\nOnce registered, all HTTP requests made through Hoppscotch are processed by the agent. The agent provides:\n\n- CORS bypass by processing requests locally\n- Client certificate authentication for mutual TLS\n- HTTP Digest Authentication using challenge-response mechanisms  \n- Custom headers that browsers typically restrict\n- Proxy routing with authentication support\n- Local network and localhost access\n- SSL/TLS verification controls\n- And much more\n\n## Domain-Specific Configuration\n\nThe agent (and `Native`) interceptor supports per-domain configuration overrides with a global default (`*`) domain:\n\n### Domain Management\n- **Global Defaults**: Base settings applied to all domains (domain: `*`)\n- **Domain Overrides**: Specific settings for individual domains (e.g., `api.example.com`)\n- **Domain Addition**: Add new domains through the domain management modal\n- **Domain Removal**: Remove custom domain configurations (global default cannot be removed)\n\n### SSL/TLS Security Settings\n\nFor each domain, configure:\n\n- **Verify Host**: Enable/disable hostname verification during SSL handshake\n- **Verify Peer**: Enable/disable peer certificate verification\n- **CA Certificates**: Upload custom Certificate Authority certificates for domain validation\n- **Client Certificates**: Configure client certificates for mutual TLS authentication\n\n## Client Certificates\n\nThe agent supports client certificate authentication for APIs requiring mutual TLS:\n\n### Certificate Formats\n- **.pem certificates**: Requires separate certificate (.crt/.cer/.pem) and private key (.key/.pem) files\n- **.pfx/.pkcs12 certificates**: Single file format with optional password protection\n\n### Configuration\n\n1. Access **Settings** → **Interceptors** → **Agent** in Hoppscotch\n2. Select the target domain from the domain selector\n3. Click **Client Certificates** button\n4. Choose certificate format (PEM or PFX tab)\n5. Upload certificate files:\n   - **PEM**: Upload certificate file and private key file separately  \n   - **PFX**: Upload .pfx/.pkcs12 file and enter password if required\n6. Configuration is automatically saved per domain\n\n### CA Certificates\n\nCustom Certificate Authority certificates can be added per domain:\n\n1. Navigate to the CA Certificates section for the target domain\n2. Click **Add Certificate File** \n3. Upload the CA certificate file\n4. Toggle certificate inclusion on/off as needed\n5. Remove certificates using the trash icon\n\n## Proxy Configuration\n\nThe agent supports HTTP/HTTPS proxy routing with authentication (including NTLM):\n\n### Proxy Settings\n- **Proxy URL**: HTTP/HTTPS proxy server address with port\n- **Proxy Authentication**: Username and password for proxy server authentication\n- **Per-Domain**: Each domain can have different proxy configurations\n\n### Configuration\n\n1. Select the target domain\n2. Toggle the **Proxy** switch to enable\n3. Enter the proxy URL (e.g., `http://proxy.example.com:8080`)\n4. Configure proxy authentication if required:\n   - Username field\n   - Password field (with show/hide toggle)\n\n## System Integration\n\n### System Tray\nThe agent runs with system tray integration, providing access to:\n- **Show Registrations**: View active connections and registration status\n- **Clear Registrations**: Remove all registered instances  \n- **Maximize Window**: Show the agent interface window\n- **Quit**: Exit the agent application\n\n### Configuration Storage\nThe agent stores configuration in platform-specific locations:\n\n- **Windows**: `%APPDATA%\\io.hoppscotch.agent\\`\n- **macOS**: `~/Library/Application Support/io.hoppscotch.agent/`  \n- **Linux**: `~/.config/io.hoppscotch.agent/`\n\n### Logging\nLogs are stored in platform-specific directories:\n\n- **Windows**: `%LOCALAPPDATA%\\io.hoppscotch.agent\\logs\\`\n- **macOS**: `~/Library/Logs/io.hoppscotch.agent/`\n- **Linux**: `~/.local/share/io.hoppscotch.agent/logs/`\n\n### Auto-Start Configuration\nThe standard installation includes auto-start functionality. The portable version does not include auto-start and must be launched manually.\n\n## Building from Source\n\n### Prerequisites\n\n- [Node.js](https://nodejs.org/) (v18 or later)\n- [pnpm](https://pnpm.io/) package manager\n- [Rust](https://rustup.rs/) (latest stable)\n- [Tauri CLI](https://tauri.app/v1/guides/getting-started/prerequisites)\n\n### Development\n\n```bash\n# Clone the repository  \ngit clone https://github.com/hoppscotch/hoppscotch.git\ncd hoppscotch/packages/hoppscotch-agent\n\n# Install dependencies\npnpm install\n\n# Start development server\npnpm tauri dev\n```\n\n### Production Build\n\n```bash\n# Build standard version\npnpm tauri build\n\n# Build portable version  \npnpm tauri build --config src-tauri/tauri.portable.conf.json\n```\n\nThe built applications will be available in `src-tauri/target/release/bundle/`\n\n### Build Variants\n\nTwo build configurations are available:\n\n- **Standard** (`tauri.conf.json`): Includes installer, auto-updater, and auto-start functionality\n- **Portable** (`tauri.portable.conf.json`): Standalone executable without installation requirements\n\n## Network Configuration\n\n### Default Port\nThe agent runs on port `9119` by default. Make sure this port is not blocked by firewalls.\n\n### Communication Protocol\n- **Encryption**: AES-256-GCM for all agent-to-web-app communication\n- **Authentication**: X25519 key exchange for secure channel establishment\n- **Registration**: One-time 6-digit OTP verification process\n\n## System Requirements\n\n### Windows\n- **OS Version**: Windows 10 1803+ or Windows 11\n- **Architecture**: x64\n- **Dependencies**: WebView2 Runtime (auto-installed for standard version)\n\n### macOS  \n- **OS Version**: macOS 10.15 (Catalina) or later\n- **Architecture**: Intel x64 or Apple Silicon (ARM64)\n\n### Linux\n- **Architecture**: x64\n- **Dependencies**: WebKit2GTK 2.44.0+ (usually pre-installed)\n- **Minimum**: Systems with GLIBC 2.38+\n\n## Troubleshooting\n\n### Agent Detection Issues\n1. **\"Agent not detected\" popup**: Verify the agent is running by checking the system tray for the Hoppscotch icon\n2. **Switching interceptors blocked**: If the \"Agent not detected\" popup prevents switching interceptors, restart your browser and stop the agent before changing interceptor settings\n3. **Port accessibility**: Check that no firewall is blocking port `9119`  \n4. **Browser compatibility**: Safari on macOS may have CORS issues with localhost:9119 due to access control checks, try Chrome/Firefox for agent registration\n\n### Registration Failures  \n1. **\"Failed to initiate the registration\"**: This error may occur due to browser security policies or extension conflicts\n2. **Missing OTP input field**: Verify the agent window is focused and displaying a 6-digit verification code\n3. **OTP expiration**: Registration codes have limited lifetime, restart the registration process if the code expires\n4. **Network connectivity**: Verify browser can reach localhost:9119/handshake\n5. **Version compatibility**: Some agent versions may be incompatible with specific Hoppscotch web app versions. For self-hosted setups, make sure Agent version in the release matches, see https://github.com/hoppscotch/hoppscotch/issues/4936#issuecomment-2756981053\n\n### Certificate Issues\n1. Verify certificate format is supported (.pem or .pfx/.pkcs12)\n2. Check certificate expiration dates\n3. Confirm private key matches certificate (for .pem files)\n4. Verify domain configuration matches target API hostname\n5. Confirm certificate password is correct (for .pfx/.pkcs12)\n6. Check CA certificate inclusion status (toggle on/off)\n\n### Request Processing Issues\n1. **Custom headers not applied**: Verify the agent is selected as interceptor, browsers may override headers like User-Agent when using default HTTP methods\n2. **CORS errors**: Confirm agent interceptor is active and requests are routing through localhost:9119\n3. **SSL/TLS verification**: Check verify host/peer settings for the target domain\n4. **Proxy routing**: Verify proxy URL format includes protocol (http:// or https://)\n\n### System-Specific Issues\n\n#### Windows\n1. Check WebView2 Runtime is installed (auto-installed with standard version)\n2. Check Windows Defender or antivirus exclusions for the agent executable\n3. Verify agent has network permissions through Windows Firewall\n\n#### macOS  \n1. Safari browser may block agent connections due to CORS policies, try Chrome or Firefox instead\n2. Check macOS Gatekeeper settings if agent fails to start\n3. Verify agent is allowed in System Preferences →  Security & Privacy\n\n#### Linux\n1. Check WebKit2GTK dependencies are installed\n2. Check systemd logs if agent fails to start as service\n3. Verify GLIBC version compatibility (requires 2.38+)\n\n### Portable Version Issues\n1. Manual WebView2 installation - may be required on older versions of Windows\n2. No auto-start capability - must launch manually after system restart  \n3. No automatic updates - download new versions manually\n4. Verify executable permissions on Unix-like systems\n5. Check that portable version is extracted to a writable directory\n\n### Log\nCheck agent logs for detailed error information:\n- **Windows**: `%LOCALAPPDATA%\\io.hoppscotch.agent\\logs\\`\n- **macOS**: `~/Library/Logs/io.hoppscotch.agent/`\n- **Linux**: `~/.local/share/io.hoppscotch.agent/logs/`\n\nLook for connection errors, certificate validation failures, or proxy authentication issues in the log files.\n"
+        }
+      ]
+    }
+  ]
+}

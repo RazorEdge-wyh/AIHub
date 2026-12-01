@@ -1,0 +1,252 @@
+{
+  "repo": "abi/screenshot-to-code",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.abi/agents",
+        "type": "prompt",
+        "title": "AGENTS",
+        "description": "Drop in a screenshot and convert it to clean code (HTML/Tailwind/React/Vue)",
+        "version": "0.1.0",
+        "author": "dev.abi",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 3383,
+            "sha256": "0d44a766fe4e9e2c78fae984b867cd7f38a213b523430cea0c02a2165ad13e4a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 20298,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "abi",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "abi/screenshot-to-code",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# Project Agent Instructions\n\nPython environment:\n\n- Always use the backend Poetry virtualenv (`backend-py3.10`) for Python commands.\n- Preferred invocation: `cd backend && poetry run <command>`.\n- If you need to activate directly, use Poetry to discover it in the current environment:\n  - `cd backend && poetry env activate` (then run the `source .../bin/activate` command it prints)\n\nTesting policy:\n\n- Always run backend tests after every code change: `cd backend && poetry run pytest`.\n- Always run type checking after every code change: `cd backend && poetry run pyright`.\n- Type checking policy: no new warnings in changed files (`pyright`).\n\n## Frontend\n\n- Frontend: `cd frontend && pnpm lint`\n\nIf changes touch both, run both sets.\n\n## Prompt formatting\n\n- Prefer triple-quoted strings (`\"\"\"...\"\"\"`) for multi-line prompt text.\n- For interpolated multi-line prompts, prefer a single triple-quoted f-string over concatenated string fragments.\n\n# Hosted\n\nThe hosted version is on the `hosted` branch. The `hosted` branch connects to a saas backend, which is a seperate codebase at ../screenshot-to-code-saas\n\n## Cursor Cloud specific instructions\n\nDependencies are refreshed automatically on startup (`poetry install` in `backend/`, `pnpm install` in `frontend/`); no manual install is needed.\nCursor Cloud environment setup should run `bash /agent/repos/screenshot-to-code/scripts/cursor-cloud-install.sh`; the script changes to the repo root before installing so it works regardless of the startup working directory.\n\nServices (see `README.md` for the canonical commands):\n- Backend (FastAPI + WebSocket): from `backend/`, `poetry run uvicorn main:app --reload --port 7001`.\n- Frontend (Vite/React): from `frontend/`, `pnpm dev` → open `http://localhost:5173`. The Vite dev server binds to `localhost` only, so use `http://localhost:5173`, not `http://127.0.0.1:5173` (the latter refuses the connection).\n- Frontend talks to the backend over a WebSocket (`VITE_WS_BACKEND_URL`, default `ws://127.0.0.1:7001`); generation streams over that socket, other routes are plain HTTP.\n\nNon-obvious caveats:\n- `poetry` is installed under `~/.local/bin` and is on PATH for interactive shells (`.bashrc`) but not necessarily for non-interactive scripts; use the full path `~/.local/bin/poetry` if `poetry` is not found.\n- The Poetry virtualenv resolves to Python 3.12 (named like `backend-...-py3.12`), not 3.10 — `pyproject.toml` pins `^3.10`, which 3.12 satisfies. Just use `poetry run`.\n- Core feature (screenshot → code) requires at least one LLM key: set `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` in `backend/.env` (restart backend after editing) or in the in-app Settings dialog. Without a key, generation fails fast with a \"No OpenAI, Anthropic, or Gemini API key\" message. `REPLICATE_API_KEY` (image gen/edit) only works via `backend/.env`, not the UI.\n- Playwright Chromium is pre-installed for the optional \"Screenshot preview\" tool; Settings shows it as \"Available\".\n- `pnpm install` prints an \"Ignored build scripts (esbuild, puppeteer)\" warning — this is harmless; Vite build/dev and tests work without approving builds.\n- `cd frontend && pnpm lint` currently reports pre-existing errors (e.g. `@typescript-eslint/no-explicit-any` in `generateCode.ts`) because lint runs with `--max-warnings 0`; these are baseline issues, not environment problems.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.abi/claude",
+        "type": "util",
+        "title": "CLAUDE",
+        "description": "Drop in a screenshot and convert it to clean code (HTML/Tailwind/React/Vue)",
+        "version": "0.1.0",
+        "author": "dev.abi",
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "lang": "md",
+            "bytes": 9,
+            "sha256": "a54ff182c7e8acf56acfd6e4b9c3ff41e2c41a31c9b211b2deb9df75d9a478f9"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "abi",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "abi/screenshot-to-code",
+          "ref": "main",
+          "path": "CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": "CLAUDE.md",
+          "text": "AGENTS.md"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.abi/screenshot-to-code",
+        "type": "scaffold",
+        "title": "screenshot-to-code",
+        "description": "Drop in a screenshot and convert it to clean code (HTML/Tailwind/React/Vue)",
+        "version": "0.1.0",
+        "author": "dev.abi",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 368,
+            "sha256": "0ae15acac63fd7c332e95c18fdef8b9dd67c11dda20d22fab2115492f1774055"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 2208,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "abi",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "abi/screenshot-to-code",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"screenshot-to-code\",\n  \"private\": true,\n  \"version\": \"0.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"pnpm run test:frontend && pnpm run test:backend\",\n    \"test:frontend\": \"pnpm -C frontend test\",\n    \"test:backend\": \"cd backend && poetry run pytest\"\n  },\n  \"workspaces\": [\n    \"frontend\",\n    \"backend\"\n  ],\n  \"packageManager\": \"pnpm@10.32.1\"\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.abi/backend",
+        "type": "scaffold",
+        "title": "backend",
+        "description": "Drop in a screenshot and convert it to clean code (HTML/Tailwind/React/Vue)",
+        "version": "0.1.0",
+        "author": "dev.abi",
+        "files": [
+          {
+            "path": "backend/pyproject.toml",
+            "lang": "txt",
+            "bytes": 779,
+            "sha256": "d7bee433721d949bc95e7376961e50dd888cd39c1a5c26efa7222de04c884440"
+          },
+          {
+            "path": "backend/README.md",
+            "lang": "md",
+            "bytes": 260,
+            "sha256": "ac364790bcdc17328fae35e5841c73f7a356f8b50b4dff6db22bf93643d3b016"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Run the type checker",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 6234,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "abi",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "abi/screenshot-to-code",
+          "ref": "main",
+          "path": "backend"
+        }
+      },
+      "content": [
+        {
+          "path": "backend/pyproject.toml",
+          "text": "[tool.poetry]\nname = \"backend\"\nversion = \"0.1.0\"\ndescription = \"\"\nauthors = [\"Abi Raja <abimanyuraja@gmail.com>\"]\nlicense = \"MIT\"\npackage-mode = false\n\n[tool.poetry.dependencies]\npython = \"^3.10\"\nfastapi = \"^0.115.6\"\nuvicorn = \"^0.25.0\"\nwebsockets = \"^14.1\"\nopenai = \"2.16.0\"\npython-dotenv = \"^1.0.0\"\nbeautifulsoup4 = \"^4.12.2\"\nhttpx = \"^0.28.1\"\npre-commit = \"^3.6.2\"\nanthropic = \"^0.84.0\"\nmoviepy = \"^1.0.3\"\npillow = \"^10.3.0\"\ntypes-pillow = \"^10.2.0.20240520\"\naiohttp = \"^3.9.5\"\npydantic = \"^2.10\"\ngoogle-genai = \"^1.16.1\"\nlangfuse = \"^3.0.2\"\nplaywright = \"^1.61.0\"\npillow-heif = \"^0.18.0\"\n\n[tool.poetry.group.dev.dependencies]\npytest = \"^7.4.3\"\npyright = \"^1.1.352\"\npytest-asyncio = \"^0.21\"\n\n[build-system]\nrequires = [\"poetry-core\"]\nbuild-backend = \"poetry.core.masonry.api\"\n"
+        },
+        {
+          "path": "backend/README.md",
+          "text": "# Run the type checker\n\npoetry run pyright\n\n# Run tests\n\npoetry run pytest\n\n## Prompt Summary\n\nUse `print_prompt_summary` from `utils.py` to quickly visualize prompts:\n\n```python\nfrom utils import print_prompt_summary\nprint_prompt_summary(prompt_messages)\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.abi/frontend",
+        "type": "scaffold",
+        "title": "frontend",
+        "description": "Drop in a screenshot and convert it to clean code (HTML/Tailwind/React/Vue)",
+        "version": "0.1.0",
+        "author": "dev.abi",
+        "files": [
+          {
+            "path": "frontend/package.json",
+            "lang": "json",
+            "bytes": 2876,
+            "sha256": "c0842716ef3aca1635669347532487db1180e37ba264e366a6db9dbf509bf936"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 17256,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "abi",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "abi/screenshot-to-code",
+          "ref": "main",
+          "path": "frontend"
+        }
+      },
+      "content": [
+        {
+          "path": "frontend/package.json",
+          "text": "{\n  \"name\": \"screenshot-to-code\",\n  \"private\": true,\n  \"version\": \"0.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"dev-hosted\": \"vite --mode prod\",\n    \"build\": \"tsc && vite build\",\n    \"build-hosted\": \"tsc && vite build --mode prod\",\n    \"lint\": \"eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0\",\n    \"preview\": \"vite preview\",\n    \"test\": \"jest\",\n    \"test:qa\": \"RUN_E2E=true TEST_ROOT_PATH=src/tests jest src/tests/qa.test.ts\"\n  },\n  \"dependencies\": {\n    \"@codemirror/commands\": \"6.10.3\",\n    \"@codemirror/lang-html\": \"^6.4.6\",\n    \"@codemirror/language\": \"6.12.3\",\n    \"@codemirror/state\": \"6.6.0\",\n    \"@codemirror/view\": \"6.41.1\",\n    \"@radix-ui/react-accordion\": \"^1.1.2\",\n    \"@radix-ui/react-alert-dialog\": \"^1.0.5\",\n    \"@radix-ui/react-checkbox\": \"^1.0.4\",\n    \"@radix-ui/react-collapsible\": \"^1.0.3\",\n    \"@radix-ui/react-dialog\": \"^1.0.5\",\n    \"@radix-ui/react-hover-card\": \"^1.0.7\",\n    \"@radix-ui/react-icons\": \"^1.3.0\",\n    \"@radix-ui/react-label\": \"^2.0.2\",\n    \"@radix-ui/react-popover\": \"^1.0.7\",\n    \"@radix-ui/react-progress\": \"^1.0.3\",\n    \"@radix-ui/react-scroll-area\": \"^1.0.5\",\n    \"@radix-ui/react-select\": \"^2.0.0\",\n    \"@radix-ui/react-separator\": \"^1.0.3\",\n    \"@radix-ui/react-slot\": \"^1.0.2\",\n    \"@radix-ui/react-switch\": \"^1.0.3\",\n    \"@radix-ui/react-tabs\": \"^1.0.4\",\n    \"@types/react-syntax-highlighter\": \"^15.5.13\",\n    \"class-variance-authority\": \"^0.7.0\",\n    \"classnames\": \"^2.3.2\",\n    \"clsx\": \"^2.0.0\",\n    \"codemirror\": \"^6.0.1\",\n    \"copy-to-clipboard\": \"^3.3.3\",\n    \"html2canvas\": \"^1.4.1\",\n    \"nanoid\": \"^5.0.7\",\n    \"react\": \"^18.2.0\",\n    \"react-dom\": \"^18.2.0\",\n    \"react-dropzone\": \"^14.2.3\",\n    \"react-hot-toast\": \"^2.4.1\",\n    \"react-icons\": \"^4.12.0\",\n    \"react-markdown\": \"^10.1.0\",\n    \"react-router-dom\": \"^6.20.1\",\n    \"react-syntax-highlighter\": \"^16.1.0\",\n    \"tailwind-merge\": \"^2.0.0\",\n    \"tailwindcss-animate\": \"^1.0.7\",\n    \"thememirror\": \"^2.0.1\",\n    \"vite-plugin-checker\": \"^0.9.3\",\n    \"webm-duration-fix\": \"^1.0.4\",\n    \"zustand\": \"^4.5.2\"\n  },\n  \"devDependencies\": {\n    \"@types/jest\": \"^29.5.12\",\n    \"@types/node\": \"^20.9.0\",\n    \"@types/puppeteer\": \"^7.0.4\",\n    \"@types/react\": \"^18.2.15\",\n    \"@types/react-dom\": \"^18.2.7\",\n    \"@typescript-eslint/eslint-plugin\": \"^6.0.0\",\n    \"@typescript-eslint/parser\": \"^6.0.0\",\n    \"@vitejs/plugin-react\": \"^4.7.0\",\n    \"autoprefixer\": \"^10.4.16\",\n    \"dotenv\": \"^16.4.5\",\n    \"eslint\": \"^8.45.0\",\n    \"eslint-plugin-react-hooks\": \"^4.6.0\",\n    \"eslint-plugin-react-refresh\": \"^0.4.3\",\n    \"jest\": \"^29.7.0\",\n    \"postcss\": \"^8.4.31\",\n    \"puppeteer\": \"^22.6.4\",\n    \"tailwindcss\": \"^3.3.5\",\n    \"ts-jest\": \"^29.1.2\",\n    \"typescript\": \"^5.0.2\",\n    \"vite\": \"^6.4.1\",\n    \"vite-plugin-html\": \"^3.2.0\",\n    \"vitest\": \"^1.0.1\"\n  },\n  \"engines\": {\n    \"node\": \">=14.18.0\"\n  },\n  \"packageManager\": \"pnpm@10.32.1\"\n}\n"
+        }
+      ]
+    }
+  ]
+}

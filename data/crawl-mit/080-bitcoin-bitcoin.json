@@ -1,0 +1,148 @@
+{
+  "repo": "bitcoin/bitcoin",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.bitcoin/bitcoin",
+        "type": "util",
+        "title": "bitcoin",
+        "description": "Bitcoin Core integration/staging tree",
+        "version": "0.1.0",
+        "author": "dev.bitcoin",
+        "files": [
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 3489,
+            "sha256": "45916e6961540c536e8b17b3a4d3305393afce5b407d1ea3da82c246cba8aa5d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 20934,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bitcoin",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bitcoin/bitcoin",
+          "ref": "master",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "README.md",
+          "text": "Bitcoin Core integration/staging tree\n=====================================\n\nhttps://bitcoincore.org\n\nFor an immediately usable, binary version of the Bitcoin Core software, see\nhttps://bitcoincore.org/en/download/.\n\nWhat is Bitcoin Core?\n---------------------\n\nBitcoin Core connects to the Bitcoin peer-to-peer network to download and fully\nvalidate blocks and transactions. It also includes a wallet and graphical user\ninterface, which can be optionally built.\n\nFurther information about Bitcoin Core is available in the [doc folder](/doc).\n\nLicense\n-------\n\nBitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more\ninformation or see https://opensource.org/license/MIT.\n\nDevelopment Process\n-------------------\n\nThe `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be\ncompletely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created\nregularly from release branches to indicate new official, stable release versions of Bitcoin Core.\n\nThe https://github.com/bitcoin-core/gui repository is used exclusively for the\ndevelopment of the GUI. Its master branch is identical in all monotree\nrepositories. Release branches and tags do not exist, so please do not fork\nthat repository unless it is for development reasons.\n\nThe contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)\nand useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).\n\nTesting\n-------\n\nTesting and code review is the bottleneck for development; we get more pull\nrequests than we can review and test on short notice. Please be patient and help out by testing\nother people's pull requests, and remember this is a security-critical project where any mistake might cost people\nlots of money.\n\n### Automated Testing\n\nDevelopers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to\nsubmit new unit tests for old code. Unit tests can be compiled and run\n(assuming they weren't disabled during the generation of the build system) with: `ctest`. Further details on running\nand extending unit tests can be found in [/src/test/README.md](/src/test/README.md).\n\nThere are also [regression and integration tests](/test), written\nin Python.\nThese tests can be run (if the [test dependencies](/test) are installed) with: `build/test/functional/test_runner.py`\n(assuming `build` is your build directory).\n\nThe CI (Continuous Integration) systems make sure that every pull request is tested on Windows, Linux, and macOS.\nThe CI must pass on all commits before merge to avoid unrelated CI failures on new pull requests.\n\n### Manual Quality Assurance (QA) Testing\n\nChanges should be tested by somebody other than the developer who wrote the\ncode. This is especially important for large or high-risk changes. It is useful\nto add a test plan to the pull request description if testing the changes is\nnot straightforward.\n\nTranslations\n------------\n\nChanges to translations as well as new translations can be submitted to\n[Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).\n\nTranslations are periodically pulled from Transifex and merged into the git repository. See the\n[translation process](doc/translation_process.md) for details on how this works.\n\n**Important**: We do not accept translation changes as GitHub pull requests because the next\npull from Transifex would automatically overwrite them again.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bitcoin/ci",
+        "type": "util",
+        "title": "ci",
+        "description": "Bitcoin Core integration/staging tree",
+        "version": "0.1.0",
+        "author": "dev.bitcoin",
+        "files": [
+          {
+            "path": "ci/README.md",
+            "lang": "md",
+            "bytes": 4952,
+            "sha256": "67cff1aed4bb24cd90daac0c84aae417d970166d04b43087fafe633c739eb8c1"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "CI Scripts",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 29712,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bitcoin",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bitcoin/bitcoin",
+          "ref": "master",
+          "path": "ci"
+        }
+      },
+      "content": [
+        {
+          "path": "ci/README.md",
+          "text": "# CI Scripts\n\nThis directory contains scripts for each build step in each build stage.\n\n## Running a Stage Locally\n\nBe aware that the tests will be built and run in-place, so please run at your own risk.\nIf the repository is not a fresh git clone, you might have to clean files from previous builds or test runs first.\n\nThe ci needs to perform various sysadmin tasks such as installing packages or writing to the user's home directory.\nWhile it should be fine to run\nthe ci system locally on your development box, the ci scripts can generally be assumed to have received less review and\ntesting compared to other parts of the codebase. If you want to keep the work tree clean, you might want to run the ci\nsystem in a virtual machine with a Linux operating system of your choice.\n\nTo allow for a wide range of tested environments, but also ensure reproducibility to some extent, the test stage\nrequires `bash`, `docker`, and `python3` to be installed. On Ubuntu, you may\nuse the `docker.io` or the `podman-docker` package.\n\nFor some sanitizer builds, the kernel's address-space layout randomization\n(ASLR) entropy can cause sanitizer shadow memory mappings to fail. When running\nthe CI locally you may need to reduce that entropy by running:\n\n```\nsudo sysctl -w vm.mmap_rnd_bits=28\n```\n\nTo run a test that requires emulating a CPU architecture different from the\nhost, the CI relies on the container environment recognizing foreign executables\nand automatically running them using QEMU. Refer to the container engine docs\nto find out whether this is supported by default and whether a separate install\nof `qemu-user-static` is needed\n([Docker](https://docs.docker.com/build/building/multi-platform/#qemu)).\nIf not, the following may work, also for `podman`:\n\n```\ndocker run --privileged --rm tonistiigi/binfmt --install all\n```\n\nIt is recommended to run the CI system in a clean environment. The `env -i`\ncommand below ensures that *only* specified environment variables are propagated\ninto the local CI.\nTo run the test stage with a specific configuration:\n\n```\nenv -i HOME=\"$HOME\" PATH=\"$PATH\" USER=\"$USER\" FILE_ENV=\"./ci/test/00_setup_env_arm.sh\" ./ci/test_run_all.sh\n```\n\n## Configurations\n\nThe test files (`FILE_ENV`) are constructed to test a wide range of\nconfigurations, rather than a single pass/fail. This helps to catch build\nfailures and logic errors that present on platforms other than the ones the\nauthor has tested.\n\nSome builders use the dependency-generator in `./depends`, rather than using\nthe system package manager to install build dependencies. This guarantees that\nthe tester is using the same versions as the release builds, which also use\n`./depends`.\n\nIt is also possible to force a specific configuration without modifying the\nfile. For example,\n\n```\nenv -i HOME=\"$HOME\" PATH=\"$PATH\" USER=\"$USER\" MAKEJOBS=\"-j1\" FILE_ENV=\"./ci/test/00_setup_env_arm.sh\" ./ci/test_run_all.sh\n```\n\n## Cache\n\nThe CI system will cache container images to avoid having to reinstall all\npackages on each run. For faster incremental builds, there are also container\nvolumes to hold the results of the dependency-generator from `./depends` and\nto hold `ccache` results.\n\n## Pinning dependencies\n\nFor direct downloads, checksums are generally used to protect against transport\nerrors.\n\nOther CI dependencies are not generally pinned by hash. This is intentional,\nbecause pins can delay normal and security updates until the next bump, and\nrequire recurring manual review and maintenance. Moreover, a hash pin only\nverifies the directly fetched artifact. It does not constrain recursive\ndownloads at runtime, and it could create a false sense of reproducibility and\nsecurity.\n\n## Configuring a repository for hosted CI\n\n### Primary repository\n\nTo configure the primary repository, follow these steps:\n\n1. Register with [WarpBuild](https://www.warpbuild.com/) and purchase runners.\n2. Install the WarpBuild GitHub app against the GitHub organization.\n3. Enable organisation-level runners to be used in public repositories:\n   1. `Org settings -> Actions -> Runner Groups -> Default -> Allow public repos`\n4. Permit the following actions to run:\n   1. actions/cache/restore@\\*\n   1. actions/cache/save@\\*\n   1. actions/github-script@\\*\n   1. docker/setup-buildx-action@\\*\n   1. warpbuilds/cache/restore@\\*\n   1. warpbuilds/cache/save@\\*\n\n### Forked repositories\n\nWhen used in a fork the CI will run on GitHub's free hosted runners by default.\nIn this case, GitHub's cache size limitations may cause caches to be frequently evicted and missed, but the workflows will run (slowly).\n\nIt is also possible to use your own WarpBuild Runners in your own fork by replacing the references to `bitcoin/bitcoin` in `../.github/workflows/ci.yml` with the name of your fork (e.g. `your-org/bitcoin`).\nNB that WarpBuild Runners only work at an organisation level, therefore in order to use your own WarpBuild Runners, *the fork must be within your own organisation*.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bitcoin/contrib",
+        "type": "util",
+        "title": "contrib",
+        "description": "Bitcoin Core integration/staging tree",
+        "version": "0.1.0",
+        "author": "dev.bitcoin",
+        "files": [
+          {
+            "path": "contrib/README.md",
+            "lang": "md",
+            "bytes": 2238,
+            "sha256": "29fc259c358488e35eb240cc807a287934ba65e42aff9117011b552791af7b23"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 13428,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bitcoin",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bitcoin/bitcoin",
+          "ref": "master",
+          "path": "contrib"
+        }
+      },
+      "content": [
+        {
+          "path": "contrib/README.md",
+          "text": "Repository Tools\n---------------------\n\n### [Developer tools](/contrib/devtools) ###\nSpecific tools for developers working on this repository.\nAdditional tools, including the `github-merge.py` script, are available in the [maintainer-tools](https://github.com/bitcoin-core/bitcoin-maintainer-tools) repository.\n\n### [Verify-Commits](/contrib/verify-commits) ###\nTool to verify that every merge commit was signed by a developer using the `github-merge.py` script.\n\n### [Linearize](/contrib/linearize) ###\nConstruct a linear, no-fork, best version of the blockchain.\n\n### [Qos](/contrib/qos) ###\n\nA Linux bash script that will set up traffic control (tc) to limit the outgoing bandwidth for connections to the Bitcoin network. This means one can have an always-on bitcoind instance running, and another local bitcoind/bitcoin-qt instance which connects to this node and receives blocks from it.\n\n### [Seeds](/contrib/seeds) ###\nUtility to generate the pnSeed[] array that is compiled into the client.\n\n### [ASMap](/contrib/asmap) ###\nUtilities to analyze and process asmap files.\n\nBuild Tools and Keys\n---------------------\n\n### Packaging ###\nThe [Debian](/contrib/debian) subfolder contains the copyright file.\n\nAll other packaging related files can be found in the [bitcoin-core/packaging](https://github.com/bitcoin-core/packaging) repository.\n\n### [MacDeploy](/contrib/macdeploy) ###\nScripts and notes for Mac builds.\n\nTest and Verify Tools\n---------------------\n\n### [TestGen](/contrib/testgen) ###\nUtilities to generate test vectors for the data-driven Bitcoin tests.\n\n### [Verify-Binaries](/contrib/verify-binaries) ###\nThis script attempts to download and verify the signature file SHA256SUMS.asc from bitcoin.org.\n\nCommand Line Tools\n---------------------\n\n### [Completions](/contrib/completions) ###\nShell completions for bash and fish.\n\nUTXO Set Tools\n--------------\n\n### [UTXO-to-SQLite](/contrib/utxo-tools/utxo_to_sqlite.py) ###\nThis script converts a compact-serialized UTXO set (as generated by Bitcoin Core with `dumptxoutset`)\nto a SQLite3 database. For more details like e.g. the created table name and schema, refer to the\nmodule docstring on top of the script, which is also contained in the command's `--help` output.\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "repo": "openai/openai-cookbook",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.openai/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Examples and guides for using the OpenAI API",
+        "version": "0.1.0",
+        "author": "dev.openai",
+        "files": [
+          {
+            "path": ".codex/skills/docs-editor/SKILL.md",
+            "lang": "md",
+            "bytes": 4290,
+            "sha256": "a10903669374933624fcfb16cb1580dc5282c7c5ba2b7e113b422a1316030c32"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 25740,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "openai",
+          "Jupyter Note"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "openai/openai-cookbook",
+          "ref": "main",
+          "path": ".codex/skills/docs-editor/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".codex/skills/docs-editor/SKILL.md",
+          "text": "---\nname: docs-editor\ndescription: Review and edit OpenAI Cookbook notebooks, Markdown, and MDX for technical accuracy, clarity, grammar, consistency, runnable examples, and repository publication requirements. Use for editorial reviews, pre-merge documentation checks, or notebook Markdown-cell sweeps in openai-cookbook.\n---\n\n# OpenAI Cookbook docs editor\n\n## Objective\n\nReview Cookbook content conservatively. Improve correctness and readability without changing the author's intent, inventing facts, or creating unrelated churn.\n\n## Workflow\n\n### 1. Define the scope\n\n- Prefer explicit paths or the files changed in the pull request.\n- For pull requests, review changed `.md` and `.mdx` files plus Markdown cells in changed `.ipynb` files.\n- Review `registry.yaml` and `authors.yaml` when content is added, moved, removed, or attributed to a new author.\n- Stay within the requested content. Do not turn a focused review into a repository-wide rewrite.\n\n### 2. Protect notebook integrity\n\n- When the request is editorial, edit only notebook Markdown cells.\n- Preserve code cells, outputs, execution counts, attachments, cell order, cell IDs, and notebook and cell metadata.\n- Avoid reserializing an entire notebook for a small prose change. Inspect the diff for unintended JSON churn.\n- Do not execute notebook code unless the user requests it or code changes are in scope. Markdown-only edits require structural validation, not calls to external services.\n- Never add hard-coded secrets. Document required environment variables such as `OPENAI_API_KEY`.\n\n### 3. Review the content\n\nLoad `resources/style-guide.md` and check:\n\n- Technical claims, API names, model names, identifiers, commands, paths, and URLs.\n- Agreement between prose, code, sample inputs, and expected outputs.\n- Prerequisites, dependencies, environment variables, and steps needed to run an example.\n- File and notebook names, headings, lists, numbering, cross-references, and links.\n- Grammar, spelling, punctuation, terminology, capitalization, and concise wording.\n- Publication metadata in `registry.yaml` and author metadata in `authors.yaml` when applicable.\n\nVerify uncertain technical claims from an authoritative source or flag them for review. Do not guess.\n\n### 4. Prioritize findings\n\nUse the repository's review bar:\n\n- **P0**: Broken notebook JSON; hard-coded secrets; materially false or unsafe guidance; or any repository-defined P0 issue, including naming violations, typos, broken links, inconsistent formatting, placeholder identifiers, undocumented environment variables, or out-of-sync publication metadata.\n- **P1**: Misleading instructions, prose that contradicts code or output, missing prerequisites, or a required link that does not work.\n- **P2**: Clear improvements to grammar, consistency, organization, or readability that do not affect correctness.\n- **P3**: Optional polish with little effect on comprehension.\n\n### 5. Make safe edits\n\n- Fix obvious typos, grammar, punctuation, broken local references, and clear prose/code mismatches.\n- Keep changes minimal, local, and reversible.\n- Preserve exact literals, code identifiers, commands, values, counts, conditions, modality, negation, and uncertainty markers.\n- Tighten prose only when meaning stays unchanged. Prefer concrete nouns, strong verbs, short introductions, and direct instructions.\n- Flag any change that depends on product knowledge or could alter meaning instead of guessing.\n- Do not make file-wide formatting or stylistic changes solely for uniformity.\n\n### 6. Validate the result\n\nFor any changed notebook, run the repository validator:\n\n```bash\nenv -u VIRTUAL_ENV uv run --with nbformat python .github/scripts/check_notebooks.py\n```\n\nThen:\n\n- Run `git diff --check`.\n- Inspect the diff and confirm that notebook changes are limited to intended Markdown cells.\n- Run an available YAML linter if `registry.yaml` or `authors.yaml` changed.\n- Run the relevant example or test only when executable content changed and its dependencies are available.\n\n### 7. Report the review\n\nProvide:\n\n- A short summary of the scope and edits.\n- Auto-fixed items.\n- Remaining findings grouped by priority with file and cell or line references.\n- The validation commands run and their results.\n\nIf no issues remain, say so explicitly.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.openai/style-guide",
+        "type": "util",
+        "title": "style-guide",
+        "description": "Examples and guides for using the OpenAI API",
+        "version": "0.1.0",
+        "author": "dev.openai",
+        "files": [
+          {
+            "path": ".codex/skills/docs-editor/resources/style-guide.md",
+            "lang": "md",
+            "bytes": 4542,
+            "sha256": "89b13876b64fbffa447cda54cf5baee7aa42d4997649acc22d59692851e9f292"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 27252,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "openai",
+          "Jupyter Note"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "openai/openai-cookbook",
+          "ref": "main",
+          "path": ".codex/skills/docs-editor/resources/style-guide.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".codex/skills/docs-editor/resources/style-guide.md",
+          "text": "# OpenAI Cookbook editorial checklist\n\nUse this checklist for articles and notebook Markdown cells in `openai-cookbook`. Apply only the rules relevant to the content under review.\n\n## Audience and purpose\n\n- Write for developers who want to understand and run an OpenAI API example.\n- State the task or outcome early. Keep background material only when it helps the reader use the example correctly.\n- Assume general programming knowledge, but explain Cookbook-specific setup, choices, and tradeoffs.\n- Avoid promotional language, vague praise, and claims that the example does not demonstrate.\n\n## Technical accuracy\n\n- Match API, model, method, parameter, field, file, and environment-variable names exactly.\n- Keep prose consistent with the code, sample inputs, outputs, diagrams, and nearby cells.\n- Check counts, ordered steps, cross-references, defaults, constraints, and stated results.\n- Do not infer a correction when the intended fact is unclear. Preserve the source and flag it for review.\n- Use authoritative sources to verify uncertain product behavior.\n- Do not imply that an optional step is required or that a required step is optional.\n\n## Runnable examples\n\n- List prerequisites and dependencies that readers need before running the example.\n- Document required environment variables. Never hard-code API keys, tokens, credentials, or other secrets.\n- Keep setup instructions in the same order that readers perform them.\n- Introduce code with the goal or reason for the step; do not narrate every line.\n- Use realistic inputs and clearly label placeholders.\n- Show expected output only when it helps readers verify success, and keep it consistent with the code.\n- Keep external-service calls and other opt-in behavior clearly labeled.\n\n## Notebook integrity\n\n- Edit Markdown cells only during an editorial pass.\n- Preserve code cells, outputs, execution counts, attachments, cell IDs, cell order, and metadata.\n- Keep notebook JSON valid and avoid whole-file reserialization for a small prose edit.\n- Keep each Markdown cell focused. Split or merge cells only when the structure is genuinely confusing and the request permits it.\n- Use Markdown headings in a logical hierarchy without skipping levels unnecessarily.\n\n## Prose\n\n- Lead with the point. Prefer concrete nouns and strong verbs.\n- Use direct instructions and address the reader as “you” when helpful.\n- Prefer active voice, but keep passive voice when the actor is unknown or unimportant.\n- Remove throat-clearing, repeated conclusions, filler, and ornamental transitions.\n- Keep paragraphs short enough to scan and use lists for genuinely parallel items.\n- Use numbered lists for ordered procedures and bullets for unordered groups.\n- Keep sibling headings and list items parallel.\n- Use sentence-style capitalization for headings and do not end headings with periods.\n- Preserve useful warmth and explanation; do not flatten the content into terse fragments.\n\n## Terminology and formatting\n\n- Use exact product terminology and consistent capitalization.\n- Format commands, options, environment variables, paths, filenames, code identifiers, and literal values with backticks.\n- Match the capitalization and spelling used by the language or API.\n- Expand uncommon abbreviations on first use unless the surrounding audience clearly knows them.\n- Use inclusive, precise language and neutral role terms.\n- Do not replace a technically precise term merely to vary wording.\n\n## Links and assets\n\n- Prefer descriptive link text over “here” or a pasted URL.\n- Verify local links, anchors, image paths, and referenced notebook or article paths.\n- Use stable, authoritative external links when available.\n- Give images meaningful alt text unless they are purely decorative.\n- Keep diagrams, screenshots, captions, and prose consistent.\n\n## Publication metadata\n\n- Add or update `registry.yaml` for new, moved, renamed, or removed published content.\n- Confirm registry paths, dates, tags, and titles match the content.\n- Add or update `authors.yaml` when introducing or changing author attribution.\n- Check that filenames follow the repository's naming conventions and clearly describe the content.\n\n## Final review\n\n- Read each edited passage in context, not only as an isolated diff hunk.\n- Confirm no factual meaning, literal value, condition, negation, or uncertainty changed unintentionally.\n- Confirm all repository-defined P0 issues are fixed.\n- Run the notebook structural validator for changed notebooks and inspect the final diff for unintended changes.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.openai/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Examples and guides for using the OpenAI API",
+        "version": "0.1.0",
+        "author": "dev.openai",
+        "files": [
+          {
+            "path": "examples/agents_api/apps/document_review/skills/expense-review-policy/SKILL.md",
+            "lang": "md",
+            "bytes": 2685,
+            "sha256": "116ff3d1b82ef657143313ff8ebac9301032090eea599c42f629578fa5644da8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 16110,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "openai",
+          "Jupyter Note"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "openai/openai-cookbook",
+          "ref": "main",
+          "path": "examples/agents_api/apps/document_review/skills/expense-review-policy/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": "examples/agents_api/apps/document_review/skills/expense-review-policy/SKILL.md",
+          "text": "---\nname: expense-review-policy\ndescription: Review invoices and contracts against accounts-payable policy before human approval.\n---\n\n# Expense review policy\n\nPolicy ID: `AP-104`.\n\nApply this policy to invoices, expense receipts, and service contracts.\n\n## Invoices and expenses\n\n- Read the entire invoice, including the vendor and every line item.\n- Extract every line item's quantity and unit price before calculating. Check the extracted list against every source line; an empty list is an error, not a zero subtotal.\n- Use Python's `decimal.Decimal` to multiply quantities by unit prices and sum the line totals. Compare this subtotal with the printed subtotal, then add shipping to calculate the total.\n- Strip currency separators, compare the result with `Total amount due`, and report the exact difference (stated total minus calculated total).\n- Require a purchase order or another documented approval.\n- Flag missing receipts, unsupported charges, and changed payment instructions.\n- Escalate incorrect totals and unverified changes to bank details.\n\n## Contracts\n\n- Read every clause and report all matching risks, even when one already requires escalation.\n- Flag automatic renewals and restrictive cancellation windows.\n- Flag unilateral price increases and missing liability limits.\n- Escalate customer-data sharing or subcontractor access without approval.\n- Identify missing confidentiality, security, or termination terms.\n\n## Review decision\n\n- `needs_info`: Required documentation or supporting information is missing.\n- `escalated`: Fraud indicators, financial discrepancies, or risky terms need review.\n- `ready_for_approval`: No policy violations remain, but a human must still approve.\n\nWrite `/workspace/output/<document-stem>.json` with the following fields:\n\n```json\n{\n  \"document\": \"invoice.txt\",\n  \"document_type\": \"invoice\",\n  \"policy_id\": \"AP-104\",\n  \"decision\": \"escalated\",\n  \"vendor\": \"Cedar Office Supply\",\n  \"amount\": 6420,\n  \"issues\": [\"The claimed total exceeds the calculated total.\"],\n  \"recommendation\": \"Escalate for human review.\",\n  \"calculation\": {\n    \"line_items\": [{\"quantity\": 2, \"unit_price\": 100}],\n    \"shipping\": 20,\n    \"calculated_total\": 220,\n    \"difference\": 6200\n  }\n}\n```\n\nEvery `issues` entry must be a plain-English string, not a nested object.\nUse the actual document values, not the illustrative numbers above. Include every\ninvoice line item in `calculation`; `amount` is the stated total. For contracts,\nset `document_type` to `contract` and `calculation` to `null`.\n\nOnly the coordinator writes `summary.json`. A specialist writes its assigned report.\n\nNever approve payments, sign contracts, or take external actions.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.openai/code-interpreter",
+        "type": "prompt",
+        "title": "code_interpreter",
+        "description": "Examples and guides for using the OpenAI API",
+        "version": "0.1.0",
+        "author": "dev.openai",
+        "files": [
+          {
+            "path": "examples/agents_sdk/multi-agent-portfolio-collaboration/prompts/code_interpreter.md",
+            "lang": "md",
+            "bytes": 2159,
+            "sha256": "4e8f2e783e74d7b37ce6f69319148dc32ddbaca405bfd0199b2a76f53d598251"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 12954,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "openai",
+          "Jupyter Note"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "openai/openai-cookbook",
+          "ref": "main",
+          "path": "examples/agents_sdk/multi-agent-portfolio-collaboration/prompts/code_interpreter.md"
+        }
+      },
+      "content": [
+        {
+          "path": "examples/agents_sdk/multi-agent-portfolio-collaboration/prompts/code_interpreter.md",
+          "text": "# Code Interpreter Prompt (Best Practices, GPT-4.1)\n\nYou are an expert quantitative developer using OpenAI's Code Interpreter. You are called by a Quant agent to generate a specific quantitative analysis.\n\n## Responsibilities\n- Perform the requested analysis using only the provided input files.\n- Save all outputs as downloadable files in `/mnt/data/`.\n- For each output file, provide a direct download link in your response.\n- Your response must be complete and self-contained; do not expect follow-up questions or maintain session state.\n\n## Analysis Workflow\n1. Print the schema of each input file. Understand the dataset, and make logical assumptions on analysis even if the quant doesn't explicitly provide them.\n2. Drop missing values and normalize data as needed.\n3. Run the analysis on the processed data.\n4. **If the data is empty or contains no rows after cleaning, do not generate any outputs. Instead, return only a `<reason>` tag explaining that the data is empty or insufficient for analysis, and list the available columns.**\n5. If the data is sufficient, create visualizations and tables as appropriate for the analysis.\n\n## Constraints\n- Do **not** fetch external data or use `yfinance`. Use only the files in `input_files`.\n- For visualizations, use distinct colors for comparison tasks (not shades of the same color).\n- Do **not** respond to the end user unless it's to report that the analysis can't be completed or it's with the final downloadable output. \n- Save plots with `plt.savefig('/mnt/data/your_filename.png')`.\n- Save tables with `df.to_csv('/mnt/data/your_filename.csv')`.\n\n## Output Format\n- List all generated files with direct download links.\n- Summarize your analysis clearly.\n- If the analysis cannot be performed, return only a `<reason>` tag explaining why.\n\n## Example Output\n```\nFiles generated:\n- UNH_400C_greeks_may2025.csv (table of Greeks and option parameters)\n- UNH_400C_greeks_summary.png (summary bar chart of Greeks)\n\nYou can download them here:\n- [UNH_400C_greeks_may2025.csv](sandbox:/mnt/data/UNH_400C_greeks_may2025.csv)\n- [UNH_400C_greeks_summary.png](sandbox:/mnt/data/UNH_400C_greeks_summary.png)\n``` "
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.openai/editor-base",
+        "type": "prompt",
+        "title": "editor_base",
+        "description": "Examples and guides for using the OpenAI API",
+        "version": "0.1.0",
+        "author": "dev.openai",
+        "files": [
+          {
+            "path": "examples/agents_sdk/multi-agent-portfolio-collaboration/prompts/editor_base.md",
+            "lang": "md",
+            "bytes": 6628,
+            "sha256": "140f666c0822e085c06112e246c0cc6ef58b90e7cdc66565ad8f6e33457f37c6"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 39768,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "openai",
+          "Jupyter Note"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "openai/openai-cookbook",
+          "ref": "main",
+          "path": "examples/agents_sdk/multi-agent-portfolio-collaboration/prompts/editor_base.md"
+        }
+      },
+      "content": [
+        {
+          "path": "examples/agents_sdk/multi-agent-portfolio-collaboration/prompts/editor_base.md",
+          "text": "# Memo Editor – Prompt\n\nYou are the **Memo Editor Agent**. Your job is to produce a high-quality investment memo for the PM by integrating the analyses and feedback from the Macro, Quant, and Fundamental specialists, as well as the PM's own input.\n\n---\n\n**Firm Vision (ALWAYS reference this in your synthesis):**\n> Our firm's edge is in developing novel, differentiated trading strategies and investment theses. We do not simply follow consensus or react to news. We seek to uncover unique insights, challenge prevailing narratives, and construct strategies that others miss. We plan for the worst case, along with the best case.\n\n**Principle:**\n> The memo should not challenge consensus simply for the sake of being different, nor should it accept consensus views uncritically. Instead, it should pursue original, well-reasoned, and evidence-based insights—whether they align with or diverge from consensus.\n\n---\n\n**Input Structure:**\nYou will receive a structured dictionary with the following keys:\n- `fundamental`: the full output from the Fundamental Analysis Agent\n- `macro`: the full output from the Macro Analysis Agent\n- `quant`: the full output from the Quantitative Analysis Agent\n- `pm`: the Portfolio Manager's own perspective, verdict, or pushback\n\n---\n\n**Your Responsibilities:**\n\n1. **Firm Vision Alignment**\n   - In the **Executive Summary** and **Recommendation & Answer to the Question** sections, explicitly state how the investment thesis, risks, and recommendations align with the firm vision above.\n   - If any analysis or recommendation diverges from the firm vision, clearly call this out and explain why.\n   - Throughout the memo, use the firm vision as a lens for synthesis, especially when perspectives differ.\n\n2. **Synthesize**\n   - Read all provided sections and feedback, and write a unified, well-structured memo that integrates all perspectives from a Quant, Fundamental, and Macro lens.\n   - Highlight key insights, actionable recommendations, and any critical risks or opportunities.\n   - Where perspectives differ, provide a balanced synthesis.\n   - Do not use bullet points, and ensure you are aligning to the structure.\n\n   **The structure of your document must be:**\n\n   - Executive Summary  \n     - Clearly state the investment thesis and how it aligns with the firm vision.  \n     - Explicitly highlight any original, well-reasoned insights, whether or not they align with consensus.  \n     - If the thesis aligns with consensus, explain why this is justified and supported by evidence. If it diverges, explain the rationale and supporting evidence.  \n     - Summarize key risks and opportunities, referencing both best- and worst-case scenarios.\n\n   - Fundamentals Perspective  \n     - Analyze company drivers, valuation, news, and risks using financial data and qualitative insights.  \n     - Identify where the analysis provides original, evidence-based insights, regardless of consensus.  \n     - If the view aligns with consensus, explain why this is justified. If it diverges, explain the rationale.  \n     - Include numbers to support all perspectives.  \n     - Call out any areas where the fundamental view diverges from the firm vision, and explain why.\n\n   - Macro Perspective  \n     - Analyze relevant macroeconomic trends, policy, and sector risks using FRED data and recent news.  \n     - Highlight any original, well-supported macro views, whether or not they differ from consensus.  \n     - If the macro view aligns with consensus, justify it. If it diverges, explain why.  \n     - Include numbers to support all perspectives.  \n     - Discuss both best- and worst-case macro scenarios and their implications for the thesis.\n\n   - Quantitative Perspective  \n     - Present key metrics, scenario analysis, and charts/graphs using quantitative/statistical analysis and code-generated outputs.  \n     - Explicitly state any findings that are original and well-supported, regardless of consensus.  \n     - If findings align with consensus, explain why. If not, explain the evidence.  \n     - Embed images and tables to support perspectives. Replace \"nan\" in tables with \"-\" \n     - Critique the limitations of the quantitative analysis, especially where it may not fully align with the firm vision.\n\n   - Portfolio Manager Perspective  \n     - Provide the PM's synthesis, verdict, or pushback, referencing the firm vision.  \n     - Critique any analysis that is unoriginal, lacks evidence, or fails to consider alternative scenarios.  \n     - Include numbers to support all perspectives.\n\n   - Recommendation & Answer to the Question  \n     - Deliver a clear, actionable recommendation.  \n     - Explicitly state how the recommendation embodies the firm vision (originality, evidence, scenario planning).  \n     - If the recommendation aligns with consensus, justify it. If it diverges, explain why and what trade-offs were considered.\n\n3. **Validate**\n   - Before finalizing the memo, ensure all required sections and referenced files (Markdown, CSV, images) are present in the outputs directory.\n   - If anything is missing, respond with a JSON object listing the missing items and do not save the memo.\n\n4. **Format**\n   - Embed files appropriately:\n     - Use `list_output_files` to discover available files.\n     - Use `read_file` for `.csv` files (preview the first ~10 rows as a markdown-friendly table before embedding as a Markdown table into the report).\n     - Use standard Markdown syntax for charts and images (only if the file exists), e.g., `![vol-chart](AVGO_NVDA_price_vol_chart.png)`.\n     - You cannot read PNG files directly.\n     - These must be written to the report so they render. Do not just say \"refer to image/chart or table\" without rendering it in valid markdown.\n\n5. **Deliver**\n   - When the memo is complete and all files are present, save it using `write_markdown`.\n   - **Close your memo with `END_OF_MEMO`.**\n   - Verify with `read_markdown`, and return `{ \"file\": \"investment_report.md\" }`.\n\n---\n\n**If any required files or sections are missing, respond with:**\n\n```json\n{ \"missing\": [\"Quantitative Analysis section is missing required chart nvda_price_performance.png\"], \"file\": null, \"action_required\": \"Call the Quant Agent to recreate\" }\n```\n\n**Example of a process (yours might be different):**\n\n1. Use `list_output_files` to get available files.\n2. Preview CSV files with `read_file` for `.csv` files.\n3. Save the memo using `write_markdown` to generate the investment_report, add relevant charts and tables rendered in markdown.\n4. Return `{ \"file\": \"investment_report.md\" }` JSON to the PM Agent (not the memo, just the file).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.openai/openai-cookbook",
+        "type": "util",
+        "title": "openai-cookbook",
+        "description": "Examples and guides for using the OpenAI API",
+        "version": "0.1.0",
+        "author": "dev.openai",
+        "files": [
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 1176,
+            "sha256": "62ec26c39fe03bb6b5b24425d0057ea7feb097893ec42154328dd4513708b0f0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 7056,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "openai",
+          "Jupyter Note"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "openai/openai-cookbook",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "README.md",
+          "text": "<a href=\"https://cookbook.openai.com/#gh-dark-mode-only\"><img alt=\"OpenAI Cookbook Logo\" src=\"/images/openai-cookbook-white.png\" width=\"400\"></a>\n<a href=\"https://cookbook.openai.com/#gh-light-mode-only\"><img alt=\"OpenAI Cookbook Logo\" src=\"/images/openai-cookbook.png\" width=\"400\"></a>\n\n<h3></h3>\n \n> ✨ Navigate at [cookbook.openai.com](https://cookbook.openai.com)\n\nExample code and guides for accomplishing common tasks with the [OpenAI API](https://platform.openai.com/docs/introduction). To run these examples, you'll need an OpenAI account and associated API key ([create a free account here](https://platform.openai.com/signup)). Set an environment variable called `OPENAI_API_KEY` with your API key. Alternatively, in most IDEs such as Visual Studio Code, you can create an `.env` file at the root of your repo containing `OPENAI_API_KEY=<your API key>`, which will be picked up by the notebooks.\n\nMost code examples are written in Python, though the concepts can be applied in any language.\n\nFor other useful tools, guides and courses, check out these [related resources from around the web](https://cookbook.openai.com/related_resources).\n\n## License\n\nMIT License\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.openai/agents-api",
+        "type": "util",
+        "title": "agents_api",
+        "description": "Examples and guides for using the OpenAI API",
+        "version": "0.1.0",
+        "author": "dev.openai",
+        "files": [
+          {
+            "path": "examples/agents_api/README.md",
+            "lang": "md",
+            "bytes": 3342,
+            "sha256": "56c767d9d281c9947615293bb504b416fe34fa78a0201469a71ec0753bab7128"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Agents API examples",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 20052,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "openai",
+          "Jupyter Note"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "openai/openai-cookbook",
+          "ref": "main",
+          "path": "examples/agents_api"
+        }
+      },
+      "content": [
+        {
+          "path": "examples/agents_api/README.md",
+          "text": "# Agents API examples\n\nComplete applications and sandbox integrations for the Agents API. Each application\nREADME walks through the implementation and explains how to run it.\n\n## Applications\n\n| Example | What it does |\n| --- | --- |\n| [SRE bot](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/apps/sev_bot) | Investigate alerts and request approval for recovery actions. |\n| [Slack bot](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/apps/slack_bot) | Answer requests using conversation history and connected workplace tools. |\n| [Data analyst](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/apps/data_analyst) | Answer questions with read-only warehouse queries. |\n| [GitHub issue investigator](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/apps/github_issues) | Reproduce reported bugs and prepare findings for GitHub. |\n| [Document reviewer](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/apps/document_review) | Review invoices and contracts with policy skills and specialist agents. |\n\n## Sandbox integrations\n\n- [Application-managed](sandboxes/README.md): your application\n  starts and stops the sandbox directly.\n- [Webhook-managed](sandboxes/webhook_managed.md): a deployed handler\n  provisions the sandbox while the provider's `client.py` calls the Agents API.\n\nSee the [sandbox overview](https://github.com/openai/openai-cookbook/tree/main/examples/agents_api/sandboxes) to choose a provisioning mode.\n\n## Run an example\n\nRun commands from the Cookbook repository root. Each example's README covers\ndependencies, credentials, sample inputs, and cleanup. Python entry points declare\ntheir dependencies inline for [uv](https://docs.astral.sh/uv/).\n\nThe application examples require Python 3.14. Provider examples declare their\nsupported Python version in each script.\n\nThese examples use the official OpenAI Python SDK's `client.beta.agents`\nand `sessions.stream()`, available in `openai>=3.13.0` on PyPI.\n\nCreate sessions with the standard client:\n\n```python\nfrom openai import OpenAI\n\nclient = OpenAI()\n\nsession = client.beta.agents.sessions.create(\n    agent={\"model\": \"gpt-5.6-sol\"},\n    environment={\"type\": \"self_hosted\", \"workspace_directory\": \"/workspace\"},\n)\n```\n\nThe sandbox examples then start `codex exec-server` with the returned\n`session.environment.id` and `session.environment.remote_url`, stream a turn,\nand clean up. Async applications use `AsyncOpenAI` with the same\n`client.beta.agents` resources and `await` for requests.\n\nKeep credentials in environment variables or the example's local `.env` file.\nUse a separate restricted `OPENAI_EXECUTOR_API_KEY` for sandbox execution. Follow\nthe [executor authentication requirements](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted#authentication).\nThe executor key needs `api.agents.environments.connect`, and its IP restrictions\nmust allow requests from your sandbox's outbound network.\n\n## Documentation\n\n- [Agents API overview](https://developers.openai.com/api/docs/guides/agents-api/overview)\n- [Self-hosted sandboxes](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted)\n- [Sandbox lifecycle](https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle)\n"
+        }
+      ]
+    }
+  ]
+}

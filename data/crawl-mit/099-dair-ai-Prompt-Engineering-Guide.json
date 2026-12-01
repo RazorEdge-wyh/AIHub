@@ -1,0 +1,147 @@
+{
+  "repo": "dair-ai/Prompt-Engineering-Guide",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.dair-ai/claude",
+        "type": "prompt",
+        "title": "CLAUDE",
+        "description": "🐙 Guides, papers, lessons, notebooks and resources for prompt engineering, conte",
+        "version": "0.1.0",
+        "author": "dev.dair-ai",
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "lang": "md",
+            "bytes": 629,
+            "sha256": "32e10f2c13ae57bd1e90d859505aa7bbae178098fd8ae26f2ce1c3a4e3598dd1"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3774,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "dair-ai",
+          "MDX"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "dair-ai/Prompt-Engineering-Guide",
+          "ref": "main",
+          "path": "CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": "CLAUDE.md",
+          "text": "# Prompt Engineering Guide\n\n## Project Overview\nOpen-source prompt engineering guide at promptingguide.ai. Built with Next.js (Nextra theme).\n\n## Project Learnings\nRead and follow the project learnings in `Prompt-Engineering-Guide-notes/learnings/` before starting work. These are distilled from past session corrections and contain important patterns for this project.\n\n## Notes & Content\n- All project notes go in `Prompt-Engineering-Guide-notes/` (Obsidian vault inside the project root)\n\n## Git Workflow\n- Do NOT push to remote unless explicitly asked by the user\n- Commits are fine, but always wait for user to request push\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.dair-ai/prompt-engineering-guide",
+        "type": "scaffold",
+        "title": "Prompt-Engineering-Guide",
+        "description": "🐙 Guides, papers, lessons, notebooks and resources for prompt engineering, conte",
+        "version": "0.1.0",
+        "author": "dev.dair-ai",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 1099,
+            "sha256": "df251b56280d13359cc9abbf0601160217e30df6d1e5db9d016362200f025fff"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 6594,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "dair-ai",
+          "MDX"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "dair-ai/Prompt-Engineering-Guide",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"nextra-docs-template\",\n  \"version\": \"0.0.1\",\n  \"description\": \"Nextra docs template\",\n  \"scripts\": {\n    \"dev\": \"next dev\",\n    \"build\": \"next build\",\n    \"start\": \"next start\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/shuding/nextra-docs-template.git\"\n  },\n  \"author\": \"Shu Ding <g@shud.in>\",\n  \"license\": \"MIT\",\n  \"bugs\": {\n    \"url\": \"https://github.com/shuding/nextra-docs-template/issues\"\n  },\n  \"homepage\": \"https://github.com/shuding/nextra-docs-template#readme\",\n  \"dependencies\": {\n    \"@fortawesome/fontawesome-svg-core\": \"^6.5.1\",\n    \"@fortawesome/free-solid-svg-icons\": \"^6.5.1\",\n    \"@fortawesome/react-fontawesome\": \"^0.2.0\",\n    \"@napi-rs/simple-git\": \"^0.1.19\",\n    \"@svgr/webpack\": \"^8.1.0\",\n    \"@vercel/analytics\": \"^0.1.11\",\n    \"clsx\": \"^2.1.0\",\n    \"katex\": \"^0.16.27\",\n    \"next\": \"^13.5.6\",\n    \"nextra\": \"^2.13.2\",\n    \"nextra-theme-docs\": \"^2.13.2\",\n    \"react\": \"^18.2.0\",\n    \"react-dom\": \"^18.2.0\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"18.11.10\",\n    \"@types/react\": \"^18.2.0\",\n    \"typescript\": \"^4.9.5\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.dair-ai/guides",
+        "type": "prompt",
+        "title": "guides",
+        "description": "🐙 Guides, papers, lessons, notebooks and resources for prompt engineering, conte",
+        "version": "0.1.0",
+        "author": "dev.dair-ai",
+        "files": [
+          {
+            "path": "guides/README.md",
+            "lang": "md",
+            "bytes": 705,
+            "sha256": "5e9e5f5c5093fe9a0194afae76636280a91b0151c7085aee61260575eb425e85"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4230,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "dair-ai",
+          "MDX"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "dair-ai/Prompt-Engineering-Guide",
+          "ref": "main",
+          "path": "guides"
+        }
+      },
+      "content": [
+        {
+          "path": "guides/README.md",
+          "text": "## Guides 🔮\nThe following are a set of guides on prompt engineering developed by us (DAIR.AI). Guides are work in progress.  \n\n- [Prompt Engineering - Introduction](/guides/prompts-intro.md)\n- [Prompt Engineering - Basic Prompting](/guides/prompts-basic-usage.md)\n- [Prompt Engineering - Advanced Prompting](/guides/prompts-advanced-usage.md)\n- [Prompt Engineering - Applications](/guides/prompts-applications.md)\n- [Prompt Engineering - ChatGPT](/guides/prompts-chatgpt.md)\n- [Prompt Engineering - Adversarial Prompting](/guides/prompts-adversarial.md)\n- [Prompt Engineering - Reliability](/guides/prompts-reliability.md)\n- [Prompt Engineering - Miscellaneous Topics](/guides/prompts-miscellaneous.md)"
+        }
+      ]
+    }
+  ]
+}

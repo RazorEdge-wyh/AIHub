@@ -1,0 +1,158 @@
+{
+  "repo": "tailwindlabs/tailwindcss",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.tailwindlabs/tailwindcss",
+        "type": "scaffold",
+        "title": "tailwindcss",
+        "description": "A utility-first CSS framework for rapid UI development.",
+        "version": "0.1.0",
+        "author": "dev.tailwindlabs",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 1812,
+            "sha256": "75bc319af098ebaf9c3bb1dec943a90ad3c6711a88749af545315f6c8b99c1fc"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 1838,
+            "sha256": "a7db79d5cd483c6f6d1a51f4042e32598ec39e2391a5dd5be62a71d59299cda8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 21900,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "tailwindlabs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "tailwindlabs/tailwindcss",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"@tailwindcss/root\",\n  \"private\": true,\n  \"version\": \"1.0.0\",\n  \"prettier\": {\n    \"semi\": false,\n    \"singleQuote\": true,\n    \"printWidth\": 100,\n    \"plugins\": [\n      \"prettier-plugin-organize-imports\"\n    ],\n    \"overrides\": [\n      {\n        \"files\": [\n          \"tsconfig.json\"\n        ],\n        \"options\": {\n          \"parser\": \"jsonc\"\n        }\n      },\n      {\n        \"files\": [\n          \"integrations/**/*.ts\"\n        ],\n        \"options\": {\n          \"plugins\": [\n            \"prettier-plugin-embed\",\n            \"prettier-plugin-organize-imports\"\n          ]\n        }\n      }\n    ]\n  },\n  \"scripts\": {\n    \"format\": \"prettier --write .\",\n    \"lint\": \"prettier --check . && turbo lint\",\n    \"build\": \"turbo build --filter=!./playgrounds/*\",\n    \"postbuild\": \"node ./scripts/pack-packages.mjs\",\n    \"dev\": \"turbo dev --filter=!./playgrounds/*\",\n    \"test\": \"cargo test && vitest run --hideSkippedTests\",\n    \"test:integrations\": \"vitest --root=./integrations\",\n    \"test:ui\": \"pnpm run --filter=tailwindcss test:ui && pnpm run --filter=@tailwindcss/browser test:ui\",\n    \"tdd\": \"vitest --hideSkippedTests\",\n    \"bench\": \"vitest bench\",\n    \"version-packages\": \"node ./scripts/version-packages.mjs\",\n    \"changelog\": \"node ./scripts/changelog.mjs\",\n    \"vite\": \"pnpm run --filter=vite-playground dev\",\n    \"nextjs\": \"pnpm run --filter=nextjs-playground dev\"\n  },\n  \"license\": \"MIT\",\n  \"devDependencies\": {\n    \"@playwright/test\": \"^1.62.1\",\n    \"@types/node\": \"catalog:\",\n    \"postcss\": \"catalog:\",\n    \"postcss-import\": \"^16.1.1\",\n    \"prettier\": \"catalog:\",\n    \"prettier-plugin-embed\": \"^0.5.1\",\n    \"prettier-plugin-organize-imports\": \"^4.3.0\",\n    \"tsup\": \"^8.5.1\",\n    \"turbo\": \"^2.11.11\",\n    \"typescript\": \"^5.9.3\",\n    \"vitest\": \"^4.1.10\"\n  },\n  \"packageManager\": \"pnpm@11.9.0\"\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<p align=\"center\">\n  <a href=\"https://tailwindcss.com\" target=\"_blank\">\n    <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://raw.githubusercontent.com/tailwindlabs/tailwindcss/HEAD/.github/logo-dark.svg\">\n      <source media=\"(prefers-color-scheme: light)\" srcset=\"https://raw.githubusercontent.com/tailwindlabs/tailwindcss/HEAD/.github/logo-light.svg\">\n      <img alt=\"Tailwind CSS\" src=\"https://raw.githubusercontent.com/tailwindlabs/tailwindcss/HEAD/.github/logo-light.svg\" width=\"350\" height=\"70\" style=\"max-width: 100%;\">\n    </picture>\n  </a>\n</p>\n\n<p align=\"center\">\n  A utility-first CSS framework for rapidly building custom user interfaces.\n</p>\n\n<p align=\"center\">\n    <a href=\"https://github.com/tailwindlabs/tailwindcss/actions\"><img src=\"https://img.shields.io/github/actions/workflow/status/tailwindlabs/tailwindcss/ci.yml?branch=main\" alt=\"Build Status\"></a>\n    <a href=\"https://www.npmjs.com/package/tailwindcss\"><img src=\"https://img.shields.io/npm/dt/tailwindcss.svg\" alt=\"Total Downloads\"></a>\n    <a href=\"https://github.com/tailwindlabs/tailwindcss/releases\"><img src=\"https://img.shields.io/npm/v/tailwindcss.svg\" alt=\"Latest Release\"></a>\n    <a href=\"https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE\"><img src=\"https://img.shields.io/npm/l/tailwindcss.svg\" alt=\"License\"></a>\n</p>\n\n---\n\n## Documentation\n\nFor full documentation, visit [tailwindcss.com](https://tailwindcss.com).\n\n## Community\n\nFor help, discussion about best practices, or feature ideas:\n\n[Discuss Tailwind CSS on GitHub](https://github.com/tailwindlabs/tailwindcss/discussions)\n\n## Contributing\n\nIf you're interested in contributing to Tailwind CSS, please read our [contributing docs](https://github.com/tailwindlabs/tailwindcss/blob/main/.github/CONTRIBUTING.md) **before submitting a pull request**.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.tailwindlabs/changelog",
+        "type": "util",
+        "title": ".changelog",
+        "description": "A utility-first CSS framework for rapid UI development.",
+        "version": "0.1.0",
+        "author": "dev.tailwindlabs",
+        "files": [
+          {
+            "path": ".changelog/README.md",
+            "lang": "md",
+            "bytes": 1963,
+            "sha256": "2a7ca15e927b57d95a9b17a39a7a37b9278d5a71f694d6b12473323da6ecc644"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Changelog fragments",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 11778,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "tailwindlabs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "tailwindlabs/tailwindcss",
+          "ref": "main",
+          "path": ".changelog"
+        }
+      },
+      "content": [
+        {
+          "path": ".changelog/README.md",
+          "text": "# Changelog fragments\n\nEach pull request that needs a changelog entry adds a file to this folder. After the merge, a workflow moves the entries of the file into `[Unreleased]` in `CHANGELOG.md`, and deletes the file. Thus pull requests do not conflict with each other in `CHANGELOG.md`.\n\n## Add an entry\n\nAdd a Markdown file with a unique name, for example `.changelog/vite-full-reload.md`:\n\n```md\n### Fixed\n\n- Prevent `@tailwindcss/vite` from doing a full page reload for external files (e.g. `.php` files)\n```\n\n- Use one or more of these sections: `### Added`, `### Fixed`, `### Changed`, `### Deprecated`, `### Removed` and `### Security`. The \"Changelog\" section of [`.github/CONTRIBUTING.md`](../.github/CONTRIBUTING.md#changelog) says which section fits your change.\n- Start each entry with `- `, and write it on one line.\n- Do not add a link to the pull request. The script adds the link of the pull request that added the file.\n- To link to an issue, or to more than one pull request, add the links at the end of the entry, for example `([#12345](https://github.com/tailwindlabs/tailwindcss/issues/12345))`. The script then adds no link.\n\n## Commands\n\n```sh\n# Print `CHANGELOG.md`, with the entries of the fragments in `[Unreleased]`\npnpm --silent changelog\n\n# Move the entries into `[Unreleased]` in `CHANGELOG.md`, and delete the fragments\npnpm changelog compile\n\n# Check the fragments\npnpm changelog check\n\n# Move the entries into a new `## [<version>] - <date>` section, and delete the fragments\npnpm changelog release <version> [<date>]\n```\n\nThe entries of the fragments go after the entries that are already in `[Unreleased]`, in the order in which their pull requests merged.\n\nAfter each merge into `main` that adds a fragment, `.github/workflows/changelog.yml` runs `compile` and pushes the result to `main`. It uses the `CHANGELOG_TOKEN` secret, a personal access token of an admin, because only admins can push to `main` without a pull request.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.tailwindlabs/integrations",
+        "type": "scaffold",
+        "title": "integrations",
+        "description": "A utility-first CSS framework for rapid UI development.",
+        "version": "0.1.0",
+        "author": "dev.tailwindlabs",
+        "files": [
+          {
+            "path": "integrations/package.json",
+            "lang": "json",
+            "bytes": 212,
+            "sha256": "60a898342ee310ed1dff1bf65d8685294fe19c7ab27a9dcdd09d6daa44281040"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1272,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "tailwindlabs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "tailwindlabs/tailwindcss",
+          "ref": "main",
+          "path": "integrations"
+        }
+      },
+      "content": [
+        {
+          "path": "integrations/package.json",
+          "text": "{\n  \"name\": \"internal-integrations\",\n  \"version\": \"0.0.0\",\n  \"private\": true,\n  \"devDependencies\": {\n    \"dedent\": \"catalog:\",\n    \"fast-glob\": \"^3.3.3\",\n    \"source-map-js\": \"^1.2.1\",\n    \"yaml\": \"^2.9.0\"\n  }\n}\n"
+        }
+      ]
+    }
+  ]
+}

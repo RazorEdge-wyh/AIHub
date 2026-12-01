@@ -1,0 +1,53 @@
+{
+  "repo": "ChatGPTNextWeb/NextChat",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.chatgptnextweb/nextchat",
+        "type": "scaffold",
+        "title": "NextChat",
+        "description": "✨ Zero-config AI chat assistant. No API key needed — sign up and instantly chat ",
+        "version": "0.1.0",
+        "author": "dev.chatgptnextweb",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 3375,
+            "sha256": "07fe3e59f031df84e4cb538d95e752a5fcbc5af4c71fbedf771030b172d3f6a1"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 20250,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "chatgptnextw",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ChatGPTNextWeb/NextChat",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"nextchat\",\n  \"private\": false,\n  \"license\": \"mit\",\n  \"scripts\": {\n    \"mask\": \"npx tsx app/masks/build.ts\",\n    \"mask:watch\": \"npx watch \\\"yarn mask\\\" app/masks\",\n    \"dev\": \"concurrently -r \\\"yarn run mask:watch\\\" \\\"next dev\\\"\",\n    \"build\": \"yarn mask && cross-env BUILD_MODE=standalone next build\",\n    \"start\": \"next start\",\n    \"lint\": \"next lint\",\n    \"export\": \"yarn mask && cross-env BUILD_MODE=export BUILD_APP=1 next build\",\n    \"export:dev\": \"concurrently -r \\\"yarn mask:watch\\\"  \\\"cross-env BUILD_MODE=export BUILD_APP=1 next dev\\\"\",\n    \"app:dev\": \"concurrently -r \\\"yarn mask:watch\\\" \\\"yarn tauri dev\\\"\",\n    \"app:build\": \"yarn mask && yarn tauri build\",\n    \"app:clear\": \"yarn tauri dev\",\n    \"prompts\": \"node ./scripts/fetch-prompts.mjs\",\n    \"prepare\": \"husky install\",\n    \"proxy-dev\": \"sh ./scripts/init-proxy.sh && proxychains -f ./scripts/proxychains.conf yarn dev\",\n    \"test\": \"node --no-warnings --experimental-vm-modules $(yarn bin jest) --watch\",\n    \"test:ci\": \"node --no-warnings --experimental-vm-modules $(yarn bin jest) --ci\"\n  },\n  \"dependencies\": {\n    \"@fortaine/fetch-event-source\": \"^3.0.6\",\n    \"@hello-pangea/dnd\": \"^16.5.0\",\n    \"@modelcontextprotocol/sdk\": \"^1.0.4\",\n    \"@next/third-parties\": \"^14.1.0\",\n    \"@svgr/webpack\": \"^6.5.1\",\n    \"@vercel/analytics\": \"^0.1.11\",\n    \"@vercel/speed-insights\": \"^1.0.2\",\n    \"axios\": \"^1.7.5\",\n    \"clsx\": \"^2.1.1\",\n    \"emoji-picker-react\": \"^4.9.2\",\n    \"fuse.js\": \"^7.0.0\",\n    \"heic2any\": \"^0.0.4\",\n    \"html-to-image\": \"^1.11.11\",\n    \"idb-keyval\": \"^6.2.1\",\n    \"lodash-es\": \"^4.17.21\",\n    \"markdown-to-txt\": \"^2.0.1\",\n    \"mermaid\": \"^10.6.1\",\n    \"nanoid\": \"^5.0.3\",\n    \"next\": \"^14.1.1\",\n    \"node-fetch\": \"^3.3.1\",\n    \"openapi-client-axios\": \"^7.5.5\",\n    \"react\": \"^18.2.0\",\n    \"react-dom\": \"^18.2.0\",\n    \"react-markdown\": \"^8.0.7\",\n    \"react-router-dom\": \"^6.15.0\",\n    \"rehype-highlight\": \"^6.0.0\",\n    \"rehype-katex\": \"^6.0.3\",\n    \"remark-breaks\": \"^3.0.2\",\n    \"remark-gfm\": \"^3.0.1\",\n    \"remark-math\": \"^5.1.1\",\n    \"rt-client\": \"https://github.com/Azure-Samples/aoai-realtime-audio-sdk/releases/download/js/v0.5.0/rt-client-0.5.0.tgz\",\n    \"sass\": \"^1.59.2\",\n    \"spark-md5\": \"^3.0.2\",\n    \"use-debounce\": \"^9.0.4\",\n    \"zod\": \"^3.24.1\",\n    \"zustand\": \"^4.3.8\"\n  },\n  \"devDependencies\": {\n    \"@tauri-apps/api\": \"^2.1.1\",\n    \"@tauri-apps/cli\": \"1.5.11\",\n    \"@testing-library/dom\": \"^10.4.0\",\n    \"@testing-library/jest-dom\": \"^6.6.3\",\n    \"@testing-library/react\": \"^16.1.0\",\n    \"@types/jest\": \"^29.5.14\",\n    \"@types/js-yaml\": \"4.0.9\",\n    \"@types/lodash-es\": \"^4.17.12\",\n    \"@types/node\": \"^20.11.30\",\n    \"@types/react\": \"^18.2.70\",\n    \"@types/react-dom\": \"^18.2.7\",\n    \"@types/react-katex\": \"^3.0.0\",\n    \"@types/spark-md5\": \"^3.0.4\",\n    \"concurrently\": \"^8.2.2\",\n    \"cross-env\": \"^7.0.3\",\n    \"eslint\": \"^8.49.0\",\n    \"eslint-config-next\": \"13.4.19\",\n    \"eslint-config-prettier\": \"^8.8.0\",\n    \"eslint-plugin-prettier\": \"^5.1.3\",\n    \"eslint-plugin-unused-imports\": \"^3.2.0\",\n    \"husky\": \"^8.0.0\",\n    \"jest\": \"^29.7.0\",\n    \"jest-environment-jsdom\": \"^29.7.0\",\n    \"lint-staged\": \"^13.2.2\",\n    \"prettier\": \"^3.0.2\",\n    \"ts-node\": \"^10.9.2\",\n    \"tsx\": \"^4.16.0\",\n    \"typescript\": \"5.2.2\",\n    \"watch\": \"^1.0.2\",\n    \"webpack\": \"^5.88.1\"\n  },\n  \"resolutions\": {\n    \"lint-staged/yaml\": \"^2.2.2\"\n  },\n  \"packageManager\": \"yarn@1.22.19\"\n}\n"
+        }
+      ]
+    }
+  ]
+}

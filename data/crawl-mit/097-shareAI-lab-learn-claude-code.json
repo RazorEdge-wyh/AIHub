@@ -1,0 +1,341 @@
+{
+  "repo": "shareAI-lab/learn-claude-code",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.shareai-lab/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Bash is all you need -  A nano claude code–like 「agent harness」, built from 0 to",
+        "version": "0.1.0",
+        "author": "dev.shareai-lab",
+        "files": [
+          {
+            "path": "skills/agent-builder/SKILL.md",
+            "lang": "md",
+            "bytes": 4713,
+            "sha256": "4b88e0f4c19caf58f38ca6bd27e55d8ab94ebf0ad54d4ffb7da83559e020dbc7"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 28278,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shareai-lab",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shareAI-lab/learn-claude-code",
+          "ref": "main",
+          "path": "skills/agent-builder/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/agent-builder/SKILL.md",
+          "text": "---\nname: agent-builder\ndescription: |\n  Design and build AI agents for any domain. Use when users:\n  (1) ask to \"create an agent\", \"build an assistant\", or \"design an AI system\"\n  (2) want to understand agent architecture, agentic patterns, or autonomous AI\n  (3) need help with capabilities, subagents, planning, or skill mechanisms\n  (4) ask about Claude Code, Cursor, or similar agent internals\n  (5) want to build agents for business, research, creative, or operational tasks\n  Keywords: agent, assistant, autonomous, workflow, tool use, multi-step, orchestration\n---\n\n# Agent Builder\n\nBuild AI agents for any domain - customer service, research, operations, creative work, or specialized business processes.\n\n## The Core Philosophy\n\n> **The model already knows how to be an agent. Your job is to get out of the way.**\n\nAn agent is not complex engineering. It's a simple loop that invites the model to act:\n\n```\nLOOP:\n  Model sees: context + available capabilities\n  Model decides: act or respond\n  If act: execute capability, add result, continue\n  If respond: return to user\n```\n\n**That's it.** The magic isn't in the code - it's in the model. Your code just provides the opportunity.\n\n## The Three Elements\n\n### 1. Capabilities (What can it DO?)\n\nAtomic actions the agent can perform: search, read, create, send, query, modify.\n\n**Design principle**: Start with 3-5 capabilities. Add more only when the agent consistently fails because a capability is missing.\n\n### 2. Knowledge (What does it KNOW?)\n\nDomain expertise injected on-demand: policies, workflows, best practices, schemas.\n\n**Design principle**: Make knowledge available, not mandatory. Load it when relevant, not upfront.\n\n### 3. Context (What has happened?)\n\nThe conversation history - the thread connecting actions into coherent behavior.\n\n**Design principle**: Context is precious. Isolate noisy subtasks. Truncate verbose outputs. Protect clarity.\n\n## Agent Design Thinking\n\nBefore building, understand:\n\n- **Purpose**: What should this agent accomplish?\n- **Domain**: What world does it operate in? (customer service, research, operations, creative...)\n- **Capabilities**: What 3-5 actions are essential?\n- **Knowledge**: What expertise does it need access to?\n- **Trust**: What decisions can you delegate to the model?\n\n**CRITICAL**: Trust the model. Don't over-engineer. Don't pre-specify workflows. Give it capabilities and let it reason.\n\n## Progressive Complexity\n\nStart simple. Add complexity only when real usage reveals the need:\n\n| Level | What to add | When to add it |\n|-------|-------------|----------------|\n| Basic | 3-5 capabilities | Always start here |\n| Planning | Progress tracking | Multi-step tasks lose coherence |\n| Subagents | Isolated child agents | Exploration pollutes context |\n| Skills | On-demand knowledge | Domain expertise needed |\n\n**Most agents never need to go beyond Level 2.**\n\n## Domain Examples\n\n**Business**: CRM queries, email, calendar, approvals\n**Research**: Database search, document analysis, citations\n**Operations**: Monitoring, tickets, notifications, escalation\n**Creative**: Asset generation, editing, collaboration, review\n\nThe pattern is universal. Only the capabilities change.\n\n## Key Principles\n\n1. **The model IS the agent** - Code just runs the loop\n2. **Capabilities enable** - What it CAN do\n3. **Knowledge informs** - What it KNOWS how to do\n4. **Constraints focus** - Limits create clarity\n5. **Trust liberates** - Let the model reason\n6. **Iteration reveals** - Start minimal, evolve from usage\n\n## Anti-Patterns\n\n| Pattern | Problem | Solution |\n|---------|---------|----------|\n| Over-engineering | Complexity before need | Start simple |\n| Too many capabilities | Model confusion | 3-5 to start |\n| Rigid workflows | Can't adapt | Let model decide |\n| Front-loaded knowledge | Context bloat | Load on-demand |\n| Micromanagement | Undercuts intelligence | Trust the model |\n\n## Resources\n\n**Philosophy & Theory**:\n- `references/agent-philosophy.md` - Deep dive into why agents work\n\n**Implementation**:\n- `references/minimal-agent.py` - Complete working agent (~80 lines)\n- `references/tool-templates.py` - Capability definitions\n- `references/subagent-pattern.py` - Context isolation\n\n**Scaffolding**:\n- `scripts/init_agent.py` - Generate new agent projects\n\n## The Agent Mindset\n\n**From**: \"How do I make the system do X?\"\n**To**: \"How do I enable the model to do X?\"\n\n**From**: \"What's the workflow for this task?\"\n**To**: \"What capabilities would help accomplish this?\"\n\nThe best agent code is almost boring. Simple loops. Clear capabilities. Clean context. The magic isn't in the code.\n\n**Give the model capabilities and knowledge. Trust it to figure out the rest.**\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shareai-lab/minimal-agent",
+        "type": "util",
+        "title": "minimal-agent",
+        "description": "Bash is all you need -  A nano claude code–like 「agent harness」, built from 0 to",
+        "version": "0.1.0",
+        "author": "dev.shareai-lab",
+        "files": [
+          {
+            "path": "skills/agent-builder/references/minimal-agent.py",
+            "lang": "py",
+            "bytes": 4193,
+            "sha256": "53feb6d02c448ff3d221c898a9d8b3045368945ef226874b7bfa9c0d56e72957"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "!/usr/bin/env python3",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 25158,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shareai-lab",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shareAI-lab/learn-claude-code",
+          "ref": "main",
+          "path": "skills/agent-builder/references/minimal-agent.py"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/agent-builder/references/minimal-agent.py",
+          "text": "#!/usr/bin/env python3\n\"\"\"\nMinimal Agent Template - Copy and customize this.\n\nThis is the simplest possible working agent (~80 lines).\nIt has everything you need: 3 tools + loop.\n\nUsage:\n    1. Set ANTHROPIC_API_KEY environment variable\n    2. python minimal-agent.py\n    3. Type commands, 'q' to quit\n\"\"\"\n\nfrom anthropic import Anthropic\nfrom pathlib import Path\nimport subprocess\nimport os\n\n# Configuration\nclient = Anthropic(api_key=os.getenv(\"ANTHROPIC_API_KEY\"))\nMODEL = os.getenv(\"MODEL_NAME\", \"claude-sonnet-5-5\")\nWORKDIR = Path.cwd()\n\n# System prompt - keep it simple\nSYSTEM = f\"\"\"You are a coding agent at {WORKDIR}.\n\nRules:\n- Use tools to complete tasks\n- Prefer action over explanation\n- Summarize what you did when done\"\"\"\n\n# Minimal tool set - add more as needed\nTOOLS = [\n    {\n        \"name\": \"bash\",\n        \"description\": \"Run shell command\",\n        \"input_schema\": {\n            \"type\": \"object\",\n            \"properties\": {\"command\": {\"type\": \"string\"}},\n            \"required\": [\"command\"]\n        }\n    },\n    {\n        \"name\": \"read_file\",\n        \"description\": \"Read file contents\",\n        \"input_schema\": {\n            \"type\": \"object\",\n            \"properties\": {\"path\": {\"type\": \"string\"}},\n            \"required\": [\"path\"]\n        }\n    },\n    {\n        \"name\": \"write_file\",\n        \"description\": \"Write content to file\",\n        \"input_schema\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"path\": {\"type\": \"string\"},\n                \"content\": {\"type\": \"string\"}\n            },\n            \"required\": [\"path\", \"content\"]\n        }\n    },\n]\n\n\ndef execute_tool(name: str, args: dict) -> str:\n    \"\"\"Execute a tool and return result.\"\"\"\n    if name == \"bash\":\n        try:\n            r = subprocess.run(\n                args[\"command\"], shell=True, cwd=WORKDIR,\n                capture_output=True, text=True, errors=\"replace\", timeout=60\n            )\n            return (r.stdout + r.stderr).strip() or \"(empty)\"\n        except subprocess.TimeoutExpired:\n            return \"Error: Timeout\"\n\n    if name == \"read_file\":\n        try:\n            return (WORKDIR / args[\"path\"]).read_text(encoding=\"utf-8\")[:50000]\n        except Exception as e:\n            return f\"Error: {e}\"\n\n    if name == \"write_file\":\n        try:\n            p = WORKDIR / args[\"path\"]\n            p.parent.mkdir(parents=True, exist_ok=True)\n            p.write_text(args[\"content\"], encoding=\"utf-8\")\n            return f\"Wrote {len(args['content'])} bytes to {args['path']}\"\n        except Exception as e:\n            return f\"Error: {e}\"\n\n    return f\"Unknown tool: {name}\"\n\n\ndef agent(prompt: str, history: list = None) -> str:\n    \"\"\"Run the agent loop.\"\"\"\n    if history is None:\n        history = []\n\n    history.append({\"role\": \"user\", \"content\": prompt})\n\n    while True:\n        response = client.messages.create(\n            model=MODEL,\n            system=SYSTEM,\n            messages=history,\n            tools=TOOLS,\n            max_tokens=8000,\n        )\n\n        # Build assistant message\n        history.append({\"role\": \"assistant\", \"content\": response.content})\n\n        # If no tool calls, return text\n        if response.stop_reason != \"tool_use\":\n            return \"\".join(b.text for b in response.content if hasattr(b, \"text\"))\n\n        # Execute tools\n        results = []\n        for block in response.content:\n            if block.type == \"tool_use\":\n                print(f\"> {block.name}: {block.input}\")\n                output = execute_tool(block.name, block.input)\n                print(f\"  {output[:100]}...\")\n                results.append({\n                    \"type\": \"tool_result\",\n                    \"tool_use_id\": block.id,\n                    \"content\": output\n                })\n\n        history.append({\"role\": \"user\", \"content\": results})\n\n\nif __name__ == \"__main__\":\n    print(f\"Minimal Agent - {WORKDIR}\")\n    print(\"Type 'q' to quit.\\n\")\n\n    history = []\n    while True:\n        try:\n            query = input(\">> \").strip()\n        except (EOFError, KeyboardInterrupt):\n            break\n        if query in (\"q\", \"quit\", \"exit\", \"\"):\n            break\n        print(agent(query, history))\n        print()\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shareai-lab/subagent-pattern",
+        "type": "util",
+        "title": "subagent-pattern",
+        "description": "Bash is all you need -  A nano claude code–like 「agent harness」, built from 0 to",
+        "version": "0.1.0",
+        "author": "dev.shareai-lab",
+        "files": [
+          {
+            "path": "skills/agent-builder/references/subagent-pattern.py",
+            "lang": "py",
+            "bytes": 7773,
+            "sha256": "8278721a64e37c424ef25ce66bf214085b66b7fbcd6e4247ff55876db101139f"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Assuming client, MODEL, execut",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 46638,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shareai-lab",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shareAI-lab/learn-claude-code",
+          "ref": "main",
+          "path": "skills/agent-builder/references/subagent-pattern.py"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/agent-builder/references/subagent-pattern.py",
+          "text": "\"\"\"\nSubagent Pattern - How to implement Task tool for context isolation.\n\nThe key insight: spawn child agents with ISOLATED context to prevent\n\"context pollution\" where exploration details fill up the main conversation.\n\"\"\"\n\nimport time\nimport sys\n\n# Assuming client, MODEL, execute_tool are defined elsewhere\n\n\n# =============================================================================\n# AGENT TYPE REGISTRY\n# =============================================================================\n\nAGENT_TYPES = {\n    # Explore: Read-only, for searching and analyzing\n    \"explore\": {\n        \"description\": \"Read-only agent for exploring code, finding files, searching\",\n        \"tools\": [\"bash\", \"read_file\"],  # No write access!\n        \"prompt\": \"You are an exploration agent. Search and analyze, but NEVER modify files. Return a concise summary of what you found.\",\n    },\n\n    # Code: Full-powered, for implementation\n    \"code\": {\n        \"description\": \"Full agent for implementing features and fixing bugs\",\n        \"tools\": \"*\",  # All tools\n        \"prompt\": \"You are a coding agent. Implement the requested changes efficiently. Return a summary of what you changed.\",\n    },\n\n    # Plan: Read-only, for design work\n    \"plan\": {\n        \"description\": \"Planning agent for designing implementation strategies\",\n        \"tools\": [\"bash\", \"read_file\"],  # Read-only\n        \"prompt\": \"You are a planning agent. Analyze the codebase and output a numbered implementation plan. Do NOT make any changes.\",\n    },\n\n    # Add your own types here...\n    # \"test\": {\n    #     \"description\": \"Testing agent for running and analyzing tests\",\n    #     \"tools\": [\"bash\", \"read_file\"],\n    #     \"prompt\": \"Run tests and report results. Don't modify code.\",\n    # },\n}\n\n\ndef get_agent_descriptions() -> str:\n    \"\"\"Generate descriptions for Task tool schema.\"\"\"\n    return \"\\n\".join(\n        f\"- {name}: {cfg['description']}\"\n        for name, cfg in AGENT_TYPES.items()\n    )\n\n\ndef get_tools_for_agent(agent_type: str, base_tools: list) -> list:\n    \"\"\"\n    Filter tools based on agent type.\n\n    '*' means all base tools.\n    Otherwise, whitelist specific tool names.\n\n    Note: Subagents don't get Task tool to prevent infinite recursion.\n    \"\"\"\n    allowed = AGENT_TYPES.get(agent_type, {}).get(\"tools\", \"*\")\n\n    if allowed == \"*\":\n        return base_tools  # All base tools, but NOT Task\n\n    return [t for t in base_tools if t[\"name\"] in allowed]\n\n\n# =============================================================================\n# TASK TOOL DEFINITION\n# =============================================================================\n\nTASK_TOOL = {\n    \"name\": \"Task\",\n    \"description\": f\"\"\"Spawn a subagent for a focused subtask.\n\nSubagents run in ISOLATED context - they don't see parent's history.\nUse this to keep the main conversation clean.\n\nAgent types:\n{get_agent_descriptions()}\n\nExample uses:\n- Task(explore): \"Find all files using the auth module\"\n- Task(plan): \"Design a migration strategy for the database\"\n- Task(code): \"Implement the user registration form\"\n\"\"\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"description\": {\n                \"type\": \"string\",\n                \"description\": \"Short task name (3-5 words) for progress display\"\n            },\n            \"prompt\": {\n                \"type\": \"string\",\n                \"description\": \"Detailed instructions for the subagent\"\n            },\n            \"agent_type\": {\n                \"type\": \"string\",\n                \"enum\": list(AGENT_TYPES.keys()),\n                \"description\": \"Type of agent to spawn\"\n            },\n        },\n        \"required\": [\"description\", \"prompt\", \"agent_type\"],\n    },\n}\n\n\n# =============================================================================\n# SUBAGENT EXECUTION\n# =============================================================================\n\ndef run_task(description: str, prompt: str, agent_type: str,\n             client, model: str, workdir, base_tools: list, execute_tool) -> str:\n    \"\"\"\n    Execute a subagent task with isolated context.\n\n    Key concepts:\n    1. ISOLATED HISTORY - subagent starts fresh, no parent context\n    2. FILTERED TOOLS - based on agent type permissions\n    3. AGENT-SPECIFIC PROMPT - specialized behavior\n    4. RETURNS SUMMARY ONLY - parent sees just the final result\n\n    Args:\n        description: Short name for progress display\n        prompt: Detailed instructions for subagent\n        agent_type: Key from AGENT_TYPES\n        client: Anthropic client\n        model: Model to use\n        workdir: Working directory\n        base_tools: List of tool definitions\n        execute_tool: Function to execute tools\n\n    Returns:\n        Final text output from subagent\n    \"\"\"\n    if agent_type not in AGENT_TYPES:\n        return f\"Error: Unknown agent type '{agent_type}'\"\n\n    config = AGENT_TYPES[agent_type]\n\n    # Agent-specific system prompt\n    sub_system = f\"\"\"You are a {agent_type} subagent at {workdir}.\n\n{config[\"prompt\"]}\n\nComplete the task and return a clear, concise summary.\"\"\"\n\n    # Filtered tools for this agent type\n    sub_tools = get_tools_for_agent(agent_type, base_tools)\n\n    # KEY: ISOLATED message history!\n    # The subagent starts fresh, doesn't see parent's conversation\n    sub_messages = [{\"role\": \"user\", \"content\": prompt}]\n\n    # Progress display\n    print(f\"  [{agent_type}] {description}\")\n    start = time.time()\n    tool_count = 0\n\n    # Run the same agent loop (but silently)\n    while True:\n        response = client.messages.create(\n            model=model,\n            system=sub_system,\n            messages=sub_messages,\n            tools=sub_tools,\n            max_tokens=8000,\n        )\n\n        # Check if done\n        if response.stop_reason != \"tool_use\":\n            break\n\n        # Execute tools\n        tool_calls = [b for b in response.content if b.type == \"tool_use\"]\n        results = []\n\n        for tc in tool_calls:\n            tool_count += 1\n            output = execute_tool(tc.name, tc.input)\n            results.append({\n                \"type\": \"tool_result\",\n                \"tool_use_id\": tc.id,\n                \"content\": output\n            })\n\n            # Update progress (in-place on same line)\n            elapsed = time.time() - start\n            sys.stdout.write(\n                f\"\\r  [{agent_type}] {description} ... {tool_count} tools, {elapsed:.1f}s\"\n            )\n            sys.stdout.flush()\n\n        sub_messages.append({\"role\": \"assistant\", \"content\": response.content})\n        sub_messages.append({\"role\": \"user\", \"content\": results})\n\n    # Final progress update\n    elapsed = time.time() - start\n    sys.stdout.write(\n        f\"\\r  [{agent_type}] {description} - done ({tool_count} tools, {elapsed:.1f}s)\\n\"\n    )\n\n    # Extract and return ONLY the final text\n    # This is what the parent agent sees - a clean summary\n    for block in response.content:\n        if hasattr(block, \"text\"):\n            return block.text\n\n    return \"(subagent returned no text)\"\n\n\n# =============================================================================\n# USAGE EXAMPLE\n# =============================================================================\n\n\"\"\"\n# In your main agent's execute_tool function:\n\ndef execute_tool(name: str, args: dict) -> str:\n    if name == \"Task\":\n        return run_task(\n            description=args[\"description\"],\n            prompt=args[\"prompt\"],\n            agent_type=args[\"agent_type\"],\n            client=client,\n            model=MODEL,\n            workdir=WORKDIR,\n            base_tools=BASE_TOOLS,\n            execute_tool=execute_tool  # Pass self for recursion\n        )\n    # ... other tools ...\n\n\n# In your TOOLS list:\nTOOLS = BASE_TOOLS + [TASK_TOOL]\n\"\"\"\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shareai-lab/tool-templates",
+        "type": "util",
+        "title": "tool-templates",
+        "description": "Bash is all you need -  A nano claude code–like 「agent harness」, built from 0 to",
+        "version": "0.1.0",
+        "author": "dev.shareai-lab",
+        "files": [
+          {
+            "path": "skills/agent-builder/references/tool-templates.py",
+            "lang": "py",
+            "bytes": 7967,
+            "sha256": "eb24039bfe8dab5887f2c4428a6edf49f5f708706eaf127028a83077e8abc91c"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "==============================",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 47802,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shareai-lab",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shareAI-lab/learn-claude-code",
+          "ref": "main",
+          "path": "skills/agent-builder/references/tool-templates.py"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/agent-builder/references/tool-templates.py",
+          "text": "\"\"\"\nTool Templates - Copy and customize these for your agent.\n\nEach tool needs:\n1. Definition (JSON schema for the model)\n2. Implementation (Python function)\n\"\"\"\n\nfrom pathlib import Path\nimport subprocess\n\nWORKDIR = Path.cwd()\n\n\n# =============================================================================\n# TOOL DEFINITIONS (for TOOLS list)\n# =============================================================================\n\nBASH_TOOL = {\n    \"name\": \"bash\",\n    \"description\": \"Run a shell command. Use for: ls, find, grep, git, npm, python, etc.\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"command\": {\n                \"type\": \"string\",\n                \"description\": \"The shell command to execute\"\n            }\n        },\n        \"required\": [\"command\"],\n    },\n}\n\nREAD_FILE_TOOL = {\n    \"name\": \"read_file\",\n    \"description\": \"Read file contents. Returns UTF-8 text.\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"path\": {\n                \"type\": \"string\",\n                \"description\": \"Relative path to the file\"\n            },\n            \"limit\": {\n                \"type\": \"integer\",\n                \"description\": \"Max lines to read (default: all)\"\n            },\n        },\n        \"required\": [\"path\"],\n    },\n}\n\nWRITE_FILE_TOOL = {\n    \"name\": \"write_file\",\n    \"description\": \"Write content to a file. Creates parent directories if needed.\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"path\": {\n                \"type\": \"string\",\n                \"description\": \"Relative path for the file\"\n            },\n            \"content\": {\n                \"type\": \"string\",\n                \"description\": \"Content to write\"\n            },\n        },\n        \"required\": [\"path\", \"content\"],\n    },\n}\n\nEDIT_FILE_TOOL = {\n    \"name\": \"edit_file\",\n    \"description\": \"Replace exact text in a file. Use for surgical edits.\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"path\": {\n                \"type\": \"string\",\n                \"description\": \"Relative path to the file\"\n            },\n            \"old_text\": {\n                \"type\": \"string\",\n                \"description\": \"Exact text to find (must match precisely)\"\n            },\n            \"new_text\": {\n                \"type\": \"string\",\n                \"description\": \"Replacement text\"\n            },\n        },\n        \"required\": [\"path\", \"old_text\", \"new_text\"],\n    },\n}\n\nTODO_WRITE_TOOL = {\n    \"name\": \"TodoWrite\",\n    \"description\": \"Update the task list. Use to plan and track progress.\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"items\": {\n                \"type\": \"array\",\n                \"description\": \"Complete list of tasks\",\n                \"items\": {\n                    \"type\": \"object\",\n                    \"properties\": {\n                        \"content\": {\"type\": \"string\", \"description\": \"Task description\"},\n                        \"status\": {\"type\": \"string\", \"enum\": [\"pending\", \"in_progress\", \"completed\"]},\n                        \"activeForm\": {\"type\": \"string\", \"description\": \"Present tense, e.g. 'Reading files'\"},\n                    },\n                    \"required\": [\"content\", \"status\", \"activeForm\"],\n                },\n            }\n        },\n        \"required\": [\"items\"],\n    },\n}\n\nTASK_TOOL_TEMPLATE = \"\"\"\n# Generate dynamically with agent types\nTASK_TOOL = {\n    \"name\": \"Task\",\n    \"description\": f\"Spawn a subagent for a focused subtask.\\\\n\\\\nAgent types:\\\\n{get_agent_descriptions()}\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"description\": {\"type\": \"string\", \"description\": \"Short task name (3-5 words)\"},\n            \"prompt\": {\"type\": \"string\", \"description\": \"Detailed instructions\"},\n            \"agent_type\": {\"type\": \"string\", \"enum\": list(AGENT_TYPES.keys())},\n        },\n        \"required\": [\"description\", \"prompt\", \"agent_type\"],\n    },\n}\n\"\"\"\n\n\n# =============================================================================\n# TOOL IMPLEMENTATIONS\n# =============================================================================\n\ndef safe_path(p: str) -> Path:\n    \"\"\"\n    Security: Ensure path stays within workspace.\n    Prevents ../../../etc/passwd attacks.\n    \"\"\"\n    path = (WORKDIR / p).resolve()\n    if not path.is_relative_to(WORKDIR):\n        raise ValueError(f\"Path escapes workspace: {p}\")\n    return path\n\n\ndef run_bash(command: str) -> str:\n    \"\"\"\n    Execute shell command with safety checks.\n\n    Safety features:\n    - Blocks obviously dangerous commands\n    - 60 second timeout\n    - Output truncated to 50KB\n    \"\"\"\n    dangerous = [\"rm -rf /\", \"sudo\", \"shutdown\", \"reboot\", \"> /dev/\"]\n    if any(d in command for d in dangerous):\n        return \"Error: Dangerous command blocked\"\n\n    try:\n        result = subprocess.run(\n            command,\n            shell=True,\n            cwd=WORKDIR,\n            capture_output=True,\n            text=True, errors=\"replace\",\n            timeout=60\n        )\n        output = (result.stdout + result.stderr).strip()\n        return output[:50000] if output else \"(no output)\"\n\n    except subprocess.TimeoutExpired:\n        return \"Error: Command timed out (60s)\"\n    except Exception as e:\n        return f\"Error: {e}\"\n\n\ndef run_read_file(path: str, limit: int = None) -> str:\n    \"\"\"\n    Read file contents with optional line limit.\n\n    Features:\n    - Safe path resolution\n    - Optional line limit for large files\n    - Output truncated to 50KB\n    \"\"\"\n    try:\n        text = safe_path(path).read_text(encoding=\"utf-8\")\n        lines = text.splitlines()\n\n        if limit and limit < len(lines):\n            lines = lines[:limit]\n            lines.append(f\"... ({len(text.splitlines()) - limit} more lines)\")\n\n        return \"\\n\".join(lines)[:50000]\n\n    except Exception as e:\n        return f\"Error: {e}\"\n\n\ndef run_write_file(path: str, content: str) -> str:\n    \"\"\"\n    Write content to file, creating parent directories if needed.\n\n    Features:\n    - Safe path resolution\n    - Auto-creates parent directories\n    - Returns byte count for confirmation\n    \"\"\"\n    try:\n        fp = safe_path(path)\n        fp.parent.mkdir(parents=True, exist_ok=True)\n        fp.write_text(content, encoding=\"utf-8\")\n        return f\"Wrote {len(content)} bytes to {path}\"\n\n    except Exception as e:\n        return f\"Error: {e}\"\n\n\ndef run_edit_file(path: str, old_text: str, new_text: str) -> str:\n    \"\"\"\n    Replace exact text in a file (surgical edit).\n\n    Features:\n    - Exact string matching (not regex)\n    - Only replaces first occurrence (safety)\n    - Clear error if text not found\n    \"\"\"\n    try:\n        fp = safe_path(path)\n        content = fp.read_text(encoding=\"utf-8\")\n\n        if old_text not in content:\n            return f\"Error: Text not found in {path}\"\n\n        new_content = content.replace(old_text, new_text, 1)\n        fp.write_text(new_content, encoding=\"utf-8\")\n        return f\"Edited {path}\"\n\n    except Exception as e:\n        return f\"Error: {e}\"\n\n\n# =============================================================================\n# DISPATCHER PATTERN\n# =============================================================================\n\ndef execute_tool(name: str, args: dict) -> str:\n    \"\"\"\n    Dispatch tool call to implementation.\n\n    This pattern makes it easy to add new tools:\n    1. Add definition to TOOLS list\n    2. Add implementation function\n    3. Add case to this dispatcher\n    \"\"\"\n    if name == \"bash\":\n        return run_bash(args[\"command\"])\n    if name == \"read_file\":\n        return run_read_file(args[\"path\"], args.get(\"limit\"))\n    if name == \"write_file\":\n        return run_write_file(args[\"path\"], args[\"content\"])\n    if name == \"edit_file\":\n        return run_edit_file(args[\"path\"], args[\"old_text\"], args[\"new_text\"])\n    # Add more tools here...\n    return f\"Unknown tool: {name}\"\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shareai-lab/init-agent",
+        "type": "util",
+        "title": "init_agent",
+        "description": "Bash is all you need -  A nano claude code–like 「agent harness」, built from 0 to",
+        "version": "0.1.0",
+        "author": "dev.shareai-lab",
+        "files": [
+          {
+            "path": "skills/agent-builder/scripts/init_agent.py",
+            "lang": "py",
+            "bytes": 10117,
+            "sha256": "d26c123f9e62f483da27d10ee557735cc4c5d1f6e167fc14ebd0046af4d7a461"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "!/usr/bin/env python3",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 60702,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shareai-lab",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shareAI-lab/learn-claude-code",
+          "ref": "main",
+          "path": "skills/agent-builder/scripts/init_agent.py"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/agent-builder/scripts/init_agent.py",
+          "text": "#!/usr/bin/env python3\n\"\"\"\nAgent Scaffold Script - Create a new agent project with best practices.\n\nUsage:\n    python init_agent.py <agent-name> [--level 0-4] [--path <output-dir>]\n\nExamples:\n    python init_agent.py my-agent                 # Level 1 (4 tools)\n    python init_agent.py my-agent --level 0      # Minimal (bash only)\n    python init_agent.py my-agent --level 2      # With TodoWrite\n    python init_agent.py my-agent --path ./bots  # Custom output directory\n\"\"\"\n\nimport argparse\nimport sys\nfrom pathlib import Path\n\n# Agent templates for each level\nTEMPLATES = {\n    0: '''#!/usr/bin/env python3\n\"\"\"\nLevel 0 Agent - Bash is All You Need (~50 lines)\n\nCore insight: One tool (bash) can do everything.\nSubagents via self-recursion: python {name}.py \"subtask\"\n\"\"\"\n\nfrom anthropic import Anthropic\nfrom dotenv import load_dotenv\nimport subprocess\nimport os\n\nload_dotenv()\n\nclient = Anthropic(\n    api_key=os.getenv(\"ANTHROPIC_API_KEY\"),\n    base_url=os.getenv(\"ANTHROPIC_BASE_URL\")\n)\nMODEL = os.getenv(\"MODEL_NAME\", \"claude-sonnet-5-5\")\n\nSYSTEM = \"\"\"You are a coding agent. Use bash for everything:\n- Read: cat, grep, find, ls\n- Write: echo 'content' > file\n- Subagent: python {name}.py \"subtask\"\n\"\"\"\n\nTOOL = [{{\n    \"name\": \"bash\",\n    \"description\": \"Execute shell command\",\n    \"input_schema\": {{\"type\": \"object\", \"properties\": {{\"command\": {{\"type\": \"string\"}}}}, \"required\": [\"command\"]}}\n}}]\n\ndef run(prompt, history=[]):\n    history.append({{\"role\": \"user\", \"content\": prompt}})\n    while True:\n        r = client.messages.create(model=MODEL, system=SYSTEM, messages=history, tools=TOOL, max_tokens=8000)\n        history.append({{\"role\": \"assistant\", \"content\": r.content}})\n        if r.stop_reason != \"tool_use\":\n            return \"\".join(b.text for b in r.content if hasattr(b, \"text\"))\n        results = []\n        for b in r.content:\n            if b.type == \"tool_use\":\n                print(f\"> {{b.input['command']}}\")\n                try:\n                    out = subprocess.run(b.input[\"command\"], shell=True, capture_output=True, text=True, errors=\"replace\", timeout=60)\n                    output = (out.stdout + out.stderr).strip() or \"(empty)\"\n                except Exception as e:\n                    output = f\"Error: {{e}}\"\n                results.append({{\"type\": \"tool_result\", \"tool_use_id\": b.id, \"content\": output[:50000]}})\n        history.append({{\"role\": \"user\", \"content\": results}})\n\nif __name__ == \"__main__\":\n    h = []\n    print(\"{name} - Level 0 Agent\\\\nType 'q' to quit.\\\\n\")\n    while (q := input(\">> \").strip()) not in (\"q\", \"quit\", \"\"):\n        print(run(q, h), \"\\\\n\")\n''',\n\n    1: '''#!/usr/bin/env python3\n\"\"\"\nLevel 1 Agent - Model as Agent (~200 lines)\n\nCore insight: 4 tools cover 90% of coding tasks.\nThe model IS the agent. Code just runs the loop.\n\"\"\"\n\nfrom anthropic import Anthropic\nfrom dotenv import load_dotenv\nfrom pathlib import Path\nimport subprocess\nimport os\n\nload_dotenv()\n\nclient = Anthropic(\n    api_key=os.getenv(\"ANTHROPIC_API_KEY\"),\n    base_url=os.getenv(\"ANTHROPIC_BASE_URL\")\n)\nMODEL = os.getenv(\"MODEL_NAME\", \"claude-sonnet-5-5\")\nWORKDIR = Path.cwd()\n\nSYSTEM = f\"\"\"You are a coding agent at {{WORKDIR}}.\n\nRules:\n- Prefer tools over prose. Act, don't just explain.\n- Never invent file paths. Use ls/find first if unsure.\n- Make minimal changes. Don't over-engineer.\n- After finishing, summarize what changed.\"\"\"\n\nTOOLS = [\n    {{\"name\": \"bash\", \"description\": \"Run shell command\",\n     \"input_schema\": {{\"type\": \"object\", \"properties\": {{\"command\": {{\"type\": \"string\"}}}}, \"required\": [\"command\"]}}}},\n    {{\"name\": \"read_file\", \"description\": \"Read file contents\",\n     \"input_schema\": {{\"type\": \"object\", \"properties\": {{\"path\": {{\"type\": \"string\"}}}}, \"required\": [\"path\"]}}}},\n    {{\"name\": \"write_file\", \"description\": \"Write content to file\",\n     \"input_schema\": {{\"type\": \"object\", \"properties\": {{\"path\": {{\"type\": \"string\"}}, \"content\": {{\"type\": \"string\"}}}}, \"required\": [\"path\", \"content\"]}}}},\n    {{\"name\": \"edit_file\", \"description\": \"Replace exact text in file\",\n     \"input_schema\": {{\"type\": \"object\", \"properties\": {{\"path\": {{\"type\": \"string\"}}, \"old_text\": {{\"type\": \"string\"}}, \"new_text\": {{\"type\": \"string\"}}}}, \"required\": [\"path\", \"old_text\", \"new_text\"]}}}},\n]\n\ndef safe_path(p: str) -> Path:\n    \"\"\"Prevent path escape attacks.\"\"\"\n    path = (WORKDIR / p).resolve()\n    if not path.is_relative_to(WORKDIR):\n        raise ValueError(f\"Path escapes workspace: {{p}}\")\n    return path\n\ndef execute(name: str, args: dict) -> str:\n    \"\"\"Execute a tool and return result.\"\"\"\n    if name == \"bash\":\n        dangerous = [\"rm -rf /\", \"sudo\", \"shutdown\", \"> /dev/\"]\n        if any(d in args[\"command\"] for d in dangerous):\n            return \"Error: Dangerous command blocked\"\n        try:\n            r = subprocess.run(args[\"command\"], shell=True, cwd=WORKDIR, capture_output=True, text=True, errors=\"replace\", timeout=60)\n            return (r.stdout + r.stderr).strip()[:50000] or \"(empty)\"\n        except subprocess.TimeoutExpired:\n            return \"Error: Timeout (60s)\"\n        except Exception as e:\n            return f\"Error: {{e}}\"\n\n    if name == \"read_file\":\n        try:\n            return safe_path(args[\"path\"]).read_text(encoding=\"utf-8\")[:50000]\n        except Exception as e:\n            return f\"Error: {{e}}\"\n\n    if name == \"write_file\":\n        try:\n            p = safe_path(args[\"path\"])\n            p.parent.mkdir(parents=True, exist_ok=True)\n            p.write_text(args[\"content\"], encoding=\"utf-8\")\n            return f\"Wrote {{len(args['content'])}} bytes to {{args['path']}}\"\n        except Exception as e:\n            return f\"Error: {{e}}\"\n\n    if name == \"edit_file\":\n        try:\n            p = safe_path(args[\"path\"])\n            content = p.read_text(encoding=\"utf-8\")\n            if args[\"old_text\"] not in content:\n                return f\"Error: Text not found in {{args['path']}}\"\n            p.write_text(\n                content.replace(args[\"old_text\"], args[\"new_text\"], 1),\n                encoding=\"utf-8\",\n            )\n            return f\"Edited {{args['path']}}\"\n        except Exception as e:\n            return f\"Error: {{e}}\"\n\n    return f\"Unknown tool: {{name}}\"\n\ndef agent(prompt: str, history: list = None) -> str:\n    \"\"\"Run the agent loop.\"\"\"\n    if history is None:\n        history = []\n    history.append({{\"role\": \"user\", \"content\": prompt}})\n\n    while True:\n        response = client.messages.create(\n            model=MODEL, system=SYSTEM, messages=history, tools=TOOLS, max_tokens=8000\n        )\n        history.append({{\"role\": \"assistant\", \"content\": response.content}})\n\n        if response.stop_reason != \"tool_use\":\n            return \"\".join(b.text for b in response.content if hasattr(b, \"text\"))\n\n        results = []\n        for block in response.content:\n            if block.type == \"tool_use\":\n                print(f\"> {{block.name}}: {{str(block.input)[:100]}}\")\n                output = execute(block.name, block.input)\n                print(f\"  {{output[:100]}}...\")\n                results.append({{\"type\": \"tool_result\", \"tool_use_id\": block.id, \"content\": output}})\n        history.append({{\"role\": \"user\", \"content\": results}})\n\nif __name__ == \"__main__\":\n    print(f\"{name} - Level 1 Agent at {{WORKDIR}}\")\n    print(\"Type 'q' to quit.\\\\n\")\n    h = []\n    while True:\n        try:\n            query = input(\">> \").strip()\n        except (EOFError, KeyboardInterrupt):\n            break\n        if query in (\"q\", \"quit\", \"exit\", \"\"):\n            break\n        print(agent(query, h), \"\\\\n\")\n''',\n}\n\nENV_TEMPLATE = '''# API Configuration\nANTHROPIC_API_KEY=sk-xxx\nANTHROPIC_BASE_URL=https://api.anthropic.com\nMODEL_NAME=claude-sonnet-5-5\n'''\n\n\ndef create_agent(name: str, level: int, output_dir: Path):\n    \"\"\"Create a new agent project.\"\"\"\n    # Validate level\n    if level not in TEMPLATES and level not in (2, 3, 4):\n        print(f\"Error: Level {level} not yet implemented in scaffold.\")\n        print(\"Available levels: 0 (minimal), 1 (4 tools)\")\n        print(\"For levels 2-4, copy from mini-claude-code repository.\")\n        sys.exit(1)\n\n    # Create output directory\n    agent_dir = output_dir / name\n    agent_dir.mkdir(parents=True, exist_ok=True)\n\n    # Write agent file\n    agent_file = agent_dir / f\"{name}.py\"\n    template = TEMPLATES.get(level, TEMPLATES[1])\n    agent_file.write_text(template.format(name=name), encoding=\"utf-8\")\n    print(f\"Created: {agent_file}\")\n\n    # Write .env.example\n    env_file = agent_dir / \".env.example\"\n    env_file.write_text(ENV_TEMPLATE, encoding=\"utf-8\")\n    print(f\"Created: {env_file}\")\n\n    # Write .gitignore\n    gitignore = agent_dir / \".gitignore\"\n    gitignore.write_text(\".env\\n__pycache__/\\n*.pyc\\n\", encoding=\"utf-8\")\n    print(f\"Created: {gitignore}\")\n\n    print(f\"\\nAgent '{name}' created at {agent_dir}\")\n    print(f\"\\nNext steps:\")\n    print(f\"  1. cd {agent_dir}\")\n    print(f\"  2. cp .env.example .env\")\n    print(f\"  3. Edit .env with your API key\")\n    print(f\"  4. pip install anthropic python-dotenv\")\n    print(f\"  5. python {name}.py\")\n\n\ndef main():\n    parser = argparse.ArgumentParser(\n        description=\"Scaffold a new AI coding agent project\",\n        formatter_class=argparse.RawDescriptionHelpFormatter,\n        epilog=\"\"\"\nLevels:\n  0  Minimal (~50 lines) - Single bash tool, self-recursion for subagents\n  1  Basic (~200 lines)  - 4 core tools: bash, read, write, edit\n  2  Todo (~300 lines)   - + TodoWrite for structured planning\n  3  Subagent (~450)     - + Task tool for context isolation\n  4  Skills (~550)       - + Skill tool for domain expertise\n        \"\"\"\n    )\n    parser.add_argument(\"name\", help=\"Name of the agent to create\")\n    parser.add_argument(\"--level\", type=int, default=1, choices=[0, 1, 2, 3, 4],\n                       help=\"Complexity level (default: 1)\")\n    parser.add_argument(\"--path\", type=Path, default=Path.cwd(),\n                       help=\"Output directory (default: current directory)\")\n\n    args = parser.parse_args()\n    create_agent(args.name, args.level, args.path)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shareai-lab/s01-agent-loop",
+        "type": "prompt",
+        "title": "s01_agent_loop",
+        "description": "Bash is all you need -  A nano claude code–like 「agent harness」, built from 0 to",
+        "version": "0.1.0",
+        "author": "dev.shareai-lab",
+        "files": [
+          {
+            "path": "s01_agent_loop/README.md",
+            "lang": "md",
+            "bytes": 4832,
+            "sha256": "6d43508a6898ed4cf1176443ff8518d999d1041e887f40c89854e175651c9d10"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "s01: The Agent Loop — One Loop",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 28992,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "shareai-lab",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shareAI-lab/learn-claude-code",
+          "ref": "main",
+          "path": "s01_agent_loop"
+        }
+      },
+      "content": [
+        {
+          "path": "s01_agent_loop/README.md",
+          "text": "# s01: The Agent Loop — One Loop Is All You Need\n\n[English](README.md) · [中文](README.zh.md) · [日本語](README.ja.md)\n\n`s01` → [s02](../s02_tool_use/) → s03 → s04 → ... → s16 → s17\n> *\"One loop & Bash is all you need\"* — One tool + one loop = one Agent.\n>\n> **Harness Layer**: The Loop — the first bridge between the model and the real world.\n\n---\n\n## The Problem\n\nYou ask the model: \"List the files in my directory and run XXX.py.\"\n\nThe model can output a bash command, but once it's done outputting, it stops — it won't execute the command on its own, and it won't keep reasoning based on the result.\n\nYou could run it manually, paste the output back into the chat, and let it continue. Next command comes out, you run it again, paste it back.\n\nEvery round-trip, you're the middle layer. Automating that is what this chapter is about.\n\n---\n\n## The Solution\n\n![Agent Loop](images/agent-loop.en.svg)\n\nA `while True` loop: keep going when the model calls a tool, stop when it doesn't. The loop checks the response content blocks directly:\n\n| Signal | Meaning | Loop Action |\n|--------|---------|-------------|\n| Contains a `tool_use` block | Model requests a tool call | Execute → feed result back → continue |\n| Contains no `tool_use` block | Model did not call a tool | Exit loop |\n\n---\n\n## How It Works\n\nLet's translate this process into code. Step by step:\n\n**Step 1**: Start with the user's question as the first message.\n\n```python\nmessages = [{\"role\": \"user\", \"content\": query}]\n```\n\n**Step 2**: Send the messages and tool definitions to the LLM.\n\n```python\nresponse = client.messages.create(\n    model=MODEL, system=SYSTEM, messages=messages,\n    tools=TOOLS, max_tokens=8000,\n)\n```\n\n**Step 3**: Append the model's response and check whether it called a tool. No tool call → done.\n\n```python\nmessages.append({\"role\": \"assistant\", \"content\": response.content})\ntool_calls = [\n    block for block in response.content if block.type == \"tool_use\"\n]\nif not tool_calls:\n    return\n```\n\nOnly concrete `tool_use` blocks enter the execution stage, so the loop never appends an empty tool-result message.\n\n**Step 4**: Execute the tool the model requested and collect the results.\n\n```python\nresults = []\nfor block in tool_calls:\n    output = run_bash(block.input[\"command\"])\n    results.append({\n        \"type\": \"tool_result\",\n        \"tool_use_id\": block.id,\n        \"content\": output,\n    })\n```\n\n**Step 5**: Append the tool results as a new message and go back to Step 2.\n\n```python\nmessages.append({\"role\": \"user\", \"content\": results})\n```\n\nAssembled into a complete function:\n\n```python\ndef agent_loop(messages):\n    while True:\n        response = client.messages.create(\n            model=MODEL, system=SYSTEM, messages=messages,\n            tools=TOOLS, max_tokens=8000,\n        )\n        messages.append({\"role\": \"assistant\", \"content\": response.content})\n\n        tool_calls = [\n            block for block in response.content if block.type == \"tool_use\"\n        ]\n        if not tool_calls:\n            return\n\n        results = []\n        for block in tool_calls:\n            output = run_bash(block.input[\"command\"])\n            results.append({\n                \"type\": \"tool_result\",\n                \"tool_use_id\": block.id,\n                \"content\": output,\n            })\n        messages.append({\"role\": \"user\", \"content\": results})\n```\n\nJust over 30 lines — that's the minimal runnable agent harness kernel. It's not intelligence itself, but the smallest runtime framework that lets the model keep acting. The model decides (whether to call a tool, which one), the harness executes (calls the tool and appends the result as a new message). The next 16 chapters all add mechanisms on top of this loop. The loop itself never changes.\n\n---\n\n## Try It\n\n> **Safety notice**: The code executes shell commands generated by the model. Run it in a temporary test directory to avoid affecting your project files. s03 adds permission controls.\n\n**Setup** (first run):\n\n```sh\npip install -r requirements.txt\ncp .env.example .env\n# Edit .env, fill in ANTHROPIC_API_KEY and MODEL_ID\n```\n\n**Run**:\n\n```sh\npython s01_agent_loop/code.py\n```\n\nTry these prompts:\n\n1. `Create a file called hello.py that prints \"Hello, World!\"`\n2. `List all Python files in this directory`\n3. `What is the current git branch?`\n\nWhat to watch for: When does the model call a tool (loop continues), and when does it not (loop ends)?\n\n---\n\n## What's Next\n\nRight now the model only has bash — reading files requires `cat`, writing files requires `echo ... >`, finding files requires `find`. Ugly and error-prone.\n\n→ s02 Tool Use: What happens when we give it 5 proper tools? Will the model call multiple tools at once? Will parallel tool executions step on each other?\n\n\n<!-- translation-sync: zh@v2, en@v2, ja@v2 -->\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shareai-lab/s02-tool-use",
+        "type": "prompt",
+        "title": "s02_tool_use",
+        "description": "Bash is all you need -  A nano claude code–like 「agent harness」, built from 0 to",
+        "version": "0.1.0",
+        "author": "dev.shareai-lab",
+        "files": [
+          {
+            "path": "s02_tool_use/README.md",
+            "lang": "md",
+            "bytes": 5725,
+            "sha256": "dd12509fa46740acb532d301fbc5a1ffcb697b5605cc1ec7b7d2f38b58090427"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "s02: Tool Use — Add a Tool, Ad",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 34350,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "shareai-lab",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shareAI-lab/learn-claude-code",
+          "ref": "main",
+          "path": "s02_tool_use"
+        }
+      },
+      "content": [
+        {
+          "path": "s02_tool_use/README.md",
+          "text": "# s02: Tool Use — Add a Tool, Add Just One Line\n\n[English](README.md) · [中文](README.zh.md) · [日本語](README.ja.md)\n\ns01 → `s02` → [s03](../s03_permission/) → s04 → ... → s16 → s17\n> *\"Add a tool, add just one handler\"* — The loop stays the same. Register the new tool in the dispatch map and you're done.\n>\n> **Harness Layer**: Tool Dispatch — Expanding the model's reach.\n\n---\n\n## Only One Tool: Bash\n\nThe s01 Agent has only one tool: bash. To read a file, `cat`; to write, `echo \"...\" > file.py`; to edit, `sed`.\n\nThe model thinks \"read this file\" but has to spell out `cat path/to/file`. An extra layer of translation that wastes tokens and invites errors.\n\n---\n\n## Why Add Tools If Bash Can Already Do It?\n\nThese tools do not give the Agent new raw capabilities — Bash can perform the same operations. They improve the interface between the model and the Harness. A `read_file` call with a `path` argument avoids translating intent into shell syntax, reducing quoting and escaping mistakes.\n\nThe Harness also sees a named operation and structured inputs instead of an opaque command string. That makes later policies more precise: s03 can approve or reject operations per tool and path, while s04 can log them at a shared hook point. s02 establishes the dispatch structure those chapters build on.\n\n---\n\n## Overview: Tool Dispatch\n\n![Tool Dispatch](images/tool-dispatch.en.svg)\n\nThe s01 loop is fully preserved (LLM call, `tool_use` block check, message append — not a single word changed). The only change is in that one line of tool execution: `run_bash()` is replaced with `TOOL_HANDLERS[block.name]()` dispatch lookup.\n\nAdding a tool to the Agent requires just two things:\n\n1. **Define the tool**: Add one entry to the `TOOLS` array\n2. **Register the handler**: Add one mapping in the `TOOL_HANDLERS` dict\n\n---\n\n## From 1 Tool to 5 Tools\n\ns01 had only bash:\n\n```python\nTOOLS = [{\"name\": \"bash\", ...}]\n\ndef run_bash(command): ...\n```\n\ns02 expands to 5 tools, each independently defined:\n\n```python\nTOOLS = [\n    {\"name\": \"bash\",       \"description\": \"Run a shell command.\", ...},\n    {\"name\": \"read_file\",  \"description\": \"Read file contents.\",  ...},\n    {\"name\": \"write_file\", \"description\": \"Write content to file.\", ...},\n    {\"name\": \"edit_file\",  \"description\": \"Replace text in file once.\", ...},\n    {\"name\": \"glob\",       \"description\": \"Find files by pattern.\", ...},\n]\n```\n\nEach tool has its own implementation function:\n\n```python\ndef run_read(path, limit=None):\n    lines = safe_path(path).read_text(encoding=\"utf-8\").splitlines()\n    if limit:\n        lines = lines[:limit]\n    return \"\\n\".join(lines)\n\ndef run_write(path, content):\n    safe_path(path).write_text(content, encoding=\"utf-8\")\n    return f\"Wrote {len(content)} bytes to {path}\"\n\ndef run_edit(path, old_text, new_text):\n    text = safe_path(path).read_text(encoding=\"utf-8\")\n    if old_text not in text:\n        return \"Error: text not found\"\n    safe_path(path).write_text(text.replace(old_text, new_text, 1), encoding=\"utf-8\")\n    return f\"Edited {path}\"\n\ndef run_glob(pattern):\n    import glob as g\n    matches = sorted(set(g.glob(\n        pattern, root_dir=WORKDIR, recursive=True)))\n    shown = matches[:200]\n    if len(matches) > 200:\n        shown.append(\"... (more matches omitted; narrow the pattern)\")\n    return \"\\n\".join(shown)\n```\n\n---\n\n## Tool Dispatch\n\n```python\nTOOL_HANDLERS = {\n    \"bash\":       run_bash,\n    \"read_file\":  run_read,\n    \"write_file\": run_write,\n    \"edit_file\":  run_edit,\n    \"glob\":       run_glob,\n}\n\n# Only one line changed in the loop — from hardcoded run_bash to dispatch lookup:\nfor block in tool_calls:\n    handler = TOOL_HANDLERS[block.name]    # lookup\n    output = handler(**block.input)         # call\n    results.append(...)\n```\n\nAdding a tool = one entry in `TOOLS` array + one line in `TOOL_HANDLERS` dict. The loop stays the same.\n\n---\n\n## Multiple Tool Calls\n\nThe model often returns multiple tool_use calls at once — \"read a.py and b.py, then list all .py files\".\n\nCalls are executed one by one in their original `response.content` order.\n\n---\n\n## Quick Reference\n\n| Concept | One-Liner |\n|---------|-----------|\n| TOOL_HANDLERS | Tool name → handler function dict. Add a tool = add one mapping line |\n| Tool Definition | JSON schema telling the model \"what I can do\" |\n| Multiple tool calls | Model may return multiple tool_use at once; calls execute in their original order |\n| Loop Unchanged | s01's `while True` loop — not a single line changed |\n\n---\n\n## Changes from s01\n\n| Component | Before (s01) | After (s02) |\n|-----------|-------------|-------------|\n| Tool count | 1 (bash) | 5 (+read, write, edit, glob) |\n| Tool execution | Hardcoded `run_bash()` | TOOL_HANDLERS dispatch lookup |\n| Path safety | None | safe_path validation (file tools only) |\n| Loop | `while True` + `tool_use` block | Identical to s01 |\n\n---\n\n## Try It\n\n```sh\ncd learn-claude-code\npython s02_tool_use/code.py\n```\n\nTry these prompts:\n\n1. `Read the file README.md and tell me what this project is about`\n2. `Create a file called test.py that prints \"hello\", then read it back`\n3. `Find all Python files in this directory`\n4. `Read both README.md and requirements.txt, then create a summary file`\n\nWhat to watch for: When does the model call just one tool, and when does it call multiple at once? Are multiple tool calls executed in the correct order?\n\n---\n\n## What's Next\n\nThe Agent now has 5 specialized tools. File tools are protected by `safe_path`, but bash is unrestricted — `rm -rf /` still runs.\n\n→ s03 Permission: Add a gate before tool execution — is this operation safe? Does it need user approval?\n\n\n<!-- translation-sync: zh@v1, en@v1, ja@v1 -->\n"
+        }
+      ]
+    }
+  ]
+}

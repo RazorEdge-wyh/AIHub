@@ -1,0 +1,52 @@
+{
+  "repo": "sdmg15/Best-websites-a-programmer-should-visit",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.sdmg15/best-websites-a-programmer-should-visit",
+        "type": "scaffold",
+        "title": "Best-websites-a-programmer-should-visit",
+        "description": ":link: Some useful websites for programmers.",
+        "version": "0.1.0",
+        "author": "dev.sdmg15",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 102,
+            "sha256": "0a51b00a42e988db8c8e5174abce4306550ab20e4282a0ee09a6e537b4bd69b7"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 612,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "sdmg15"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sdmg15/Best-websites-a-programmer-should-visit",
+          "ref": "master",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"scripts\": {\n    \"test\": \"awesome-lint\"\n  },\n  \"devDependencies\": {\n    \"awesome-lint\": \"*\"\n  }\n}\n"
+        }
+      ]
+    }
+  ]
+}

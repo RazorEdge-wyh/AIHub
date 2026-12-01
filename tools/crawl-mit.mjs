@@ -51,7 +51,11 @@ const TARGET_DEFAULT = 100;
 
 let coreRemaining = Number.POSITIVE_INFINITY; // 最近一次 core 响应的 x-ratelimit-remaining
 async function ghFetch(url, { accept = 'application/vnd.github+json' } = {}) {
-  const res = await fetch(url, { headers: { accept, 'user-agent': 'ahub-crawl-mit' } });
+  // 可选认证：设 AHUB_GITHUB_TOKEN（GitHub PAT）后 core 60/h → 5000/h，
+  // 大池续爬不再被限流；未设置时保持匿名行为不变（零依赖，token 不落盘）。
+  const headers = { accept, 'user-agent': 'ahub-crawl-mit' };
+  if (process.env.AHUB_GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.AHUB_GITHUB_TOKEN}`;
+  const res = await fetch(url, { headers });
   const rem = res.headers.get('x-ratelimit-remaining');
   if (rem !== null) coreRemaining = Number(rem);
   if (res.status === 403 || res.status === 429) {

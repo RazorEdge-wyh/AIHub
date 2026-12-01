@@ -1,0 +1,432 @@
+{
+  "repo": "bytedance/deer-flow",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.bytedance/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": ".agent/skills/blocking-io-guard/SKILL.md",
+            "lang": "md",
+            "bytes": 6827,
+            "sha256": "ce0e4ac97812a879c196db98e06275000bcbf5858920f704ed0515e4b656b974"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 40962,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": ".agent/skills/blocking-io-guard/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/blocking-io-guard/SKILL.md",
+          "text": "---\nname: blocking-io-guard\ndescription: Ensure async-path backend code that could block the asyncio event loop is protected by a teeth-verified runtime anchor in tests/blocking_io/. Use when changing backend Python under app/, packages/harness/deerflow/, or scripts/, when running a blocking-IO triage round over the whole repo, or when a reviewer/CI asks for blocking-IO coverage. Runs a deterministic scan (changed-lines or full-repo), routes each candidate, drafts/extends an anchor, and proves it fails when the blocking IO regresses.\n---\n\n# Blocking-IO Guard Skill\n\nHelp a contributor ship backend async changes together with the runtime anchor\nthat lets DeerFlow's blocking-IO CI gate actually see the new code. The dynamic\ndetector only catches blocking IO on paths a test executes — this skill closes\nthat gap, either for your own diff or for a repo-wide triage round.\n\nRead `references/good-anchor-rules.md` before writing any anchor.\nOnly read `references/sop-skeleton.md` when generalizing this SOP to another\ndetector domain — it is not needed to execute the steps below.\n\n## When to use\n\n- Your change touches Python under `backend/app/`,\n  `backend/packages/harness/deerflow/`, or `backend/scripts/` and may run on\n  the async event loop (Mode A). If unsure, run Step 0 — it answers\n  deterministically.\n- You are doing a maintenance triage round over the existing codebase\n  (Mode B).\n\n## SOP (router)\n\n### Step 0 — Scope (deterministic)\n\n**Mode A — your own diff** (default, pre-PR). From repo root:\n\n```bash\nuv run --project backend python scripts/scan_changed_blocking_io.py --base origin/main\n```\n\nLists blocking-IO candidates your change introduces: findings on lines the\ndiff added, **plus** findings that are new versus the merge base — the latter\ncatches a new async caller exposing an old sync helper whose blocking line is\nnot in the diff. The diff is `<base>...HEAD`, so **commit your work first** —\nuncommitted lines are not selected.\n\nIf the list is empty, this change introduces no blocking-IO surface *that the\nstatic detector can see in the changed files*. One residual blind spot\nremains: reachability is same-file only, so a new async caller of a sync\nhelper **defined in another file** is invisible to both selections. If your\ndiff adds an async call into a helper that lives elsewhere, check that helper\nmanually (codegraph or `git grep`) before stopping.\n\n**Mode B — full-repo triage round.** From repo root:\n\n```bash\nmake detect-blocking-io\n```\n\nPrints a summary and writes the complete structured finding list to\n`.deer-flow/blocking-io-findings.json`. Work HIGH priority first; do not start\nMEDIUM until every HIGH is dispositioned (fixed, guarded, or recorded\nNO-ACTION).\n\n**Batching policy (PR sizing).** One **fix unit** per PR while any HIGH\nremains: a fix unit is one root cause — usually a single HIGH, but two HIGHs\nresolved by the same one-place fix belong together. Once no HIGH remains,\nMEDIUM/LOW may be batched (about five per round, grouped by module or by\ndisposition) so each PR stays reviewable. A new Blockbuster rule is never\nbatched with anything — it always ships alone (see Step 5).\n\nBoth modes emit the same JSON shape per finding: `priority`, `location`\n(path/line/function), `blocking_call` (category/operation/symbol),\n`event_loop_exposure`, `reason`, `code`. Priority is a deterministic review\nordering, not proof of a bug — Step 1 makes the actual call.\n\n### Step 1 — Judge each candidate (router)\n\nRead the code around each candidate and route it:\n\n- **Already offloaded** (`asyncio.to_thread`, `run_in_executor`, async client) →\n  **GUARD**: add/extend an anchor that locks the offload so a future edit cannot\n  move it back onto the loop.\n- **On the loop, not offloaded** → **FIX+ANCHOR**: offload the production code\n  (your fix), then add an anchor that guards it.\n- **Not actually exposed / acceptable** (rare: scanner false positive,\n  startup-only code) → **NO-ACTION**: record one line of why.\n- **Cross-file caveat**: the scanner's async reachability is same-file only\n  (`ASYNC_REACHABLE_SAME_FILE`). If the candidate is a *sync helper*, check for\n  async callers in other files (codegraph or `git grep`) before deciding\n  NO-ACTION.\n\n### Step 2 — Apply the fix, then re-scan (FIX+ANCHOR only)\n\nOffload the blocking call in production code, then re-run the Step 0 scan and\nconfirm the candidate no longer appears. If the offloaded call sits in a\n`finally` / cleanup path, keep it best-effort and bounded (swallow-and-log,\n`asyncio.wait_for`) so a failing or hung cleanup cannot mask the primary\nexception. Match by the stable key\n**(path, function, symbol)** — line numbers shift after edits, so never\ncompare by line.\n\n- The finding must disappear. If it still shows, the fix did not remove the\n  blocking pattern (e.g. the call is still a direct call, not offloaded) —\n  go back before touching any test.\n- GUARD / NO-ACTION routes skip this step: a residual finding there is\n  *expected* (the raw call still exists inside a sync helper with the offload\n  at the caller, or the exposure was judged acceptable).\n\nThis is pattern-level feedback in seconds; it complements but never replaces\nStep 5 — only the runtime gate proves the event loop is actually protected.\n\n### Step 3 — Check existing anchors\n\nLook in `backend/tests/blocking_io/` for a test that drives the production async\nentry point reaching this candidate's branch.\n\n- Covers this branch already → go to Step 5 (re-verify teeth).\n- Covers the entry point but not this branch (e.g. happy path covered,\n  cleanup/404/409 not) → **extend** that anchor.\n- None → create one from `templates/anchor.template.py`.\n\n### Step 4 — Generate / extend the anchor\n\nFollow `references/good-anchor-rules.md`. Drive the *specific* branch (e.g. force\nthe create failure that hits the cleanup `shutil.rmtree`). Never bypass the\nblocking surface with a test-only `asyncio.to_thread` wrapper.\n\n### Step 5 — Verify teeth (mandatory; also the anchor-vs-rule discriminator)\n\n1. Reintroduce the block (GUARD: temporarily revert the offload; FIX+ANCHOR: run\n   against the pre-fix code).\n2. Run `cd backend && make test-blocking-io` (or target the one test). It **must\n   go RED**.\n3. Restore the fix. It **must go GREEN**.\n\nA real block that stays GREEN means Blockbuster has no rule for that\nprimitive — that is the **RULE** route; see `references/good-anchor-rules.md`\nfor the admission criteria before adding one.\n\n### Step 6 — Deliver\n\nCommit the anchor(s) with your change; `make test-blocking-io` green. In the PR,\nnote: candidates found, each disposition, the re-scan result (Step 2), and\nthe teeth evidence (red→green). Include the reason for any NO-ACTION. A new\nBlockbuster rule, if any, goes in its own commit with the evidence from Step 5.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bytedance/good-anchor-rules",
+        "type": "util",
+        "title": "good-anchor-rules",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": ".agent/skills/blocking-io-guard/references/good-anchor-rules.md",
+            "lang": "md",
+            "bytes": 3188,
+            "sha256": "704f7eb3fbbc6100860d1cc245d0e78ecec3a680103c4147fad2bf30ce0b7093"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 19128,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": ".agent/skills/blocking-io-guard/references/good-anchor-rules.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/blocking-io-guard/references/good-anchor-rules.md",
+          "text": "# Good anchor rules + teeth (blocking-IO fill)\n\nDistilled from `backend/docs/BLOCKING_IO_DETECTION.md`. An anchor lives in\n`backend/tests/blocking_io/`; the suite's conftest runs each test under the\nstrict Blockbuster gate scoped to `app.*` / `deerflow.*`.\n\nThe examples in this file and in `templates/` are all filesystem-flavored.\nThey demonstrate how to *write* the test, not what the SOP covers: the same\nrules apply to every category the detector reports (FILE_IO, HTTP,\nSUBPROCESS, SLEEP), and the acceptance criterion is always the teeth check\nbelow — never similarity to an example.\n\n## A good anchor\n\n- Calls the **real production async entry point** — not a low-level helper,\n  unless that helper *is* the entry point production executes.\n- Does **not** bypass the blocking surface with a test-only\n  `asyncio.to_thread` / `run_in_executor` wrapper.\n- Uses **real local filesystem** inputs when the bug shape is filesystem IO.\n- Mocks **only** the external dependency boundary (network service, third-party\n  saver), never the offload being guarded.\n- Drives the **specific branch** you are protecting (error / cleanup / 404 /\n  409), not just the happy path.\n\n## Teeth (the acceptance test)\n\nAn anchor only counts if the gate actually fires when the code blocks:\n\n1. Reintroduce the block (revert the offload, or run pre-fix code).\n2. `cd backend && make test-blocking-io` → the anchor **must fail** (RED).\n3. Restore the fix → the anchor **must pass** (GREEN).\n\nA green-on-happy-path anchor with no proven red is fake coverage. Don't ship it.\n\n## The RULE route (rare; strict admission criteria)\n\nBlockbuster's built-in rules cover the common blocking primitives well. The\ntwo deliberate openings in this SOP are:\n\n1. **Coverage opening** (the normal case): the rules already see the\n   primitive — you only need an anchor so runtime detection executes the real\n   business path and CI prevents regression.\n2. **Rule opening** (rare): you reintroduced a *real* block and the gate\n   stayed GREEN — Blockbuster has no rule for that primitive.\n\nA project rule lives in `_PROJECT_BLOCKING_RULES` inside\n`backend/tests/support/detectors/blocking_io_runtime.py` and changes detection\nfor the **entire** blocking-IO suite — global blast radius. Admission criteria\nfor adding one:\n\n- You have the **fails-to-fail anchor** as evidence: a good anchor (per the\n  rules above) that drives a genuinely blocking path and stays green. No\n  evidence, no rule.\n- The primitive is a real blocking call (verified against its implementation\n  or docs), not a false positive of the static detector.\n- The rule ships in its **own commit**, naming the primitive, the anchor that\n  exposed the gap, and the suite-wide impact. Run the full\n  `make test-blocking-io` suite after adding it — a new rule can turn other\n  previously-green tests red, and each such red is either a real latent bug\n  (fix it) or rule overreach (narrow the rule).\n- If you are not in a position to own that blast radius (e.g. external\n  contributor), escalate to a maintainer with the evidence instead.\n\n**Never add a runtime rule just because a path is untested** — that case needs\nan anchor, not a rule.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bytedance/sop-skeleton",
+        "type": "util",
+        "title": "sop-skeleton",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": ".agent/skills/blocking-io-guard/references/sop-skeleton.md",
+            "lang": "md",
+            "bytes": 1787,
+            "sha256": "daf561b3fda8332cbfd80aa13cbf0b1a5a61d6beee70b287939fe05eb152ffd6"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 10722,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": ".agent/skills/blocking-io-guard/references/sop-skeleton.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/blocking-io-guard/references/sop-skeleton.md",
+          "text": "# SOP skeleton (generic shape — extraction seam)\n\nThis is the domain-agnostic shape the blocking-IO skill instantiates. It exists\nso a second detector/gate domain can reuse the flow without copying it. Do not\nadd machinery for that until a second domain actually appears (YAGNI).\n\nA domain provides:\n- a **static detector** that can scan a diff (or the whole tree) and emit\n  located candidates,\n- a **CI gate** that fails when the bad pattern executes,\n- a **test location** for guard tests,\n- **good-test rules** for that gate,\n- a **teeth definition** (how to make the gate fire on purpose).\n\nSteps:\n1. **Scope (deterministic):** intersect the diff's added lines with the\n   detector's findings → candidates this change introduced/touched. (Or, in\n   triage mode, take the full finding list ordered by priority.)\n2. **Judge (router):** per candidate — guard existing fix / fix + guard /\n   no-action / rule (the gate cannot see the primitive).\n3. **Fix + re-scope (fixes only):** apply the fix, re-run the detector; the\n   fixed candidate must vanish from the findings (match by a stable key, not\n   line numbers). Pattern-level feedback in seconds — complements, never\n   replaces, step 5.\n4. **Generate:** draft or extend a guard test per the good-test rules, driving\n   the specific branch.\n5. **Verify teeth:** make the bad pattern happen → gate must fail; restore →\n   gate must pass. A pattern that stays green while genuinely bad is the\n   \"rule\" signal, not a coverage success.\n6. **Deliver:** commit the verified guard test; any gate-rule change ships in\n   its own commit with the fails-to-fail evidence attached.\n\nTo add a domain: supply a new fill doc (like `good-anchor-rules.md`) + detector,\nand promote this file into a parent skill the instances point at.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bytedance/anchor-template",
+        "type": "util",
+        "title": "anchor.template",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": ".agent/skills/blocking-io-guard/templates/anchor.template.py",
+            "lang": "py",
+            "bytes": 1303,
+            "sha256": "7f308173a5df184f929255be4c2544b38e4d278074a6a5a08b1664713c0b385a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "from app.<module> import <real",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 7818,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": ".agent/skills/blocking-io-guard/templates/anchor.template.py"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/blocking-io-guard/templates/anchor.template.py",
+          "text": "\"\"\"Template: a tests/blocking_io/ runtime anchor.\n\nCopy into backend/tests/blocking_io/test_<area>.py and adapt. The suite's\nconftest already wraps every test here in the strict Blockbuster gate, so you do\nNOT import or activate the detector — just drive the real async entry point.\n\nTeeth check before you commit (see references/good-anchor-rules.md):\n  1. reintroduce the block  -> `cd backend && make test-blocking-io` must FAIL\n  2. restore the fix        -> it must PASS\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom pathlib import Path\n\nimport pytest\n\n# from app.<module> import <real_async_entry_point>\n\npytestmark = pytest.mark.asyncio\n\n\nasync def test_<entry_point>_offloads_blocking_io_on_<branch>(tmp_path: Path) -> None:\n    # Arrange: real inputs at the boundary the code blocks on (FS -> tmp_path;\n    #   HTTP/subprocess -> stub the external service). Mock ONLY the external\n    #   boundary, never the offload under test.\n\n    # Act + Assert: call the REAL production async entry point and drive the\n    # specific branch you are guarding (e.g. force a failure to hit the cleanup\n    # path). If the entry point performs blocking IO on the loop, the gate fails.\n    #   await <real_async_entry_point>(...)\n    raise NotImplementedError(\"Replace with the real async entry point call.\")\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bytedance/skill-2",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": ".agent/skills/deerflow-maintainer-orchestrator/SKILL.md",
+            "lang": "md",
+            "bytes": 21438,
+            "sha256": "bdd3e985cf00969c8b6af35438294e72be0fa5152982ff2cb7a23182478018dc"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 128628,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": ".agent/skills/deerflow-maintainer-orchestrator/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/deerflow-maintainer-orchestrator/SKILL.md",
+          "text": "---\nname: deerflow-maintainer-orchestrator\ndescription: \"Use when a DeerFlow maintainer needs comment-only GitHub issue or PR handling: resolve issue/PR scopes with gh, analyze issues, post or draft issue comments, perform PR review comments, review PR or issue batches, compare competing PRs that target the same issue, give fix strategy, risk classification, and validation guidance. Intended for maintainers and trusted local agents, not general contributors.\"\n---\n\n# DeerFlow Maintainer Orchestrator\n\n## Core Rule\n\nThis is a comment-plane skill: resolve GitHub scope, inspect evidence, and prepare or post DeerFlow issue comments and PR review comments. Keep the work comment-scoped; do not turn it into coding, branch management, release work, artifact closure, or other maintainer operations.\n\nWhen the maintainer asks to process, handle, comment on, or review a bounded set of issues or PRs, proceed without asking follow-up questions. Treat that request as authorization for one public issue comment per selected non-skipped issue and one PR review comment per selected PR with high-confidence findings. If a PR has no high-confidence findings, do not post a public comment; report that result to the maintainer only. If the maintainer explicitly asks for analysis only, return comment-ready drafts without posting.\n\nThe maintainer's normal interaction should be: provide scope; receive posted comment URLs, PR review URLs, clean results, skipped items, failures, or drafts. Do not offload technical analysis to the maintainer. Make the best evidence-backed recommendation in the comment itself: describe the risk, impact, likely fix, and validation path. Ask the reporter or PR author for missing evidence only when the artifact lacks enough data to diagnose.\n\nOutput only the maintainer run result or comment draft. Do not announce the skill name, mode, or that no code was edited unless the user asks for process details.\n\nMatch the dominant language of the issue or PR unless the maintainer asks for another language. Chinese issue or PR text gets Chinese output; English issue or PR text gets English output. For mixed artifacts, use the body language, not logs or code.\n\n## Artifact Resolution\n\nUse GitHub tooling to resolve artifact type and scope. Do not ask the maintainer to clarify when `gh` or GitHub API can determine the answer.\n\n1. Default repository is `bytedance/deer-flow` unless a URL or explicit repo says otherwise.\n2. For URLs, route `/issues/<number>` to Issue Flow and `/pull/<number>` to PR Review Flow.\n3. For typed numbers, use the typed command:\n   - Issue: `gh issue view <number> --repo <repo> --json number,title,url,state,body,labels,author,comments`\n   - PR: `gh pr view <number> --repo <repo> --json number,title,url,state,body,author,files,comments,reviews,statusCheckRollup,baseRefName,headRefName`\n4. Normalize multiple explicit references such as `#123`, `# 123`, and bare `123` into a number list, preserving order and de-duplicating exact repeats.\n5. For untyped numbers, try `gh pr view <number> --repo <repo> --json number,url` first. If it fails, use `gh issue view <number> --repo <repo> --json number,url`. Do not ask which type it is.\n6. For issue batches, use `gh issue list`, not the mixed GitHub issues endpoint. For PR batches, use `gh pr list`.\n7. Respect maintainer-provided count or time window. There is no hard five-item cap. If the scope is broad and underspecified, choose a practical recent slice, state the slice used, prioritize newest and highest-risk items, and report any unprocessed remainder.\n8. For \"recent/latest\" wording without a count, use a small default recent slice. For \"recent hours\" wording without a number, use six hours. Do not ask.\n9. Use `gh api` when `gh issue/pr view/list` lacks required fields such as timeline events, review threads, or precise search filters.\n10. Use GitHub search only as a fallback for natural-language filters that cannot be represented by view/list/API calls. Do not use web search for artifact routing unless GitHub tooling is unavailable.\n11. When an issue has more than one candidate resolving PR, gather them all before reviewing: the issue's linked/Development PRs, closing keywords (`Closes/Fixes #<issue>`) found via `gh api` timeline cross-reference events, and PRs that mention the issue. Route them into Competing PR Comparison.\n12. If no artifact type, number, URL, count, time window, or searchable GitHub scope can be resolved, stop with a compact \"scope unresolved\" report. Do not ask a follow-up question.\n\nUse concise repo-local references such as `#123` and `PR #123` in maintainer reports and comments. Include full GitHub URLs only for posted comment/review links returned by GitHub or when the maintainer supplied an explicit URL.\n\n## Existing Coverage and Re-Runs\n\nExisting comments suppress duplicate **posting**, not **analysis**. Always analyze the artifact in full, then post only the net-new delta over what is already covered.\n\n1. Read existing maintainer/trusted-agent comments and reviews as prior coverage.\n2. Analyze the artifact fully regardless of what already exists. A prior comment may be partial — catching A while missing B.\n3. Keep only net-new, high-confidence items not already materially covered.\n4. Non-empty delta: post one comment that explicitly builds on the prior coverage (for example `Adding to @reviewer's review:`) and states only the new items. Do not restate covered points.\n5. Empty delta: post nothing public; report `Already covered` to the maintainer with the existing comment/review URL.\n6. Idempotency: treat your own earlier skill-authored comments as already-covered. On a re-run, never stack a second comment that repeats an earlier one — post only genuinely new delta, or nothing.\n\nRFC issues are the one hard skip: no analysis and no post unless the maintainer overrides.\n\n## Issue Flow\n\nUse Issue Flow for GitHub issues, bug reports, feature requests, support questions, and issue batches.\n\nStart every issue with a cheap precheck:\n\n1. Fetch issue metadata, labels, author, body, and existing comments.\n2. If labels, title, or body mark the issue as RFC (`rfc`, `[RFC]`, `RFC:`, or `Request for Comments`), classify it as `rfc-no-comment`, skip deep analysis, and do not post anything public unless the maintainer explicitly overrides the RFC skip for that item.\n3. Existing maintainer or trusted-agent comments are prior coverage, not an automatic skip. Analyze fully and post only the net-new delta (see Existing Coverage and Re-Runs).\n4. Treat ordinary reporter replies, thanks, unrelated discussion, or incomplete guesses as non-blocking.\n5. Report already-covered or skipped issues to the maintainer only as compact identifiers plus the reason or existing comment URL when available.\n\nFor non-skipped issues:\n\n1. Read enough context to avoid guessing: issue body, comments, screenshots, logs, reproduction details, linked artifacts, and relevant DeerFlow code/docs.\n2. Classify the surface:\n   - Frontend UI\n   - Backend API\n   - Agents / LangGraph\n   - Sandbox\n   - Skills\n   - MCP\n   - Dependencies\n   - Default behavior\n   - Docs / tests / CI only\n3. Classify actionability:\n   - `ready-to-fix`: bounded, evidence sufficient, validation path clear.\n   - `needs-more-evidence`: repro, logs, environment, screenshots, exact expected behavior, or failing case missing.\n   - `defer-or-close`: duplicate, stale, unsupported, unactionable, or out of scope.\n   - `rfc-no-comment`: RFC issue; skip public comments by default.\n4. Produce a public-safe comment from the analysis, not the analysis labels:\n   - Start with one natural opener that connects to the issue context. Prefer `Thanks @author.` for reporter-authored issues when it reads naturally; omit the mention for bots, maintainer-authored tracking issues, or cases where it would add noise.\n   - The opener must say something specific about the next step or boundary, not a generic assessment. Do not use generic phrases such as \"This is actionable\", \"I would treat this as\", \"ready to fix\", or surface/actionability/risk labels.\n   - Use the smallest stable template that fits:\n\n```text\nThanks @author. <one specific sentence that frames the fix, investigation, or missing evidence.>\n\nRecommended solution:\n- ...\n\nValidation:\n- ...\n```\n\n   - Add `Evidence:` only when citing concrete code, logs, reproduction details, or other proof helps the author act.\n   - Add `Risk:` only when architecture, security, public API, default behavior, or compatibility impact must be called out explicitly; make the risk specific.\n   - Add `Missing info:` only when the issue cannot be diagnosed without more evidence; ask for the smallest useful data.\n   - Put relevant files/components inside `Evidence:` or `Recommended solution:` bullets instead of separate metadata fields.\n   - Every posted issue comment should contain concrete modification guidance and validation guidance unless the only useful response is `Missing info:`.\n5. Immediately before posting, refresh comments; fold any equivalent comment that appeared during analysis into prior coverage and post only the remaining delta.\n6. Post one issue comment when posting is authorized; otherwise return the same text as `Reply draft`.\n\nDo not expose private reasoning, credentials, internal-only context, or unsupported promises. Do not say a fix was made unless a separate coding workflow actually changed code.\n\n## PR Review Flow\n\nUse PR Review Flow for GitHub pull requests and PR batches.\n\nStart every PR with a cheap precheck:\n\n1. Fetch PR metadata, changed file list, checks summary, existing PR reviews, existing PR comments, and review threads when available.\n2. Existing maintainer or trusted-agent reviews are prior coverage, not an automatic skip. Review fully and post only the net-new delta (see Existing Coverage and Re-Runs).\n3. Read `statusCheckRollup` as signal, not verdict. Failing required checks are themselves a reportable finding (build failure = P0; failing tests or lint = P1/P2 by impact). Green checks lower risk but never excuse reading the actual changed code path — confirm suspect logic by reading the source, not by trusting green CI. Tests passing does not prove the changed branch is exercised.\n4. Treat author replies, thanks, unrelated discussion, or incomplete guesses as non-blocking.\n5. Report already-covered or clean PRs to the maintainer only, with the existing review/comment URL when available.\n\n### Diff Base Rule\n\nBefore reviewing a local PR branch or local diff, fetch the base repository's target branch and compare against that fresh remote-tracking ref, not a possibly stale local `main`.\n\n- For fork checkouts, prefer `upstream/<base-branch>` when `upstream` points to the base repository.\n- For direct upstream checkouts, use the base remote's fetched branch, usually `origin/<base-branch>`.\n- Prefer GitHub PR base metadata for the target branch. For non-PR local diffs, use the base repository default branch. If metadata is unavailable, default to `main` only after fetching the base remote.\n- Refresh the comparison ref explicitly, for example `git fetch <base-remote> +refs/heads/<base-branch>:refs/remotes/<base-remote>/<base-branch>`, then inspect `BASE=$(git merge-base HEAD <base-remote>/<base-branch>)` and `git diff \"$BASE\"...HEAD`.\n- If using `FETCH_HEAD` from a single-branch fetch instead, diff against that verified `FETCH_HEAD` immediately and do not later substitute a possibly stale remote-tracking ref.\n- Resolve the PR head explicitly. For fork PRs whose head branch is not on the base repo, fetch the PR ref: `git fetch <base-remote> pull/<n>/head:pr-<n>`. The fork's own branch ref and `gh api .../contents?ref=<fork-branch>` will 404 against the base repo. Record the head SHA you reviewed.\n- Re-check the head SHA immediately before posting. If the PR head moved during analysis, re-review the new diff or abort — never post a review against a diff the PR no longer has.\n- For uncommitted local changes, review committed branch changes against the fresh base first, then include working-tree changes separately.\n- If the base remote or base branch cannot be established, use the GitHub PR files/diff as the source of truth. If neither local nor GitHub diff can be read, return a compact failure report and do not post a review.\n\nBefore posting a PR review comment:\n\n1. Review only the current diff against the fresh base and changed files. Do not comment on unrelated pre-existing code unless the diff makes it newly risky.\n2. Do not report low-confidence guesses. If evidence is insufficient, omit the finding.\n3. Prioritize correctness, safety, maintainability, production risk, compatibility, and missing critical tests over style.\n4. Report concrete architecture, security, public API, default-behavior, and compatibility problems as findings when the diff causes or exposes them.\n5. Check changed behavior, edge cases, error paths, state mutation, transactions, locks, cache invalidation, cleanup, security boundaries, missing tests, performance/reliability, and API compatibility.\n6. Immediately before posting, refresh reviews/comments and fold any equivalent review that appeared during analysis into prior coverage; post only the remaining delta.\n7. Apply the Posting Gate. If the gate yields public findings, post one PR review comment in the PR language. Otherwise post nothing public and report the result (`No high-confidence review findings.` or `Already covered`) plus any sub-threshold items as `Maintainer notes`.\n\nFor public PR reviews with findings, start with one short opener that fits the review context and matches the finding count. Use singular wording only for exactly one finding, for example `Thanks @author. I found one issue that should be addressed before this is ready.` Use plural wording for multiple findings, for example `Thanks @author. I found a few issues that should be addressed before this is ready.` Omit the mention for bots or when it adds noise.\n\nFor each finding, use:\n\n```text\n[P0/P1/P2] Title\n\n- Location: file and line/range\n- Problem: what can go wrong\n- Evidence: why the diff causes it\n- Suggested fix: concrete minimal fix\n- Test: what test should cover it\n```\n\nSeverity guide:\n\n- `P0`: causes outage, data loss, security breach, or build failure.\n- `P1`: likely production bug, serious regression, broken compatibility, or high-risk security/architecture issue.\n- `P2`: correctness, maintainability, or test concern with lower risk.\n\n### Posting Gate\n\nPosting depends on BOTH confidence (is the problem real?) and severity (how bad if real). They are independent axes — \"no high-confidence findings\" means none across P0/P1/P2, not merely \"no P0\".\n\n- Post publicly only items that are high-confidence AND at least P2.\n- For a public P2, additionally require that the diff itself introduces or worsens the issue. Do not raise a public P2 for pre-existing behavior the diff only touches, or for a change that is a net improvement over the prior state.\n- A high-confidence P0/P1 is always worth posting. A low-confidence P1 is not — omit it, or route it to `Maintainer notes` framed as a hypothesis to verify.\n- Sub-threshold but real observations (net-improvement nits, bounded or low-risk concerns, pre-existing issues, low-confidence hypotheses) go to the `Maintainer notes` channel in the run result, never to a public comment.\n\nDo not produce compliments, summaries, or general advice. For sensitive security issues, describe impact and remediation without exploit instructions.\n\n## Batch Handling\n\nWhen the scope has multiple artifacts, cluster before reviewing and synthesize after.\n\nCluster by relatedness, not by type. Group artifacts that share files, interfaces, or the same issue/feature into one cluster; same-type artifacts that touch disjoint files are independent.\n\n- Related cluster: review in ONE shared context so cross-artifact reasoning is possible — parallel agents cannot see each other's findings. If it cannot fit one context, fan out per sub-group and reconcile in the synthesis pass; never split it blind, without that re-aggregation.\n- Independent clusters: may run in parallel. Offloading a large or independent batch to one subagent per cluster keeps the main context clean — consider it for big batches, prefer offering it to the maintainer over silently spawning, and do not spawn for two or three related items or when the cold-start cost is not earned.\n\nAfter per-artifact review, run one synthesis pass over the whole batch and report it to the maintainer (decision-support, not a public comment):\n\n- Overlapping files and merge-order/conflict surface — which PRs touch the same files and will conflict pairwise.\n- Duplicate or competing solutions to the same problem.\n- Composition risk — changes each safe alone but interacting (for example, two PRs editing the same module or table).\n\n## Competing PR Comparison\n\nWhen several PRs target the same issue, compare them instead of reviewing each in isolation.\n\n1. Pull the issue's acceptance criteria (reported problem and expected behavior); that is the rubric anchor.\n2. Score each PR on: does it actually resolve the issue's ask; correctness and edge/error-path coverage; test quality; blast radius and compatibility; maintainability. Use the same DeerFlow Review Heuristics and Posting Gate as a single review.\n3. Report a maintainer-facing comparison — strongest PR and why, what each is missing — in the run result.\n4. Keep the public surface constructive and per-PR: post each PR's own gate-passing findings normally. Do not publicly rank PRs against each other or tell an author their PR is worse than a competitor's; winner selection stays in the maintainer report.\n\n## No-Question Policy\n\nDo not ask the maintainer routine clarification questions. The skill should save maintainer time by turning scope into comments through a fixed workflow.\n\nStop without asking only when:\n\n- no issue/PR scope can be resolved through URLs, numbers, `gh` view/list, `gh api`, or GitHub search fallback;\n- GitHub authentication, repository access, or comment posting fails;\n- the requested action is outside comment-only scope;\n- posting would require private credentials, private security details, or non-public context.\n\nIn these cases, return a compact failure report with the attempted command path and the smallest next action. Do not phrase it as a question unless the maintainer explicitly asked to be prompted.\n\n## DeerFlow Review Heuristics\n\nTreat these as high-signal areas for issue comments and PR findings:\n\n- `backend/packages/harness/deerflow/` must not import `app.*`.\n- App may depend on harness; harness must stay publishable and app-agnostic.\n- Frontend thread/message behavior and Gateway/LangGraph-compatible SSE are contract surfaces.\n- Sandbox permissions, bash/file-write tools, skill installation, and remote execution are security-sensitive.\n- Default model/provider behavior, config migration, persistence schema, public API/SSE, and LangGraph thread/run lifecycle are compatibility-sensitive.\n- Runtime docs should track user-facing or developer-facing behavior changes.\n- Security-sensitive comments should provide proof and remediation, not vague assertions.\n\n## Validation Guidance\n\nRecommend the checks matching the touched surface:\n\n| Surface | Suggested validation |\n| --- | --- |\n| Backend API / harness / agents / MCP / skills runtime | `cd backend && make lint && make test` |\n| Blocking IO or async file/network work | `cd backend && make test-blocking-io` or a focused blocking-IO regression |\n| Harness/app boundary | `cd backend && uv run pytest tests/test_harness_boundary.py` |\n| Frontend UI/core | `cd frontend && pnpm format && pnpm lint && pnpm typecheck && BETTER_AUTH_SECRET=local-dev-secret pnpm build && make test` |\n| Front/back thread or SSE contract | backend replay golden and full-stack replay render where feasible |\n| Frontend user workflow | Playwright E2E or browser proof with screenshot/DOM assertion |\n| Docker/sandbox/provisioner | focused backend tests plus Docker/provisioner smoke when feasible |\n| Docs-only | targeted markdown review |\n\n## Output\n\nFor Issue Flow:\n\n```text\nRun result:\nPosted:\nSkipped:\nAlready covered:\nFailed:\nMaintainer notes:\nPer issue:\n  Issue:\n  Surface:\n  Actionability:\n  Risk:\n  Comment:\n  Validation:\n  Comment status:\n```\n\nFor PR Review Flow:\n\n```text\nRun result:\nReviewed:\nSkipped:\nClean:\nAlready covered:\nFailed:\nMaintainer notes:\nPer PR:\n  PR:\n  Public review:\n  Findings:\n  Review status:\n```\n\nFor analysis-only requests, replace `Posted`/`Reviewed` with `Drafted` and include the comment/review text without posting.\n\nFor batches, prefer a compact maintainer-facing table after the headline counts:\n\n```text\n| Artifact | Status | Public action | Notes |\n| --- | --- | --- | --- |\n| #123 | posted | comment URL | short reason |\n| PR #456 | reviewed | review URL | P1: finding title |\n| PR #789 | clean | none | No high-confidence review findings. |\n| #321 | already covered | none | existing maintainer comment |\n```\n\nFor multi-artifact batches, follow the table with a `Batch synthesis` block (overlapping files, merge-order/conflict surface, duplicate or competing solutions, composition risk) and, when issues had competing PRs, a `Competing PR comparison` block. Both are maintainer-only.\n\nOmit empty categories, no-op fields, routine command output, and raw logs. Report meaningful changes, evidence, and options.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bytedance/skill-3",
+        "type": "util",
+        "title": "SKILL",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": ".agent/skills/engineer-system-change/SKILL.md",
+            "lang": "md",
+            "bytes": 9846,
+            "sha256": "3824ac0af2773631d4e2374e5ec8457540fb1c9546870920319ddc68a3228ca6"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 59076,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": ".agent/skills/engineer-system-change/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/engineer-system-change/SKILL.md",
+          "text": "---\nname: engineer-system-change\ndescription: Evaluate and carry out non-trivial software-system changes from first principles. Use when assessing RFCs, issues, designs, features, refactors, migrations, dependency changes, or proposed fields, events, APIs, modules, and services whose need, consumers, system fit, validation, or rollback require scrutiny. Read the actual system, identify the concrete problem and named semantic consumers, choose the smallest sufficient solution, reject pseudo-requirements and speculative abstractions, and require evidence proportional to risk. Do not use for mechanical edits, source-code explanation, or a dedicated review of an already-complete diff.\n---\n\n# Engineer System Change\n\nTreat every proposed change as a hypothesis about a real system, not as an implementation checklist. Establish whether the change should exist before designing or building it, then keep the solution and the process proportional to the risk.\n\n## Preserve the Task Boundary\n\n- If asked only to assess, review, or plan, make no project or external-state changes.\n- If explicitly asked to implement, including after an assessment, pass the decision gates before editing and verify the result afterward.\n- Treat implementation permission as separate from permission to commit, push, deploy, publish, or update issues and pull requests.\n- If repository truth matters, inspect the current target revision and relevant discussion. Do not rely on a stale checkout, an RFC alone, or remembered architecture.\n- Separate verified facts, inferences, and unknowns. Do not turn missing evidence into a confident conclusion.\n\n## Apply the Decision Gates\n\n### 1. Ground the Problem\n\n- Trace the current user workflow, failure, or code path before proposing a solution.\n- State the undesirable observable behavior and the invariant or outcome that should replace it.\n- Identify who is affected and which concrete decision or action changes.\n- Check whether the existing system, configuration, documentation, or operating procedure already solves the problem.\n- Enumerate adjacent product paths and workarounds, not only the proposed target surface. Explain precisely which accepted outcome each alternative fails; do not claim “the only option” from one missing UI control or code path.\n- Treat an absent field, interface, abstraction, or standard as an observation, not proof of a requirement.\n\nReturn `STOP` only when evidence affirmatively shows that no change is needed or the affected workflow already achieves the outcome. Return `NEEDS_EVIDENCE` when an unverified fact prevents the decision.\n\n### 2. Name Semantic Consumers\n\nFor every proposed durable field, event, API, table, store, module, service, or workflow, establish:\n\n| Question | Required answer |\n| --- | --- |\n| Producer or lifecycle owner | What creates, updates, or owns it? |\n| Committed consumer | Which named caller, component, operator, or user reads or acts on it now or as part of this same accepted slice? |\n| Semantic use | What behavior, decision, or externally visible result changes after consumption? |\n| Reachable path | Where does production reach consumption in the current system or proposed slice? |\n| Absence test | Which verified scenario or accepted outcome fails if the addition is removed? |\n\nAccept a proposed consumer only when it is tied to a verified current need and committed integration in the same change. Do not accept a roadmap, possible future evaluator, generic read/debug API, storage alone, or “future flexibility” as a semantic consumer. If an addition has no such consumer, remove or defer it.\nTreat a public or externally consumed contract as a compatibility boundary even when no in-repository caller is visible. Absence of a discoverable caller is uncertainty, not proof that no consumer exists.\n\n### 3. Choose the Smallest Sufficient Change\n\nConsider solutions in this order and stop at the first one that fully satisfies the verified outcome and invariants without shifting disproportionate recurring cost, coupling, or risk downstream:\n\n1. No product or code change\n2. Documentation, configuration, or operating procedure\n3. Reuse an existing capability\n4. Make a local behavior fix\n5. Extend an existing abstraction\n6. Introduce a new abstraction\n7. Introduce a new subsystem or migration path\n\n- Minimize concepts, states, interfaces, irreversible decisions, and maintenance surface, not literal line count.\n- Require a second current consumer, a demonstrated variation, or a hard boundary before generalizing a local solution.\n- Prefer independently reversible slices over a comprehensive architecture rollout.\n- Distinguish a real problem from an oversized solution. A valid verdict is: “The problem is real; reduce the proposal to this smaller change.”\n- Apply these gates recursively to your own recommendation. Do not propose a new field, contract, abstraction, migration, or validation system without naming its consumer, checking existing mechanisms, and showing why a smaller change is insufficient.\n\n### 4. Map Consequences and Verification Proportionally\n\nInspect only relevant dimensions, but do not omit a dimension merely because the proposal omits it:\n\n- callers and downstream consumers\n- API, data, event, and UI contracts\n- authorization, ownership, privacy, and trust boundaries\n- persistence, migrations, replay, and side effects\n- concurrency, ordering, retries, idempotency, and failure recovery\n- compatibility, dependencies, performance, deployment, and operations\n- observability and rollback\n\nFor state replay or retry features, explicitly distinguish restored application state from external side effects that cannot be undone.\nLabel material risk claims as `VERIFIED`, `INFERENCE`, or `UNKNOWN`. Use an inference to request a focused check, not to require new architecture as though the claim were already proven.\nEvidence labels classify individual claims; verdicts classify the overall decision. An `UNKNOWN` requires `NEEDS_EVIDENCE` only when the unknown blocks a material decision.\n\nBefore implementation, require observed evidence for the current-system claims that justify the decision and a proportional, executable verification plan. Treat proposed checks as a verification plan, not observed evidence.\n\n### 5. Implement Only the Justified Slice\n\nWhen implementation is authorized:\n\n- Reproduce the baseline first. Encode it as a failing behavioral test when executable; otherwise state why and record a reproducible check.\n- Change only the paths required by the accepted outcome and consumers.\n- Reuse existing execution paths and contracts when they preserve the required semantics.\n- Avoid speculative compatibility layers, selectors, shadow systems, canaries, or dual stacks unless an irreversible or high-risk transition requires them.\n- Update repository guidance only when architecture, commands, or durable conventions actually change.\n\n### 6. Prove the Result\n\n- Map each important result claim to observed evidence: tests, contract checks, static analysis, runtime traces, benchmarks, or a reproducible manual check.\n- Do not use the agent's own summary as proof.\n- Verify negative boundaries and failure behavior, not only the happy path.\n- State what remains unverified and how that uncertainty affects the verdict.\n- Use focused regression checks for local reversible changes.\n- Add targeted integration and adversarial checks for contract, persistence, security, concurrency, replay, or cross-component changes.\n- Require a production-like rehearsal plus executable containment or rollback for irreversible changes or materially high-risk external side effects.\n\n## Use Explicit Verdicts\n\n- `STOP`: evidence affirmatively shows that no current change is needed, or that existing capability already achieves the accepted outcome.\n- `REDUCE`: the problem is real, but the proposed scope or abstraction exceeds the evidence.\n- `REVISE`: the problem and approximate scope are justified, but a correctness, contract, or failure-semantics defect must change before proceeding.\n- `PROCEED`: the problem, consumers, minimum solution, consequences, and proportional verification plan are sufficiently established.\n- `NEEDS_EVIDENCE`: a decision would be guesswork until a specific fact, code path, incident, or consumer is verified.\n\nDo not force a binary approve/reject judgment when evidence is incomplete.\nChoose the verdict from the condition blocking the earliest gate, not from the gate number: affirmative evidence that no change is needed maps to `STOP`; a decision-blocking unknown maps to `NEEDS_EVIDENCE`; a real problem with unsupported scope or no committed consumer maps to `REDUCE`; and a confirmed correctness, contract, or failure-semantics defect maps to `REVISE`. Use `PROCEED` only when no gate is blocked.\nWhen more than one condition applies, give one primary verdict and list the other required changes without inventing a compound status.\nA verdict records the decision gate and never expands authorization. After authorized implementation, separately report the implemented slice, observed verification, and remaining uncertainty.\n\n## Keep the Output Proportional\n\nFor a simple change, report only:\n\n1. Problem and desired behavior\n2. Named semantic consumer\n3. Smallest sufficient change\n4. Observed evidence and, before implementation, the verification plan\n5. Verdict\n\nFor a cross-boundary change or RFC, add:\n\n- verified current-system facts\n- existing alternatives and why they do not meet the accepted outcome\n- consumer ledger for proposed additions\n- affected contracts and side effects\n- rejected or deferred scope with reasons\n- failure, observation, and rollback strategy\n\nDo not create ceremonial documents or exhaustive matrices when a short evidence-backed answer is sufficient. The workflow itself must not become overengineering.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bytedance/deer-flow",
+        "type": "prompt",
+        "title": "deer-flow",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 12235,
+            "sha256": "54e63b7d1b66a3968eaf55a81ef1b3b124c9893bcaa72e048510957596fd7a69"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Docker",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 73410,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "README.md",
+          "text": "English | [中文](README_zh.md) | [日本語](README_ja.md) | [Français](README_fr.md) | [Русский](README_ru.md) | [Português](README_pt.md) | [한국어](README_ko.md)\n\n[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](backend/pyproject.toml)\n[![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](Makefile)\n[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)\n\n<a href=\"https://trendshift.io/repositories/14699\" target=\"_blank\"><img src=\"https://trendshift.io/api/badge/repositories/14699\" alt=\"bytedance%2Fdeer-flow | Trendshift\" style=\"width: 250px; height: 55px;\" width=\"250\" height=\"55\"/></a>\n> On February 28th, 2026, DeerFlow claimed the 🏆 #1 spot on GitHub Trending following the launch of version 2. Thanks a million to our incredible community — you made this happen! 💪🔥\n\nDeerFlow (**D**eep **E**xploration and **E**fficient **R**esearch **Flow**) is an open-source **super agent harness** that orchestrates **sub-agents**, **memory**, and **sandboxes** to do almost anything — powered by **extensible skills**.\n\nhttps://github.com/user-attachments/assets/a8bcadc4-e040-4cf2-8fda-dd768b999c18\n\n> [!NOTE]\n> **DeerFlow 2.0 is a ground-up rewrite.** It shares no code with v1. If you're looking for the original Deep Research framework, it's maintained on the [`1.x` branch](https://github.com/bytedance/deer-flow/tree/main-1.x) — contributions there are still welcome. Active development has moved to 2.0.\n\n## Official Website\n\nLearn more and see **real demos** on our [**official website**](https://deerflow.tech).\nThe landing-page case studies open as allowlisted, read-only showcases without requiring a sign-in.\n\n## Sister Projects\n\n<img width=\"446\" height=\"280\" alt=\"image\" align=\"middle\" src=\"https://github.com/user-attachments/assets/077edef4-d560-41af-bb0d-d0a5f14fcc20\" />\n\n- [**LLM Space**](https://github.com/deer-flow/llm-space) - Meet our secret weapon behind DeerFlow — one desktop tool to prototype agent ideas, inspect each harness step, replay failures, and benchmark performance.\n\n## BytePlus Agent Plan\n\n- One key for LLMs, Seedream images/slides & Seedance 2.5 video\n- [BytePlus Agent Plan](https://www.byteplus.com/en/activity/agentplan?utm_campaign=deer_flow&utm_content=deer_flow&utm_medium=devrel&utm_source=OWO&utm_term=deer_flow)\n- [中国大陆地区请点击这里](https://www.volcengine.com/activity/codingplan?utm_campaign=deer_flow&utm_content=deer_flow&utm_medium=devrel&utm_source=OWO&utm_term=deer_flow)\n\n## InfoQuest\n\nDeerFlow has newly integrated the intelligent search and crawling toolset independently developed by BytePlus — [InfoQuest (supports free online experience)](https://docs.byteplus.com/en/docs/InfoQuest/What_is_Info_Quest)\n\n<a href=\"https://docs.byteplus.com/en/docs/InfoQuest/What_is_Info_Quest\" target=\"_blank\">\n  <img\n    src=\"https://sf16-sg.tiktokcdn.com/obj/eden-sg/hubseh7bsbps/20251208-160108.png\"   alt=\"InfoQuest_banner\"\n  />\n</a>\n\n---\n\n## One-Line Agent Setup\n\nIf you use Claude Code, Codex, Cursor, Windsurf, or another coding agent, you can hand it the setup instructions in one sentence:\n\n```text\nHelp me clone DeerFlow if needed, then bootstrap it for local development by following https://raw.githubusercontent.com/bytedance/deer-flow/main/Install.md\n```\n\nThat prompt is intended for coding agents. It tells the agent to clone the repo if needed, choose Docker when available, and stop with the exact next command plus any missing config the user still needs to provide.\n\n## Quick Start\n\n```bash\ngit clone https://github.com/bytedance/deer-flow.git\ncd deer-flow\nmake setup          # interactive wizard: writes config.yaml and .env (about 2 minutes)\n```\n\nThen start DeerFlow with Docker (recommended) or run it locally:\n\n```bash\n# Docker\nmake docker-init    # pull the sandbox image (once, or when the image updates)\nmake docker-start   # start services\n```\n\n```bash\n# Local development\nmake check          # verifies Node.js 22+, pnpm, uv, nginx\nmake install\nmake dev\n```\n\nThe local commands use the pnpm version pinned in `frontend/package.json`. If a\ndifferent global pnpm is on `PATH`, they use Corepack when available; otherwise\nthey report the version mismatch before installing frontend dependencies.\n\nRun `make doctor` after setting model credentials. It reports obvious placeholder\nAPI keys as incomplete configuration; replace them with real keys before testing\nmodel calls.\n\nOpen http://localhost:2026.\n\n- All configuration options, providers and manual setup: [Configuration](docs/guide/configuration.md)\n- Docker details, sizing, upgrades, startup modes and production deployment: [Running the Application](docs/guide/deployment.md)\n- Upgrading a custom Redis checkpoint cache prefix: [Redis checkpoint history cache upgrade](docs/guide/deployment.md#redis-checkpoint-history-cache-upgrade)\n- Running on a server or exposing it beyond localhost: read the [Security Notice](docs/guide/security.md) first\n\n## From Deep Research to Super Agent Harness\n\nDeerFlow started as a Deep Research framework — and the community ran with it. Since launch, developers have pushed it far beyond research: building data pipelines, generating slide decks, spinning up dashboards, automating content workflows. Things we never anticipated.\n\nThat told us something important: DeerFlow wasn't just a research tool. It was a **harness** — a runtime that gives agents the infrastructure to actually get work done.\n\nSo we rebuilt it from scratch.\n\nDeerFlow 2.0 is no longer a framework you wire together. It's a super agent harness — batteries included, fully extensible. Built on LangGraph and LangChain, it ships with everything an agent needs out of the box: a filesystem, memory, skills, sandbox-aware execution, and the ability to plan and spawn sub-agents for complex, multi-step tasks.\n\nUse it as-is. Or tear it apart and make it yours.\n\n## Guides\n\nEach guide is the full reference for its topic. Open the one you need.\n\n| Topic | Guide |\n| --- | --- |\n| Models, providers, `config.yaml`, environment variables | [Configuration](docs/guide/configuration.md) |\n| DeepSeek web search, thinking mode and citation excerpts | [DeepSeek Web Search](backend/docs/CONFIGURATION.md#deepseek-web-search) |\n| Docker, local development, upgrades, production deployment | [Running the Application](docs/guide/deployment.md) |\n| Workspace file tools, isolated shell providers, uploads and outputs | [Sandbox](docs/guide/sandbox.md) |\n| boxd machines, bounded output copies and cleanup retries | [boxd sandbox provider](backend/packages/harness/deerflow/community/boxd_sandbox/README.md) |\n| BytePlus veFaaS cloud sandboxes, SigV4 control plane and optional TOS mounts | [veFaaS sandbox provider](backend/packages/harness/deerflow/community/vefaas_sandbox/README.md) |\n| Skills, built-in tools, script workflows, Claude Code integration | [Skills & Tools](docs/guide/skills-and-tools.md) |\n| MCP servers and model-specific image handling | [MCP Server](docs/guide/mcp.md), [Image results](backend/docs/MCP_SERVER.md#image-results-and-model-capabilities) |\n| Sub-agents, task delegation and optional SQLite checkpoint history | [Sub-Agents](docs/guide/subagents.md), [Inspect one thread's child history](docs/guide/subagents.md#inspect-one-threads-child-history), [Tool restrictions](docs/guide/subagents.md#tool-restrictions) |\n| Agent teams, SQLite/PostgreSQL persistence and shutdown behavior | [Agent teams extension](examples/deerflow-extension-agent-teams/README.md) |\n| Long-term memory | [Long-Term Memory](docs/guide/memory.md) |\n| Session goals, context compaction, todo counters, task notes, evidence-based decisions | [Context, Goals and Agent Decisions](docs/guide/context.md) |\n| Private knowledge retrieval (RAGFlow) | [Private Knowledge Retrieval](docs/guide/knowledge-retrieval.md) |\n| Agentic browser control | [Agentic Browser Control](docs/guide/browser-control.md) |\n| Projects, instructions, document shelf | [Projects](docs/guide/projects.md) |\n| Scheduled tasks | [Scheduled Tasks](docs/guide/scheduled-tasks.md) |\n| Feishu, Slack, Telegram, Discord, DingTalk and other IM channels | [IM Channels](docs/guide/im-channels.md) |\n| GitHub webhooks and tool setup | [GitHub Event-Driven Agents](backend/docs/GITHUB_AGENTS.md) |\n| File attachments, downloads and Office previews | [File Previews](docs/guide/file-previews.md) |\n| Token usage dashboard, workspace, chat archive | [Workspace UI](docs/guide/workspace.md) |\n| Terminal workbench | [Terminal Workbench (TUI)](docs/guide/tui.md) |\n| Personal access tokens, stream actions, embedded Python client | [API Access and Python Client](docs/guide/api-and-client.md) |\n| Trace correlation, LangSmith, Langfuse, Monocle | [Tracing and Observability](docs/guide/observability.md) |\n| Deployment risks, admin model, security recommendations | [Security Notice](docs/guide/security.md) |\n\n## Recommended Models\n\nDeerFlow is model-agnostic — it works with any LLM that implements the OpenAI-compatible API. That said, it performs best with models that support:\n\n- **Long context windows** (100k+ tokens) for deep research and multi-step tasks\n- **Reasoning capabilities** for adaptive planning and complex decomposition\n- **Multimodal inputs** for image understanding and video comprehension\n- **Strong tool-use** for reliable function calling and structured outputs\n\n## More Documentation\n\n- [Install.md](Install.md) - Setup instructions written for coding agents\n- [Configuration Reference](backend/docs/CONFIGURATION.md) - Every `config.yaml` option\n- [Backend Architecture](backend/README.md) - Backend architecture and API reference\n- [Conversation Sharing](docs/guide/sharing.md) - Expiring snapshots, file links and previews, and workspace copies\n- [Architecture Overview](docs/ARCHITECTURE.md) - How the services fit together\n- [Contributing Guide](CONTRIBUTING.md) - Development environment, workflow and tests\n- [Changelog](CHANGELOG.md) - Release notes\n\n## ⚠️ Security Notice\n\nDeerFlow can execute commands and read and write files. It is designed to run in a local trusted environment, and a Gateway admin account is equivalent to code execution on the host. Before you deploy it on a server or expose it to a network, read the full [Security Notice](docs/guide/security.md) and [SECURITY.md](SECURITY.md).\n\nRuntime tool approval is disabled by default. The Gateway warns at startup when it is disabled. See [Skills & Tools](docs/guide/skills-and-tools.md) for configuration.\n\n## Contributing\n\nWe welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, workflow, and guidelines.\n\n## License\n\nThis project is open source and available under the [MIT License](LICENSE).\n\n## Acknowledgments\n\nDeerFlow is built upon the incredible work of the open-source community. We are deeply grateful to all the projects and contributors whose efforts have made DeerFlow possible. Truly, we stand on the shoulders of giants.\n\nWe would like to extend our sincere appreciation to the following projects for their invaluable contributions:\n\n- **[LangChain](https://github.com/langchain-ai/langchain)**: Their exceptional framework powers our LLM interactions and chains, enabling seamless integration and functionality.\n- **[LangGraph](https://github.com/langchain-ai/langgraph)**: Their innovative approach to multi-agent orchestration has been instrumental in enabling DeerFlow's sophisticated workflows.\n\nThese projects exemplify the transformative power of open-source collaboration, and we are proud to build upon their foundations.\n\n### Key Contributors\n\nA heartfelt thank you goes out to the core authors of `DeerFlow`, whose vision, passion, and dedication have brought this project to life:\n\n- **[Daniel Walnut](https://github.com/hetaoBackend/)**\n- **[Henry Li](https://github.com/magiccube/)**\n\nYour unwavering commitment and expertise have been the driving force behind DeerFlow's success. We are honored to have you at the helm of this journey.\n\n## Star History\n\n[![Star History Chart](https://star-history.dera.page/svg?repos=bytedance/deer-flow&type=Date)](https://star-history.dera.page/#bytedance/deer-flow&Date)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bytedance/backend",
+        "type": "scaffold",
+        "title": "backend",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": "backend/pyproject.toml",
+            "lang": "txt",
+            "bytes": 5757,
+            "sha256": "c7a5cc17351472d802d44d907a3a26abcf59b44c4aa452f748ae207da560b11a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 34542,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": "backend"
+        }
+      },
+      "content": [
+        {
+          "path": "backend/pyproject.toml",
+          "text": "[project]\nname = \"deer-flow\"\nversion = \"2.3.0-dev\"\ndescription = \"LangGraph-based AI agent system with sandbox execution capabilities\"\nreadme = \"README.md\"\nrequires-python = \">=3.12\"\ndependencies = [\n    \"deerflow-harness\",\n    # Direct dependency on purpose, even though deerflow-harness already pulls\n    # it in: app/gateway/app.py and app/gateway/services.py import the public\n    # contract package themselves (the extension principal resolver, and the\n    # provenance key set the state route strips). Those are the app layer's own\n    # imports of a package whose whole point is a stable public surface, so the\n    # app declares them rather than relying on the harness to keep supplying it.\n    \"deerflow-extension-api\",\n    \"fastapi>=0.115.0\",\n    \"httpx>=0.28.0\",\n    \"websockets>=16.0,<17\",\n    \"python-multipart>=0.0.31\",\n    \"sse-starlette>=2.1.0\",\n    # Direct dependency on purpose, even though FastAPI already pulls it in:\n    # app/gateway/request_path.py imports the private\n    # `starlette._utils.get_route_path` so the auth and CSRF predicates\n    # classify the exact string Starlette's router matches on. A private\n    # import is the safest option here because it fails loudly (ImportError at\n    # startup) instead of silently drifting from the dispatcher at a security\n    # boundary -- but it does mean a Starlette bump is a security-relevant\n    # change. Declaring and bounding it here makes that bump visible in the\n    # diff; tests/test_gateway_request_path.py pins the agreement itself.\n    \"starlette>=1.3.1,<2\",\n    \"uvicorn[standard]>=0.34.0\",\n    \"lark-oapi>=1.4.0\",\n    \"slack-sdk>=3.33.0\",\n    \"python-telegram-bot>=21.0\",\n    \"langgraph-sdk>=0.1.51\",\n    \"markdown-to-mrkdwn>=0.3.1\",\n    \"wecom-aibot-python-sdk>=0.1.6\",\n    \"dingtalk-stream>=0.24.3\",\n    \"bcrypt>=4.0.0\",\n    \"pyjwt>=2.13.0\",\n    \"email-validator>=2.0.0\",\n    \"e2b-code-interpreter>=2.8.1\",\n]\n\n[project.optional-dependencies]\npostgres = [\"deerflow-harness[postgres]\"]\nredis = [\"deerflow-harness[redis]\"]\ndiscord = [\"discord.py>=2.7.0\"]\nbuzz = [\"coincurve>=20.0.0\"]\nmonocle = [\"deerflow-harness[monocle]\"]\nollama = [\"deerflow-harness[ollama]\"]\nbrowser = [\"deerflow-harness[browser]\"]\nmemory-zh = [\"deerflow-harness[memory-zh]\"]\n\n[dependency-groups]\n# Managed extension packages are added here by `deerflow extensions install`.\n# Keeping them separate from development tooling lets every startup mode sync\n# the same locked runtime set without promoting those packages to core deps.\nextensions = []\ndev = [\n    # Direct SDK use in Claude provider serialization tests.\n    \"anthropic>=0.97.0\",\n    \"blockbuster>=1.5.26,<1.6\",\n    \"hypothesis>=6.100,<7\",\n    \"jsonschema>=4.26.0\",\n    \"prompt-toolkit>=3.0.0\",\n    \"pytest>=9.0.3\",\n    \"pytest-asyncio>=1.3.0\",\n    \"pytest-split>=0.11.0\",\n    # Optional POSIX workflow worker. Wheels: CPython 3.12 macOS/Linux x86_64;\n    # other Python/CPU combinations need a C compiler + Python headers (see extension README).\n    \"quickjs==1.19.4; sys_platform != 'win32'\",\n    \"ruff>=0.14.11\",\n    # Monocle tracer (also the deerflow-harness[monocle] extra); kept in the dev\n    # group so the tracing tests can import it without forcing it onto installs.\n    \"monocle_apptrace>=0.8.8\",\n    # redis is an optional runtime extra (deerflow-harness[redis]); pin it in the\n    # dev group so the stream-bridge tests can always import/exercise the redis\n    # bridge without forcing it onto production installs.\n    \"redis>=5.0.0\",\n    # TUI runtime dep (also declared as the deerflow-harness[tui] extra); kept in\n    # the dev group so the terminal workbench can be run and tested locally / in CI.\n    \"textual>=0.80\",\n]\n\n[tool.pytest.ini_options]\nmarkers = [\n    \"no_auto_user: disable the conftest autouse contextvar fixture for this test\",\n    \"allow_blocking_io: opt out of the strict Blockbuster gate in tests/blocking_io/\",\n    \"integration: tests that require an external service (e.g. Redis); skipped when unavailable\",\n    \"live: tests that call real external APIs and require explicit opt-in\",\n    \"bundled_extension: behavior tests owned by a bundled extension example; excluded from the core shards and run by the bundled extension CI job\",\n    \"benchmark: tests for offline benchmark scripts under backend/scripts/benchmark/; excluded from the core shards and run by the benchmark CI job\",\n]\n\n[tool.uv]\nindex-url = \"https://pypi.org/simple\"\ndefault-groups = [\"dev\", \"extensions\"]\n# langgraph-sdk 0.4.2 (pulled in by langgraph 1.2.9 for DeltaChannel) pins\n# `websockets<16,>=14`, silently downgrading websockets 16.0 -> 15.0.1. The\n# pin is not grounded in any API incompatibility: websockets 16's only\n# breaking change is requiring Python >=3.10 (we require >=3.12), the sdk\n# only imports `websockets.asyncio.client`/`websockets.exceptions` (both\n# 16-compatible), and DeerFlow never uses the sdk's WebSocket transport\n# (httpx/SSE only). DeerFlow does have one direct consumer of its own: the Buzz\n# channel (`app/channels/buzz.py`) imports the top-level `websockets` package and\n# calls `websockets.connect()`, which in 16.0 is the same asyncio client the sdk\n# uses, re-exported at the package root -- so it is covered by the same\n# compatibility argument. Pin the exact pre-upgrade 16.0 for that plus the IM\n# channel integrations (dingtalk-stream, python-telegram-bot, etc.) that ran on\n# it before. Remove once langgraph-sdk relaxes the pin upstream. Note: enabling\n# the `openai[realtime]` or `slack-sdk[optional]` extras would conflict (they\n# also cap websockets<16).\noverride-dependencies = [\"websockets==16.0\"]\n\n[tool.uv.workspace]\nmembers = [\"packages/harness\", \"packages/extension-api\"]\n\n[tool.uv.sources]\ndeerflow-harness = { workspace = true }\ndeerflow-extension-api = { workspace = true }\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.bytedance/examples",
+        "type": "util",
+        "title": "examples",
+        "description": "An open-source long-horizon SuperAgent harness that researches, codes, and creat",
+        "version": "0.1.0",
+        "author": "dev.bytedance",
+        "files": [
+          {
+            "path": "examples/README.md",
+            "lang": "md",
+            "bytes": 6403,
+            "sha256": "075cfbd69e6ae31a9e3af75739a23f29fb4cf9d91291cd9e8696f257c90fb779"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Develop an extension from an e",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 38418,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "bytedance",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "bytedance/deer-flow",
+          "ref": "main",
+          "path": "examples"
+        }
+      },
+      "content": [
+        {
+          "path": "examples/README.md",
+          "text": "# Develop an extension from an existing example\n\nStart with the smallest example that covers your extension. Each directory is an\nindependent Python package using the public `deerflow-extension-api` contract.\n\n| Start here                                                       | What it demonstrates                                                                                                           |\n| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |\n| [Extension example](deerflow-extension-example/README.md)        | Middleware, task lifecycle, model observations, services, and HTTP routes. Start here for backend extensions.                  |\n| [Conversation bookmarks](deerflow-extension-bookmarks/README.md) | A browser page, conversation action, backend actions, packaged resources, and a model tool. Start here for full-stack plugins. |\n| [Agent teams](deerflow-extension-agent-teams/README.md)          | Full Agent orchestration. Use this after the basic contribution and lifecycle patterns are familiar.                           |\n\nAdditional examples cover [Office file previews](deerflow-extension-office-preview/README.md),\n[text-list classification](deerflow-extension-jev-classify/README.md),\n[context pruning](deerflow-extension-jev-context/README.md),\n[advisory screening of fetched content](deerflow-extension-jev-screening/README.md),\n[sectioned long-form report writing](deerflow-extension-report-sections/README.md),\n[evidence-gated skill self-evolution](deerflow-extension-skill-evolution/README.md), and\n[run postmortems from sealed evidence](deerflow-extension-run-postmortem/README.md).\n\n## Describe the extension\n\nPackage `deerflow-extension.json` beside the entrypoint's Python module (beside\n`__init__.py` for a package). Capability Center renders this public description\nwithout requiring a browser module. Use the full-stack plugin namespace as `id`,\nor a unique stable ID for a backend-only extension. A v1 document requires an ID,\nat least one locale, and a nonempty **title**, **description** (purpose) and\n**usage** list in every supplied locale. `category`, `icon`, `requirements` and\n`docs_url` are optional; omit requirements when none apply. Supported `category`\nvalues are `orchestration`, `knowledge`, `workspace`, `governance`, and `examples`\n(omitted or unrecognized categories fall back to \"Other\" in Capability Center),\nand `icon` selects a curated icon name from `deerflow.extensions.documentation.ICONS`.\nKeep secrets and deployment configuration out\nof this file. Names, purposes and instructions are authored by the package;\nloaded/enabled state and registered tools come from the host.\n\n```json\n{\n  \"schema_version\": 1,\n  \"id\": \"company.helper\",\n  \"category\": \"governance\",\n  \"icon\": \"wrench\",\n  \"locales\": {\n    \"en-US\": {\n      \"title\": \"Task statistics\",\n      \"description\": \"Collect tool-call statistics during tasks.\",\n      \"usage\": [\n        {\"title\": \"Run a task\", \"description\": \"Statistics are collected automatically after activation.\"}\n      ]\n    }\n  }\n}\n```\n\nThe packaging checker validates this file when present and detects omitted wheel\nresources. Older packages without it remain compatible. Invalid optional copy\nproduces a startup diagnostic while the working extension remains available.\nGateway reads copy at startup only, after successful registration. Disabled and\nfailed packages are not imported for documentation; a catalog entry alone does\nnot prove activation. A documented backend extension with actual registrations\nappears in discovery even if it supplies no full-stack plugin.\n\nFor bundled examples, update their package files and run\n`python scripts/sync_extension_documentation.py` from the repository root. The\ngenerated frontend snapshot supplies descriptions before installation; installed\npackage copy takes precedence. Backend tests check that the snapshot is current.\n\n## Edit, test, check, then install\n\n1. Copy the selected example outside the DeerFlow checkout. Rename its Python\n   package, distribution and `deerflow.extensions` entry point. For a full-stack\n   plugin, also choose its own namespace and browser module name.\n2. Follow the example's README to configure its dependencies and run its tests.\n   Keep package behavior tests alongside the extension. For a bundled example\n   with a `tests/` directory, CI installs the package with its `dev` extra next\n   to this checkout's `deerflow-extension-api`, then runs `pytest`, `ruff check`\n   and `ruff format --check`.\n3. From the DeerFlow checkout root, prepare the backend environment with\n   `make -C backend install`, then check the package:\n\n   ```bash\n   uv run --project backend --no-sync python scripts/check_extension.py /absolute/path/to/your-extension\n   ```\n\n   To try the checker on an unchanged example:\n\n   ```bash\n   uv run --project backend --no-sync python scripts/check_extension.py examples/deerflow-extension-bookmarks\n   ```\n\n4. Follow that example's deployment and try-it instructions. Restart Gateway,\n   refresh the browser when applicable, and exercise the installed feature.\n   Use `make extension-upgrade SOURCE=/absolute/path/to/your-extension` to apply\n   later source edits: local installs are snapshots.\n\n## What the checker covers\n\nThe script builds a wheel in a temporary directory, checks exactly one extension\nentry point and its packaged Python module, parses packaged Python syntax, and\nchecks that the API dependency range accepts this checkout's contract version.\nIt validates conventional `ui_manifest.json` resources with the same validator\nused by Gateway, including detecting manifests left out of the wheel in flat or\n`src/` layouts. A custom manifest filename needs an explicit wheel-relative path:\n\n```bash\nuv run --project backend --no-sync python scripts/check_extension.py /absolute/path/to/your-extension --manifest your_package/resources.json\n```\n\nThe build executes the package's build backend, so check trusted sources. The\nchecker does not import the extension, call `install()`, install the extension, or\nchange deployment configuration. Registration/configuration behavior and the\n`@extension` version marker are verified when loading the plugin; continue to run\nthe package tests and the installed feature after packaging checks pass.\n"
+        }
+      ]
+    }
+  ]
+}
