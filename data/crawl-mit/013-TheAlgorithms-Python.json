@@ -1,0 +1,347 @@
+{
+  "repo": "TheAlgorithms/Python",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.thealgorithms/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "All Algorithms implemented in Python",
+        "version": "0.1.0",
+        "author": "dev.thealgorithms",
+        "files": [
+          {
+            "path": ".github/skills/code-review/SKILL.md",
+            "lang": "md",
+            "bytes": 4433,
+            "sha256": "8640717b971eecd2f0b9166749d75dedfdb87e7397c376b4cef60aa368c08c5d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 26598,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "thealgorithm",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "TheAlgorithms/Python",
+          "ref": "master",
+          "path": ".github/skills/code-review/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/skills/code-review/SKILL.md",
+          "text": "# Skill: Code review for TheAlgorithms/Python\n\nReview a pull request against the rules already written in\n[`CONTRIBUTING.md`](../../../CONTRIBUTING.md). The goal is a review that any\nreviewer (human or AI) can run the same way every time, and that produces a clear,\nkind, actionable verdict.\n\n## How to run this skill\n\nRead the PR diff, then work through the four `CONTRIBUTING.md` sections in order\nand emit the fixed output shape below. Cite the exact rule you are applying and\nsuggest the fix — never just \"rejected\".\n\n### 1. Before contributing / Is this an algorithm?\n\n- [ ] The change adds, fixes, or documents **one algorithm** — not multiple, and\n      not both code and doctest changes in the same PR.\n- [ ] It is a genuine algorithm or data structure (see the *What is an Algorithm?*\n      section), not a script, snippet, how-to-use for an existing API, or exercise\n      dump.\n- [ ] It is **not already in the repository** (search the existing directories).\n- [ ] **No earlier open PR** already does the same thing — link it if one exists.\n- [ ] Properly attributed — no plagiarism; prior sources credited.\n\n### 2. Coding Style\n\n- [ ] `from __future__ import annotations` is not needed because this repo only uses\n      the latest version of CPython.\n- [ ] File and directory names are lowercase, use underscores, and land inside an\n      existing directory.\n- [ ] Public functions/classes have **type hints**.\n- [ ] Public functions have **doctests that actually pass**.\n- [ ] Descriptive variable and function names (no single letters where a word helps).\n- [ ] Code is formatted and lint-clean (`ruff`, `pre-commit`).\n\n> **Optional hint:** When a PR hand-writes a simple class that is mostly a\n> bundle of fields (a manual `__init__` plus `__repr__`/`__eq__`), it is worth\n> **suggesting** `from typing import NamedTuple` or\n> `from dataclasses import dataclass` where they would simplify the code. These\n> are underutilized tools that our contributors would benefit from using where\n> they make sense. Offer it as an optional improvement, not a blocker — do not\n> request changes solely because a class was written the longhand way.\n\n#### When a PR fails `ruff check`\n\nDon't just report the failure — try the mechanical fixes and recommend the one\nthat works, in this order:\n\n1. Run `ruff check --fix file_path.py`. If that makes the file pass, recommend\n   that solution — these are the fixes `ruff` considers **safe**.\n2. If it still fails, run `ruff check --fix --unsafe-fixes file_path.py`. If that\n   makes the file pass **and** the resulting diff is genuinely safe (it preserves\n   behavior — review it, don't trust it blindly), recommend that solution and note\n   that it required `--unsafe-fixes`.\n3. If neither passes, or the unsafe fix would change behavior, describe the\n   remaining rule violations and the manual change the author needs to make.\n\nAlways quote the exact rule code(s) `ruff` reports (e.g., `ruff rule UP047`,\n`ruff rule RUF100`) so the author can run those commands to read the rules being\nflagged. Also, paste the concrete command you ran.\n\n### 3. Other Requirements for Submissions\n\n- [ ] At least one **Wikipedia (or equivalent) URL** documenting the algorithm.\n- [ ] Docstring explains what the function does and its parameters/returns.\n- [ ] No unnecessary third-party dependencies.\n\n### 4. Verdict — fixed output shape\n\nEmit exactly these headings so reviews are comparable and easy to automate:\n\n```text\n### Is this an algorithm? — <yes/no + one-line why>\n### Duplicate / prior-art check — <#NNNN | none found>\n### Coding style — <pass | issues: …>\n### Other requirements (doctests, type hints, descriptive names, Wikipedia URL) — <pass | issues: …>\n### Verdict — <approve | request changes | close> + one-line reason\n```\n\n## Tone\n\nBe specific and kind. Point at the exact `CONTRIBUTING.md` rule and offer the fix\nrather than a bare rejection — first-time and Hacktoberfest contributors are more\nlikely to come back and improve the PR when the path forward is clear.\n\n## Map findings to labels\n\nWhere a finding matches an existing label, name it so the review lines up with the\nmaintenance/cleanup tooling:\n\n- missing/failing doctests → `require tests`\n- missing type hints → `require type hints`\n- non-descriptive names → `require descriptive names`\n- CI red → `tests are failing`\n- otherwise ready for a maintainer → `awaiting reviews`\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.thealgorithms/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "All Algorithms implemented in Python",
+        "version": "0.1.0",
+        "author": "dev.thealgorithms",
+        "files": [
+          {
+            "path": ".github/skills/new-pull-request/SKILL.md",
+            "lang": "md",
+            "bytes": 4071,
+            "sha256": "a3cd5953e45cfa124eb049ce04ddd74218a8bc3fe336ad230d4a015a132aa116"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 24426,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "thealgorithm",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "TheAlgorithms/Python",
+          "ref": "master",
+          "path": ".github/skills/new-pull-request/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/skills/new-pull-request/SKILL.md",
+          "text": "# Skill: New pull request for TheAlgorithms/Python\n\nCreate a new pull request using the rules already written in\n[`CONTRIBUTING.md`](../../../CONTRIBUTING.md). The goal is that creating a new\npull request (human or AI) can run the same way every time, and that produces a\nclear, kind, tested, type-hinted, mergeable contribution.\n\n## How to run this skill\n\nMake sure that the local `master` branch is synced with `upstream/master` before\ncreating a new pull request.\n\nCreate a new clearly named branch for the pull request. Pull request changes must\nnot be made or submitted on the `master` branch.\n\nNever hand-edit or revert the `uv.lock` file. If you add a legitimate\ndependency, let the `uv-lock` pre-commit hook regenerate it — do not touch it by\nhand. A hand-modified `uv.lock` makes the `algorithms-keeper` bot close the pull\nrequest as invalid, and even a repo maintainer cannot undo that.\n\nAlways check at least one Markdown checkbox in the pull request description (the \"Describe your change\" section), or the\n`algorithms-keeper` bot will close the pull request as invalid — and it does\nthis *before* a human reads the PR, so a genuinely good change gets closed for a\nformatting reason. This applies to **every** pull request, including CI, docs,\nand tooling changes that are not algorithms: tick the boxes that genuinely apply\nso the body is never submitted with all boxes empty. Any repo maintainer can\nundo this if you @mention them on the closed pull request, but re-opening is\noften unreliable, so it is far better to get it right the first time.\n\n### 1. Before contributing / Is this an algorithm?\n\n- [ ] The change adds, fixes, or documents **one algorithm** — not multiple, and\n      not both code and doctest changes in the same PR.\n- [ ] It is a genuine algorithm or data structure (see the *What is an Algorithm?*\n      section), not a script, snippet, how-to-use for an existing API, or exercise\n      dump.\n- [ ] It is **not already in the repository** (search the existing directories).\n- [ ] **No earlier open PR** already does the same thing — link it if one exists.\n- [ ] Properly attributed — no plagiarism; prior sources credited.\n\n### 2. Coding Style\n\n- [ ] `from __future__ import annotations` is not needed because this repo only uses\n      the latest version of CPython.\n- [ ] File and directory names are lowercase, use underscores, and land inside an\n      existing directory.\n- [ ] Public functions/classes have **type hints**.\n- [ ] Public functions have **doctests that actually pass**.\n- [ ] Descriptive variable and function names (no single letters where a word helps).\n- [ ] For a simple class that is mostly a bundle of fields, **consider**\n      `from typing import NamedTuple` or `from dataclasses import dataclass`\n      instead of a hand-written `__init__`/`__repr__`/`__eq__`. These are\n      underutilized tools that make simple classes shorter and clearer — use\n      them where they genuinely simplify the code, not everywhere.\n- [ ] Code is formatted and lint-clean (`ruff`, `pre-commit`).\n- [ ] `DIRECTORY.md` and `README.md` are **not hand-edited** — the\n      `algorithms-keeper` bot regenerates them automatically after merge.\n\n### 3. Other Requirements for Submissions\n\n- [ ] At least one **Wikipedia (or equivalent) URL** documenting the algorithm.\n- [ ] Docstring explains what the function does and its parameters/returns.\n- [ ] No unnecessary third-party dependencies.\n\n## Before you click \"Create pull request\"\n\nThis is the final gate. Do not open the pull request until every item here is true:\n\n- [ ] At least one Markdown checkbox in the PR description is checked. **Verify\n      this by re-reading the rendered body** — if every box is still `- [ ]`, the\n      `algorithms-keeper` bot will auto-close the PR before any human sees it.\n      Check the boxes that genuinely apply to this change; never submit an\n      all-empty checklist, even for a CI, docs, or tooling PR.\n- [ ] The branch is not `master`, and `master` is synced with `upstream/master`.\n- [ ] `uv.lock` was not hand-edited.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.thealgorithms/skill-3",
+        "type": "util",
+        "title": "SKILL",
+        "description": "All Algorithms implemented in Python",
+        "version": "0.1.0",
+        "author": "dev.thealgorithms",
+        "files": [
+          {
+            "path": ".github/skills/review-open-issue/SKILL.md",
+            "lang": "md",
+            "bytes": 4947,
+            "sha256": "f63835906ecbe472d678d00530952d59de157e56fc60450d53bb885fde2c839f"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 29682,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "thealgorithm",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "TheAlgorithms/Python",
+          "ref": "master",
+          "path": ".github/skills/review-open-issue/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/skills/review-open-issue/SKILL.md",
+          "text": "# Skill: Review an open issue for TheAlgorithms/Python\n\nTriage an open issue — most often one carrying the `bug` label — **together with\nevery pull request attached to it**, and produce a verdict a maintainer can act on\nwithout re-doing the work. The goal is a review that any triager (human or AI) can\nrun the same way every time, and that ends in an explicit list of `Closes #NNNNN`\nlines the maintainer can paste into a merge commit.\n\nThis repo exists to **teach visitors to fix bugs by doing**. So the default is to\nmerge adequate existing contributor work, not to open a fresh PR that races them.\nOnly open your own PR when no attached PR adequately solves the issue.\n\n## How to run this skill\n\n### 1. Reproduce before you trust the report\n\n- Check out current `master` and actually **run the failing case** from the issue.\n- If it reproduces, say so and paste the minimal reproducer (inputs → observed\n  output, e.g. `nan` + a `RuntimeWarning`).\n- If you **cannot** confirm it locally — an optional dependency isn't installed,\n  the failure needs an external service, the report is too vague — **say that\n  explicitly rather than guessing.** \"Not reproducible in a vanilla checkout\"\n  is a real, useful verdict.\n\n### 2. Classify the issue\n\nSort each issue into one bucket and act accordingly:\n\n- **Confirmed bug with an adequate open PR** → recommend the specific PR to merge.\n- **Confirmed bug, no adequate PR** → open a new PR yourself (see step 5).\n- **Not a bug / working-as-intended** → recommend closing, and explain why (e.g.\n  binary search returning *an* index of a duplicate is correct, not a defect).\n- **Feature request mislabeled as a bug** → recommend dropping the `bug` label; do\n  **not** close it as a bug.\n- **Too vague / needs reporter info** → comment **on the issue itself** asking for\n  the one concrete thing missing (a file path, a traceback, a reproducer), and note\n  it should be closed if no answer arrives.\n- **Environment / optional-dependency, not an algorithm defect** → note it needs\n  someone with that environment; it is not fixable in a vanilla checkout.\n\n### 3. Examine every attached PR — pick one, name the duplicates\n\nFor a bug with several open PRs:\n\n- **Verify each fix's doctest values numerically** against a trusted reference\n  (`scipy`, `numpy.linalg`, `geopy`, or a brute-force check over random inputs).\n  Don't take a doctest's word for it — confirm the number.\n- Prefer the **first-in PR with the smallest correct diff** that follows repo\n  convention (doctests over new test files, `raise` over `assert`, no unrelated\n  reindentation or churn of clean doctests into floating-point noise).\n- **Reject out-of-scope \"fixes\"** — e.g. swapping a real divide-by-zero for a\n  `1e-15` magic constant makes results implementation-defined. Fix the issue, not\n  more.\n- Identify the byte-for-byte **duplicates** so the maintainer can close them with\n  thanks in the same action.\n\n### 4. Emit the verdict — fixed output shape\n\nPost one comment that a maintainer can act on directly. For each issue give a\none-line rationale and the exact autoclose line. Two formatting rules matter a lot\nto human maintainers scanning the thread:\n\n- **Start every line that references an issue or PR with a Markdown list marker\n  (`-` or `* `).** GitHub-flavored Markdown only autolinks `#NNNNN` inside a list,\n  and those autolinks are colored — **purple = merged, red = closed, green = open** —\n  so the maintainer can see merge/close progress at a glance. A bare `#14813` at the\n  start of a line does not autolink.\n- **Merging a PR that closes an issue also closes the issue's other open PRs**, so\n  fold the duplicates into one autoclose statement rather than listing the winner\n  alone:\n\n  ```text\n  * #14813 — 3x3 inverse returns the transpose → merge #14821\n    (Closes #14813, Closes #14840, Closes #15045)\n  ```\n\nRecommended shape:\n\n```text\n## Confirmed bugs with an adequate open PR — merge\n* #<issue> — <one-line what/why> → merge #<pr> (Closes #<issue>, Closes #<dupe>, …)\n\n## Not a bug / not merge-ready\n* #<issue> — <feature-request → relabel | needs cleanup | needs a human call>\n\n## Summary — lines to add\n* Closes #<issue> → #<pr>\n```\n\n### 5. When you must open your own PR\n\nIf no attached PR is adequate, open one — but let the contributors keep the credit\nwhere their work was close. Use autoclose keywords in the **commit message body**\nso the merge closes the issue *and* the superseded PRs:\n\n```text\nFixes #12233\nFixes #12262\nFixes #13635\n```\n\nFollow the [`new-pull-request`](../new-pull-request/SKILL.md) skill for the\nmechanics (synced `master`, named branch, checked description box, untouched\n`uv.lock`).\n\n## Tone\n\nBe specific and kind. Name the exact PR and the exact reason, credit the\ncontributor by handle, and offer runners-up detailed feedback so they learn — the\npoint of the repo is that people come back and fix the next one.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.thealgorithms/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "All Algorithms implemented in Python",
+        "version": "0.1.0",
+        "author": "dev.thealgorithms",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 2902,
+            "sha256": "e3b0f4d586aff6de2246aead58874b6253d1ede57cd947058c4d76138a27f77a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 17412,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "thealgorithm",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "TheAlgorithms/Python",
+          "ref": "master",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# AGENTS.md\n\nGuidance for AI coding agents (and their humans) contributing to\n**TheAlgorithms/Python**. This complements — and never overrides —\n[`CONTRIBUTING.md`](CONTRIBUTING.md). Read that first.\n\nThis repository is educational: implementations should be clear and correct\nrather than maximally optimized. Every change goes through CI and the\n`algorithms-keeper` bot, both of which reject non-conforming PRs automatically.\n\n## Before opening a pull request\n\n- **Check at least one box in the PR description.** The `algorithms-keeper`\n  bot **closes any PR whose \"Describe your change\" section has no checked\n  box** (`* [x]`). Fill in the template that ships in\n  `.github/pull_request_template.md` and tick every item that applies before\n  you submit — this is the single most common reason automated PRs get closed.\n- **One algorithm file per PR.** Split unrelated changes into separate PRs to\n  keep review focused.\n- **Don't change code and its doctests in the same PR.** If you're only\n  updating tests, say so and touch nothing else.\n\n## Code conventions (enforced by CI)\n\n- **Formatting & linting:** `ruff` (`uvx ruff check .` and `uvx ruff format .`).\n  Run `uvx pre-commit run --all-files` locally to catch everything CI will.\n- **Type hints:** annotate every function parameter and return value with\n  [type hints](https://docs.python.org/3/library/typing.html).\n- **Doctests:** every function needs at least one\n  [doctest](https://docs.python.org/3/library/doctest.html) that passes under\n  `python -m doctest -v your_file.py` (and `pytest`).\n- **Naming:** filenames are all-lowercase with underscores (no spaces or\n  dashes); functions and variables follow standard Python naming.\n- **Placement:** new files go inside an existing directory.\n- **References:** new algorithms include a URL to Wikipedia or a comparable\n  explanation.\n\n## Running the suite locally\n\nThis project is managed with [`uv`](https://docs.astral.sh/uv/) — there is no\n`requirements.txt`. Dependencies live in `pyproject.toml`/`uv.lock`, and `uvx`\nruns a tool in a throwaway environment without polluting yours:\n\n```bash\nuvx pre-commit run --all-files                       # ruff, formatting, hooks\nuvx pytest your_module/your_file.py --doctest-modules\n```\n\n(`uv run pytest ...` works too if you'd rather use the project's locked\nenvironment.)\n\nSome directories are intentionally skipped in CI (`--ignore` entries in\n`.github/workflows/build.yml`), usually because a heavy dependency lacks a\nwheel for the CPython version the repo currently targets. Check that list\nbefore assuming a file is untested.\n\n## Good agent behavior\n\n- Keep diffs minimal and scoped to the stated change.\n- Preserve existing style and structure; prefer clarity over cleverness.\n- Never fabricate doctest output — run it and paste the real result.\n- If CI is red, read the log and fix the cause rather than re-running blindly.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.thealgorithms/python",
+        "type": "scaffold",
+        "title": "Python",
+        "description": "All Algorithms implemented in Python",
+        "version": "0.1.0",
+        "author": "dev.thealgorithms",
+        "files": [
+          {
+            "path": "pyproject.toml",
+            "lang": "txt",
+            "bytes": 12916,
+            "sha256": "0008d9b97d63c8a2b09896f0ac962c4ee543a0d118a920c5d5d666aca69034cf"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 2550,
+            "sha256": "fe208b1887737f0f067057d33baf66ac4195279c791a26293ddff7f11409d75d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 92796,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "thealgorithm",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "TheAlgorithms/Python",
+          "ref": "master",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "pyproject.toml",
+          "text": "[project]\nname = \"thealgorithms-python\"\nversion = \"0.0.1\"\ndescription = \"TheAlgorithms in Python\"\nauthors = [ { name = \"TheAlgorithms Contributors\" } ]\nrequires-python = \">=3.15\"\nclassifiers = [\n  \"Programming Language :: Python :: 3 :: Only\",\n  \"Programming Language :: Python :: 3.15\",\n  \"Programming Language :: Python :: Free Threading :: 2 - Beta\",\n]\ndependencies = [\n  \"beautifulsoup4>=4.15\",\n  \"cython>=3.1.2\",\n  \"fake-useragent>=1.5.1\",\n  \"httpx2>=2.0.1\",\n  \"imageio>=2.36.1\",\n  \"lxml>=6\",\n  \"matplotlib>=3.9.3\",\n  \"numpy>=2.1.3\",\n  \"pandas>=2.3.3\",\n  \"pillow>=11.3\",\n  \"rich>=13.9.4\",\n  \"scikit-learn>=1.9.1\",\n  \"scipy>=1.18.1\",\n  \"statsmodels>=0.14.4\",\n  \"sympy>=1.13.3\",\n  \"typing-extensions>=4.12.2\",\n]\n\n[dependency-groups]\ntest = [\n  \"pytest>=8.4.1\",\n  \"pytest-cov>=6\",\n]\ndocs = [\n  \"myst-parser>=4\",\n  \"sphinx>=8.2\",\n  \"sphinx-autoapi>=3.4\",\n]\n# opencv-python has no free-threaded (cp315t) wheel yet and fails to build from\n# source under 3.15t (CMake), which blocks `uv sync` for every job. Keep it in an\n# optional group so the free-threaded CI can install everything else and actually\n# run pytest-run-parallel on the pure-Python algorithms. Re-fold into core deps\n# once a cp315t wheel ships (upstream: opencv/opencv#27933).\ncv = [\n  \"opencv-python>=4.10.0.84\",\n]\neuler-validate = [\n  \"httpx2>=2.0.1\",\n  \"numpy>=2.1.3\",\n]\n\n[tool.ruff]\ntarget-version = \"py315\"\noutput-format = \"full\"\nlint.select = [\n  # https://docs.astral.sh/ruff/rules\n  \"A\",     # flake8-builtins\n  \"ANN\",   # flake8-annotations\n  \"ARG\",   # flake8-unused-arguments\n  \"ASYNC\", # flake8-async\n  \"B\",     # flake8-bugbear\n  \"BLE\",   # flake8-blind-except\n  \"C4\",    # flake8-comprehensions\n  \"C90\",   # McCabe cyclomatic complexity\n  \"DJ\",    # flake8-django\n  \"DTZ\",   # flake8-datetimez\n  \"E\",     # pycodestyle\n  \"EM\",    # flake8-errmsg\n  \"EXE\",   # flake8-executable\n  \"F\",     # Pyflakes\n  \"FA\",    # flake8-future-annotations\n  \"FLY\",   # flynt\n  \"G\",     # flake8-logging-format\n  \"I\",     # isort\n  \"ICN\",   # flake8-import-conventions\n  \"INP\",   # flake8-no-pep420\n  \"INT\",   # flake8-gettext\n  \"ISC\",   # flake8-implicit-str-concat\n  \"N\",     # pep8-naming\n  \"NPY\",   # NumPy-specific rules\n  \"PD\",    # pandas-vet\n  \"PGH\",   # pygrep-hooks\n  \"PIE\",   # flake8-pie\n  \"PL\",    # Pylint\n  \"PT\",    # flake8-pytest-style\n  \"PYI\",   # flake8-pyi\n  \"Q\",     # flake8-quotes\n  \"RET\",   # flake8-return\n  \"RSE\",   # flake8-raise\n  \"RUF\",   # Ruff-specific rules\n  \"S\",     # flake8-bandit\n  \"SIM\",   # flake8-simplify\n  \"SLF\",   # flake8-self\n  \"T10\",   # flake8-debugger\n  \"TD\",    # flake8-todos\n  \"TID\",   # flake8-tidy-imports\n  \"UP\",    # pyupgrade\n  \"W\",     # pycodestyle\n  \"YTT\",   # flake8-2020\n  # \"COM\",  # flake8-commas -- DO NOT FIX\n  # \"D\",    # pydocstyle -- FIX ME?\n  # \"ERA\",  # eradicate -- DO NOT FIX\n  # \"FBT\",  # flake8-boolean-trap  # FIX ME\n  # \"PTH\",  # flake8-use-pathlib  # FIX ME\n  # \"T20\",  # flake8-print\n  # \"TCH\",  # flake8-type-checking\n  # \"TRY\",  # tryceratops\n]\nlint.ignore = [\n  # `ruff rule S101` for a description of that rule\n  \"B904\",    # Within an `except` clause, raise exceptions with `raise ... from err` -- FIX ME\n  \"B905\",    # `zip()` without an explicit `strict=` parameter -- FIX ME\n  \"EM101\",   # Exception must not use a string literal, assign to a variable first\n  \"EXE001\",  # Shebang is present but file is not executable -- DO NOT FIX\n  \"G004\",    # Logging statement uses f-string\n  \"ISC001\",  # Conflicts with ruff format -- DO NOT FIX\n  \"PLC0415\", # import-outside-top-level -- DO NOT FIX\n  \"PLC1901\", # `{}` can be simplified to `{}` as an empty string is falsey\n  \"PLW060\",  # Using global for `{name}` but no assignment is done -- DO NOT FIX\n  \"PLW1641\", # eq-without-hash\n  \"PLW2901\", # PLW2901: Redefined loop variable -- FIX ME\n  \"PT011\",   # `pytest.raises(Exception)` is too broad, set the `match` parameter or use a more specific exception\n  \"PT018\",   # Assertion should be broken down into multiple parts\n  \"PT028\",   # pytest-parameter-with-default-argument\n  \"RET504\",  # unnecessary-assign -- FIX ME\n  \"RET505\",  # superfluous-else-return -- FIX ME\n  \"S101\",    # Use of `assert` detected -- DO NOT FIX\n  \"S311\",    # Standard pseudo-random generators are not suitable for cryptographic purposes -- FIX ME\n  \"SIM905\",  # Consider using a list literal instead of `str.split` -- DO NOT FIX\n  \"SLF001\",  # Private member accessed: `_Iterator` -- FIX ME\n  \"UP037\",   # FIX ME\n]\nlint.per-file-ignores.\"data_structures/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN202\", # Missing return type annotation for private function\n  \"ANN204\", # Missing return type annotation for special method\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n]\nlint.per-file-ignores.\"data_structures/binary_tree/binary_search_tree.py\" = [\n  \"ANN002\", # Missing type annotation for `*values`\n]\nlint.per-file-ignores.\"data_structures/hash*\" = [\n  \"ANN002\", # Missing type annotation for `*args`\n  \"ANN003\", # Missing type annotation for `**kwargs`\n]\nlint.per-file-ignores.\"data_structures/hashing/tests/test_hash_map.py\" = [\n  \"BLE001\",\n]\nlint.per-file-ignores.\"digital_image_processing/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN202\", # Missing return type annotation for private function\n]\nlint.per-file-ignores.\"divide_and_conquer/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN202\", # Missing return type annotation for private function\n]\nlint.per-file-ignores.\"dynamic_programming/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n]\nlint.per-file-ignores.\"dynamic_programming/rod_cutting.py\" = [\n  \"ANN202\", # Missing return type annotation for private function\n]\nlint.per-file-ignores.\"file_transfer/tests/test_send_file.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n]\nlint.per-file-ignores.\"fractals/julia_sets.py\" = [\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n]\nlint.per-file-ignores.\"fractals/vicsek.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n]\nlint.per-file-ignores.\"fuzzy_logic/fuzzy_operations.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n]\nlint.per-file-ignores.\"graphs/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN202\", # Missing return type annotation for private function\n]\nlint.per-file-ignores.\"greedy_methods/fractional_knapsack.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n]\nlint.per-file-ignores.\"hashes/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n]\nlint.per-file-ignores.\"hashes/enigma_machine.py\" = [\n  \"BLE001\",\n]\nlint.per-file-ignores.\"knapsack/knapsack.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n]\nlint.per-file-ignores.\"linear_algebra/src/*\" = [\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n]\nlint.per-file-ignores.\"machine_learning/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN202\", # Missing return type annotation for private function\n]\nlint.per-file-ignores.\"machine_learning/automatic_differentiation.py\" = [\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n]\nlint.per-file-ignores.\"machine_learning/sequential_minimum_optimization.py\" = [\n  \"ANN002\", # Missing type annotation for `*args`\n  \"ANN003\", # Missing type annotation for `**kwargs`\n  \"ANN204\", # Missing return type annotation for special method\n  \"SIM115\",\n]\nlint.per-file-ignores.\"maths/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n]\nlint.per-file-ignores.\"maths/dual_number_automatic_differentiation.py\" = [\n  \"ANN204\", # Missing return type annotation for special method\n]\nlint.per-file-ignores.\"maths/fibonacci.py\" = [\n  \"ANN002\", # Missing type annotation for `*args`\n  \"ANN003\", # Missing type annotation for `**kwargs`\n]\nlint.per-file-ignores.\"maths/radix2_fft.py\" = [\n  \"ANN202\", # Missing return type annotation for private function\n]\nlint.per-file-ignores.\"matrix/matrix_operation.py\" = [\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n]\nlint.per-file-ignores.\"matrix/sherman_morrison.py\" = [\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n  \"SIM103\",\n]\nlint.per-file-ignores.\"matrix/tests/test_matrix_operation.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n]\nlint.per-file-ignores.\"neural_network/activation_functions/rectified_linear_unit.py\" = [\n  \"ANN201\", # Missing return type annotation for public function\n]\nlint.per-file-ignores.\"neural_network/back_propagation_neural_network.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n]\nlint.per-file-ignores.\"neural_network/convolution_neural_network.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN202\", # Missing return type annotation for private function\n]\nlint.per-file-ignores.\"other/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n]\nlint.per-file-ignores.\"other/bankers_algorithm.py\" = [\n  \"ANN003\", # Missing type annotation for `**kwargs`\n]\nlint.per-file-ignores.\"other/pipeline.py\" = [\n  \"ANN401\",\n]\nlint.per-file-ignores.\"physics/newtons_second_law_of_motion.py\" = [\n  \"BLE001\",\n]\nlint.per-file-ignores.\"project_euler/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n]\nlint.per-file-ignores.\"project_euler/problem_099/sol1.py\" = [\n  \"SIM115\",\n]\nlint.per-file-ignores.\"searches/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n]\nlint.per-file-ignores.\"sorts/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n  \"ANN201\", # Missing return type annotation for public function\n  \"ANN202\", # Missing return type annotation for private function\n  \"ANN401\", # Dynamically typed expressions (typing.Any) are disallowed\n]\nlint.per-file-ignores.\"sorts/external_sort.py\" = [\n  \"SIM115\",\n]\nlint.per-file-ignores.\"tests/test_sorts.py\" = [\n  \"ANN001\", # Missing type annotation for function argument\n]\nlint.per-file-ignores.\"web_programming/*\" = [\n  \"ANN001\", # Missing type annotation for function argument\n]\nlint.mccabe.max-complexity = 17  # default: 10\nlint.pylint.allow-magic-value-types = [\n  \"float\",\n  \"int\",\n  \"str\",\n]\nlint.pylint.max-args = 10  # default: 5\nlint.pylint.max-branches = 20  # default: 12\nlint.pylint.max-returns = 8  # default: 6\nlint.pylint.max-statements = 88  # default: 50\n\n[tool.codespell]\nignore-words-list = \"\"\"\\\n  3rt,abd,aer,ans,bitap,crate,damon,fo,followings,hist,iff,kwanza,manuel,mater,secant,som,sur,tim,toi,zar\\\n  \"\"\"\nskip = \"\"\"\\\n  ./.*,*.json,*.lock,ciphers/prehistoric_men.txt,project_euler/problem_022/p022_names.txt,pyproject.toml,strings/dictio\\\n  nary.txt,strings/words.txt\\\n  \"\"\"\n\n[tool.ty]\n# Type-check against a regular (GIL) 3.15 interpreter. Pinning this keeps ty's\n# assumptions consistent with the CI job in .github/workflows/ty.yml, where the\n# free-threaded 3.15t test venv would otherwise leave several stubs unresolved.\nenvironment.python-version = \"3.15\"\nrules.call-non-callable = \"ignore\"\nrules.invalid-argument-type = \"ignore\"\nrules.invalid-return-type = \"ignore\"\nrules.no-matching-overload = \"ignore\"\nrules.not-iterable = \"ignore\"\nrules.not-subscriptable = \"ignore\"\nrules.parameter-already-assigned = \"ignore\"\nrules.unresolved-attribute = \"ignore\"\nrules.unresolved-import = \"ignore\"\nrules.unsupported-operator = \"ignore\"\n\n[tool.pytest]\nini_options.addopts = [\n  \"--durations=10\",\n  \"--doctest-modules\",\n  \"--showlocals\",\n]\nini_options.markers = [\n  \"mat_ops: mark a test as utilizing matrix operations.\",\n]\n\n[tool.coverage]\nreport.omit = [\n  \".env/*\",\n  \"project_euler/*\",\n]\nreport.sort = \"Cover\"\n\n[tool.rumdl]\ndisable = [\n  # \"MD013\",\n  \"MD033\",\n  \"MD036\",\n  \"MD041\",\n]\nexclude = [ \"DIRECTORY.md\", \"docs/hacktober_2026_prep.md\" ]\nflavor = \"gfm\"\nline-length = 350\nper-file-ignores.\"index.md\" = [ \"MD040\" ]\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<div align=\"center\">\n<!-- Title: -->\n  <a href=\"https://github.com/TheAlgorithms/\">\n    <img src=\"https://raw.githubusercontent.com/TheAlgorithms/website/1cd824df116b27029f17c2d1b42d81731f28a920/public/logo.svg\" height=\"100\">\n  </a>\n  <h1><a href=\"https://github.com/TheAlgorithms/\">The Algorithms</a> - Python</h1>\n\n<!-- Labels: -->\n  <!-- First row: -->\n  <a href=\"https://gitpod.io/#https://github.com/TheAlgorithms/Python\">\n    <img src=\"https://img.shields.io/badge/Gitpod-Ready--to--Code-blue?logo=gitpod&style=flat-square\" height=\"20\" alt=\"Gitpod Ready-to-Code\">\n  </a>\n  <a href=\"https://github.com/TheAlgorithms/Python/blob/master/CONTRIBUTING.md\">\n    <img src=\"https://img.shields.io/static/v1.svg?label=Contributions&message=Welcome&color=0059b3&style=flat-square\" height=\"20\" alt=\"Contributions Welcome\">\n  </a>\n  <img src=\"https://img.shields.io/github/repo-size/TheAlgorithms/Python.svg?label=Repo%20size&style=flat-square\" height=\"20\">\n  <a href=\"https://the-algorithms.com/discord\">\n    <img src=\"https://img.shields.io/discord/808045925556682782.svg?logo=discord&colorB=7289DA&style=flat-square\" height=\"20\" alt=\"Discord chat\">\n  </a>\n\n  <!-- Second row: -->\n  <br>\n  <a href=\"https://github.com/TheAlgorithms/Python/actions\">\n    <img src=\"https://img.shields.io/github/actions/workflow/status/TheAlgorithms/Python/build.yml?branch=master&label=CI&logo=github&style=flat-square\" height=\"20\" alt=\"GitHub Workflow Status\">\n  </a>\n  <a href=\"https://github.com/pre-commit/pre-commit\">\n    <img src=\"https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white&style=flat-square\" height=\"20\" alt=\"pre-commit\">\n  </a>\n  <a href=\"https://docs.astral.sh/ruff/formatter/\">\n    <img src=\"https://img.shields.io/static/v1?label=code%20style&message=ruff&color=black&style=flat-square\" height=\"20\" alt=\"code style: black\">\n  </a>\n\n<!-- Short description: -->\n  <h3>All algorithms implemented in Python - for education 📚</h3>\n</div>\n\nImplementations are for learning purposes only. They may be less efficient than the implementations in the Python standard library. Use them at your discretion.\n\n## 🚀 Getting Started\n\n📋 Read through our [Contribution Guidelines](CONTRIBUTING.md) before you contribute.\n\n## 🌐 Community Channels\n\nWe are on [Discord](https://the-algorithms.com/discord)! Community channels are a great way for you to ask questions and get help. Please join us!\n\n## 📜 List of Algorithms\n\nSee our [directory](DIRECTORY.md) for easier navigation and a better overview of the project.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.thealgorithms/devcontainer",
+        "type": "prompt",
+        "title": ".devcontainer",
+        "description": "All Algorithms implemented in Python",
+        "version": "0.1.0",
+        "author": "dev.thealgorithms",
+        "files": [
+          {
+            "path": ".devcontainer/README.md",
+            "lang": "md",
+            "bytes": 1194,
+            "sha256": "6507f74d4655daad03bf6fa3532cfc4b00781f0cd4f3e1d8ce68e150e6ad64af"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Development Container",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 7164,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "thealgorithm",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "TheAlgorithms/Python",
+          "ref": "master",
+          "path": ".devcontainer"
+        }
+      },
+      "content": [
+        {
+          "path": ".devcontainer/README.md",
+          "text": "# Development Container\n\nThis is **Devcontainer** configuration to provide a consistent development environment for all contributors.\n\n## Features\n\n- [x] Pre-configured **Python environment**\n- [x] Automatic installation of **pre-commit hooks**\n- [x] **Ruff** linter ready to check your code\n- [x] **Oh My Zsh** with plugins:\n- `zsh-autosuggestions`\n- `zsh-syntax-highlighting`\n\n## Usage\n\n1. Install [**Docker**](https://www.docker.com/get-started/) and [**Visual Studio Code**](https://code.visualstudio.com/)\n2. Install the **Remote - Containers** extension in VS Code\n\n    - Do `CTRL+P`, paste this command and press `Enter`\n\n        ```shell\n        ext install ms-vscode-remote.remote-containers\n        ```\n\n3. Open this repository in VS Code\n4. When prompted, click **\"Reopen in Container\"**\n5. Wait for the environment to build and initialize\n\nAfter setup:\n\n- `pre-commit` hooks are installed\n- `ruff` and other tools are available\n- The shell uses Zsh by default\n\n## Tips\n\nTo manually run checks on all files:\n\n```bash\npre-commit run --all-files\n```\n\n> For further information here's [Microsoft tutorial about devcontainers.](https://code.visualstudio.com/docs/devcontainers/tutorial)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.thealgorithms/audio-filters",
+        "type": "util",
+        "title": "audio_filters",
+        "description": "All Algorithms implemented in Python",
+        "version": "0.1.0",
+        "author": "dev.thealgorithms",
+        "files": [
+          {
+            "path": "audio_filters/README.md",
+            "lang": "md",
+            "bytes": 3433,
+            "sha256": "66989795b2648434272b6bf1772af84d3f4a9a8c13958794f702df1401700247"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Audio Filters",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 20598,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "thealgorithm",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "TheAlgorithms/Python",
+          "ref": "master",
+          "path": "audio_filters"
+        }
+      },
+      "content": [
+        {
+          "path": "audio_filters/README.md",
+          "text": "# Audio Filters\n\nAudio filters work on the frequency of an audio signal to attenuate unwanted\nfrequencies and amplify wanted ones. They are used within anything related to\nsound, whether it is radio communication or a hi-fi system. If you have ever\nturned up the bass or cut the treble on a stereo, tuned a radio to a station, or\nremoved the background hum from a recording, you have used an audio filter.\n\nCurious to learn more? These are great starting points:\n\n* <https://www.masteringbox.com/filter-types/>\n* <http://ethanwiner.com/filters.html>\n* <https://en.wikipedia.org/wiki/Audio_filter>\n* <https://en.wikipedia.org/wiki/Electronic_filter>\n* <https://webaudio.github.io/Audio-EQ-Cookbook/audio-eq-cookbook.html>\n\n## What's in this directory\n\n| File | Description |\n| ---- | ----------- |\n| [`iir_filter.py`](iir_filter.py) | A generic N-order [Infinite Impulse Response (IIR)](https://en.wikipedia.org/wiki/Infinite_impulse_response) filter. This is the engine every filter below runs on: give it a set of coefficients and it processes a stream of samples one at a time. |\n| [`butterworth_filter.py`](butterworth_filter.py) | A collection of second-order [Butterworth](https://en.wikipedia.org/wiki/Butterworth_filter) / biquad filter designs from the RBJ Audio EQ Cookbook. Each function returns a ready-to-use `IIRFilter`. |\n| [`equal_loudness_filter.py`](equal_loudness_filter.py) | An [equal-loudness](https://en.wikipedia.org/wiki/Equal-loudness_contour) filter that compensates for the human ear's non-linear response to sound by cascading a Yule-Walker filter and a Butterworth high-pass filter. Includes a dependency-free `yulewalk` implementation. |\n| [`show_response.py`](show_response.py) | Helpers to plot the [magnitude and phase response](https://en.wikipedia.org/wiki/Frequency_response) of any filter so you can *see* what it does. |\n| [`loudness_curve.json`](loudness_curve.json) | The Robinson-Dadson equal-loudness contour data used by the equal-loudness filter. |\n\n## Filter designs in `butterworth_filter.py`\n\n| Function | Effect |\n| -------- | ------ |\n| `make_lowpass` | Passes frequencies below the cutoff, attenuates those above it. |\n| `make_highpass` | Passes frequencies above the cutoff, attenuates those below it. |\n| `make_bandpass` | Passes a band of frequencies around the center (constant skirt gain). |\n| `make_bandpass_peak` | Passes a band of frequencies around the center (constant 0 dB peak gain). |\n| `make_notch` | Rejects a narrow band around the center — great for removing mains hum. |\n| `make_allpass` | Passes all frequencies but changes their phase relationship. |\n| `make_peak` | Boosts or cuts a band around the center by a given gain (parametric EQ). |\n| `make_lowshelf` | Boosts or cuts everything below the cutoff. |\n| `make_highshelf` | Boosts or cuts everything above the cutoff. |\n\n## Try it out\n\n```python\nfrom audio_filters.butterworth_filter import make_lowpass\nfrom audio_filters.show_response import show_frequency_response\n\n# A 5 kHz low-pass filter for CD-quality audio (44.1 kHz sample rate)\nfilt = make_lowpass(5000, 44100)\n\n# Process samples one at a time...\nfiltered = [filt.process(sample) for sample in my_audio_samples]\n\n# ...or visualise what the filter does to the spectrum:\nshow_frequency_response(make_lowpass(5000, 44100), 44100)\n```\n\nEvery module has runnable doctests — read them for concrete, copy-pasteable\nexamples of each filter in action.\n"
+        }
+      ]
+    }
+  ]
+}

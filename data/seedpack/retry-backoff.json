@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/retry-backoff",
+    "type": "util",
+    "title": "指数退避重试器",
+    "description": "请求失败自动重试：指数退避加随机抖动，最多 N 次，回调可中断",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/retry.ts",
+        "lang": "ts",
+        "bytes": 1271,
+        "sha256": "c6156c280cd83adb5737522a49c141b81cb40ff17811036267762651b166f34b"
+      }
+    ],
+    "reusePoints": [
+      "网络抖动兜底直接套",
+      "flaky 接口拉稳"
+    ],
+    "tokenCost": {
+      "regenerate": 5100,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "重试",
+      "退避",
+      "网络"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/retry.ts",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\nexport interface RetryOpts {\n  tries?: number;            // 总尝试次数（含首次），默认 4\n  baseMs?: number;           // 首次等待，默认 200\n  maxMs?: number;            // 单次等待上限，默认 8000\n  onRetry?: (err: unknown, attempt: number, waitMs: number) => void;\n}\n\n/** 指数退避 + 全抖动（full jitter）：wait = rand(0, min(maxMs, baseMs * 2^attempt)) */\nexport async function retryBackoff<T>(fn: (attempt: number) => Promise<T>, opts: RetryOpts = {}): Promise<T> {\n  const tries = opts.tries ?? 4;\n  const baseMs = opts.baseMs ?? 200;\n  const maxMs = opts.maxMs ?? 8000;\n  let lastErr: unknown;\n  for (let attempt = 0; attempt < tries; attempt += 1) {\n    try {\n      return await fn(attempt);\n    } catch (err) {\n      lastErr = err;\n      if (attempt === tries - 1) break;\n      const cap = Math.min(maxMs, baseMs * 2 ** attempt);\n      const waitMs = Math.floor(Math.random() * cap);\n      opts.onRetry?.(err, attempt, waitMs);\n      await new Promise((r) => setTimeout(r, waitMs));\n    }\n  }\n  throw lastErr;\n}\n"
+    }
+  ]
+}

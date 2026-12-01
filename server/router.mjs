@@ -187,6 +187,14 @@ export async function handle(req, res, root) {
   const parts = pathname.replace(/^\/api\/v1\/?/, '').split('/').filter(Boolean);
   const method = req.method || 'GET';
 
+  /* DEMO_READONLY=1（参赛演示只读态）：公网隧道演示时设置该变量，全部写端点（POST）一律 403，
+     防止演示地址被匿名刷写；读端点与静态页不受影响，本地开发不设置时行为与契约完全一致。
+     差距分析（docs/COMPETITION-GAP-ANALYSIS.md §三.1 / §四）点名的公网 Demo 防刷开关。 */
+  if (process.env.DEMO_READONLY === '1' && method === 'POST') {
+    sendError(res, 403, 'E_READONLY', '演示实例为只读：上传/复用请本地运行 npm run demo');
+    return;
+  }
+
   try {
     /* GET /api/v1/assets */
     if (method === 'GET' && parts.length === 1 && parts[0] === 'assets') {

@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/pipeline-etl-daily",
+    "type": "pipeline",
+    "title": "每日 ETL 管道",
+    "description": "抽取→清洗→入库三步管道：逐条容错，坏行落 dead-letter 不中断",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "scripts/etlDaily.js",
+        "lang": "js",
+        "bytes": 935,
+        "sha256": "7e3166b57c23c3c5ab79aa20a44f29647700353fcea5536e7098d20f4ff6da9a"
+      }
+    ],
+    "reusePoints": [
+      "定时任务骨架直接用",
+      "坏行隔离不炸全程"
+    ],
+    "tokenCost": {
+      "regenerate": 3800,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "etl",
+      "管道",
+      "数据"
+    ]
+  },
+  "content": [
+    {
+      "path": "scripts/etlDaily.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/**\n * 每日 ETL：extract → transform → load。transform 抛错的行进 deadLetters，\n * 不中断整批；结束后打印成功/失败计数，退出码随失败数走（CI 可感知）。\n */\nexport async function etlDaily({ extract, transform, load }) {\n  const raw = await extract();\n  const okRows = [];\n  const deadLetters = [];\n  for (const row of raw) {\n    try {\n      okRows.push(await transform(row));\n    } catch (err) {\n      deadLetters.push({ row, reason: String(err && err.message) });\n    }\n  }\n  for (const row of okRows) await load(row);\n  console.log('[etl] ok=' + okRows.length + ' dead=' + deadLetters.length);\n  return { okRows, deadLetters, exitCode: deadLetters.length === 0 ? 0 : 1 };\n}\n"
+    }
+  ]
+}

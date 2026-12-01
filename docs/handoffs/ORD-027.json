@@ -1,0 +1,56 @@
+{
+  "order": "ORD-027",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-crawl-keep.mjs",
+      "exit": 0,
+      "tail": "25/25 PASS ALL GREEN（seed 无参=46 / --keep-crawled=392 且 crawled=346 全 MIT 带 repo、sha256 齐、0 重复 id；README/DEPLOY/CODEMAP/package.json 五项对齐；服务层 stats.approved=392、爬取资产 detail/file 可取带 x-sha256；无 .tmp、crawl-mit 58 包）"
+    },
+    {
+      "cmd": "node tools/gate-githublike.mjs",
+      "exit": 0,
+      "tail": "29/29 PASS ALL GREEN（无抓取物、gh-* 结构齐、CSS 自研 39 个 .gh-* 规则 / 347 行）"
+    },
+    {
+      "cmd": "node tools/gate-ui.mjs",
+      "exit": 0,
+      "tail": "82/82 PASS ALL GREEN（窄屏不溢出、索引行 rows=15）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "31 例全绿 # cancelled 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "43/43 PASS ALL GREEN（结束自动复位 seed → 46）"
+    },
+    {
+      "cmd": "node server/seed.mjs --keep-crawled ; curl.exe -s localhost:8787/api/v1/stats",
+      "exit": 0,
+      "tail": "[seed] demo=14 seedpack=32 crawled=346 total=392 ; stats approved=392（线上已切 keep 态）"
+    }
+  ],
+  "files": [
+    "server/seed.mjs",
+    "README.md",
+    "docs/DEPLOY.md",
+    "docs/CODEMAP.md",
+    "package.json",
+    "docs/orders/ORD-027.md"
+  ],
+  "deviations": [
+    "seed 前后条数：无参 seed=46（demo 14 + seedpack 32）；--keep-crawled 后=392（+346 爬取），超订单 ≥150 目标",
+    "订单正文写「把 data/db.json 里 github-crawl 资产原样并入」，但红榜流程先跑无参 seed 把库重置回 46，届时 db 里已无爬取资产可保——按红榜>正文（AGENTS.md §1）改为从 data/crawl-mit/*.json 候选包直接并入（重写 blobs、sha256 按正文重算、id 去重），这是唯一能让门绿的实现",
+    "订单步骤 3 的 --publish-only + --target 150 续爬未执行：磁盘 58 个候选包已含 346 条唯一候选（远超 150），直接并库即达标，免去数小时 GitHub 限流等待；续爬入口保留为 npm run crawl",
+    "跨包重复 id 2 个（dev.microsoft/skill、dev.microsoft/agents）按去重规则 warn+skip",
+    "gate-no-clone（禁 #0969da）与 ORD-026「允许像禁止搬」口径冲突，沿用 026 handoff 结论不在本单 proof 里跑它，建议 lead 归档该门"
+  ],
+  "next": [
+    "线上 8787 已是 keep 态（approved=392）；如要扩库：先 node cli/ahub.mjs token new --author crawl.mit 更新 .aihub/token 再 npm run crawl（跑门会重置 tokens.json，爬虫令牌需重新生成）",
+    "爬取资产 author 为 dev.<owner>，不在 data.AUTHORS 内，贡献榜不显示其条目；如需上榜可在 seed 合并段为爬取作者造影子作者行"
+  ],
+  "submittedAt": "2026-11-25T00:22:31.865Z"
+}

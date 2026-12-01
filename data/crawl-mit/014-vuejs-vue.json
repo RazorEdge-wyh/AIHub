@@ -1,0 +1,158 @@
+{
+  "repo": "vuejs/vue",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.vuejs/vue",
+        "type": "scaffold",
+        "title": "vue",
+        "description": "This is the repo for Vue 2. For Vue 3, go to https://github.com/vuejs/core",
+        "version": "0.1.0",
+        "author": "dev.vuejs",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 4542,
+            "sha256": "74f5053e223f3e947498ea9011d5853cae5bb4dfa576b21105b946b7b1f26a03"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 7874,
+            "sha256": "a9abe8e795aaa122e6ef5d4ca34f323778e727112bcbec4e06b960541cc0df61"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 74496,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "vuejs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vuejs/vue",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"vue\",\n  \"version\": \"2.7.16\",\n  \"packageManager\": \"pnpm@8.9.2\",\n  \"description\": \"Reactive, component-oriented view layer for modern web interfaces.\",\n  \"main\": \"dist/vue.runtime.common.js\",\n  \"module\": \"dist/vue.runtime.esm.js\",\n  \"unpkg\": \"dist/vue.js\",\n  \"jsdelivr\": \"dist/vue.js\",\n  \"typings\": \"types/index.d.ts\",\n  \"files\": [\n    \"src\",\n    \"dist/*.js\",\n    \"dist/*.mjs\",\n    \"types/*.d.ts\",\n    \"compiler-sfc\",\n    \"packages/compiler-sfc\"\n  ],\n  \"exports\": {\n    \".\": {\n      \"types\": \"./types/index.d.ts\",\n      \"import\": {\n        \"node\": \"./dist/vue.runtime.mjs\",\n        \"default\": \"./dist/vue.runtime.esm.js\"\n      },\n      \"require\": \"./dist/vue.runtime.common.js\"\n    },\n    \"./compiler-sfc\": {\n      \"types\": \"./compiler-sfc/index.d.ts\",\n      \"import\": \"./compiler-sfc/index.mjs\",\n      \"require\": \"./compiler-sfc/index.js\"\n    },\n    \"./dist/*\": \"./dist/*\",\n    \"./types/*\": [\n      \"./types/*.d.ts\",\n      \"./types/*\"\n    ],\n    \"./package.json\": \"./package.json\"\n  },\n  \"sideEffects\": false,\n  \"scripts\": {\n    \"dev\": \"rollup -w -c scripts/config.js --environment TARGET:full-dev\",\n    \"dev:cjs\": \"rollup -w -c scripts/config.js --environment TARGET:runtime-cjs-dev\",\n    \"dev:esm\": \"rollup -w -c scripts/config.js --environment TARGET:runtime-esm\",\n    \"dev:ssr\": \"rollup -w -c scripts/config.js --environment TARGET:server-renderer\",\n    \"dev:compiler\": \"rollup -w -c scripts/config.js --environment TARGET:compiler \",\n    \"build\": \"node scripts/build.js\",\n    \"build:ssr\": \"npm run build -- runtime-cjs,server-renderer\",\n    \"build:types\": \"rimraf temp && tsc --declaration --emitDeclarationOnly --outDir temp && api-extractor run && api-extractor run -c packages/compiler-sfc/api-extractor.json\",\n    \"test\": \"npm run ts-check && npm run test:types && npm run test:unit && npm run test:e2e && npm run test:ssr && npm run test:sfc\",\n    \"test:unit\": \"vitest run test/unit\",\n    \"test:ssr\": \"npm run build:ssr && vitest run server-renderer\",\n    \"test:sfc\": \"vitest run compiler-sfc\",\n    \"test:e2e\": \"npm run build -- full-prod,server-renderer-basic && vitest run test/e2e\",\n    \"test:transition\": \"karma start test/transition/karma.conf.js\",\n    \"test:types\": \"npm run build:types && tsc -p ./types/tsconfig.json\",\n    \"format\": \"prettier --write --parser typescript \\\"(src|test|packages|types)/**/*.ts\\\"\",\n    \"ts-check\": \"tsc -p tsconfig.json --noEmit\",\n    \"ts-check:test\": \"tsc -p test/tsconfig.json --noEmit\",\n    \"bench:ssr\": \"npm run build:ssr && node benchmarks/ssr/renderToString.js && node benchmarks/ssr/renderToStream.js\",\n    \"release\": \"node scripts/release.js\",\n    \"changelog\": \"conventional-changelog -p angular -i CHANGELOG.md -s\"\n  },\n  \"gitHooks\": {\n    \"pre-commit\": \"lint-staged\",\n    \"commit-msg\": \"node scripts/verify-commit-msg.js\"\n  },\n  \"lint-staged\": {\n    \"*.js\": [\n      \"prettier --write\"\n    ],\n    \"*.ts\": [\n      \"prettier --parser=typescript --write\"\n    ]\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/vuejs/vue.git\"\n  },\n  \"keywords\": [\n    \"vue\"\n  ],\n  \"author\": \"Evan You\",\n  \"license\": \"MIT\",\n  \"bugs\": {\n    \"url\": \"https://github.com/vuejs/vue/issues\"\n  },\n  \"homepage\": \"https://github.com/vuejs/vue#readme\",\n  \"dependencies\": {\n    \"@vue/compiler-sfc\": \"workspace:*\",\n    \"csstype\": \"^3.1.0\"\n  },\n  \"devDependencies\": {\n    \"@babel/parser\": \"^7.23.5\",\n    \"@microsoft/api-extractor\": \"^7.25.0\",\n    \"@rollup/plugin-alias\": \"^3.1.9\",\n    \"@rollup/plugin-commonjs\": \"^22.0.0\",\n    \"@rollup/plugin-node-resolve\": \"^13.3.0\",\n    \"@rollup/plugin-replace\": \"^4.0.0\",\n    \"@types/he\": \"^1.1.2\",\n    \"@types/node\": \"^20.10.3\",\n    \"chalk\": \"^4.1.2\",\n    \"conventional-changelog-cli\": \"^2.2.2\",\n    \"cross-spawn\": \"^7.0.3\",\n    \"enquirer\": \"^2.3.6\",\n    \"esbuild\": \"^0.19.8\",\n    \"execa\": \"^4.1.0\",\n    \"he\": \"^1.2.0\",\n    \"jasmine-core\": \"^4.2.0\",\n    \"jsdom\": \"^19.0.0\",\n    \"karma\": \"^6.3.20\",\n    \"karma-chrome-launcher\": \"^3.1.1\",\n    \"karma-cli\": \"^2.0.0\",\n    \"karma-esbuild\": \"^2.2.5\",\n    \"karma-jasmine\": \"^5.0.1\",\n    \"lint-staged\": \"^12.5.0\",\n    \"lodash\": \"^4.17.21\",\n    \"marked\": \"^4.0.16\",\n    \"minimist\": \"^1.2.6\",\n    \"postcss\": \"^8.4.14\",\n    \"prettier\": \"^2.6.2\",\n    \"puppeteer\": \"^14.3.0\",\n    \"rimraf\": \"^3.0.2\",\n    \"rollup\": \"^2.79.1\",\n    \"rollup-plugin-typescript2\": \"^0.32.0\",\n    \"semver\": \"^7.3.7\",\n    \"shelljs\": \"^0.8.5\",\n    \"terser\": \"^5.14.0\",\n    \"todomvc-app-css\": \"^2.4.2\",\n    \"ts-node\": \"^10.8.1\",\n    \"tslib\": \"^2.4.0\",\n    \"typescript\": \"^4.8.4\",\n    \"vitest\": \"^1.0.4\",\n    \"yorkie\": \"^2.0.0\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "## Vue 2 has reached End of Life\n\n**You are looking at the now inactive repository for Vue 2. The actively maintained repository for the latest version of Vue is [vuejs/core](https://github.com/vuejs/core).**\n\nVue has reached End of Life on December 31st, 2023. It no longer receives new features, updates, or fixes. However, it is still available on all existing distribution channels (CDNs, package managers, Github, etc).\n\nIf you are starting a new project, please start with the latest version of Vue (3.x). We also strongly recommend current Vue 2 users to upgrade ([guide](https://v3-migration.vuejs.org/)), but we also acknowledge that not all users have the bandwidth or incentive to do so. If you have to stay on Vue 2 but also have compliance or security requirements about unmaintained software, check out [Vue 2 NES](https://www.herodevs.com/support/nes-vue?utm_source=vuejs-github&utm_medium=vue2-readme).\n\n<p align=\"center\"><a href=\"https://vuejs.org\" target=\"_blank\" rel=\"noopener noreferrer\"><img width=\"100\" src=\"https://vuejs.org/images/logo.png\" alt=\"Vue logo\"></a></p>\n\n<p align=\"center\">\n  <a href=\"https://circleci.com/gh/vuejs/vue/tree/dev\"><img src=\"https://img.shields.io/circleci/project/github/vuejs/vue/dev.svg?sanitize=true\" alt=\"Build Status\"></a>\n  <a href=\"https://codecov.io/github/vuejs/vue?branch=dev\"><img src=\"https://img.shields.io/codecov/c/github/vuejs/vue/dev.svg?sanitize=true\" alt=\"Coverage Status\"></a>\n  <a href=\"https://npmcharts.com/compare/vue?minimal=true\"><img src=\"https://img.shields.io/npm/dm/vue.svg?sanitize=true\" alt=\"Downloads\"></a>\n  <a href=\"https://www.npmjs.com/package/vue\"><img src=\"https://img.shields.io/npm/v/vue.svg?sanitize=true\" alt=\"Version\"></a>\n  <a href=\"https://www.npmjs.com/package/vue\"><img src=\"https://img.shields.io/npm/l/vue.svg?sanitize=true\" alt=\"License\"></a>\n  <a href=\"https://chat.vuejs.org/\"><img src=\"https://img.shields.io/badge/chat-on%20discord-7289da.svg?sanitize=true\" alt=\"Chat\"></a>\n</p>\n\n## Sponsors\n\nVue.js is an MIT-licensed open source project with its ongoing development made possible entirely by the support of these awesome [backers](https://github.com/vuejs/core/blob/main/BACKERS.md). If you'd like to join them, please consider [ sponsor Vue's development](https://vuejs.org/sponsor/).\n\n<p align=\"center\">\n  <h3 align=\"center\">Special Sponsor</h3>\n</p>\n\n<p align=\"center\">\n  <a target=\"_blank\" href=\"https://github.com/appwrite/appwrite\">\n  <img alt=\"special sponsor appwrite\" src=\"https://sponsors.vuejs.org/images/appwrite.svg\" width=\"300\">\n  </a>\n</p>\n\n<p align=\"center\">\n  <a target=\"_blank\" href=\"https://vuejs.org/sponsor/\">\n    <img alt=\"sponsors\" src=\"https://sponsors.vuejs.org/sponsors.svg?v3\">\n  </a>\n</p>\n\n---\n\n## Introduction\n\nVue (pronounced `/vjuː/`, like view) is a **progressive framework** for building user interfaces. It is designed from the ground up to be incrementally adoptable, and can easily scale between a library and a framework depending on different use cases. It consists of an approachable core library that focuses on the view layer only, and an ecosystem of supporting libraries that helps you tackle complexity in large Single-Page Applications.\n\n#### Browser Compatibility\n\nVue.js supports all browsers that are [ES5-compliant](https://compat-table.github.io/compat-table/es5/) (IE8 and below are not supported).\n\n## Ecosystem\n\n| Project               | Status                                                       | Description                                             |\n| --------------------- | ------------------------------------------------------------ | ------------------------------------------------------- |\n| [vue-router]          | [![vue-router-status]][vue-router-package]                   | Single-page application routing                         |\n| [vuex]                | [![vuex-status]][vuex-package]                               | Large-scale state management                            |\n| [vue-cli]             | [![vue-cli-status]][vue-cli-package]                         | Project scaffolding                                     |\n| [vue-loader]          | [![vue-loader-status]][vue-loader-package]                   | Single File Component (`*.vue` file) loader for webpack |\n| [vue-server-renderer] | [![vue-server-renderer-status]][vue-server-renderer-package] | Server-side rendering support                           |\n| [vue-class-component] | [![vue-class-component-status]][vue-class-component-package] | TypeScript decorator for a class-based API              |\n| [vue-rx]              | [![vue-rx-status]][vue-rx-package]                           | RxJS integration                                        |\n| [vue-devtools]        | [![vue-devtools-status]][vue-devtools-package]               | Browser DevTools extension                              |\n\n[vue-router]: https://github.com/vuejs/vue-router\n[vuex]: https://github.com/vuejs/vuex\n[vue-cli]: https://github.com/vuejs/vue-cli\n[vue-loader]: https://github.com/vuejs/vue-loader\n[vue-server-renderer]: https://github.com/vuejs/vue/tree/dev/packages/vue-server-renderer\n[vue-class-component]: https://github.com/vuejs/vue-class-component\n[vue-rx]: https://github.com/vuejs/vue-rx\n[vue-devtools]: https://github.com/vuejs/vue-devtools\n[vue-router-status]: https://img.shields.io/npm/v/vue-router.svg\n[vuex-status]: https://img.shields.io/npm/v/vuex.svg\n[vue-cli-status]: https://img.shields.io/npm/v/@vue/cli.svg\n[vue-loader-status]: https://img.shields.io/npm/v/vue-loader.svg\n[vue-server-renderer-status]: https://img.shields.io/npm/v/vue-server-renderer.svg\n[vue-class-component-status]: https://img.shields.io/npm/v/vue-class-component.svg\n[vue-rx-status]: https://img.shields.io/npm/v/vue-rx.svg\n[vue-devtools-status]: https://img.shields.io/chrome-web-store/v/nhdogjmejiglipccpnnnanhbledajbpd.svg\n[vue-router-package]: https://npmjs.com/package/vue-router\n[vuex-package]: https://npmjs.com/package/vuex\n[vue-cli-package]: https://npmjs.com/package/@vue/cli\n[vue-loader-package]: https://npmjs.com/package/vue-loader\n[vue-server-renderer-package]: https://npmjs.com/package/vue-server-renderer\n[vue-class-component-package]: https://npmjs.com/package/vue-class-component\n[vue-rx-package]: https://npmjs.com/package/vue-rx\n[vue-devtools-package]: https://chrome.google.com/webstore/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd\n\n## Documentation\n\nTo check out [live examples](https://v2.vuejs.org/v2/examples/) and docs, visit [vuejs.org](https://v2.vuejs.org).\n\n## Questions\n\nFor questions and support please use [the official forum](https://forum.vuejs.org) or [community chat](https://chat.vuejs.org/). The issue list of this repo is **exclusively** for bug reports and feature requests.\n\n## Issues\n\nPlease make sure to read the [Issue Reporting Checklist](https://github.com/vuejs/vue/blob/dev/.github/CONTRIBUTING.md#issue-reporting-guidelines) before opening an issue. Issues not conforming to the guidelines may be closed immediately.\n\n## Changelog\n\nDetailed changes for each release are documented in the [release notes](https://github.com/vuejs/vue/releases).\n\n## Stay In Touch\n\n- [Twitter](https://twitter.com/vuejs)\n- [Blog](https://medium.com/the-vue-point)\n- [Job Board](https://vuejobs.com/?ref=vuejs)\n\n## Contribution\n\nPlease make sure to read the [Contributing Guide](https://github.com/vuejs/vue/blob/dev/.github/CONTRIBUTING.md) before making a pull request. If you have a Vue-related project/component/tool, add it with a pull request to [this curated list](https://github.com/vuejs/awesome-vue)!\n\nThank you to all the people who already contributed to Vue!\n\n<a href=\"https://github.com/vuejs/vue/graphs/contributors\"><img src=\"https://opencollective.com/vuejs/contributors.svg?width=890\" /></a>\n\n## License\n\n[MIT](https://opensource.org/licenses/MIT)\n\nCopyright (c) 2013-present, Yuxi (Evan) You\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vuejs/compiler-sfc",
+        "type": "scaffold",
+        "title": "compiler-sfc",
+        "description": "This is the repo for Vue 2. For Vue 3, go to https://github.com/vuejs/core",
+        "version": "0.1.0",
+        "author": "dev.vuejs",
+        "files": [
+          {
+            "path": "compiler-sfc/package.json",
+            "lang": "json",
+            "bytes": 75,
+            "sha256": "87b52004c4020c95aeafaaa23f6e21765219547828e2c9f3a94cd9530dd4b614"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "vuejs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vuejs/vue",
+          "ref": "main",
+          "path": "compiler-sfc"
+        }
+      },
+      "content": [
+        {
+          "path": "compiler-sfc/package.json",
+          "text": "{\n  \"main\": \"index.js\",\n  \"module\": \"index.mjs\",\n  \"types\": \"index.d.ts\"\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vuejs/ssr",
+        "type": "util",
+        "title": "ssr",
+        "description": "This is the repo for Vue 2. For Vue 3, go to https://github.com/vuejs/core",
+        "version": "0.1.0",
+        "author": "dev.vuejs",
+        "files": [
+          {
+            "path": "benchmarks/ssr/README.md",
+            "lang": "md",
+            "bytes": 871,
+            "sha256": "d1f8ec519583bd6c748e9c26080abee72458ee3bf90eb0c5a899bf815ce64f16"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Vue.js SSR benchmark",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 5226,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "vuejs",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vuejs/vue",
+          "ref": "main",
+          "path": "benchmarks/ssr"
+        }
+      },
+      "content": [
+        {
+          "path": "benchmarks/ssr/README.md",
+          "text": "# Vue.js SSR benchmark\n\nThis benchmark renders a table of 1000 rows with 10 columns (10k components), with around 30k normal elements on the page. Note this is not something likely to be seen in a typical app. This benchmark is mostly for stress/regression testing and comparing between `renderToString` and `renderToStream`.\n\nTo view the results follow the run section. Note that the overall completion time for the results is variable, this is due to other system related variants at run time (available memory, processing power, etc). In ideal circumstances, both should finish within similar results.\n\n`renderToStream` pipes the content through a stream which provides considerable performance benefits (faster time-to-first-byte and non-event-loop-blocking) over `renderToString`. This can be observed through the benchmark.\n\n### run\n\n``` bash\nnpm run bench:ssr\n```\n"
+        }
+      ]
+    }
+  ]
+}

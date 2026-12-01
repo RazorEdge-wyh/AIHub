@@ -1,0 +1,148 @@
+{
+  "repo": "sherlock-project/sherlock",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.sherlock-project/sherlock",
+        "type": "scaffold",
+        "title": "sherlock",
+        "description": "Hunt down social media accounts by username across social networks",
+        "version": "0.1.0",
+        "author": "dev.sherlock-project",
+        "files": [
+          {
+            "path": "pyproject.toml",
+            "lang": "txt",
+            "bytes": 1910,
+            "sha256": "a130a3f030543e4830ed5d1c3c5ee3b12a706cb7fdcfea53216354e87c5efca5"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 11460,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "sherlock-pro",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sherlock-project/sherlock",
+          "ref": "master",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "pyproject.toml",
+          "text": "[build-system]\nrequires = [ \"poetry-core>=1.2.0\" ]\nbuild-backend = \"poetry.core.masonry.api\"\n# poetry-core 1.8 not available in .fc39. Can upgrade to 1.8.0 at .fc39 EOL\n\n[tool.poetry-version-plugin]\nsource = \"init\"\n\n[tool.poetry]\nname = \"sherlock-project\"\nversion = \"0.16.2\"\ndescription = \"Hunt down social media accounts by username across social networks\"\nlicense = \"MIT\"\nauthors = [\n    \"Siddharth Dushantha <siddharth.dushantha@gmail.com>\"\n]\nmaintainers = [\n    \"Paul Pfeister <code@pfeister.dev>\",\n    \"Matheus Felipe <matheusfelipeog@protonmail.com>\",\n    \"Sondre Karlsen Dyrnes <sondre@villdyr.no>\"\n]\nreadme = \"docs/pyproject/README.md\"\npackages = [ { include = \"sherlock_project\"} ]\nkeywords = [ \"osint\", \"reconnaissance\", \"information gathering\" ]\nclassifiers = [\n    \"Development Status :: 5 - Production/Stable\",\n    \"Intended Audience :: Developers\",\n    \"Intended Audience :: Information Technology\",\n    \"Natural Language :: English\",\n    \"Operating System :: OS Independent\",\n    \"Programming Language :: Python :: 3\",\n    \"Programming Language :: Python :: 3.10\",\n    \"Programming Language :: Python :: 3.11\",\n    \"Programming Language :: Python :: 3.12\",\n    \"Programming Language :: Python :: 3.13\",\n    \"Topic :: Security\"\n]\nhomepage = \"https://sherlockproject.xyz/\"\nrepository = \"https://github.com/sherlock-project/sherlock\"\n\n\n[tool.poetry.urls]\n\"Bug Tracker\" = \"https://github.com/sherlock-project/sherlock/issues\"\n\n[tool.poetry.dependencies]\npython = \"^3.9\"\ncertifi = \">=2019.6.16\"\ncolorama = \"^0.4.1\"\nPySocks = \"^1.7.0\"\nrequests = \"^2.22.0\"\nrequests-futures = \"^1.0.0\"\nstem = \"^1.8.0\"\npandas = \"^2.2.1\"\nopenpyxl = \"^3.0.10\"\ntomli = \"^2.2.1\"\n\n[tool.poetry.group.dev.dependencies]\njsonschema = \"^4.0.0\"\nrstr = \"^3.2.2\"\npytest = \"^8.4.2\"\npytest-xdist = \"^3.8.0\"\n\n\n[tool.poetry.group.ci.dependencies]\ndefusedxml = \"^0.7.1\"\n\n[tool.poetry.scripts]\nsherlock = 'sherlock_project.sherlock:main'\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.sherlock-project/actor",
+        "type": "util",
+        "title": ".actor",
+        "description": "Hunt down social media accounts by username across social networks",
+        "version": "0.1.0",
+        "author": "dev.sherlock-project",
+        "files": [
+          {
+            "path": ".actor/README.md",
+            "lang": "md",
+            "bytes": 2759,
+            "sha256": "c6403f1822e97402bf5537f6ac0cc8a87efeaa3852ea02a3e2078020401ac255"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Sherlock Actor on Apify",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 16554,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "sherlock-pro",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sherlock-project/sherlock",
+          "ref": "master",
+          "path": ".actor"
+        }
+      },
+      "content": [
+        {
+          "path": ".actor/README.md",
+          "text": "# Sherlock Actor on Apify\n\n[![Sherlock Actor](https://apify.com/actor-badge?actor=netmilk/sherlock)](https://apify.com/netmilk/sherlock?fpr=sherlock)\n\nThis Actor wraps the [Sherlock Project](https://sherlockproject.xyz/) to provide serverless username reconnaissance across social networks in the cloud. It helps you find usernames across multiple social media platforms without installing and running the tool locally.\n\n## What are Actors?\n[Actors](https://docs.apify.com/platform/actors?fpr=sherlock) are serverless microservices running on the [Apify Platform](https://apify.com/?fpr=sherlock). They are based on the [Actor SDK](https://docs.apify.com/sdk/js?fpr=sherlock) and can be found in the [Apify Store](https://apify.com/store?fpr=sherlock). Learn more about Actors in the [Apify Whitepaper](https://whitepaper.actor?fpr=sherlock).\n\n## Usage\n\n### Apify Console\n\n1. Go to the Apify Actor page\n2. Click \"Run\"\n3. In the input form, fill in **Username(s)** to search for\n4. The Actor will run and produce its outputs in the default datastore\n\n\n### Apify CLI\n\n```bash\napify call YOUR_USERNAME/sherlock --input='{\n  \"usernames\": [\"johndoe\", \"janedoe\"]\n}'\n```\n\n### Using Apify API\n\n```bash\ncurl --request POST \\\n  --url \"https://api.apify.com/v2/acts/YOUR_USERNAME~sherlock/run\" \\\n  --header 'Content-Type: application/json' \\\n  --header 'Authorization: Bearer YOUR_API_TOKEN' \\\n  --data '{\n  \"usernames\": [\"johndoe\", \"janedoe\"],\n  }\n}'\n```\n\n## Input Parameters\n\nThe Actor accepts a JSON schema with the following structure:\n\n| Field | Type | Required | Default | Description |\n|-------|------|----------|---------|-------------|\n| `usernames` | array | Yes | - | List of usernames to search for |\n| `usernames[]` | string | Yes | \"json\" | Username to search for |\n\n\n### Example Input\n\n```json\n{\n  \"usernames\": [\"techuser\", \"designuser\"],\n}\n```\n\n## Output\n\nThe Actor provides three types of outputs:\n\n### Dataset Record*\n\n| Field | Type | Required | Description |\n|-------|------|----------|-------------|\n| `username` | string | Yes | Username the search was conducted for |\n| `links` | array | Yes | Array with found links to the social media |\n| `links[]`| string | No | URL to the account\n\n### Example Dataset Item (JSON)\n\n```json\n{\n  \"username\": \"johndoe\",\n  \"links\": [\n    \"https://github.com/johndoe\" \n  ]\n}\n```\n\n## Performance & Resources\n\n- **Memory Requirements**:\n  - Minimum: 512 MB RAM\n  - Recommended: 1 GB RAM for multiple usernames\n- **Processing Time**:\n  - Single username: ~1-2 minutes\n  - Multiple usernames: 2-5 minutes\n  - Varies based on number of sites checked and response times\n\n\nFor more help, check the [Sherlock Project documentation](https://github.com/sherlock-project/sherlock) or raise an issue in the Actor's repository.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.sherlock-project/docs",
+        "type": "util",
+        "title": "docs",
+        "description": "Hunt down social media accounts by username across social networks",
+        "version": "0.1.0",
+        "author": "dev.sherlock-project",
+        "files": [
+          {
+            "path": "docs/README.md",
+            "lang": "md",
+            "bytes": 5605,
+            "sha256": "edee76490378e0be61e3ceca4fc7c32a1bc65f70e38cc1d071db97f6c11e118d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 33630,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "sherlock-pro",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "sherlock-project/sherlock",
+          "ref": "master",
+          "path": "docs"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/README.md",
+          "text": "<p align=\"center\">\n  <br>\n  <a href=\"https://sherlockproject.xyz/\" target=\"_blank\"><img src=\"images/sherlock-logo.png\" alt=\"sherlock\"/></a>\n  <br>\n  <span>Hunt down social media accounts by username across <a href=\"https://sherlockproject.xyz/sites\">400+ social networks</a></span>\n  <br>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://sherlockproject.xyz/installation\">Installation</a>\n  &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;\n  <a href=\"https://sherlockproject.xyz/usage\">Usage</a>\n  &nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;\n  <a href=\"https://sherlockproject.xyz/contribute\">Contributing</a>\n</p>\n\n<p align=\"center\">\n<img width=\"70%\" height=\"70%\" src=\"images/demo.png\" alt=\"demo\"/>\n</p>\n\n\n## Installation\n\n<div align=\"center\">\n  <a href=\"https://sponsors.sherlockproject.xyz/go/readme-1\"><img src=\"https://sponsors.sherlockproject.xyz/banner/readme-1\" width=\"100%\"></a>\n</div>\n\n<div align=\"center\">\n<a href=\"https://sponsors.sherlockproject.xyz/go/readme-2\"><img src=\"https://sponsors.sherlockproject.xyz/banner/readme-2\" width=\"49.8%\"></a>&#8202;&#8202;<a href=\"https://sponsors.sherlockproject.xyz/go/readme-3\"><img src=\"https://sponsors.sherlockproject.xyz/banner/readme-3\" width=\"49.8%\"></a>\n</div>\n\n<br>\n\n> [!WARNING]  \n> Packages for ParrotOS and Ubuntu 24.04, maintained by a third party, appear to be __broken__.  \n> Users of these systems should defer to [`uv`](https://docs.astral.sh/uv/)/`pipx`/`pip` or Docker.\n\n| Method | Notes |\n| - | - |\n| `pipx install sherlock-project` | `pip` or [`uv`](https://docs.astral.sh/uv/) may be used in place of `pipx` |\n| `docker run -it --rm sherlock/sherlock` |\n| `dnf install sherlock-project` | |\n\nCommunity-maintained packages are available for Debian (>= 13), Ubuntu (>= 22.10), Homebrew, Kali, and BlackArch. These packages are not directly supported or maintained by the Sherlock Project.\n\nSee all alternative installation methods [here](https://sherlockproject.xyz/installation).\n\n## General usage\n\nTo search for only one user:\n```bash\nsherlock user123\n```\n\nTo search for more than one user:\n```bash\nsherlock user1 user2 user3\n```\n\nAccounts found will be stored in an individual text file with the corresponding username (e.g ```user123.txt```).\n\n```console\n$ sherlock --help\nusage: sherlock [-h] [--version] [--verbose] [--folderoutput FOLDEROUTPUT] [--output OUTPUT] [--csv] [--xlsx] [--site SITE_NAME] [--proxy PROXY_URL] [--dump-response]\n                [--json JSON_FILE] [--timeout TIMEOUT] [--print-all] [--print-found] [--no-color] [--browse] [--local] [--nsfw] [--txt] [--ignore-exclusions]\n                USERNAMES [USERNAMES ...]\n\nSherlock: Find Usernames Across Social Networks (Version 0.16.0)\n\npositional arguments:\n  USERNAMES             One or more usernames to check with social networks. Check similar usernames using {?} (replace to '_', '-', '.').\n\noptions:\n  -h, --help            show this help message and exit\n  --version             Display version information and dependencies.\n  --verbose, -v, -d, --debug\n                        Display extra debugging information and metrics.\n  --folderoutput FOLDEROUTPUT, -fo FOLDEROUTPUT\n                        If using multiple usernames, the output of the results will be saved to this folder.\n  --output OUTPUT, -o OUTPUT\n                        If using single username, the output of the result will be saved to this file.\n  --csv                 Create Comma-Separated Values (CSV) File.\n  --xlsx                Create the standard file for the modern Microsoft Excel spreadsheet (xlsx).\n  --site SITE_NAME      Limit analysis to just the listed sites. Add multiple options to specify more than one site.\n  --proxy PROXY_URL, -p PROXY_URL\n                        Make requests over a proxy. e.g. socks5://127.0.0.1:1080\n  --dump-response       Dump the HTTP response to stdout for targeted debugging.\n  --json JSON_FILE, -j JSON_FILE\n                        Load data from a JSON file or an online, valid, JSON file. Upstream PR numbers also accepted.\n  --timeout TIMEOUT     Time (in seconds) to wait for response to requests (Default: 60)\n  --print-all           Output sites where the username was not found.\n  --print-found         Output sites where the username was found (also if exported as file).\n  --no-color            Don't color terminal output\n  --browse, -b          Browse to all results on default browser.\n  --local, -l           Force the use of the local data.json file.\n  --nsfw                Include checking of NSFW sites from default list.\n  --txt                 Enable creation of a txt file\n  --ignore-exclusions   Ignore upstream exclusions (may return more false positives)\n```\n\n## Credits\n\nThank you to everyone who has contributed to Sherlock! ❤️\n\n<a href=\"https://github.com/sherlock-project/sherlock/graphs/contributors\">\n  <img src=\"https://contrib.rocks/image?&columns=25&max=10000&&repo=sherlock-project/sherlock\" alt=\"contributors\"/>\n</a>\n\n## Star History\n\n<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://api.star-history.com/svg?repos=sherlock-project/sherlock&type=Date&theme=dark\" />\n  <source media=\"(prefers-color-scheme: light)\" srcset=\"https://api.star-history.com/svg?repos=sherlock-project/sherlock&type=Date\" />\n  <img alt=\"Sherlock Project Star History Chart\" src=\"https://api.star-history.com/svg?repos=sherlock-project/sherlock&type=Date\" />\n</picture>\n\n## License\n\nMIT © Sherlock Project<br/>\nCreator - [Siddharth Dushantha](https://github.com/sdushantha)\n\n<!-- Reference Links -->\n\n[ext_pypi]: https://pypi.org/project/sherlock-project/\n[ext_brew]: https://formulae.brew.sh/formula/sherlock\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/prompt-pr-summary",
+    "type": "prompt",
+    "title": "PR 摘要提示词",
+    "description": "一个 diff 一句话摘要 + 影响面清单，给 reviewer 省打开时间",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "prompts/pr-summary.md",
+        "lang": "md",
+        "bytes": 604,
+        "sha256": "8cb0f096887cfc14eb2ccf319f6f2d5c1a1d2c1f0af68aba210bf4f00f5a632d"
+      }
+    ],
+    "reusePoints": [
+      "PR 描述自动生成",
+      "变更影响面三行讲清"
+    ],
+    "tokenCost": {
+      "regenerate": 2500,
+      "reuse": 300
+    },
+    "license": "CC-BY-4.0",
+    "tags": [
+      "pr",
+      "摘要",
+      "提示词"
+    ]
+  },
+  "content": [
+    {
+      "path": "prompts/pr-summary.md",
+      "text": "<!-- 做什么：精品种子包样例（ORD-018）\n     依赖什么：零依赖\n     怎么删：删除本文件即可，无副作用\n     规范引用：schema/manifest.schema.json W-03 -->\n# PR 摘要提示词 v1\n\n输入 diff。输出三行，总长 ≤120 字：\n\n1. **一句话**：这个 PR 改了什么（动词开头，如\"给上传接口加影子模式\"）。\n2. **影响面**：动了哪些行为（接口/页面/构建），逗号分隔。\n3. **验证**：怎么验证（跑哪个命令/看哪个页面）。\n\n禁止：罗列文件名当摘要；写\"若干优化\"\"minor fixes\"这类空话。\n"
+    }
+  ]
+}

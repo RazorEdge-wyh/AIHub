@@ -12,8 +12,9 @@ node -v    # v22.x 及以上
 
 ```bash
 git clone <本仓库地址> aihub && cd aihub
-node server/seed.mjs          # 生成 data/db.json 与 46 条资产正文
-node server/index.mjs         # 默认 8787 端口
+node server/seed.mjs                  # 生成 data/db.json 与基线 46 条资产正文
+node server/seed.mjs --keep-crawled   # 换成这条 = 重置后保留 GitHub 爬取资产（基线 + data/crawl-mit 原样并回，≈392 条）
+node server/index.mjs                 # 默认 8787 端口
 ```
 
 自定义端口：
@@ -89,6 +90,16 @@ ahub search "防抖请求"     # 免配置直接用
 
 同时把仓库根 `llms.txt` 第 3 行的站点基址改成生产域名，agent 爬到它就会对上。
 
+> **install.mjs 会改什么、怎么卸**：它把三种壳垫片（`ahub.cmd`/`ahub.ps1`/`ahub`）写进
+> `~/.aihub-bin`，并把该目录**追加进当前用户的 PATH**（Windows 走 reg.exe 改 HKCU，
+> 不碰系统 PATH；POSIX 需手动 export）。卸载一条命令：
+>
+> ```powershell
+> Remove-Item -Recurse -Force "$env:USERPROFILE\.aihub-bin"
+> ```
+>
+> 再到「编辑账户的环境变量」里删掉 PATH 中的 `.aihub-bin` 条目即可（删仓库不影响已装垫片）。
+
 ## 上线前自检
 
 ```bash
@@ -100,5 +111,6 @@ curl http://127.0.0.1:8787/api/v1/stats   # 返回 JSON 统计
 ## 注意事项
 
 - `data/` 不进版本库；升级 = 拉新代码后按需 `node server/seed.mjs`（会清掉运行期上传）。
+- 跑门 / 无参 seed 都会把库重置回基线 46 条（爬取资产一并清掉）；爬取候选包 `data/crawl-mit/*.json` 保留在磁盘，`node server/seed.mjs --keep-crawled` 可一次原样并回（sha256 按正文重算、id 去重、与基线冲突的 id 自动跳过）。
 - 上传令牌：`node cli/ahub.mjs token new --author <名字>` 生成，属运行期数据，随 `data/` 存活。
 - 服务只写 `data/` 目录，没有别的副作用；回滚 = 还原代码 + 重置数据。

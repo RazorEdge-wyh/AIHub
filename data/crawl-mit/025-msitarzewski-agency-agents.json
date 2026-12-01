@@ -1,0 +1,102 @@
+{
+  "repo": "msitarzewski/agency-agents",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.msitarzewski/examples",
+        "type": "util",
+        "title": "examples",
+        "description": "A complete AI agency at your fingertips - From frontend wizards to Reddit commun",
+        "version": "0.1.0",
+        "author": "dev.msitarzewski",
+        "files": [
+          {
+            "path": "examples/README.md",
+            "lang": "md",
+            "bytes": 2402,
+            "sha256": "4337886744e068c62fe24795c60aed43e82f13c56526646445c48e02b3cab3f9"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Examples",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 14412,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "msitarzewski",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "msitarzewski/agency-agents",
+          "ref": "main",
+          "path": "examples"
+        }
+      },
+      "content": [
+        {
+          "path": "examples/README.md",
+          "text": "# Examples\n\nThis directory contains example outputs demonstrating how the agency's agents can be orchestrated together to tackle real-world tasks.\n\n## Why This Exists\n\nThe agency-agents repo defines dozens of specialized agents across engineering, design, marketing, product, support, spatial computing, and project management. But agent definitions alone don't show what happens when you **deploy them all at once** on a single mission.\n\nThese examples answer the question: *\"What does it actually look like when the full agency collaborates?\"*\n\n## Contents\n\n### [nexus-spatial-discovery.md](./nexus-spatial-discovery.md)\n\n**What:** A complete product discovery exercise where 8 agents worked in parallel to evaluate a software opportunity and produce a unified plan.\n\n**The scenario:** Web research identified an opportunity at the intersection of AI agent orchestration and spatial computing. The entire agency was then deployed simultaneously to produce:\n\n- Market validation and competitive analysis\n- Technical architecture (8-service system design with full SQL schema)\n- Brand strategy and visual identity\n- Go-to-market and growth plan\n- Customer support operations blueprint\n- UX research plan with personas and journey maps\n- 35-week project execution plan with 65 sprint tickets\n- Spatial interface architecture specification\n\n**Agents used:**\n| Agent | Role |\n|-------|------|\n| Product Trend Researcher | Market validation, competitive landscape |\n| Backend Architect | System architecture, data model, API design |\n| Brand Guardian | Positioning, visual identity, naming |\n| Growth Hacker | GTM strategy, pricing, launch plan |\n| Support Responder | Support tiers, onboarding, community |\n| UX Researcher | Personas, journey maps, design principles |\n| Project Shepherd | Phase plan, sprints, risk register |\n| XR Interface Architect | Spatial UI specification |\n\n**Key takeaway:** All 8 agents ran in parallel and produced coherent, cross-referencing plans without coordination overhead. The output demonstrates the agency's ability to go from \"find an opportunity\" to \"here's the full blueprint\" in a single session.\n\n## Adding New Examples\n\nIf you run an interesting multi-agent exercise, consider adding it here. Good examples show:\n\n- Multiple agents collaborating on a shared objective\n- The breadth of the agency's capabilities\n- Real-world applicability of the agent definitions\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.msitarzewski/integrations",
+        "type": "prompt",
+        "title": "integrations",
+        "description": "A complete AI agency at your fingertips - From frontend wizards to Reddit commun",
+        "version": "0.1.0",
+        "author": "dev.msitarzewski",
+        "files": [
+          {
+            "path": "integrations/README.md",
+            "lang": "md",
+            "bytes": 6692,
+            "sha256": "974e1d6cc6a6bbd40958608e3d21fb80f624b0a17b208438a011255a3a12d7f7"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "🔌 Integrations",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 40152,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "msitarzewski",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "msitarzewski/agency-agents",
+          "ref": "main",
+          "path": "integrations"
+        }
+      },
+      "content": [
+        {
+          "path": "integrations/README.md",
+          "text": "# 🔌 Integrations\n\nThis directory contains The Agency integrations and converted formats for\nsupported agentic coding tools.\n\n## Supported Tools\n\n- **[Claude Code](#claude-code)** — `.md` agents, use the repo directly\n- **[GitHub Copilot](#github-copilot)** — `.md` agents, use the repo directly\n- **[Antigravity](#antigravity)** — `SKILL.md` per agent in `antigravity/`\n- **[Gemini CLI](#gemini-cli)** — `.md` agent files in `gemini-cli/agents/`\n- **[OpenCode](#opencode)** — `.md` agent files in `opencode/`\n- **[OpenClaw](#openclaw)** — `SOUL.md` + `AGENTS.md` + `IDENTITY.md` workspaces\n- **[Cursor](#cursor)** — `.mdc` rule files in `cursor/`\n- **[Aider](#aider)** — `CONVENTIONS.md` roster index in `aider/`\n- **[Windsurf](#windsurf)** — `.windsurfrules` in `windsurf/`\n- **[Kimi Code](#kimi-code)** — YAML agent specs in `kimi/`\n- **[Qwen Code](#qwen-code)** — project-scoped `.md` SubAgents in `.qwen/agents/`\n- **[Codex](#codex)** — `.toml` custom agents in `codex/`\n- **[Mistral Vibe](vibe/README.md)** — `.toml` agents + prompt files generated in `vibe/`\n- **Osaurus** -- `SKILL.md` skills generated in `osaurus/`\n- **[Hermes](hermes/README.md)** -- lazy-router plugin generated in `hermes/`\n\n## Quick Install\n\n```bash\n# Install for all detected tools automatically\n./scripts/install.sh\n\n# Install a specific home-scoped tool\n./scripts/install.sh --tool antigravity\n./scripts/install.sh --tool copilot\n./scripts/install.sh --tool openclaw\n./scripts/install.sh --tool claude-code\n./scripts/install.sh --tool codex\n./scripts/install.sh --tool osaurus\n./scripts/install.sh --tool hermes\n\n# Gemini CLI needs generated integration files on a fresh clone\n./scripts/convert.sh --tool gemini-cli\n./scripts/install.sh --tool gemini-cli\n\n# Qwen Code also needs generated SubAgent files on a fresh clone\n./scripts/convert.sh --tool qwen\n./scripts/install.sh --tool qwen\n```\n\nIf you install OpenClaw and the gateway is already running, restart it after installation:\n\n```bash\nopenclaw gateway restart\n```\n\nFor project-scoped tools such as OpenCode, Cursor, Aider, Windsurf, and Qwen\nCode, run\nthe installer from your target project root as shown in the tool-specific\nsections below.\n\n## Regenerating Integration Files\n\nIf you add or modify agents, regenerate all integration files:\n\n```bash\n./scripts/convert.sh\n```\n\n---\n\n## Claude Code\n\nThe Agency was originally designed for Claude Code. Agents work natively\nwithout conversion.\n\n```bash\ncp -r <category>/*.md ~/.claude/agents/\n# or install everything at once:\n./scripts/install.sh --tool claude-code\n```\n\nSee [claude-code/README.md](claude-code/README.md) for details.\n\n---\n\n## GitHub Copilot\n\nThe Agency also works natively with GitHub Copilot. Agents can be copied\ndirectly into `~/.github/agents/` and `~/.copilot/agents/` without conversion.\n\n```bash\n./scripts/install.sh --tool copilot\n```\n\nSee [github-copilot/README.md](github-copilot/README.md) for details.\n\n---\n\n## Antigravity\n\nSkills are installed to `~/.gemini/config/skills/`. Each agent becomes\na separate skill prefixed with `agency-` to avoid naming conflicts.\n\n```bash\n./scripts/install.sh --tool antigravity\n```\n\nSee [antigravity/README.md](antigravity/README.md) for details.\n\n---\n\n## Gemini CLI\n\nAgents are packaged as Gemini CLI subagents.\nSubagents are installed to `~/.gemini/agents/`.\nBecause the agent files are generated artifacts, run\n`./scripts/convert.sh --tool gemini-cli` before installing from a fresh clone.\n\n```bash\n./scripts/convert.sh --tool gemini-cli\n./scripts/install.sh --tool gemini-cli\n```\n\nSee [gemini-cli/README.md](gemini-cli/README.md) for details.\n\n---\n\n## OpenCode\n\nEach agent becomes a project-scoped `.md` file in `.opencode/agents/`.\n\n```bash\ncd /your/project && /path/to/agency-agents/scripts/install.sh --tool opencode\n```\n\nSee [opencode/README.md](opencode/README.md) for details.\n\n---\n\n## OpenClaw\n\nEach agent becomes an OpenClaw workspace containing `SOUL.md`, `AGENTS.md`,\nand `IDENTITY.md`.\n\nBefore installing, generate the OpenClaw workspaces:\n\n```bash\n./scripts/convert.sh --tool openclaw\n```\n\nThen install them:\n\n```bash\n./scripts/install.sh --tool openclaw\n```\n\nSee [openclaw/README.md](openclaw/README.md) for details.\n\n---\n\n## Cursor\n\nEach agent becomes a `.mdc` rule file. Rules are project-scoped — run the\ninstaller from your project root.\n\n```bash\ncd /your/project && /path/to/agency-agents/scripts/install.sh --tool cursor\n```\n\nSee [cursor/README.md](cursor/README.md) for details.\n\n---\n\n## Aider\n\n`CONVENTIONS.md` is the roster index — name, description, and the path to each\nagent's full instructions. Aider keeps a conventions file in context for the\nwhole session, so the file lists the agents instead of inlining a million\ntokens of them.\n\n```bash\ncd /your/project && /path/to/agency-agents/scripts/install.sh --tool aider\n```\n\nSee [aider/README.md](aider/README.md) for details.\n\n---\n\n## Windsurf\n\nAll agents are consolidated into a single `.windsurfrules` file for your\nproject root.\n\n```bash\ncd /your/project && /path/to/agency-agents/scripts/install.sh --tool windsurf\n```\n\nSee [windsurf/README.md](windsurf/README.md) for details.\n\n---\n\n## Kimi Code\n\nEach agent is converted to a Kimi Code CLI agent specification (YAML format with\nseparate system prompt files). Agents are installed to `~/.config/kimi/agents/`.\n\nBecause the Kimi agent files are generated from the source Markdown, run\n`./scripts/convert.sh --tool kimi` before installing from a fresh clone.\n\n```bash\n./scripts/convert.sh --tool kimi\n./scripts/install.sh --tool kimi\n```\n\n### Usage\n\nAfter installation, use an agent with the `--agent-file` flag:\n\n```bash\nkimi --agent-file ~/.config/kimi/agents/frontend-developer/agent.yaml\n```\n\nOr in a specific project:\n\n```bash\ncd /your/project\nkimi --agent-file ~/.config/kimi/agents/frontend-developer/agent.yaml \\\n     --work-dir /your/project\n```\n\nSee [kimi/README.md](kimi/README.md) for details.\n\n---\n\n## Qwen Code\n\nEach agent becomes a project-scoped `.md` SubAgent file in `.qwen/agents/`.\n\nFrom a fresh clone, generate the Qwen files first:\n\n```bash\n./scripts/convert.sh --tool qwen\n```\n\nThen install them from your project root:\n\n```bash\ncd /your/project && /path/to/agency-agents/scripts/install.sh --tool qwen\n```\n\nSee [qwen/README.md](qwen/README.md) for details.\n\n---\n\n## Codex\n\nEach agent is converted into a standalone Codex custom agent TOML file and\ninstalled to `~/.codex/agents/`.\n\nBecause Codex uses generated TOML files rather than the source Markdown\ndirectly, run the converter before installing from a fresh clone:\n\n```bash\n./scripts/convert.sh --tool codex\n./scripts/install.sh --tool codex\n```\n\nSee [codex/README.md](codex/README.md) for details.\n"
+        }
+      ]
+    }
+  ]
+}

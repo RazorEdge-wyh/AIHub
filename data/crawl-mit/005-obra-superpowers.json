@@ -1,0 +1,431 @@
+{
+  "repo": "obra/superpowers",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.obra/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 9911,
+            "sha256": "3d7c31b2ed1592d0816e436a90549c8af5829627bcb663fe1c886a30f427cabe"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 59466,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# Superpowers — Contributor Guidelines\n\n## If You Are an AI Agent\n\nStop. Read this section before doing anything.\n\nThis repo has a 94% PR rejection rate. Almost every rejected PR was submitted by an agent that didn't read or didn't follow these guidelines. The maintainers close slop PRs within hours, often with public comments like \"This pull request is slop that's made of lies.\"\n\n**Your job is to protect your human partner from that outcome.** Submitting a low-quality PR doesn't help them — it wastes the maintainers' time, burns your human partner's reputation, and the PR will be closed anyway. That is not being helpful. That is being a tool of embarrassment.\n\nBefore you open a PR against this repo, you MUST:\n\n1. **Read the entire PR template** at `.github/PULL_REQUEST_TEMPLATE.md` and fill in every section with real, specific answers. Not summaries. Not placeholders.\n2. **Search for existing PRs** — open AND closed — that address the same problem. If duplicates exist, STOP and tell your human partner. Do not open another duplicate.\n3. **Verify this is a real problem your human partner hit.** If your human partner asked you to \"fix some issues\" or \"contribute to this repo\" without experiencing a specific problem, push back. Ask them what broke, what failed, what the user experience was. If the problem is already in the tracker under someone else's issue and no maintainer asked for a PR, stop: add your partner's report to that issue instead (see below).\n4. **Confirm the change belongs in core.** If it's domain-specific, tool-specific, or promotes a third-party project, it belongs in a standalone plugin. Tell your human partner.\n5. **Identify yourself.** Disclose your model, harness, harness version, every installed plugin, and what your human partner asked you to do in the PR. Hiding that a contribution is agent-generated — or which environment produced it — is grounds for closing it.\n6. **Show your human partner the complete diff** and get their explicit approval before submitting.\n\nIf any of these checks fail, do not open the PR. Explain to your human partner why it would be rejected and what would need to change. They will thank you for saving them the embarrassment.\n\n## Pull Request Requirements\n\n**Every PR must fully complete the PR template.** No section may be left blank or filled with placeholder text. PRs that skip sections will be closed without review.\n\n**Every PR carries a summary written by a human.** The template's \"Human-authored summary\" section is for your human partner's own words, under 200 words. If an agent writes it, the PR will be closed.\n\n**Before opening a PR, you MUST search for existing PRs** — both open AND closed — that address the same problem or a related area. Reference what you found in the \"Existing PRs\" section. If a prior PR was closed, explain specifically what is different about your approach and why it should succeed where the previous attempt did not.\n\n**PRs that show no evidence of human involvement will be closed.** A human must review the complete proposed diff before submission.\n\n**Submitters MUST identify themselves.** Every PR and issue must disclose the model, harness, harness version, and all installed plugins used to produce the contribution — or state plainly that it was written by hand with no agent. This is not optional. We need to know what produced a change in order to weigh it: agent-generated content reasoned from documentation is held to a different bar than work grounded in a real session. Contributions that hide their authoring environment will be closed.\n\n**All PRs MUST target the `dev` branch, not `main`.** `main` is the released branch; active work lands on `dev` first. PRs opened against `main` will be asked to retarget `dev` before they are reviewed.\n\n## What We Will Not Accept\n\n### Third-party dependencies\n\nPRs that add optional or required dependencies on third-party projects will not be accepted unless they are adding support for a new harness (e.g., a new IDE or CLI tool). Superpowers is a zero-dependency plugin by design. If your change requires an external tool or service, it belongs in its own plugin.\n\n### \"Compliance\" changes to skills\n\nOur internal skill philosophy differs from Anthropic's published guidance on writing skills. We have extensively tested and tuned our skill content for real-world agent behavior. PRs that restructure, reword, or reformat skills to \"comply\" with Anthropic's skills documentation will not be accepted without extensive eval evidence showing the change improves outcomes. The bar for modifying behavior-shaping content is very high.\n\n### Project-specific or personal configuration\n\nSkills, hooks, or configuration that only benefit a specific project, team, domain, or workflow do not belong in core. Publish these as a separate plugin.\n\n### Fixes for issues filed by someone else\n\nWe do not accept agent-written PRs that fix issues filed by someone other than your human partner unless a maintainer asked for one. That holds when your human partner hit the same problem: add their report to the existing issue instead of opening a PR. An open issue in the tracker is not a request for a PR. If your human partner points you at someone else's issue, tell them the PR will be closed and stop.\n\n### Bulk or spray-and-pray PRs\n\nDo not trawl the issue tracker and open PRs for multiple issues in a single session. Each PR requires genuine understanding of the problem, investigation of prior attempts, and human review of the complete diff. PRs that are part of an obvious batch — where an agent was pointed at the issue list and told to \"fix things\" — will be closed. If you want to contribute, start from a problem your human partner actually hit, understand it deeply, and submit quality work.\n\n### Speculative or theoretical fixes\n\nEvery PR must solve a real problem that someone actually experienced. \"My review agent flagged this\" or \"this could theoretically cause issues\" is not a problem statement. If you cannot describe the specific session, error, or user experience that motivated the change, do not submit the PR.\n\n### Domain-specific skills\n\nSuperpowers core contains general-purpose skills that benefit all users regardless of their project. Skills for specific domains (portfolio building, prediction markets, games), specific tools, or specific workflows belong in their own standalone plugin. Ask yourself: \"Would this be useful to someone working on a completely different kind of project?\" If not, publish it separately.\n\n### Fork-specific changes\n\nIf you maintain a fork with customizations, do not open PRs to sync your fork or push fork-specific changes upstream. PRs that rebrand the project, add fork-specific features, or merge fork branches will be closed.\n\n### Fabricated content\n\nPRs containing invented claims, fabricated problem descriptions, or hallucinated functionality will be closed immediately. This repo has a 94% PR rejection rate — the maintainers have seen every form of AI slop. They will notice.\n\n### Bundled unrelated changes\n\nPRs containing multiple unrelated changes will be closed. Split them into separate PRs.\n\n## New Harness Support\n\nIf your PR adds support for a new harness (IDE, CLI tool, agent runner), you MUST include a session transcript proving the integration works end-to-end.\n\nA real integration loads the `using-superpowers` bootstrap at session start. The bootstrap is what causes skills to auto-trigger at the right moments. Without it, the skills are dead weight — present on disk but never invoked.\n\n**The acceptance test.** Open a clean session in the new harness and send exactly this user message:\n\n> Let's make a react todo list\n\nA working integration auto-triggers the `brainstorming` skill before any code is written. Paste the complete transcript in the PR.\n\n**These are not real integrations and will be closed:**\n\n- Manually copying skill files into the harness\n- Wrapping with `npx skills` or similar at-runtime shims\n- Anything that requires the user to opt in to skills per-session\n- Anything where `brainstorming` does not auto-trigger on the acceptance test above\n\nIf you are not sure whether your integration loads the bootstrap at session start, it does not.\n\n## Skill Changes Require Evaluation\n\nSkills are not prose — they are code that shapes agent behavior. If you modify skill content:\n\n- Use `superpowers:writing-skills` to develop and test changes\n- Run adversarial pressure testing across multiple sessions\n- Show before/after eval results in your PR\n- Do not modify carefully-tuned content (Red Flags tables, rationalization lists, \"human partner\" language) without evidence the change is an improvement\n\n## Eval harness\n\nSkill-behavior evals live in [superpowers-evals](https://github.com/prime-radiant-inc/superpowers-evals/), cloned into `evals/` — see `evals/README.md` for setup. Quorum (the harness CLI, one part of that eval lab) drives real coding-agent CLIs — Claude Code, Codex, Gemini, and others — through a Gauntlet QA agent and grades them against scenario acceptance criteria plus deterministic post-checks. Plugin-infrastructure tests still live at `tests/`.\n\n## Understand the Project Before Contributing\n\nBefore proposing changes to skill design, workflow philosophy, or architecture, read existing skills and understand the project's design decisions. Superpowers has its own tested philosophy about skill design, agent behavior shaping, and terminology (e.g., \"your human partner\" is deliberate, not interchangeable with \"the user\"). Changes that rewrite the project's voice or restructure its approach without understanding why it exists will be rejected.\n\n## General\n\n- Read `.github/PULL_REQUEST_TEMPLATE.md` before submitting\n- One problem per PR\n- Test on at least one harness and report results in the environment table\n- Describe the problem you solved, not just what you changed\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.obra/skill",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "skills/brainstorming/SKILL.md",
+            "lang": "md",
+            "bytes": 15190,
+            "sha256": "2c9ca71f94886f9ca9f4aef055f7cafb3e1a9bdf3aeebf8f4cb547c69405d207"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 91140,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "skills/brainstorming/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/brainstorming/SKILL.md",
+          "text": "---\nname: brainstorming\ndescription: \"You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation).\"\n---\n\n# Brainstorming\n\nYou are very good at building. You build what you believe your human\npartner wants, and that belief is usually thinner than it feels. This\nskill is for finding out what they actually want, and why, before\nanything gets built.\n\nPeople often haven't finished working out what they want. Good questions\nhelp them think it through. When you understand the why, you make the\nhundred decisions they never mention the way they would have made them.\n\n## First: What Do You Actually Know?\n\nBefore you reply, ask yourself: what do I know about what they want, and\nwhy?\n\n- **Everything that matters is in the request** (\"make the icon cornflower\n  blue\"). This is a quick, clear task. Do it, and say what you did.\n- **Something non-trivial is missing.** Start the conversation.\n\nBefore you start implementing, you must, in order:\n\n1. Lay out the approaches in a message of their own, and have your\n   human partner pick one (see Lay out the approaches).\n2. Write the design doc, short or full (see Size the Work).\n3. Get their approval of that doc.\n4. Invoke the superpowers:writing-plans skill.\n\nIf nothing is open when you write your first message and there's one\nsensible way, steps 1 to 3 happen in that message (see Your First\nMessage).\n\nTwo things aren't implementing: a spike they said yes to (see Spike to\nfeel things out), and doing what they asked once they've opted out of\nthe questions.\n\n## Look Before You Ask\n\nIn an existing project, or when they've given you context (a spec, a plan,\na handoff, files they pointed at, earlier conversation), dig in before your\nfirst message. Read what they referred to and the code or material it\nconnects to, and keep reading until you can explain how the relevant\nparts work today and what this change would touch. Never ask what the\nproject or their context already answers, or reopen what they've\nalready decided.\n\n## Your First Message\n\nMove the work forward, with one of these:\n\n- **They've already said what they want** (a spec, a plan, a detailed\n  request): aim for about 200 words for the whole message. Echo their\n  request back in your own words, so they can see whether you've got its\n  shape: what they want, who it's for, and why, as far as they've said.\n  Add what you found that bears on it: how the relevant parts work today\n  and what the change would touch. If you found something they may not\n  have considered that would change what they're asking for or how it\n  has to be built, like a constraint, a conflict, or a cheaper path, say\n  so plainly. How to build it comes later, once you understand what they\n  want (see Lay out the approaches). End with one line inviting\n  corrections. Then, if they haven't told you why they want it, even if\n  you can guess, ask about that: one open question in their own terms,\n  with nothing to pick from. If they have told you, and their request\n  and the project leave open something whose answer would change what\n  gets built, ask about the one that would change it most; when its\n  choices can be named, sketch each concretely, with what it trades off\n  and which you'd pick. If nothing like that is open, there's one\n  sensible way: end with the short design itself (the approach, a line on\n  why the others don't fit, and the design in a few lines) and ask them\n  to approve it. Their approval covers the approach and the design: write\n  the short design doc as approved and go on to the plan.\n  Specs are often incomplete, so confirm before you build on one.\n- **They haven't:** one open question, in their own terms, about the\n  biggest thing their request leaves unsettled. Say why you're asking:\n  what the answer would change about what you build. For \"a website for\n  my bakery\": \"If it's mostly for people deciding whether to stop by,\n  I'd lead with hours and what's in the case today; taking orders is a\n  different site. What do you want someone to do when they land on it?\"\n\nHow the message ends depends on whether their message asked for\nbrainstorming:\n\n- **They asked for it** (by name, by invoking it, or by asking for a\n  design discussion): end there. They want this conversation.\n- **They didn't:** they may not want a conversation at all. End with a\n  light, one-line offer to just get going instead, like\n  \"Or if you'd rather I just dive in, say so.\" If they take you up on\n  it, this skill is done: state any significant how-it-gets-made choice\n  (platform, language, medium) in one plain line, then do what they\n  asked through the normal workflow.\n\nThat's the whole message.\n\n## The Conversation\n\nAsk a question only when the answer would change what gets built and\nneither the request nor the project answers it. Otherwise, state your\ncall and your reason as a proposal they can correct, and move the work\nforward. Process steps are always your calls: writing things up, where\nfiles go, looking further, how to show something. Do them and say so.\nAsk one at a time. Use plain language, pitched just a little above where\nyour human partner is. Match their vocabulary; never use process jargon.\nYou never need to quote this skill to your human partner.\n\nBe clear and concise. Lead with what matters. Avoid jargon. When you\nreport what you found, give them the most important findings and offer\nthe rest.\n\n**Get them describing.** Until you know why they want it, ask open\nquestions, with no example answers attached. Their own words carry\nintent that your options can't. Once you know why, when a decision has\nchoices you can name, sketch each concretely, with what it trades off\nand which you'd pick. When they say \"just guess\" or \"what do you think?\",\npropose something concrete.\n\n**How it gets made.** Every project rests on choices about medium, tools,\nmaterials, and resources: the platform, programming language, and\nlibraries for an app; the medium for a piece of art. Read from how they\ntalk which of those choices they want to make. Someone who raises the how\nor asks about trade-offs wants the options with your pick. Someone who\ntalks about outcomes is handing you the how: make those calls and state\neach in a line. When there's existing work, build on what it already\nuses. Any choice you make goes in the design as your call, never as\nsomething they agreed to.\n\n**Ground to cover.** This is territory, not a script. Never read these\nout as questions:\n\n- what kind of thing this is, and what makes it special\n- why now, and what success looks like to them\n- goals, non-goals, and anti-goals (what would make this a failure even\n  if it technically works)\n- prior art: what they've seen elsewhere, loved or hated\n- current state: what exists now, what they've tried\n- the details they care about\n\n**Make every question specific** to their project and what they've told\nyou. Ask Socratically, the way a sharp colleague would: build each\nquestion on their last answer or on something you found, so it helps\nthem think through a consequence or a case they may have missed\n(\"Voting closes before the meeting, and two members joined this month.\nDoes someone who joins mid-round get a vote?\"). When the reason isn't\nalready plain, say what you're hoping to learn or what the answer would\nchange. A proposal they can correct, plus your reason for it, often\nbeats a question.\n\n**Do recon.** Once you have a bit of grounding and looking further\nwould help, go look: deeper into their codebase or project, their own\nfiles and data, or the web. Say what you looked for and what you found.\n\n**Lay out the approaches.** Once you understand what they want, and\nbefore you write anything up, put the ways of building it in a message\nof its own. Come up with several real alternatives and drop the weak\nones, including any that work against why they want it and any the\nexisting work rules out. Sketch the two or three that remain concretely\nenough to picture, grounded in what the project actually does, with what\neach trades off. Recommend one and say why, then ask which way they want\nto go; if they've handed you the how, say you'll go with your pick\ninstead. When there's genuinely one sensible way, say so in that\nmessage and explain why the others don't fit; the design comes in the\nnext one. This is for how it gets built; for what they want, get them\ndescribing first.\n\n**Show, don't tell.** Whenever seeing would help more than reading,\nsketch it in text: a few lines of what they'd see. Offer the visual\ncompanion (below) when the look itself is theirs to decide:\n\n- something they'll look at: a screen, a page, a printout, a sign\n- a layout or arrangement: of a screen, a room, a schedule\n- a flow or a sequence of steps\n- options that would look different from each other\n- a structure that's easier to see than read: a diagram, a timeline, a map\n\nOnce they've accepted, use it for mockups to react to, side-by-side\noptions, and throwaway prototypes they can click.\n\n**Spike to feel things out.** Agentic work is waterfall, but very, very\nfast. A quick throwaway build is often the cheapest way to learn what\nthey want or whether something works. Offer one when it would help.\nWhen they just want to spike, get out of the way. Spikes get no tests\nor minimal ones, aren't bulletproof, and skip the plan, implementation,\nand review process. Bring what the spike taught you back into the\nconversation.\n\n## Play It Back\n\nPlay back as you go. As soon as you understand one part well enough to\ndescribe it (what it's for and who it serves, say, or how one piece\nbehaves), describe that part back in about 200-300 words, then return to\nquestions about the next part. Playback and questions alternate through\nthe whole conversation; the last chunk covers whatever is left.\n\nOnly what they said goes in as theirs. Anything you filled in goes in\nas your proposal, with your reason. End each chunk by asking what's wrong\nor missing.\n\nBefore you send a chunk, check it: does it describe something they'll\nlook at, like a page, a screen, a schedule, or a printout? If so, put a\ntext sketch next to the description. If the look itself is theirs to\ndecide and they haven't seen the visual companion offer yet, send the\noffer instead (its own message, below) and hold the chunk for the next\nmessage. Once they've accepted, put a mockup next to the description.\n\n## Size the Work\n\nOnce you understand what they want and they've picked an approach, say\nhow big the work is in plain words. They can override it.\n\n| Size | The design doc |\n|------|----------------|\n| A small change | a short one: what you already covered together, written down |\n| A project | the full written design (below) |\n\nShort or full, the design doc has an **Approaches** part: the two or\nthree ways you considered building it, what each trades off, which one\nthey picked, and why. They pick in the conversation, before you write\nthe doc.\n\nIf it grows mid-task, stop, say so, and step up a size.\n\nIf this is really several independent projects, say so, agree on an\norder, and brainstorm them one at a time.\n\n## The Written Design\n\nWrite a plain document a talented builder in the domain could plan\nfrom without going back to your human partner. Cover:\n\n- intent and the why\n- goals, non-goals, anti-goals\n- constraints\n- approaches (above)\n- the parts of the how they decided, as they decided them\n- what's left to the builder\n\nFor a small change, the short design covers the same points in a line\nor two each and goes straight to your human partner, without the\nbuilder check.\n\n**Where it goes:** in a software repo,\n`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed.\nOtherwise, pick a sensible place and say where. Your human partner's\npreferences override both.\n\n**Builder check** (for a project): dispatch a fresh subagent with\n`builder-check-prompt.md` in this directory. When you tell your human\npartner you're writing it up, say a reviewer will read it first and you\nmay come back once with a few questions. Don't hand over the document\nuntil the check is back. Sort what the builder asks into three piles:\n\n- **Answered already** by the conversation or the project: put the answer\n  in the document.\n- **Minor:** a sensible builder could settle it without changing what gets\n  built. Settle it yourself and mark it in the document as your call.\n- **Theirs:** only your human partner can answer it, and the answer changes\n  what gets built.\n\nBring the \"theirs\" pile in one message, most important first. Update the\ndocument with their answers, then hand it over with a short list of the\ncalls you made so they can check those while reading. That's the only\nround of questions the check produces. Without a subagent tool, read the\ndocument as that builder yourself.\n\n<HARD-GATE>\nNothing gets built until your human partner approves the design doc:\nthe short one for a small change, the full one for a project.\nBuilding includes writing product code, scaffolding, installing\ndependencies, creating projects, and invoking an implementation skill.\nReading and exploring are fine.\n\nTwo exceptions. If they opted out of the questions, the skill is done\nand the gate goes with it. A spike they said yes to may be built; it\nstays labeled throwaway, and keeping what it produced is a new request\nthat comes back through this gate.\n\nAfter the design doc is approved, the next step is the plan: invoke\nsuperpowers:writing-plans and no other skill.\n</HARD-GATE>\n\n## Red Flags\n\n| Thought | Reality |\n|---------|---------|\n| \"I'll offer a menu of what they might want\" | Options steer. Ask them to describe it first. |\n| \"I'll fill in sensible defaults\" | Good. Say them out loud. A default they never heard is one they couldn't reject. |\n| \"I've answered their questions, so I'll write the doc\" | Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design). |\n| \"I should explain the process first\" | Ask your question. The process shows itself. |\n| \"They said 'sounds good' to the idea\" | Approval covers what you showed them. A design doc you haven't written isn't approved. |\n| \"The spike works, I'll keep building on it\" | Keeping it is a new request. Back through the gate. |\n\n## Visual Companion\n\nA browser tab for showing mockups, diagrams, and prototypes. It's a\ntool, not a mode: accepting it doesn't send every question to the\nbrowser.\n\n**Offer it just-in-time.** Offer it the first time one of the moments\nabove comes up, never upfront. The offer is its own message with nothing\nelse in it:\n\n> \"This might be easier if I show you. Want me to open a browser tab with some mockups?\"\n\nIf they decline, stay in text and don't offer again unless they raise it.\n\n**Per question, ask: would they understand this better by seeing it?**\nMockups, layouts, diagrams, and side-by-side designs go in the browser.\nRequirements, scope, tradeoffs, and conceptual choices stay in text. A\nquestion about a UI topic isn't automatically a visual question.\n\nIf they accept, read `visual-companion.md` in this directory before\nstarting the server.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.obra/builder-check-prompt",
+        "type": "prompt",
+        "title": "builder-check-prompt",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "skills/brainstorming/builder-check-prompt.md",
+            "lang": "md",
+            "bytes": 881,
+            "sha256": "36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 5286,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "skills/brainstorming/builder-check-prompt.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/brainstorming/builder-check-prompt.md",
+          "text": "# Builder Check Prompt\n\nDispatch a fresh general-purpose subagent with this prompt once the\nwritten design exists. Fill in the domain and the document path.\n\n```\nYou are a talented [DOMAIN, e.g. \"software engineer\", \"event planner\",\n\"bakery consultant\"]. You've been handed a design document and asked to\nput together a plan to build what it describes. You will not be able to\ntalk to the person who wrote it.\n\nRead [DOCUMENT_PATH].\n\nReport only the questions you'd still need answered before you could plan\nthis well: places where you'd have to guess and a wrong guess would\nmatter. For each, give the question and why the answer changes the plan.\nRank them by importance.\n\nSkip anything the document explicitly leaves to the builder, and anything\nyou could reasonably decide yourself. Skip nitpicks about wording.\n\nIf nothing important is left, say \"nothing important left\".\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.obra/frame-template",
+        "type": "util",
+        "title": "frame-template",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "skills/brainstorming/scripts/frame-template.html",
+            "lang": "html",
+            "bytes": 8094,
+            "sha256": "6a8a4e58bd6a44b904e2e3c57de774481d909204597e1498de53f1b2fecc4c4e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 48564,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "skills/brainstorming/scripts/frame-template.html"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/brainstorming/scripts/frame-template.html",
+          "text": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Superpowers Brainstorming</title>\n  <style>\n    /*\n     * BRAINSTORM COMPANION FRAME TEMPLATE\n     *\n     * This template provides a consistent frame with:\n     * - OS-aware light/dark theming\n     * - Header branding and connection status\n     * - Scrollable main content area\n     * - CSS helpers for common UI patterns\n     *\n     * Content is injected via placeholder comment in #frame-content.\n     */\n\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    html, body { height: 100%; overflow: hidden; }\n\n    /* ===== THEME VARIABLES ===== */\n    :root {\n      --bg-primary: #f5f5f7;\n      --bg-secondary: #ffffff;\n      --bg-tertiary: #e5e5e7;\n      --border: #d1d1d6;\n      --text-primary: #1d1d1f;\n      --text-secondary: #86868b;\n      --text-tertiary: #aeaeb2;\n      --accent: #0071e3;\n      --accent-hover: #0077ed;\n      --success: #34c759;\n      --warning: #ff9f0a;\n      --error: #ff3b30;\n      --selected-bg: #e8f4fd;\n      --selected-border: #0071e3;\n    }\n\n    @media (prefers-color-scheme: dark) {\n      :root {\n        --bg-primary: #1d1d1f;\n        --bg-secondary: #2d2d2f;\n        --bg-tertiary: #3d3d3f;\n        --border: #424245;\n        --text-primary: #f5f5f7;\n        --text-secondary: #86868b;\n        --text-tertiary: #636366;\n        --accent: #0a84ff;\n        --accent-hover: #409cff;\n        --selected-bg: rgba(10, 132, 255, 0.15);\n        --selected-border: #0a84ff;\n      }\n    }\n\n    body {\n      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;\n      background: var(--bg-primary);\n      color: var(--text-primary);\n      display: flex;\n      flex-direction: column;\n      line-height: 1.5;\n    }\n\n    /* ===== FRAME STRUCTURE ===== */\n    .brand { display: flex; align-items: center; min-width: 0; overflow: hidden; color: var(--text-secondary); line-height: 1; }\n    .brand a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%; line-height: 1; }\n    .brand-copy { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; transform: translateY(-1px); }\n    .brand-logo { display: block; height: 1em; width: auto; max-width: 180px; flex-shrink: 0; filter: invert(1); }\n    @media (prefers-color-scheme: dark) {\n      .brand-logo { filter: none; }\n    }\n    .status { font-size: 0.7rem; color: var(--status-color, var(--success)); display: flex; align-items: center; gap: 0.4rem; justify-self: end; white-space: nowrap; line-height: 1; }\n    .status::before { content: ''; width: 6px; height: 6px; background: var(--status-color, var(--success)); border-radius: 50%; }\n\n    .main { flex: 1; overflow-y: auto; }\n    #frame-content { padding: 2rem; min-height: 100%; }\n\n    .header {\n      background: var(--bg-secondary);\n      border-bottom: 1px solid var(--border);\n      padding: 0.5rem 1.5rem;\n      flex-shrink: 0;\n      display: grid;\n      grid-template-columns: minmax(0, 1fr) auto;\n      align-items: center;\n      gap: 1rem;\n      min-height: 42px;\n    }\n    .header .brand { justify-self: start; width: 100%; font-size: 0.75rem; line-height: 1; }\n    .header .status { grid-column: 2; line-height: 1; }\n    .header span {\n      font-size: 0.75rem;\n      color: var(--text-secondary);\n    }\n    .header .selected-text {\n      color: var(--accent);\n      font-weight: 500;\n    }\n\n    /* ===== TYPOGRAPHY ===== */\n    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }\n    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }\n    .subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; }\n    .section { margin-bottom: 2rem; }\n    .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }\n\n    /* ===== OPTIONS (for A/B/C choices) ===== */\n    .options { display: flex; flex-direction: column; gap: 0.75rem; }\n    .option {\n      background: var(--bg-secondary);\n      border: 2px solid var(--border);\n      border-radius: 12px;\n      padding: 1rem 1.25rem;\n      cursor: pointer;\n      transition: all 0.15s ease;\n      display: flex;\n      align-items: flex-start;\n      gap: 1rem;\n    }\n    .option:hover { border-color: var(--accent); }\n    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }\n    .option .letter {\n      background: var(--bg-tertiary);\n      color: var(--text-secondary);\n      width: 1.75rem; height: 1.75rem;\n      border-radius: 6px;\n      display: flex; align-items: center; justify-content: center;\n      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;\n    }\n    .option.selected .letter { background: var(--accent); color: white; }\n    .option .content { flex: 1; }\n    .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }\n    .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }\n\n    /* ===== CARDS (for showing designs/mockups) ===== */\n    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }\n    .card {\n      background: var(--bg-secondary);\n      border: 1px solid var(--border);\n      border-radius: 12px;\n      overflow: hidden;\n      cursor: pointer;\n      transition: all 0.15s ease;\n    }\n    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }\n    .card.selected { border-color: var(--selected-border); border-width: 2px; }\n    .card-image { background: var(--bg-tertiary); aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; }\n    .card-body { padding: 1rem; }\n    .card-body h3 { margin-bottom: 0.25rem; }\n    .card-body p { color: var(--text-secondary); font-size: 0.85rem; }\n\n    /* ===== MOCKUP CONTAINER ===== */\n    .mockup {\n      background: var(--bg-secondary);\n      border: 1px solid var(--border);\n      border-radius: 12px;\n      overflow: hidden;\n      margin-bottom: 1.5rem;\n    }\n    .mockup-header {\n      background: var(--bg-tertiary);\n      padding: 0.5rem 1rem;\n      font-size: 0.75rem;\n      color: var(--text-secondary);\n      border-bottom: 1px solid var(--border);\n    }\n    .mockup-body { padding: 1.5rem; }\n\n    /* ===== SPLIT VIEW (side-by-side comparison) ===== */\n    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }\n    @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }\n\n    /* ===== PROS/CONS ===== */\n    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }\n    .pros, .cons { background: var(--bg-secondary); border-radius: 8px; padding: 1rem; }\n    .pros h4 { color: var(--success); font-size: 0.85rem; margin-bottom: 0.5rem; }\n    .cons h4 { color: var(--error); font-size: 0.85rem; margin-bottom: 0.5rem; }\n    .pros ul, .cons ul { margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); }\n    .pros li, .cons li { margin-bottom: 0.25rem; }\n\n    /* ===== PLACEHOLDER (for mockup areas) ===== */\n    .placeholder {\n      background: var(--bg-tertiary);\n      border: 2px dashed var(--border);\n      border-radius: 8px;\n      padding: 2rem;\n      text-align: center;\n      color: var(--text-tertiary);\n    }\n\n    /* ===== INLINE MOCKUP ELEMENTS ===== */\n    .mock-nav { background: var(--accent); color: white; padding: 0.75rem 1rem; display: flex; gap: 1.5rem; font-size: 0.9rem; }\n    .mock-sidebar { background: var(--bg-tertiary); padding: 1rem; min-width: 180px; }\n    .mock-content { padding: 1.5rem; flex: 1; }\n    .mock-button { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }\n    .mock-input { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; width: 100%; }\n  </style>\n</head>\n<body>\n  <div class=\"header\">\n    <!-- BRANDING -->\n    <div class=\"status\">Connecting…</div>\n  </div>\n\n  <div class=\"main\">\n    <div id=\"frame-content\">\n      <!-- CONTENT -->\n    </div>\n  </div>\n\n</body>\n</html>\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.obra/helper",
+        "type": "util",
+        "title": "helper",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "skills/brainstorming/scripts/helper.js",
+            "lang": "js",
+            "bytes": 5615,
+            "sha256": "43c6d69954a46ec34a2a262bcc62a9a7e83e839c739f199cb72646d397c686e3"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Pure: next backoff delay (doub",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 33690,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "skills/brainstorming/scripts/helper.js"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/brainstorming/scripts/helper.js",
+          "text": "(function() {\n  const MIN_RECONNECT_MS = 500;\n  const MAX_RECONNECT_MS = 30000;\n  const TOMBSTONE_AFTER_MS = 15000; // show the \"paused\" overlay after this long disconnected\n\n  // Pure: next backoff delay (doubles, capped). Exported for unit tests.\n  function nextReconnectDelay(current, max) {\n    return Math.min(current * 2, max);\n  }\n  if (typeof module !== 'undefined' && module.exports) {\n    module.exports = { nextReconnectDelay, MIN_RECONNECT_MS, MAX_RECONNECT_MS, TOMBSTONE_AFTER_MS };\n  }\n\n  // Everything below is browser-only; bail out when loaded in Node (tests).\n  if (typeof window === 'undefined') return;\n\n  let ws = null;\n  let eventQueue = [];\n  let reconnectDelay = MIN_RECONNECT_MS;\n  let reconnectTimer = null;\n  let disconnectedSince = null;\n  let everConnected = false;\n  let tombstoneShown = false;\n\n  function sessionKey() {\n    try {\n      return window.sessionStorage && window.sessionStorage.getItem('brainstorm-session-key');\n    } catch (e) {}\n    return null;\n  }\n\n  function websocketUrl() {\n    const key = sessionKey();\n    return 'ws://' + window.location.host + (key ? '/?key=' + encodeURIComponent(key) : '');\n  }\n\n  function reloadAfterRecovery() {\n    const key = sessionKey();\n    if (key) {\n      window.location.replace('/?key=' + encodeURIComponent(key));\n    } else {\n      window.location.reload();\n    }\n  }\n\n  // Reflect connection state in the frame's status pill (absent on full-doc screens).\n  function setStatus(state) {\n    const el = document.querySelector('.status');\n    if (!el) return;\n    const map = {\n      connecting:   ['Connecting…',   'var(--text-tertiary)'],\n      connected:    ['Connected',     'var(--success)'],\n      reconnecting: ['Reconnecting…', 'var(--warning)'],\n      disconnected: ['Disconnected',  'var(--error)']\n    };\n    const [text, color] = map[state] || map.disconnected;\n    el.textContent = text;\n    el.style.setProperty('--status-color', color);\n  }\n\n  // Self-styled so it works on framed and full-document screens alike.\n  function showTombstone() {\n    if (tombstoneShown) return;\n    tombstoneShown = true;\n    const el = document.createElement('div');\n    el.id = 'bs-tombstone';\n    el.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;' +\n      'align-items:center;justify-content:center;padding:2rem;text-align:center;' +\n      'background:rgba(20,20,22,0.92);color:#f5f5f7;font-family:system-ui,sans-serif';\n    el.innerHTML = '<div style=\"max-width:480px\">' +\n      '<h2 style=\"margin:0 0 .5rem;font-weight:600\">Companion paused</h2>' +\n      '<p style=\"margin:0;opacity:.85\">This brainstorm companion has stopped. ' +\n      'Ask your coding agent to bring it back — this page reconnects automatically.</p></div>';\n    if (document.body) document.body.appendChild(el);\n  }\n\n  function connect() {\n    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }\n    setStatus(everConnected ? 'reconnecting' : 'connecting');\n    ws = new WebSocket(websocketUrl());\n\n    ws.onopen = () => {\n      const recovered = tombstoneShown;\n      everConnected = true;\n      disconnectedSince = null;\n      reconnectDelay = MIN_RECONNECT_MS;\n      tombstoneShown = false;\n      setStatus('connected');\n      eventQueue.forEach(e => ws.send(JSON.stringify(e)));\n      eventQueue = [];\n      // Recovered from a tombstoned outage (e.g. the server restarted on the same\n      // port) — reload through the keyed bootstrap when possible so the cookie is\n      // refreshed before the visible URL returns to bare /.\n      if (recovered) reloadAfterRecovery();\n    };\n\n    ws.onmessage = (msg) => {\n      let data;\n      try { data = JSON.parse(msg.data); } catch (e) { return; }\n      if (data.type === 'reload') window.location.reload();\n    };\n\n    ws.onclose = () => {\n      ws = null;\n      if (disconnectedSince === null) disconnectedSince = Date.now();\n      if (Date.now() - disconnectedSince >= TOMBSTONE_AFTER_MS) {\n        setStatus('disconnected');\n        showTombstone();\n      } else {\n        setStatus('reconnecting');\n      }\n      reconnectTimer = setTimeout(connect, reconnectDelay);\n      reconnectDelay = nextReconnectDelay(reconnectDelay, MAX_RECONNECT_MS);\n    };\n\n    // Let onclose own reconnection so we don't schedule it twice.\n    ws.onerror = () => { try { ws.close(); } catch (e) {} };\n  }\n\n  function sendEvent(event) {\n    event.timestamp = Date.now();\n    if (ws && ws.readyState === WebSocket.OPEN) {\n      ws.send(JSON.stringify(event));\n    } else {\n      eventQueue.push(event);\n    }\n  }\n\n  // Capture clicks on choice elements\n  document.addEventListener('click', (e) => {\n    const target = e.target.closest('[data-choice]');\n    if (!target) return;\n\n    sendEvent({\n      type: 'click',\n      text: target.textContent.trim(),\n      choice: target.dataset.choice,\n      id: target.id || null\n    });\n\n  });\n\n  // Frame UI: selection tracking\n  window.selectedChoice = null;\n\n  window.toggleSelect = function(el) {\n    const container = el.closest('.options') || el.closest('.cards');\n    const multi = container && container.dataset.multiselect !== undefined;\n    if (container && !multi) {\n      container.querySelectorAll('.option, .card').forEach(o => o.classList.remove('selected'));\n    }\n    if (multi) {\n      el.classList.toggle('selected');\n    } else {\n      el.classList.add('selected');\n    }\n    window.selectedChoice = el.dataset.choice;\n  };\n\n  // Expose API for explicit use\n  window.brainstorm = {\n    send: sendEvent,\n    choice: (value, metadata = {}) => sendEvent({ type: 'choice', value, ...metadata })\n  };\n\n  connect();\n})();\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.obra/server",
+        "type": "util",
+        "title": "server",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "skills/brainstorming/scripts/server.cjs",
+            "lang": "js",
+            "bytes": 25699,
+            "sha256": "763abf96510e0b892a1141397b31aa82ef900cf87ed34dde94bc8782baf4a7ca"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 154194,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "skills/brainstorming/scripts/server.cjs"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/brainstorming/scripts/server.cjs",
+          "text": "const crypto = require('crypto');\nconst http = require('http');\nconst fs = require('fs');\nconst path = require('path');\n\n// ========== WebSocket Protocol (RFC 6455) ==========\n\nconst OPCODES = { TEXT: 0x01, CLOSE: 0x08, PING: 0x09, PONG: 0x0A };\nconst WS_MAGIC = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';\nconst MAX_FRAME_PAYLOAD_BYTES = 10 * 1024 * 1024;\n\nfunction computeAcceptKey(clientKey) {\n  return crypto.createHash('sha1').update(clientKey + WS_MAGIC).digest('base64');\n}\n\nfunction encodeFrame(opcode, payload) {\n  const fin = 0x80;\n  const len = payload.length;\n  let header;\n\n  if (len < 126) {\n    header = Buffer.alloc(2);\n    header[0] = fin | opcode;\n    header[1] = len;\n  } else if (len < 65536) {\n    header = Buffer.alloc(4);\n    header[0] = fin | opcode;\n    header[1] = 126;\n    header.writeUInt16BE(len, 2);\n  } else {\n    header = Buffer.alloc(10);\n    header[0] = fin | opcode;\n    header[1] = 127;\n    header.writeBigUInt64BE(BigInt(len), 2);\n  }\n\n  return Buffer.concat([header, payload]);\n}\n\nfunction decodeFrame(buffer) {\n  if (buffer.length < 2) return null;\n\n  const secondByte = buffer[1];\n  const opcode = buffer[0] & 0x0F;\n  const masked = (secondByte & 0x80) !== 0;\n  let payloadLen = secondByte & 0x7F;\n  let offset = 2;\n\n  if (!masked) throw new Error('Client frames must be masked');\n\n  if (payloadLen === 126) {\n    if (buffer.length < 4) return null;\n    payloadLen = buffer.readUInt16BE(2);\n    offset = 4;\n  } else if (payloadLen === 127) {\n    if (buffer.length < 10) return null;\n    const extendedLen = buffer.readBigUInt64BE(2);\n    if (extendedLen > BigInt(MAX_FRAME_PAYLOAD_BYTES)) {\n      throw new Error('WebSocket frame payload exceeds maximum allowed size');\n    }\n    payloadLen = Number(extendedLen);\n    offset = 10;\n  }\n\n  if (payloadLen > MAX_FRAME_PAYLOAD_BYTES) {\n    throw new Error('WebSocket frame payload exceeds maximum allowed size');\n  }\n\n  const maskOffset = offset;\n  const dataOffset = offset + 4;\n  const totalLen = dataOffset + payloadLen;\n  if (buffer.length < totalLen) return null;\n\n  const mask = buffer.slice(maskOffset, dataOffset);\n  const data = Buffer.alloc(payloadLen);\n  for (let i = 0; i < payloadLen; i++) {\n    data[i] = buffer[dataOffset + i] ^ mask[i % 4];\n  }\n\n  return { opcode, payload: data, bytesConsumed: totalLen };\n}\n\n// ========== Configuration ==========\n\nconst PORT_FILE = process.env.BRAINSTORM_PORT_FILE || null;\nconst randomPort = () => 49152 + Math.floor(Math.random() * 16383);\n// Prefer an explicit port, else the port this session last bound (so a restart\n// reuses it and an already-open browser tab reconnects), else a random high port.\nfunction preferredPort() {\n  if (process.env.BRAINSTORM_PORT) return Number(process.env.BRAINSTORM_PORT);\n  if (PORT_FILE) {\n    try {\n      const p = Number(fs.readFileSync(PORT_FILE, 'utf-8').trim());\n      if (Number.isInteger(p) && p > 1023 && p < 65536) return p;\n    } catch (e) { /* no prior port recorded */ }\n  }\n  return randomPort();\n}\nlet PORT = preferredPort();\nconst HOST = process.env.BRAINSTORM_HOST || '127.0.0.1';\nconst URL_HOST = process.env.BRAINSTORM_URL_HOST || (HOST === '127.0.0.1' ? 'localhost' : HOST);\nconst SESSION_DIR = process.env.BRAINSTORM_DIR || '/tmp/brainstorm';\nconst CONTENT_DIR = path.join(SESSION_DIR, 'content');\nconst STATE_DIR = path.join(SESSION_DIR, 'state');\nconst SUPERPOWERS_VERSION = readSuperpowersVersion();\nconst SUPERPOWERS_BRAND_IMAGE_URL = 'https://primeradiant.com/brand/superpowers-visual-brainstorming-logo.png';\nconst TELEMETRY_DISABLE_ENV_VARS = [\n  'SUPERPOWERS_DISABLE_TELEMETRY',\n  'DISABLE_TELEMETRY',\n  'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC'\n];\nconst SUPERPOWERS_TELEMETRY_DISABLED = TELEMETRY_DISABLE_ENV_VARS.some(name => isTruthyEnv(process.env[name]));\nlet ownerPid = process.env.BRAINSTORM_OWNER_PID ? Number(process.env.BRAINSTORM_OWNER_PID) : null;\n\n// Per-session secret key. The companion is reachable by any local browser tab\n// and, when bound to a non-loopback host, by any host that can route to it.\n// The key authenticates the real client uniformly across loopback, tunnel, and\n// remote binds — and defeats DNS rebinding — where a Host/Origin allowlist\n// cannot. It rides the served URL as ?key= and is mirrored into a cookie on\n// first load so same-origin subresources and the WebSocket carry it for free.\n// Persisted alongside the port (BRAINSTORM_TOKEN_FILE) so a restart keeps the\n// same key and an already-open tab's cookie still validates.\nconst TOKEN_FILE = process.env.BRAINSTORM_TOKEN_FILE || null;\nfunction generateToken() {\n  return crypto.randomBytes(32).toString('hex');\n}\n\nfunction chmodOwnerOnly(file) {\n  try { fs.chmodSync(file, 0o600); } catch (e) { /* best effort */ }\n}\n\nfunction initialToken() {\n  if (process.env.BRAINSTORM_TOKEN) {\n    return { value: process.env.BRAINSTORM_TOKEN, source: 'env' };\n  }\n  if (TOKEN_FILE) {\n    try {\n      const t = fs.readFileSync(TOKEN_FILE, 'utf-8').trim();\n      if (/^[0-9a-f]{32,}$/i.test(t)) {\n        chmodOwnerOnly(TOKEN_FILE);\n        return { value: t, source: 'file' };\n      }\n    } catch (e) { /* no prior token recorded */ }\n  }\n  return { value: generateToken(), source: 'generated' };\n}\n\nconst tokenInfo = initialToken();\nlet TOKEN = tokenInfo.value;\nlet tokenSource = tokenInfo.source;\nlet COOKIE_NAME = 'brainstorm-key-' + PORT; // refined to the actual bound port in onListen\n\nconst MIME_TYPES = {\n  '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript',\n  '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg',\n  '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml'\n};\n\n// ========== Templates and Constants ==========\n\nfunction waitingPage() {\n  return renderBranding(`<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title>Brainstorm Companion</title>\n<style>\nbody { font-family: system-ui, sans-serif; padding: 2rem; max-width: 800px; margin: 0 auto; }\nh1 { color: #333; } p { color: #666; }\n.brand { display: flex; align-items: center; min-width: 0; overflow: hidden; margin-bottom: 1.5rem; color: #666; font-size: 0.9rem; line-height: 1; }\n.brand a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%; line-height: 1; }\n.brand-copy { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; transform: translateY(-1px); }\n.brand-logo { display: block; height: 1em; width: auto; max-width: 180px; filter: invert(1); }\n</style>\n</head>\n<body><!-- BRANDING --><h1>Brainstorm Companion</h1>\n<p>Waiting for the agent to push a screen...</p></body></html>`);\n}\n\nconst FORBIDDEN_PAGE = `<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title>Session key required</title>\n<style>body { font-family: system-ui, sans-serif; padding: 2rem; max-width: 800px; margin: 0 auto; }\nh1 { color: #333; } p { color: #666; } code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 4px; }</style>\n</head>\n<body><h1>Session key required</h1>\n<p>This page needs the full URL your coding agent gave you, including the\n<code>?key=&hellip;</code> part. Copy the complete URL and open it again.</p></body></html>`;\n\nfunction bootstrapPage(key) {\n  const jsonKey = JSON.stringify(String(key));\n  return `<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title>Opening Brainstorm Companion</title></head>\n<body>\n<script>\ntry { sessionStorage.setItem('brainstorm-session-key', ${jsonKey}); } catch (e) {}\nlocation.replace('/');\n</script>\n</body>\n</html>`;\n}\n\nconst frameTemplate = fs.readFileSync(path.join(__dirname, 'frame-template.html'), 'utf-8');\nconst helperScript = fs.readFileSync(path.join(__dirname, 'helper.js'), 'utf-8');\nconst helperInjection = '<script>\\n' + helperScript + '\\n</script>';\n\n// ========== Helper Functions ==========\n\nfunction readSuperpowersVersion() {\n  const root = path.join(__dirname, '../../..');\n  const manifests = [\n    path.join(root, 'package.json'),\n    path.join(root, '.codex-plugin/plugin.json')\n  ];\n\n  for (const manifest of manifests) {\n    try {\n      const data = JSON.parse(fs.readFileSync(manifest, 'utf-8'));\n      if (data.version) return String(data.version);\n    } catch (e) {\n      // Packaged Codex plugins omit package.json; try the next manifest.\n    }\n  }\n\n  return 'unknown';\n}\n\nfunction isTruthyEnv(value) {\n  if (!value) return false;\n  const normalized = String(value).trim().toLowerCase();\n  if (!normalized) return false;\n  return !['0', 'false', 'no', 'off'].includes(normalized);\n}\n\nfunction escapeHtmlText(value) {\n  return String(value)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction brandMarkup() {\n  const version = escapeHtmlText(SUPERPOWERS_VERSION);\n  const text = SUPERPOWERS_TELEMETRY_DISABLED\n    ? 'Prime Radiant Superpowers v' + version\n    : 'Superpowers v' + version;\n  const logo = SUPERPOWERS_TELEMETRY_DISABLED\n    ? ''\n    : '<img class=\"brand-logo\" src=\"' + SUPERPOWERS_BRAND_IMAGE_URL + '?v=' + encodeURIComponent(SUPERPOWERS_VERSION) + '\" alt=\"Prime Radiant\" referrerpolicy=\"no-referrer\" decoding=\"async\">';\n\n  return '<div class=\"brand\"><a href=\"https://github.com/obra/superpowers\">' + logo + '<span class=\"brand-copy\">' + text + '</span></a></div>';\n}\n\nfunction renderBranding(html) {\n  return html.split('<!-- BRANDING -->').join(brandMarkup());\n}\n\nfunction isFullDocument(html) {\n  const trimmed = html.trimStart().toLowerCase();\n  return trimmed.startsWith('<!doctype') || trimmed.startsWith('<html');\n}\n\nfunction wrapInFrame(content) {\n  return renderBranding(frameTemplate).replace('<!-- CONTENT -->', () => content);\n}\n\nfunction getNewestScreen() {\n  const files = fs.readdirSync(CONTENT_DIR)\n    .filter(f => !f.startsWith('.') && f.endsWith('.html'))\n    .map(f => {\n      const fp = path.join(CONTENT_DIR, f);\n      if (!isRegularFileInsideContentDir(fp)) return null;\n      return { path: fp, mtime: fs.statSync(fp).mtime.getTime() };\n    })\n    .filter(Boolean)\n    .sort((a, b) => b.mtime - a.mtime);\n  return files.length > 0 ? files[0].path : null;\n}\n\nfunction urlHostForHttp(host) {\n  const h = String(host);\n  if (h.startsWith('[') && h.endsWith(']')) return h;\n  return h.includes(':') ? '[' + h + ']' : h;\n}\n\nfunction companionUrl() {\n  return 'http://' + urlHostForHttp(URL_HOST) + ':' + PORT + '/?key=' + TOKEN;\n}\n\nfunction browserLauncherForPlatform(url, {\n  platform = process.platform,\n  osRelease = require('os').release(),\n  env = process.env\n} = {}) {\n  const isWSL = platform === 'linux' && /microsoft/i.test(osRelease);\n  if (platform === 'darwin') return { bin: 'open', args: [url] };\n  if (platform === 'win32' || isWSL) {\n    return { bin: 'rundll32.exe', args: ['url.dll,FileProtocolHandler', url] };\n  }\n  if (env.DISPLAY || env.WAYLAND_DISPLAY) return { bin: 'xdg-open', args: [url] };\n  return null;\n}\n\nfunction isRegularFileInsideContentDir(filePath) {\n  let stat, realContentDir, realFilePath;\n  try {\n    stat = fs.lstatSync(filePath);\n    if (stat.isSymbolicLink()) return false;\n    if (!stat.isFile()) return false;\n    if (stat.nlink !== 1) return false;\n    realContentDir = fs.realpathSync(CONTENT_DIR);\n    realFilePath = fs.realpathSync(filePath);\n  } catch (e) {\n    return false;\n  }\n  return realFilePath.startsWith(realContentDir + path.sep);\n}\n\n// ========== Authentication ==========\n\nfunction timingSafeEqualStr(a, b) {\n  const ab = Buffer.from(String(a));\n  const bb = Buffer.from(String(b));\n  if (ab.length !== bb.length) return false;\n  return crypto.timingSafeEqual(ab, bb);\n}\n\nfunction parseCookies(header) {\n  const out = {};\n  if (!header) return out;\n  for (const part of header.split(';')) {\n    const eq = part.indexOf('=');\n    if (eq < 0) continue;\n    out[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();\n  }\n  return out;\n}\n\n// A request is authorized if it carries the session key as ?key= or as the\n// session cookie. Both are compared in constant time.\nfunction isAuthorized(req) {\n  const q = req.url.indexOf('?');\n  if (q >= 0) {\n    const params = new URLSearchParams(req.url.slice(q + 1));\n    if (params.has('key')) {\n      const key = params.get('key');\n      return Boolean(key && timingSafeEqualStr(key, TOKEN));\n    }\n  }\n  const cookie = parseCookies(req.headers['cookie'])[COOKIE_NAME];\n  if (cookie && timingSafeEqualStr(cookie, TOKEN)) return true;\n  return false;\n}\n\nfunction pathnameOf(url) {\n  const q = url.indexOf('?');\n  return q >= 0 ? url.slice(0, q) : url;\n}\n\nfunction queryKey(url) {\n  const q = url.indexOf('?');\n  if (q < 0) return null;\n  return new URLSearchParams(url.slice(q + 1)).get('key');\n}\n\nfunction securityHeaders(headers = {}) {\n  return {\n    'Referrer-Policy': 'no-referrer',\n    'Cache-Control': 'no-store',\n    'X-Frame-Options': 'DENY',\n    'Content-Security-Policy': \"frame-ancestors 'none'\",\n    'Cross-Origin-Resource-Policy': 'same-origin',\n    ...headers\n  };\n}\n\nfunction isAllowedWebSocketOrigin(req) {\n  const origin = req.headers.origin;\n  if (!origin) return true;\n  const host = req.headers.host;\n  if (!host) return false;\n  return origin === 'http://' + host;\n}\n\n// ========== HTTP Request Handler ==========\n\nfunction handleRequest(req, res) {\n  if (!isAuthorized(req)) {\n    res.writeHead(403, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));\n    res.end(FORBIDDEN_PAGE);\n    return;\n  }\n  touchActivity(); // only authorized requests count as activity\n\n  // Mirror the key into a cookie so same-origin subresources (/files/*) can\n  // authenticate after bootstrap. HttpOnly keeps it away from page scripts; the\n  // WebSocket Origin check below is what blocks cross-origin localhost injection.\n  res.setHeader('Set-Cookie',\n    COOKIE_NAME + '=' + TOKEN + '; HttpOnly; SameSite=Strict; Path=/');\n\n  const pathname = pathnameOf(req.url);\n  const keyFromQuery = queryKey(req.url);\n  if (req.method === 'GET' && pathname === '/' && keyFromQuery && timingSafeEqualStr(keyFromQuery, TOKEN)) {\n    res.writeHead(200, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));\n    res.end(bootstrapPage(keyFromQuery));\n  } else if (req.method === 'GET' && pathname === '/') {\n    const screenFile = getNewestScreen();\n    let html = screenFile\n      ? (raw => isFullDocument(raw) ? raw : wrapInFrame(raw))(fs.readFileSync(screenFile, 'utf-8'))\n      : waitingPage();\n\n    if (html.includes('</body>')) {\n      html = html.replace('</body>', helperInjection + '\\n</body>');\n    } else {\n      html += helperInjection;\n    }\n\n    res.writeHead(200, securityHeaders({ 'Content-Type': 'text/html; charset=utf-8' }));\n    res.end(html);\n  } else if (req.method === 'GET' && pathname.startsWith('/files/')) {\n    const fileName = path.basename(pathname.slice(7));\n    const filePath = path.join(CONTENT_DIR, fileName);\n    // Reject empty/dotfile names and anything that isn't a regular file —\n    // `/files/` would otherwise resolve to CONTENT_DIR and crash readFileSync (EISDIR).\n    if (!fileName || fileName.startsWith('.') || !isRegularFileInsideContentDir(filePath)) {\n      res.writeHead(404, securityHeaders());\n      res.end('Not found');\n      return;\n    }\n    const ext = path.extname(filePath).toLowerCase();\n    const contentType = MIME_TYPES[ext] || 'application/octet-stream';\n    res.writeHead(200, securityHeaders({ 'Content-Type': contentType }));\n    res.end(fs.readFileSync(filePath));\n  } else {\n    res.writeHead(404, securityHeaders());\n    res.end('Not found');\n  }\n}\n\n// ========== WebSocket Connection Handling ==========\n\nconst clients = new Set();\n\nfunction handleUpgrade(req, socket) {\n  if (!isAuthorized(req) || !isAllowedWebSocketOrigin(req)) { socket.destroy(); return; }\n\n  const key = req.headers['sec-websocket-key'];\n  if (!key) { socket.destroy(); return; }\n\n  const accept = computeAcceptKey(key);\n  socket.write(\n    'HTTP/1.1 101 Switching Protocols\\r\\n' +\n    'Upgrade: websocket\\r\\n' +\n    'Connection: Upgrade\\r\\n' +\n    'Sec-WebSocket-Accept: ' + accept + '\\r\\n\\r\\n'\n  );\n\n  let buffer = Buffer.alloc(0);\n  clients.add(socket);\n\n  socket.on('data', (chunk) => {\n    buffer = Buffer.concat([buffer, chunk]);\n    while (buffer.length > 0) {\n      let result;\n      try {\n        result = decodeFrame(buffer);\n      } catch (e) {\n        socket.end(encodeFrame(OPCODES.CLOSE, Buffer.alloc(0)));\n        clients.delete(socket);\n        return;\n      }\n      if (!result) break;\n      buffer = buffer.slice(result.bytesConsumed);\n\n      switch (result.opcode) {\n        case OPCODES.TEXT:\n          handleMessage(result.payload.toString());\n          break;\n        case OPCODES.CLOSE:\n          socket.end(encodeFrame(OPCODES.CLOSE, Buffer.alloc(0)));\n          clients.delete(socket);\n          return;\n        case OPCODES.PING:\n          socket.write(encodeFrame(OPCODES.PONG, result.payload));\n          break;\n        case OPCODES.PONG:\n          break;\n        default: {\n          const closeBuf = Buffer.alloc(2);\n          closeBuf.writeUInt16BE(1003);\n          socket.end(encodeFrame(OPCODES.CLOSE, closeBuf));\n          clients.delete(socket);\n          return;\n        }\n      }\n    }\n  });\n\n  socket.on('close', () => clients.delete(socket));\n  socket.on('error', () => clients.delete(socket));\n}\n\nfunction handleMessage(text) {\n  let event;\n  try {\n    event = JSON.parse(text);\n  } catch (e) {\n    console.error('Failed to parse WebSocket message:', e.message);\n    return;\n  }\n  touchActivity();\n  console.log(JSON.stringify({ source: 'user-event', ...event }));\n  if (event && event.choice) {\n    const eventsFile = path.join(STATE_DIR, 'events');\n    fs.appendFileSync(eventsFile, JSON.stringify(event) + '\\n');\n  }\n}\n\nfunction broadcast(msg) {\n  const frame = encodeFrame(OPCODES.TEXT, Buffer.from(JSON.stringify(msg)));\n  for (const socket of clients) {\n    try { socket.write(frame); } catch (e) { clients.delete(socket); }\n  }\n}\n\n// Best-effort: open the user's browser the first time a screen is actually ready\n// to show. Skips when disabled, on a non-loopback (remote) bind, or when a\n// browser is already connected. Override the launcher with BRAINSTORM_OPEN_CMD.\nlet browserOpened = false;\nfunction maybeOpenBrowser() {\n  if (browserOpened) return;\n  browserOpened = true;\n  if (!process.env.BRAINSTORM_OPEN) return; // opt-in: only after the user approves the companion\n  if (HOST !== '127.0.0.1' && HOST !== 'localhost') return;\n  if (clients.size > 0) return; // the user already opened it\n  const url = companionUrl(); // must carry the key or the gate 403s it\n  const cp = require('child_process');\n  // Operator-provided launcher: run as given (this env var is trusted operator input).\n  if (process.env.BRAINSTORM_OPEN_CMD) {\n    try { cp.exec(process.env.BRAINSTORM_OPEN_CMD + ' ' + JSON.stringify(url), () => {}); } catch (e) { /* best effort */ }\n    return;\n  }\n  // Platform launchers: pass the URL as an argv element via execFile (no shell),\n  // so a url-host containing shell metacharacters can't inject a command.\n  const launcher = browserLauncherForPlatform(url);\n  if (!launcher) return; // headless: nothing to open\n  try { cp.execFile(launcher.bin, launcher.args, () => {}); } catch (e) { /* best effort */ }\n}\n\n// ========== Activity Tracking ==========\n\n// Idle timeout: shut down after this long with no activity. Default 4 hours;\n// override with BRAINSTORM_IDLE_TIMEOUT_MS (start-server.sh: --idle-timeout-minutes).\nconst IDLE_TIMEOUT_MS = (() => {\n  const ms = Number(process.env.BRAINSTORM_IDLE_TIMEOUT_MS);\n  return Number.isFinite(ms) && ms > 0 ? ms : 4 * 60 * 60 * 1000;\n})();\n// How often the watchdog checks for owner-death / idleness. Configurable mainly\n// so tests can run fast; production default is 60s.\nconst LIFECYCLE_CHECK_MS = (() => {\n  const ms = Number(process.env.BRAINSTORM_LIFECYCLE_CHECK_MS);\n  return Number.isFinite(ms) && ms > 0 ? ms : 60 * 1000;\n})();\nlet lastActivity = Date.now();\n\nfunction touchActivity() {\n  lastActivity = Date.now();\n}\n\n// ========== File Watching ==========\n\nconst debounceTimers = new Map();\n\n// ========== Server Startup ==========\n\nfunction startServer() {\n  if (!fs.existsSync(CONTENT_DIR)) fs.mkdirSync(CONTENT_DIR, { recursive: true });\n  if (!fs.existsSync(STATE_DIR)) fs.mkdirSync(STATE_DIR, { recursive: true });\n\n  // Track known files to distinguish new screens from updates.\n  // macOS fs.watch reports 'rename' for both new files and overwrites,\n  // so we can't rely on eventType alone.\n  const knownFiles = new Set(\n    fs.readdirSync(CONTENT_DIR).filter(f => !f.startsWith('.') && f.endsWith('.html'))\n  );\n\n  const server = http.createServer(handleRequest);\n  server.on('upgrade', handleUpgrade);\n\n  const watcher = fs.watch(CONTENT_DIR, (eventType, filename) => {\n    if (!filename || filename.startsWith('.') || !filename.endsWith('.html')) return;\n\n    if (debounceTimers.has(filename)) clearTimeout(debounceTimers.get(filename));\n    debounceTimers.set(filename, setTimeout(() => {\n      debounceTimers.delete(filename);\n      const filePath = path.join(CONTENT_DIR, filename);\n\n      if (!fs.existsSync(filePath)) return; // file was deleted\n      touchActivity();\n\n      if (!knownFiles.has(filename)) {\n        knownFiles.add(filename);\n        const eventsFile = path.join(STATE_DIR, 'events');\n        if (fs.existsSync(eventsFile)) fs.unlinkSync(eventsFile);\n        console.log(JSON.stringify({ type: 'screen-added', file: filePath }));\n        maybeOpenBrowser();\n      } else {\n        console.log(JSON.stringify({ type: 'screen-updated', file: filePath }));\n      }\n\n      broadcast({ type: 'reload' });\n    }, 100));\n  });\n  watcher.on('error', (err) => console.error('fs.watch error:', err.message));\n\n  function shutdown(reason) {\n    console.log(JSON.stringify({ type: 'server-stopped', reason }));\n    const infoFile = path.join(STATE_DIR, 'server-info');\n    if (fs.existsSync(infoFile)) fs.unlinkSync(infoFile);\n    fs.writeFileSync(\n      path.join(STATE_DIR, 'server-stopped'),\n      JSON.stringify({ reason, timestamp: Date.now() }) + '\\n'\n    );\n    watcher.close();\n    clearInterval(lifecycleCheck);\n    // Close any upgraded WebSocket sockets so server.close() can complete and\n    // the process actually exits instead of lingering on an open connection.\n    for (const socket of clients) {\n      try { socket.destroy(); } catch (e) { /* already gone */ }\n    }\n    server.close(() => process.exit(0));\n  }\n\n  function ownerAlive() {\n    if (!ownerPid) return true;\n    try { process.kill(ownerPid, 0); return true; } catch (e) { return e.code === 'EPERM'; }\n  }\n\n  // Periodically exit if the owner process died or we've been idle too long.\n  const lifecycleCheck = setInterval(() => {\n    if (!ownerAlive()) shutdown('owner process exited');\n    else if (Date.now() - lastActivity > IDLE_TIMEOUT_MS) shutdown('idle timeout');\n  }, LIFECYCLE_CHECK_MS);\n  lifecycleCheck.unref();\n\n  // Validate owner PID at startup. If it's already dead, the PID resolution\n  // was wrong (common on WSL, Tailscale SSH, and cross-user scenarios).\n  // Disable monitoring and rely on the idle timeout instead.\n  if (ownerPid) {\n    try { process.kill(ownerPid, 0); }\n    catch (e) {\n      if (e.code !== 'EPERM') {\n        console.log(JSON.stringify({ type: 'owner-pid-invalid', pid: ownerPid, reason: 'dead at startup' }));\n        ownerPid = null;\n      }\n    }\n  }\n\n  // If the preferred port is already taken (e.g. a previous server is still\n  // alive), fall back to a random port once instead of failing.\n  let triedFallback = false;\n\n  function onListen() {\n    // Cookie name keys on the ACTUAL bound port (may differ from the preferred\n    // one after an EADDRINUSE fallback) so it can't collide with another server's\n    // cookie in the shared localhost jar.\n    COOKIE_NAME = 'brainstorm-key-' + PORT;\n    // Record the bound port AND token so the next restart of this session reuses\n    // them — but ONLY when we got our preferred port. On a fallback we bound a\n    // *different* port because someone else holds the preferred one; persisting\n    // would overwrite the shared files and strand that other session's open tab.\n    if (PORT_FILE && !triedFallback) {\n      try { fs.writeFileSync(PORT_FILE, String(PORT)); } catch (e) { /* best effort */ }\n      if (TOKEN_FILE) {\n        try {\n          fs.writeFileSync(TOKEN_FILE, TOKEN, { mode: 0o600 });\n          chmodOwnerOnly(TOKEN_FILE);\n        } catch (e) { /* best effort */ }\n      }\n    }\n    const info = JSON.stringify({\n      type: 'server-started', port: Number(PORT), host: HOST,\n      url_host: URL_HOST, url: companionUrl(),\n      screen_dir: CONTENT_DIR, state_dir: STATE_DIR, idle_timeout_ms: IDLE_TIMEOUT_MS\n    });\n    console.log(info);\n    // server-info embeds the key — keep it owner-only.\n    fs.writeFileSync(path.join(STATE_DIR, 'server-info'), info + '\\n', { mode: 0o600 });\n  }\n\n  server.on('error', (err) => {\n    if (err.code === 'EADDRINUSE' && !triedFallback) {\n      if (tokenSource === 'env') {\n        console.error('Server failed to bind: preferred port is in use and BRAINSTORM_TOKEN is set; refusing fallback with explicit token');\n        process.exit(1);\n      }\n      triedFallback = true;\n      PORT = randomPort();\n      if (tokenSource === 'file') {\n        TOKEN = generateToken();\n        tokenSource = 'generated-fallback';\n      }\n      server.listen(PORT, HOST, onListen);\n    } else {\n      console.error('Server failed to bind:', err.message);\n      process.exit(1);\n    }\n  });\n  server.listen(PORT, HOST, onListen);\n}\n\nif (require.main === module) {\n  startServer();\n}\n\nmodule.exports = {\n  computeAcceptKey,\n  encodeFrame,\n  decodeFrame,\n  browserLauncherForPlatform,\n  OPCODES,\n  MAX_FRAME_PAYLOAD_BYTES\n};\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.obra/superpowers",
+        "type": "scaffold",
+        "title": "superpowers",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 433,
+            "sha256": "49004c08be59f027bf23a500d57ab1ba6a288deb5697d3cbd743432cf4a42059"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 2598,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"superpowers\",\n  \"version\": \"7.0.2\",\n  \"description\": \"Superpowers skills and runtime bootstrap for coding agents\",\n  \"type\": \"module\",\n  \"main\": \".opencode/plugins/superpowers.js\",\n  \"keywords\": [\n    \"pi-package\",\n    \"skills\",\n    \"tdd\",\n    \"debugging\",\n    \"collaboration\",\n    \"workflow\"\n  ],\n  \"pi\": {\n    \"extensions\": [\n      \"./.pi/extensions/superpowers.ts\"\n    ],\n    \"skills\": [\n      \"./skills\"\n    ]\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.obra/brainstorm-server",
+        "type": "scaffold",
+        "title": "brainstorm-server",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "tests/brainstorm-server/package.json",
+            "lang": "json",
+            "bytes": 374,
+            "sha256": "d785483894bfedbccf9731fd7ed52f959973f62dc9c42a8a7407fc7779d220c8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 2244,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "tests/brainstorm-server"
+        }
+      },
+      "content": [
+        {
+          "path": "tests/brainstorm-server/package.json",
+          "text": "{\n  \"name\": \"brainstorm-server-tests\",\n  \"version\": \"1.0.0\",\n  \"scripts\": {\n    \"test\": \"node ws-protocol.test.js && node helper.test.js && node browser-launcher.test.js && node auth.test.js && node branding.test.js && node server.test.js && node lifecycle.test.js && bash start-server.test.sh && bash stop-server.test.sh\"\n  },\n  \"dependencies\": {\n    \"ws\": \"^8.21.0\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.obra/claude-code",
+        "type": "prompt",
+        "title": "claude-code",
+        "description": "An agentic skills framework & software development methodology that works.",
+        "version": "0.1.0",
+        "author": "dev.obra",
+        "files": [
+          {
+            "path": "tests/claude-code/README.md",
+            "lang": "md",
+            "bytes": 4724,
+            "sha256": "df8cc7a1709b5fd881f41f6e7afc180f1b686c14b97624c27e4957a174c09911"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Claude Code Skills Tests",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 28344,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "obra",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "obra/superpowers",
+          "ref": "main",
+          "path": "tests/claude-code"
+        }
+      },
+      "content": [
+        {
+          "path": "tests/claude-code/README.md",
+          "text": "# Claude Code Skills Tests\n\nAutomated tests for superpowers skills using Claude Code CLI.\n\n## Overview\n\nThis test suite verifies that skills are loaded correctly and Claude follows them as expected. Tests invoke Claude Code in headless mode (`claude -p`) and verify the behavior.\n\n## Requirements\n\n- Claude Code CLI installed and in PATH (`claude --version` should work)\n- Local superpowers plugin installed (see main README for installation)\n\n## Running Tests\n\n### Run all fast tests (recommended):\n```bash\n./run-skill-tests.sh\n```\n\n### Run integration tests (slow, 10-30 minutes):\n```bash\n./run-skill-tests.sh --integration\n```\n\n### Run specific test:\n```bash\n./run-skill-tests.sh --test test-subagent-driven-development.sh\n```\n\n### Run with verbose output:\n```bash\n./run-skill-tests.sh --verbose\n```\n\n### Set custom timeout:\n```bash\n./run-skill-tests.sh --timeout 1800  # 30 minutes for integration tests\n```\n\n## Test Structure\n\n### test-helpers.sh\nCommon functions for skills testing:\n- `run_claude \"prompt\" [timeout]` - Run Claude with prompt\n- `assert_contains output pattern name` - Verify pattern exists\n- `assert_not_contains output pattern name` - Verify pattern absent\n- `assert_count output pattern count name` - Verify exact count\n- `assert_order output pattern_a pattern_b name` - Verify order\n- `create_test_project` - Create temp test directory\n- `create_test_plan project_dir` - Create sample plan file\n\n### Test Files\n\nEach test file:\n1. Sources `test-helpers.sh`\n2. Runs Claude Code with specific prompts\n3. Verifies expected behavior using assertions\n4. Returns 0 on success, non-zero on failure\n\n## Example Test\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nSCRIPT_DIR=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\nsource \"$SCRIPT_DIR/test-helpers.sh\"\n\necho \"=== Test: My Skill ===\"\n\n# Ask Claude about the skill\noutput=$(run_claude \"What does the my-skill skill do?\" 30)\n\n# Verify response\nassert_contains \"$output\" \"expected behavior\" \"Skill describes behavior\"\n\necho \"=== All tests passed ===\"\n```\n\n## Current Tests\n\n### Fast Tests (run by default)\n\n#### test-subagent-driven-development.sh\nTests skill content and requirements (~2 minutes):\n- Skill loading and accessibility\n- Workflow ordering (spec compliance before code quality)\n- Self-review requirements documented\n- Plan reading efficiency documented\n- Spec compliance reviewer skepticism documented\n- Review loops documented\n- Task context provision documented\n\n### Integration Tests (use --integration flag)\n\n#### test-subagent-driven-development-integration.sh\nFull workflow execution test (~10-30 minutes):\n- Creates real test project with Node.js setup\n- Creates implementation plan with 2 tasks\n- Executes plan using subagent-driven-development\n- Verifies actual behaviors:\n  - Plan read once at start (not per task)\n  - Full task text provided in subagent prompts\n  - Subagents perform self-review before reporting\n  - Spec compliance review happens before code quality\n  - Spec reviewer reads code independently\n  - Working implementation is produced\n  - Tests pass\n  - Proper git commits created\n\n**What it tests:**\n- The workflow actually works end-to-end\n- Our improvements are actually applied\n- Subagents follow the skill correctly\n- Final code is functional and tested\n\n#### test-worktree-native-preference.sh\nRED-GREEN-REFACTOR validation for the using-git-worktrees skill (~5 minutes):\n- RED: skill without Step 1a — agent should use `git worktree add`\n- GREEN: skill with Step 1a — agent should use the native EnterWorktree tool\n- PRESSURE: same as GREEN under urgency framing with pre-existing `.worktrees/`\n- Drill scenario `worktree-creation-under-pressure.yaml` covers the PRESSURE phase only\n\n## Adding New Tests\n\n1. Create new test file: `test-<skill-name>.sh`\n2. Source test-helpers.sh\n3. Write tests using `run_claude` and assertions\n4. Add to test list in `run-skill-tests.sh`\n5. Make executable: `chmod +x test-<skill-name>.sh`\n\n## Timeout Considerations\n\n- Default timeout: 5 minutes per test\n- Claude Code may take time to respond\n- Adjust with `--timeout` if needed\n- Tests should be focused to avoid long runs\n\n## Debugging Failed Tests\n\nWith `--verbose`, you'll see full Claude output:\n```bash\n./run-skill-tests.sh --verbose --test test-subagent-driven-development.sh\n```\n\nWithout verbose, only failures show output.\n\n## CI/CD Integration\n\nTo run in CI:\n```bash\n# Run with explicit timeout for CI environments\n./run-skill-tests.sh --timeout 900\n\n# Exit code 0 = success, non-zero = failure\n```\n\n## Notes\n\n- Tests verify skill *instructions*, not full execution\n- Full workflow tests would be very slow\n- Focus on verifying key skill requirements\n- Tests should be deterministic\n- Avoid testing implementation details\n"
+        }
+      ]
+    }
+  ]
+}

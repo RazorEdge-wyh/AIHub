@@ -1,0 +1,441 @@
+{
+  "repo": "vercel/next.js",
+  "branch": "canary",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.vercel/readme",
+        "type": "util",
+        "title": "README",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": ".agents/skills/README.md",
+            "lang": "md",
+            "bytes": 5772,
+            "sha256": "a5664c79670faf5001d4bf39f5c1d51ad1e0c66d4528dcacb356ea0357ce5fc5"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Skills Authoring Guide",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 34632,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": ".agents/skills/README.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/README.md",
+          "text": "# Skills Authoring Guide\n\nSkills are on-demand context files that Claude loads when relevant. They extend `AGENTS.md` with deep-dive workflows, code templates, and verification steps.\n\n## When to Create a Skill\n\nCreate a skill when content is:\n\n- **Too detailed for AGENTS.md** (code templates, multi-step workflows, diagnostic procedures)\n- **Only relevant for specific tasks** (not every session needs it)\n- **Self-contained enough to load independently**\n\nDo NOT create a skill for:\n\n- One-liner rules or guardrails (keep those in AGENTS.md)\n- Content every agent session needs (that's what AGENTS.md is for)\n- Simple facts without actionable steps\n\n## File Structure\n\n```\n.agents/skills/\n├── my-skill/\n│   └── SKILL.md          # Required: frontmatter + content\n│   └── workflow.md        # Optional: supplementary files\n│   └── examples.md        # Optional: referenced from SKILL.md\n└── README.md              # This file\n```\n\n## SKILL.md Format\n\n```yaml\n---\nname: my-skill\ndescription: >\n  What this skill covers and when to use it. Include key file names,\n  concepts, and trigger phrases so Claude can match user intent to this\n  skill. This is the primary field Claude uses for auto-activation.\n---\n```\n\n### Supported Frontmatter Fields\n\n| Field                      | Required | Description                                                                                                                                |\n| -------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |\n| `name`                     | Yes      | Skill name, used for `$name` references and `/name` slash commands                                                                         |\n| `description`              | Yes      | What the skill does and when to use it. **This is how Claude decides to auto-load the skill.** Include file names, concepts, and keywords. |\n| `argument-hint`            | No       | Hint for expected arguments in autocomplete                                                                                                |\n| `user-invocable`           | No       | Set to `false` to hide from `/` slash command menu                                                                                         |\n| `disable-model-invocation` | No       | Set to `true` to prevent Claude from auto-triggering this skill                                                                            |\n| `allowed-tools`            | No       | Tools Claude can use without permission when this skill is active                                                                          |\n| `model`                    | No       | Model override for this skill                                                                                                              |\n| `context`                  | No       | Set to `fork` for isolated subagent execution                                                                                              |\n| `agent`                    | No       | Subagent type to use with `context: fork`                                                                                                  |\n| `hooks`                    | No       | Hooks scoped to this skill's lifecycle                                                                                                     |\n\nOnly use fields from this table. Unknown fields are ignored by Claude Code.\n\n### Writing Good Descriptions\n\nThe `description` is the single most important field. Claude uses it to decide when to auto-load the skill. Include:\n\n- **What the skill covers** (the topic)\n- **When to use it** (the trigger scenario)\n- **Key file names** mentioned in the skill (e.g. `config-shared.ts`, `entry-base.ts`)\n- **Key concepts/keywords** a user or agent might mention (e.g. \"DCE\", \"feature flag\", \"vendored React\")\n\n```yaml\n# Bad: too vague, won't match well\ndescription: Helps with flags.\n\n# Good: specific, includes file names and keywords\ndescription: >\n  How to add or modify Next.js experimental feature flags end-to-end.\n  Use when editing config-shared.ts, config-schema.ts, define-env-plugin.ts,\n  next-server.ts, export/worker.ts, or module.compiled.js.\n```\n\n## Content Guidelines\n\n### Relationship to AGENTS.md\n\nAGENTS.md holds **always-loaded guardrails** (one-liner rules every session needs). Skills hold **deep-dive content** loaded on demand.\n\n- AGENTS.md should have a one-liner version of any critical rule\n- Skills expand on those rules with verification steps, code examples, and context\n- AGENTS.md points to skills via `$skill-name` references\n- Skills should not duplicate AGENTS.md content; they should go deeper\n\n### Structure a Skill for Action\n\nSkills should tell the agent what to **do**, not just what to **know**:\n\n- Lead with a clear \"Use this skill when...\" statement\n- Include step-by-step procedures where applicable\n- Add code templates ready to adapt\n- End with verification commands\n- Cross-reference related skills with a \"Related Skills\" section\n\n### Naming\n\n- Use short, descriptive names scoped to the topic: `flags`, `dce-edge`, `react-vendoring`\n- No repo-name prefix (skills are already scoped to this repo by being in `.agents/skills/`)\n- Use hyphens for multi-word names\n\n### Supplementary Files\n\nFor complex skills, split into a hub SKILL.md + detail files:\n\n```\npr-status-triage/\n├── SKILL.md         # Overview + quick commands\n├── workflow.md      # Detailed prioritization and patterns\n└── local-repro.md   # CI env matching guide\n```\n\nReference detail files from SKILL.md with relative links. Keep SKILL.md scannable as an entry point.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vercel/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": ".agents/skills/authoring-skills/SKILL.md",
+            "lang": "md",
+            "bytes": 4155,
+            "sha256": "8ca094a90721a1732a63e859335a3b4e0af336204e79b70c62a49c8616af8a23"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 24930,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": ".agents/skills/authoring-skills/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/authoring-skills/SKILL.md",
+          "text": "---\nname: authoring-skills\ndescription: >\n  How to create and maintain agent skills in .agents/skills/. Use when\n  creating a new SKILL.md, writing skill descriptions, choosing frontmatter\n  fields, or deciding what content belongs in a skill vs AGENTS.md.\n  Covers the supported spec fields, description writing, naming conventions,\n  and the relationship between always-loaded AGENTS.md and on-demand skills.\nuser-invocable: false\nmetadata:\n  internal: true\n---\n\n# Authoring Skills\n\nUse this skill when creating or modifying agent skills in `.agents/skills/`.\n\n## When to Create a Skill\n\nCreate a skill when content is:\n\n- Too detailed for AGENTS.md (code templates, multi-step workflows, diagnostic procedures)\n- Only relevant for specific tasks (not needed every session)\n- Self-contained enough to load independently\n\nKeep in AGENTS.md instead when:\n\n- It's a one-liner rule or guardrail every session needs\n- It's a general-purpose gotcha any agent could hit\n\n## File Structure\n\n```\n.agents/skills/\n└── my-skill/\n    ├── SKILL.md          # Required: frontmatter + content\n    ├── workflow.md        # Optional: supplementary detail\n    └── examples.md        # Optional: referenced from SKILL.md\n```\n\n## Supported Frontmatter Fields\n\n```yaml\n---\nname: my-skill # Required. Used for $name references and /name commands.\ndescription: > # Required. How Claude decides to auto-load the skill.\n  What this covers and when to use it. Include file names and keywords.\nargument-hint: '<pr-number>' # Optional. Hint for expected arguments.\nuser-invocable: false # Optional. Set false to hide from / menu.\ndisable-model-invocation: true # Optional. Set true to prevent auto-triggering.\nallowed-tools: [Bash, Read] # Optional. Tools allowed without permission.\nmodel: opus # Optional. Model override.\ncontext: fork # Optional. Isolated subagent execution.\nagent: Explore # Optional. Subagent type (with context: fork).\n---\n```\n\nOnly use fields from this list. Unknown fields are silently ignored.\n\n## Writing Descriptions\n\nThe `description` is the primary matching surface for auto-activation. Include:\n\n1. **What the skill covers** (topic)\n2. **When to use it** (trigger scenario)\n3. **Key file names** the skill references (e.g. `config-shared.ts`)\n4. **Keywords** a user or agent might mention (e.g. \"feature flag\", \"DCE\")\n\n```yaml\n# Too vague - won't auto-trigger reliably\ndescription: Helps with flags.\n\n# Good - specific files and concepts for matching\ndescription: >\n  How to add or modify Next.js experimental feature flags end-to-end.\n  Use when editing config-shared.ts, config-schema.ts, define-env-plugin.ts.\n```\n\n## Content Conventions\n\n### Structure for Action\n\nSkills should tell the agent what to **do**, not just what to **know**:\n\n- Lead with \"Use this skill when...\"\n- Include step-by-step procedures\n- Add code templates ready to adapt\n- End with verification commands\n- Cross-reference related skills in a \"Related Skills\" section\n\n### Relationship to AGENTS.md\n\n| AGENTS.md (always loaded)               | Skills (on demand)                                                     |\n| --------------------------------------- | ---------------------------------------------------------------------- |\n| One-liner guardrails                    | Step-by-step workflows                                                 |\n| \"Keep require() behind if/else for DCE\" | Full DCE pattern with code examples, verification commands, edge cases |\n| Points to skills via `$name`            | Expands on AGENTS.md rules                                             |\n\nWhen adding a skill, also add a one-liner summary to the relevant AGENTS.md section with a `$skill-name` reference.\n\n### Naming\n\n- Short, descriptive, topic-scoped: `flags`, `dce-edge`, `react-vendoring`\n- No repo prefix (already scoped by `.agents/skills/`)\n- Hyphens for multi-word names\n\n### Supplementary Files\n\nFor complex skills, use a hub + detail pattern:\n\n```\npr-status-triage/\n├── SKILL.md         # Overview, quick commands, links to details\n├── workflow.md      # Prioritization and patterns\n└── local-repro.md   # CI env matching\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vercel/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": ".agents/skills/backport-pr/SKILL.md",
+            "lang": "md",
+            "bytes": 4196,
+            "sha256": "a02f7efe19bd9944585c1c681d53e29ec10862513aea34c9780791e2c8251af1"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 25176,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": ".agents/skills/backport-pr/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/backport-pr/SKILL.md",
+          "text": "---\nname: backport-pr\ndescription: >\n  Backport a merged Next.js pull request from canary to an LTS release branch\n  (releases/lts/active or releases/lts/maintenance). Use when the user asks to\n  backport, cherry-pick, or open a backport PR from a PR number to an older\n  Next.js version. Covers finding the merged PR commit, creating a backport\n  branch from the target release branch, cherry-picking from canary,\n  validating, and opening the PR with the release branch as the base.\nmetadata:\n  internal: true\n---\n\n# Backport PR\n\nUse this skill when a user asks to backport a merged Next.js PR to a release\nbranch.\n\n## Inputs\n\n- Require a PR number and a target release branch. Almost always the target\n  is one of the LTS branches: `releases/lts/active` (the current major's\n  release line) or `releases/lts/maintenance` (the previous major's). Only in\n  exceptionally rare circumstances — a fix for an older minor line that\n  neither LTS branch supports anymore — is the target a non-LTS branch\n  (`next-<major>-<minor>`, which any maintainer can create by pushing a\n  branch from that line's last tag).\n- If the target branch is not provided and cannot be inferred confidently from\n  the user's request, ask before mutating git state — and default to an LTS\n  branch unless the user explicitly names an old minor line.\n- Treat the target branch as variable; do not hard-code a specific branch\n  except when the user explicitly asks for it.\n\n## Workflow\n\n1. Inspect the current worktree before changing branches:\n\n   ```bash\n   git status --short\n   git branch --show-current\n   ```\n\n   Preserve unrelated user changes. Do not overwrite, reset, or stash them\n   without the user's consent.\n\n2. Sync the source and target branches:\n\n   ```bash\n   git fetch origin canary:refs/remotes/origin/canary <target-branch>:refs/remotes/origin/<target-branch>\n   ```\n\n3. Identify the commit that landed the PR on `canary`:\n\n   ```bash\n   gh pr view <pr-number> --repo vercel/next.js --json number,title,state,url,mergeCommit,baseRefName,headRefName\n   git log origin/canary --oneline --fixed-strings --grep=\"(#<pr-number>)\"\n   ```\n\n   Prefer `mergeCommit.oid` when the PR is `MERGED` and the commit is contained\n   in `origin/canary`. If GitHub does not return a usable merge commit, use the\n   `git log --grep` result and verify the commit subject references the PR\n   number.\n\n4. Create the backport branch from the release branch:\n\n   ```bash\n   git switch -c backport-<pr-number>-to-<target-branch> origin/<target-branch>\n   ```\n\n   Bootstrapping this checkout does not require `pnpm build-all` since\n   `pnpm install` pulls in recent native bindings. Before running Next.js\n   integration tests, build what the branch switch and cherry-pick changed:\n   `pnpm build` for JS changes, `pnpm build-all` only for Rust/Turbopack\n   changes. Skip builds entirely if the task is limited to preparing the\n   cherry-pick or PR.\n\n5. Cherry-pick the landed commit with provenance:\n\n   ```bash\n   git cherry-pick -x <merged-commit-sha>\n   ```\n\n   Resolve conflicts in favor of preserving the release branch's compatibility\n   constraints. If the cherry-pick is empty, verify whether the change is already\n   present on the release branch and report that instead of opening a duplicate\n   PR.\n\n6. Verify with the narrowest commands that cover the touched files. Prefer\n   focused tests, `pnpm types` for TypeScript-only risk, and the relevant\n   integration test mode for behavior changes.\n\n7. Open the backport PR using `$create-pr`.\n\n   Override the normal `$create-pr` base branch: use `--base <target-branch>`,\n   not `canary`. Keep the PR as a draft unless the user explicitly asks\n   otherwise.\n\n## PR Shape\n\nThe PR title should indicate the target branch and the original PR title.\n\nUse a title like:\n\n```text\n[lts-active] <original PR title>\n```\n\nor\n\n```text\n[lts-maintenance] <original PR title>\n```\n\nUse a concise PR body:\n\n```markdown\nBackports <original PR title/link> to `<target-branch>`.\n\n<!-- NEXT_JS_LLM -->\n```\n\n## Related Skills\n\n- `$create-pr` - Create the branch commit, push it, and open the draft PR.\n- `$pr-status-triage` - Check CI failures or review feedback after the PR exists.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vercel/skill-3",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": ".agents/skills/create-pr/SKILL.md",
+            "lang": "md",
+            "bytes": 4259,
+            "sha256": "9122ae0ae9be093aaf70ada08bc1d7f2c11e6d0bf4075f7f199a032beaf36eac"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 25554,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": ".agents/skills/create-pr/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/create-pr/SKILL.md",
+          "text": "---\nname: create-pr\ndescription: >\n  Create Git branches, commits, pushes, and GitHub pull requests for Next.js.\n  Use when the user asks to create a branch, commit current changes, open a\n  PR or draft PR, publish a pull request, or recover from gh pr create / PR\n  template issues. Covers .github/pull_request_template.md, --body formatting,\n  <agent-name>/ branch names, and Codex app git directives.\nmetadata:\n  internal: true\n---\n\n# Create PR\n\nUse this skill when turning local work into a GitHub pull request.\n\n## Fork PRs vs Branch PRs\n\nBefore writing a PR description, check whether this is a branch PR (the\nbranch lives in `vercel/next.js`) or a fork PR (an external contribution from\na fork). You may write full descriptions for branch PRs, but not for fork\nPRs — inform the user, offer to review their description or provide technical\ndetails, and give them the GitHub URL to create the PR themselves. See\n\"GitHub Pull Requests and Issues\" in `AGENTS.md` for the full policy.\n\n## Workflow\n\n1. Inspect the current state before mutating Git:\n\n   ```bash\n   git status --short\n   git branch --show-current\n   git diff -- <paths>\n   ```\n\n   Stage only files that belong to the requested change. Preserve unrelated\n   user changes.\n\n2. Create or confirm the branch:\n\n   ```bash\n   git switch -c <agent-name>/<short-topic>\n   ```\n\n   Prefix the branch with your agent's name as a single lowercase word, such\n   as `codex/`, `claude/`, or `fleet/` (e.g. `claude/<short-topic>`), unless\n   the user asks for a different name. If a\n   `.git/*lock` or `Operation not permitted` error appears, rerun the same Git\n   command with sandbox escalation. Do not assume a branch namespace conflict\n   until checking refs with `git branch --list`, `git show-ref`, or\n   `git for-each-ref`.\n\n3. Validate and commit:\n\n   ```bash\n   git add <paths>\n   git diff --cached --check\n   git commit -m \"<concise message>\"\n   ```\n\n   Keep commit messages concise and do not add generated-tool or co-author\n   footers.\n\n4. Push the branch:\n\n   ```bash\n   git push -u origin <branch>\n   ```\n\n5. Create the PR as a draft unless the user explicitly asks otherwise:\n\n   ```bash\n   gh pr create --draft --base canary --head <branch> --title \"<title>\" --body '<body>'\n   ```\n\n   For this repo, prefer `canary` as the base branch. If GitHub network access\n   fails in the sandbox, rerun with escalation.\n\n## PR Body\n\nFollow the \"PR Descriptions\" section in `AGENTS.md`: the\n`.github/pull_request_template.md` structure (`What?` / `Why?` / `How?`, issue\nlinks) plus a `Verification` section. Use this PR body format:\n\n```markdown\n### What?\n\n<what changed>\n\n### Why?\n\n<motivation>\n\n### How?\n\n<implementation notes, if not obvious from the diff>\n\nFixes #<number>\n\n### Verification\n\n- `<command that passed>`\n- Not run: `<command>` (`<reason>`)\n\n<!-- NEXT_JS_LLM -->\n```\n\nThe \"what\" should be explained from the end-user perspective or developer perspective. Only include implementation changes in \"How?\" if they're not obvious from the diff.\n\nA \"why\" should be included if the change isn't self-explanatory, or if the motivation is not clear from the diff.\nOmitting the \"why\" should be used sparingly and only for small changes.\n\nDo not include trivial verification commands that CI already covers (e.g. `pnpm run build`), but do include any manual verification steps. If the PR changes a test, you don't need to repeat the command to run that test. But if you used an existing test to validate some behavior didn't change, include that test.\n\nUse `--body` with this filled content.\n\n## Recovery\n\n- If a PR may already exist, check before creating a duplicate:\n\n  ```bash\n  gh pr view --head <branch> --json url,isDraft,title\n  ```\n\n- If approval is denied for `gh pr create`, report that the branch is pushed\n  but the PR was not created, and provide the exact corrected command.\n- After successful Codex app Git actions, include the appropriate final-response\n  directives for branch creation, staging, committing, pushing, and PR creation.\n\n## Related Skills\n\n- `$pr-status-triage` - Analyze CI failures and PR review feedback after the PR exists.\n- `$gh-stack` - Manage stacked branches and dependent pull requests.\n- `$rebase-pr` - Rebase a PR onto canary or restack dependent PRs.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vercel/skill-4",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": ".agents/skills/dce-edge/SKILL.md",
+            "lang": "md",
+            "bytes": 4104,
+            "sha256": "8d717161ccb0137cb2921056a8939aa01bba694a8b26ee9bbb671f5a1c1143ad"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 24624,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": ".agents/skills/dce-edge/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/dce-edge/SKILL.md",
+          "text": "---\nname: dce-edge\ndescription: >\n  DCE-safe require() patterns and edge runtime constraints. Use when writing\n  conditional require() calls, guarding Node-only imports (node:stream etc.),\n  or editing define-env-plugin.ts / app-render / stream-utils for edge builds.\n  Covers if/else branching for webpack DCE, TypeScript definite assignment,\n  the NEXT_RUNTIME vs real feature flag distinction, and forcing flags false\n  for edge in define-env.ts.\nmetadata:\n  internal: true\n---\n\n# DCE + Edge\n\nUse this skill when changing conditional `require()` paths, Node-only imports, or edge/runtime branching.\n\n## DCE-Safe `require()` Pattern\n\nWebpack only DCEs a `require()` when it sits inside the dead branch of an `if/else` whose condition DefinePlugin can evaluate at compile time.\n\n```ts\n// CORRECT - webpack can eliminate the dead branch\nif (process.env.__NEXT_USE_NODE_STREAMS) {\n  require('node:stream')\n} else {\n  // web path\n}\n```\n\nWhat does NOT work:\n\n- **Early-return/throw guards**: webpack doesn't do control-flow analysis for throws/returns, so the `require()` is still traced.\n- **Bare `if` without `else`**: works for inline `node:*` specifiers but NOT for `require('./some-module')` that pulls a new file into the module graph.\n\nAlways test edge changes with `pnpm test-start-webpack` on `test/e2e/app-dir/app/standalone.test.ts` (has edge routes), not with `NEXT_SKIP_ISOLATE=1` which skips the full webpack compilation.\n\n## TypeScript + DCE Interaction\n\nUse `if/else` (not two independent `if` blocks) when assigning a variable conditionally on `process.env.X`. TypeScript cannot prove exhaustiveness across `if (flag) { x = a }; if (!flag) { x = b }` and will error with \"variable used before being assigned\". The `if/else` pattern satisfies both TypeScript (definite assignment) and webpack DCE.\n\n## Compile-Time Switcher Pattern\n\nPlatform-specific code (node vs web) can use a single `.ts` switcher module that conditionally `require()`s either `.node.ts` or `.web.ts` into a typed variable, then re-exports the shared runtime API as named exports. Keep the branch as `if/else` so DefinePlugin can dead-code-eliminate the unused `require()`. Keep shared types canonical in `.node.ts`, with `.web.ts` importing them via `import type` and the switcher re-exporting types as needed. Examples: `stream-ops.ts` and `debug-channel-server.ts`.\n\n## `NEXT_RUNTIME` Is Not a Feature Flag\n\nIn user-project webpack server compilers, `process.env.NEXT_RUNTIME` is inlined to `'nodejs'`. Guarding Node-only `require('node:*')` paths with `NEXT_RUNTIME === 'nodejs'` does **not** prune anything. For feature-gated codepaths, guard on the real feature define (e.g. `process.env.__NEXT_USE_NODE_STREAMS`).\n\n## Edge Runtime Constraints\n\nEdge routes do NOT use pre-compiled runtime bundles. They are compiled by the user's webpack/Turbopack, so `define-env.ts` controls DCE. Feature flags that gate `node:*` imports must be forced to `false` for edge builds in `define-env.ts` (`isEdgeServer ? false : flagValue`), otherwise webpack will try to resolve `node:stream` etc. and fail.\n\n## `app-page.ts` Template Gotchas\n\n- `app-page.ts` is a build template compiled by the user's bundler. Any `require()` in this file is traced by webpack/turbopack at `next build` time. You cannot require internal modules with relative paths because they won't be resolvable from the user's project. Instead, export new helpers from `entry-base.ts` and access them via `entryBase.*` in the template.\n- Template helpers should stay out of `RenderResult`. If `app-page.ts` needs a Node-stream-only utility, prefer a small dedicated helper module in `server/stream-utils/` (with DCE-safe `if/else` + `require()`).\n\n## Verification\n\n- Validate edge bundling regressions with `pnpm test-start-webpack test/e2e/app-dir/app/standalone.test.ts`\n- For module-resolution/build-graph fixes, verify without `NEXT_SKIP_ISOLATE=1`\n\n## Related Skills\n\n- `$flags` - flag wiring (config/schema/define-env/runtime env)\n- `$react-vendoring` - entry-base boundaries and vendored React\n- `$runtime-debug` - reproduction and verification workflow\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vercel/skill-5",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": ".agents/skills/deploy-release-test/SKILL.md",
+            "lang": "md",
+            "bytes": 4962,
+            "sha256": "40eb7dba06ba8bd7530e90acf030ec8ee58eac02b966d6c30c640150c9ed0c89"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 29772,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": ".agents/skills/deploy-release-test/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/deploy-release-test/SKILL.md",
+          "text": "---\nname: deploy-release-test\ndescription: >\n  Validate a commit-specific Next.js preview package and manually trigger the\n  entire Next.js deployment test suite through the test_e2e_deploy_release.yml\n  GitHub Actions workflow. Use only when asked to run the full deploy test suite\n  or this workflow specifically from an internal vercel/next.js PR branch. Do\n  not use for focused deployment-test sanity checks; run the relevant tests\n  locally with pnpm test-deploy instead. Covers resolving the latest branch SHA,\n  waiting for vercel-packages, preserving default workflow inputs, dispatching\n  the workflow, and verifying the run.\nmetadata:\n  internal: true\n---\n\n# Deploy Release Test\n\nUse this skill only when manually running the entire Next.js deployment test\nsuite for a pull request. Treat package validation as a hard gate: never\ndispatch the workflow until the exact commit's redirected tarball responds\nsuccessfully.\n\n## Scope\n\nDo not use this workflow to sanity-check one deployment test or a focused group\nof tests. Follow\n[Running Deploy Tests Locally](../../../contributing/core/testing.md#running-deploy-tests-locally)\ninstead:\n\n```bash\nNEXT_TEST_VERSION=https://vercel-packages.vercel.app/next/commits/<commit-sha>/next pnpm test-deploy <path-to-test>\n```\n\nIf a request to \"run deploy tests\" does not explicitly call for the entire\nsuite, prefer the focused local workflow and scope it to the affected tests.\n\n## Inputs\n\n- Accept a PR number or determine the PR from the current branch.\n- Use repository `vercel/next.js` and workflow\n  `.github/workflows/test_e2e_deploy_release.yml`.\n- Require the PR head branch to exist in `vercel/next.js`. A fork branch cannot\n  run this secret-bearing workflow; use the repository's PR adoption process\n  first when appropriate.\n\n## Workflow\n\n1. Resolve the PR branch and its latest commit from GitHub, not merely from the\n   local checkout:\n\n   ```bash\n   gh pr view <pr-number> --repo vercel/next.js \\\n     --json number,url,headRefName,headRefOid,isCrossRepository\n   ```\n\n   If no PR number was supplied, omit `<pr-number>` to detect the PR from the\n   current branch. Stop if `isCrossRepository` is `true`. Record `headRefName`\n   as the branch and `headRefOid` as the commit SHA.\n\n2. Construct the exact package URL:\n\n   ```text\n   https://vercel-packages.vercel.app/next/commits/<commit-sha>/next\n   ```\n\n3. Wait for the package to become downloadable before dispatching anything:\n\n   ```bash\n   node scripts/wait-for-preview-tarball.mjs --commit-sha <commit-sha>\n   ```\n\n   Keep the wait in an ongoing terminal session and poll it so the user still\n   receives progress updates. The helper uses `HEAD`, follows the redirect to\n   Vercel Blob, and only succeeds when the final artifact is available. Do not\n   substitute a check that accepts the initial redirect: that endpoint can\n   redirect even while the blob still returns 404.\n\n   If the helper times out or reports an authorization or build failure, do not\n   dispatch the workflow. Report the failure and inspect the commit's\n   `build-and-deploy` / `upload-preview-tarballs` checks if useful.\n\n4. Resolve the PR again immediately after validation. Compare the current\n   `headRefName` and `headRefOid` with the recorded values. If either changed,\n   return to step 2 and validate the new commit-specific URL. Never reuse the\n   old package URL for a moved branch.\n\n5. Trigger the workflow from the PR branch and pass only `nextVersion`:\n\n   ```bash\n   gh workflow run test_e2e_deploy_release.yml \\\n     --repo vercel/next.js \\\n     --ref <pr-branch> \\\n     -f nextVersion=https://vercel-packages.vercel.app/next/commits/<commit-sha>/next\n   ```\n\n   Do not pass any other `-f` values. Leaving them unspecified preserves the\n   workflow defaults, including `vercelCliVersion: vercel@latest` and empty\n   optional overrides.\n\n6. Find and verify the newly created run:\n\n   ```bash\n   gh run list --repo vercel/next.js \\\n     --workflow test_e2e_deploy_release.yml \\\n     --branch <pr-branch> \\\n     --event workflow_dispatch \\\n     --limit 5 \\\n     --json databaseId,url,status,conclusion,headBranch,headSha,displayTitle,createdAt\n   ```\n\n   Confirm that the newest matching run has:\n   - `headBranch` equal to the PR branch\n   - `headSha` equal to the validated commit SHA\n   - `displayTitle` containing the exact commit-specific package URL\n\n   A race can still move the branch between the final check and dispatch. If the\n   run's `headSha` differs, report the mismatch and do not trigger another run\n   until the new SHA's package has been validated.\n\n## Completion Report\n\nReport the PR branch, validated SHA and package URL, workflow run URL, and its\ncurrent status. Do not wait for the full deployment suite unless the user asks\nyou to monitor it.\n\n## Related Skills\n\n- `$pr-status-triage` - Inspect failures if the deployment workflow does not pass.\n- `$create-pr` - Create or update the internal PR branch before deployment testing.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vercel/next-js",
+        "type": "scaffold",
+        "title": "next.js",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 14550,
+            "sha256": "0eb84d69c47eafbb95fc5c12738f4b78209829b5530ad18a5a4ce7302234bd6c"
+          },
+          {
+            "path": "readme.md",
+            "lang": "md",
+            "bytes": 23,
+            "sha256": "86fa4cae97d711fd7d23ac4189750e63011f2cf7fca8f844d4caa4a5484a8e3d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 87438,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"nextjs-project\",\n  \"version\": \"0.0.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"new-error\": \"turbo gen error\",\n    \"new-test\": \"turbo gen test\",\n    \"pr-adopt\": \"node scripts/adopt-pr.js\",\n    \"clean\": \"pnpm --filter \\\"./packages/**\\\" run clean && pnpm --filter \\\"./packages/**\\\" exec node ../../scripts/rm.mjs dist node_modules\",\n    \"build\": \"turbo run build --remote-cache-timeout 60 --summarize true\",\n    \"build-all\": \"turbo run build build-native-auto --remote-cache-timeout 60 --summarize true\",\n    \"dev\": \"turbo run dev --parallel --filter=\\\"!@next/bundle-analyzer-ui\\\"\",\n    \"bench:render-pipeline\": \"tsx bench/render-pipeline/benchmark.ts\",\n    \"bench:render-pipeline:analyze\": \"tsx bench/render-pipeline/analyze-profiles.ts\",\n    \"bench:render-pipeline:client\": \"tsx bench/render-pipeline/client-trace.ts\",\n    \"bench:dev-validation\": \"tsx bench/dev-validation/benchmark.ts\",\n    \"pack-next\": \"tsx scripts/pack-next.ts\",\n    \"eval\": \"node run-evals.js\",\n    \"eval:upgrade\": \"node evals/next-upgrade/run.js\",\n    \"test-types\": \"tsc\",\n    \"test-unit\": \"jest test/unit/ packages/next/ packages/font\",\n    \"test-dev\": \"scripts/run-jest.sh --mode=dev --bundler=webpack --headless --\",\n    \"test-dev-webpack\": \"scripts/run-jest.sh --mode=dev --bundler=webpack --headless --\",\n    \"test-dev-experimental\": \"scripts/run-jest.sh --mode=dev --bundler=webpack --experimental --headless --\",\n    \"test-dev-experimental-webpack\": \"scripts/run-jest.sh --mode=dev --bundler=webpack --experimental --headless --\",\n    \"test-dev-rspack\": \"scripts/run-jest.sh --mode=dev --bundler=rspack --headless --\",\n    \"test-dev-experimental-rspack\": \"scripts/run-jest.sh --mode=dev --bundler=rspack --experimental --headless --\",\n    \"test-dev-turbo\": \"scripts/run-jest.sh --mode=dev --bundler=turbo --headless --\",\n    \"test-dev-experimental-turbo\": \"scripts/run-jest.sh --mode=dev --bundler=turbo --experimental --headless --\",\n    \"test-start\": \"scripts/run-jest.sh --mode=start --bundler=webpack --headless --\",\n    \"test-start-webpack\": \"scripts/run-jest.sh --mode=start --bundler=webpack --headless --\",\n    \"test-start-experimental\": \"scripts/run-jest.sh --mode=start --bundler=webpack --experimental --headless --\",\n    \"test-start-experimental-webpack\": \"scripts/run-jest.sh --mode=start --bundler=webpack --experimental --headless --\",\n    \"test-start-rspack\": \"scripts/run-jest.sh --mode=start --bundler=rspack --headless --\",\n    \"test-start-experimental-rspack\": \"scripts/run-jest.sh --mode=start --bundler=rspack --experimental --headless --\",\n    \"test-start-turbo\": \"scripts/run-jest.sh --mode=start --bundler=turbo --headless --\",\n    \"test-start-experimental-turbo\": \"scripts/run-jest.sh --mode=start --bundler=turbo --experimental --headless --\",\n    \"test-deploy\": \"scripts/run-jest.sh --mode=deploy --bundler=webpack --headless --\",\n    \"test-deploy-webpack\": \"scripts/run-jest.sh --mode=deploy --bundler=webpack --headless --\",\n    \"test-deploy-turbo\": \"scripts/run-jest.sh --mode=deploy --bundler=turbo --headless --\",\n    \"testonly-dev\": \"scripts/run-jest.sh --mode=dev --bundler=webpack --\",\n    \"testonly-dev-webpack\": \"scripts/run-jest.sh --mode=dev --bundler=webpack --\",\n    \"testonly-dev-rspack\": \"scripts/run-jest.sh --mode=dev --bundler=rspack --\",\n    \"testonly-dev-turbo\": \"scripts/run-jest.sh --mode=dev --bundler=turbo --\",\n    \"testonly-start\": \"scripts/run-jest.sh --mode=start --bundler=webpack --\",\n    \"testonly-start-webpack\": \"scripts/run-jest.sh --mode=start --bundler=webpack --\",\n    \"testonly-start-rspack\": \"scripts/run-jest.sh --mode=start --bundler=rspack --\",\n    \"testonly-start-turbo\": \"scripts/run-jest.sh --mode=start --bundler=turbo --\",\n    \"testonly-deploy\": \"scripts/run-jest.sh --mode=deploy --bundler=webpack --\",\n    \"testonly-deploy-webpack\": \"scripts/run-jest.sh --mode=deploy --bundler=webpack --\",\n    \"testonly-deploy-turbo\": \"scripts/run-jest.sh --mode=deploy --bundler=turbo --\",\n    \"test\": \"scripts/run-jest.sh --bundler=webpack --headless --\",\n    \"test-webpack\": \"scripts/run-jest.sh --bundler=webpack --headless --\",\n    \"test-rspack\": \"scripts/run-jest.sh --bundler=rspack --headless --\",\n    \"test-turbo\": \"scripts/run-jest.sh --bundler=turbo --headless --\",\n    \"test-routing\": \"node scripts/test-routing.mjs\",\n    \"testonly\": \"jest --runInBand\",\n    \"testheadless\": \"scripts/run-jest.sh --headless --\",\n    \"git-reset\": \"git reset --hard HEAD\",\n    \"git-clean\": \"git clean -d -x -e node_modules -e packages -f\",\n    \"typescript\": \"tsc --noEmit\",\n    \"lint-typescript\": \"turbo run typescript\",\n    \"lint-eslint\": \"eslint --config eslint.cli.config.mjs\",\n    \"lint-ast-grep\": \"ast-grep scan\",\n    \"lint-no-typescript\": \"cross-env NODE_OPTIONS=\\\"--max-old-space-size=8192\\\" run-p prettier-check \\\"lint-eslint .\\\" lint-language\",\n    \"types-and-precompiled\": \"run-p \\\"lint-typescript --log-order=stream\\\" check-compiler-fixtures types:test-lib && pnpm check-precompiled\",\n    \"check-compiler-fixtures\": \"find crates/next-custom-transforms/tests/fixture -type f -name 'tsconfig.json' -print0 | xargs --null -I'{}' pnpm tsc --noEmit --project '{}'\",\n    \"validate-externals-doc\": \"node ./scripts/validate-externals-doc.js\",\n    \"validate-review-owners\": \"node ./scripts/review-context.mjs --check\",\n    \"check-unused-turbo-tasks\": \"node scripts/check-unused-turbo-tasks.mjs\",\n    \"generate-browser-variant-aliases\": \"node scripts/generate-browser-variant-aliases.mjs\",\n    \"lint\": \"run-p test-types lint-typescript prettier-check \\\"lint-eslint .\\\" lint-ast-grep lint-language check-unused-turbo-tasks\",\n    \"lint-fix\": \"pnpm prettier-fix && pnpm lint-eslint --fix .\",\n    \"lint-language\": \"alex . --quiet\",\n    \"prettier-check\": \"prettier --check .\",\n    \"check-examples\": \"./scripts/check-examples.sh\",\n    \"get-test-timings\": \"node run-tests.js --timings --write-timings -g 1/1\",\n    \"prettier-fix\": \"prettier --write .\",\n    \"types\": \"pnpm --filter \\\"./packages/**\\\" --stream run types\",\n    \"types:test-lib\": \"tsc --project test/lib/tsconfig.json\",\n    \"check-precompiled\": \"./scripts/check-pre-compiled.sh\",\n    \"lint-staged\": \"lint-staged\",\n    \"next-with-deps\": \"./scripts/next-with-deps.sh\",\n    \"next\": \"cross-env NEXT_PRIVATE_LOCAL_DEV=1 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=\\\"--trace-deprecation --enable-source-maps\\\" next\",\n    \"next-no-sourcemaps\": \"echo 'No longer supported. Use `pnpm next --disable-source-maps` instead'; exit 1;\",\n    \"debug\": \"cross-env NEXT_PRIVATE_LOCAL_DEV=1 NEXT_TELEMETRY_DISABLED=1 node --inspect --trace-deprecation --enable-source-maps packages/next/dist/bin/next\",\n    \"debug-brk\": \"cross-env NEXT_PRIVATE_LOCAL_DEV=1 NEXT_TELEMETRY_DISABLED=1 node --inspect-brk --trace-deprecation --enable-source-maps packages/next/dist/bin/next\",\n    \"pnpm:devPreinstall\": \"node scripts/create-next-bin-placeholder.mjs\",\n    \"postinstall\": \"node scripts/git-configure.mjs && node scripts/install-native.mjs\",\n    \"prepare\": \"husky\",\n    \"sync-react\": \"node ./scripts/sync-react.js\",\n    \"update-google-fonts\": \"node ./scripts/update-google-fonts.js\",\n    \"patch-next\": \"tsx scripts/patch-next.ts\",\n    \"unpack-next\": \"tsx scripts/unpack-next.ts\",\n    \"swc-build-native\": \"tsx scripts/build-native.ts\",\n    \"swc-build-wasm\": \"tsx scripts/build-wasm.cjs\",\n    \"build-turbopack-cli\": \"cargo build -p turbopack-cli --release\",\n    \"sweep\": \"tsx scripts/sweep.cjs\",\n    \"storybook\": \"turbo run storybook\",\n    \"build-storybook\": \"turbo run build-storybook\",\n    \"test-storybook\": \"turbo run test-storybook\",\n    \"with-rspack\": \"cross-env NEXT_RSPACK=1 NEXT_TEST_USE_RSPACK=1\",\n    \"with-turbo\": \"cross-env IS_TURBOPACK_TEST=1\",\n    \"with-webpack\": \"cross-env IS_WEBPACK_TEST=1\",\n    \"with-experimental\": \"cross-env __NEXT_CACHE_COMPONENTS=true\"\n  },\n  \"devDependencies\": {\n    \"@actions/core\": \"1.10.1\",\n    \"@ast-grep/cli\": \"0.42.0\",\n    \"@babel/core\": \"7.26.10\",\n    \"@babel/eslint-parser\": \"7.24.6\",\n    \"@babel/generator\": \"7.27.0\",\n    \"@babel/parser\": \"7.27.0\",\n    \"@babel/plugin-syntax-explicit-resource-management\": \"7.25.7\",\n    \"@babel/plugin-transform-object-rest-spread\": \"7.25.9\",\n    \"@babel/preset-react\": \"7.26.3\",\n    \"@edge-runtime/jest-environment\": \"4.0.0\",\n    \"@emnapi/wasi-threads\": \"2.1.0\",\n    \"@emotion/cache\": \"11.11.0\",\n    \"@emotion/react\": \"11.11.1\",\n    \"@eslint/compat\": \"1.4.0\",\n    \"@eslint/eslintrc\": \"^3\",\n    \"@eslint/js\": \"9.37.0\",\n    \"@fullhuman/postcss-purgecss\": \"1.3.0\",\n    \"@jest/expect-utils\": \"29.7.0\",\n    \"@mdx-js/loader\": \"2.2.1\",\n    \"@mdx-js/react\": \"2.2.1\",\n    \"@next/bundle-analyzer\": \"workspace:*\",\n    \"@next/env\": \"workspace:*\",\n    \"@next/eslint-plugin-next\": \"workspace:*\",\n    \"@next/font\": \"workspace:*\",\n    \"@next/mcp\": \"workspace:*\",\n    \"@next/mdx\": \"workspace:*\",\n    \"@next/playwright\": \"workspace:*\",\n    \"@next/plugin-storybook\": \"workspace:*\",\n    \"@next/polyfill-module\": \"workspace:*\",\n    \"@next/polyfill-nomodule\": \"workspace:*\",\n    \"@next/swc\": \"workspace:*\",\n    \"@next/third-parties\": \"workspace:*\",\n    \"@opentelemetry/api\": \"1.4.1\",\n    \"@picocss/pico\": \"1.5.10\",\n    \"@rspack/core\": \"1.6.7\",\n    \"@slack/web-api\": \"7.9.1\",\n    \"@swc/cli\": \"0.1.55\",\n    \"@swc/core\": \"1.11.24\",\n    \"@swc/helpers\": \"0.5.24\",\n    \"@swc/types\": \"0.1.7\",\n    \"@taskr/esnext\": \"1.1.0\",\n    \"@testing-library/jest-dom\": \"6.1.2\",\n    \"@testing-library/react\": \"^15.0.5\",\n    \"@types/busboy\": \"1.5.3\",\n    \"@types/cheerio\": \"0.22.16\",\n    \"@types/cookie\": \"0.3.3\",\n    \"@types/cross-spawn\": \"6.0.0\",\n    \"@types/fs-extra\": \"8.1.0\",\n    \"@types/glob\": \"7.1.1\",\n    \"@types/html-validator\": \"5.0.3\",\n    \"@types/http-proxy\": \"1.17.17\",\n    \"@types/jest\": \"29.5.5\",\n    \"@types/js-yaml\": \"4.0.9\",\n    \"@types/node\": \"20.17.7\",\n    \"@types/react\": \"19.2.18\",\n    \"@types/react-dom\": \"19.2.4\",\n    \"@types/shell-quote\": \"1.7.1\",\n    \"@types/string-hash\": \"1.1.1\",\n    \"@types/trusted-types\": \"2.0.3\",\n    \"@types/yargs\": \"16.0.11\",\n    \"@vercel/agent-eval\": \"2.2.1\",\n    \"@vercel/blob\": \"2.3.2\",\n    \"@vercel/devlow-bench\": \"workspace:*\",\n    \"@vercel/kv\": \"3.0.0\",\n    \"@vercel/og\": \"1.0.1\",\n    \"@vercel/sandbox\": \"1.8.0\",\n    \"ajv\": \"8.17.1\",\n    \"alex\": \"9.1.0\",\n    \"async-sema\": \"3.0.1\",\n    \"babel-plugin-react-compiler\": \"0.0.0-experimental-1371fcb-20260227\",\n    \"browserslist\": \"4.28.1\",\n    \"buffer\": \"5.6.0\",\n    \"cheerio\": \"0.22.0\",\n    \"cookie\": \"0.4.1\",\n    \"cors\": \"2.8.5\",\n    \"coveralls\": \"3.0.3\",\n    \"create-next-app\": \"workspace:*\",\n    \"critters\": \"0.0.6\",\n    \"cross-env\": \"6.0.3\",\n    \"cross-spawn\": \"6.0.5\",\n    \"dd-trace\": \"4.12.0\",\n    \"dotenv\": \"16.4.7\",\n    \"es5-ext\": \"0.10.53\",\n    \"esbuild\": \"0.25.9\",\n    \"escape-string-regexp\": \"2.0.0\",\n    \"eslint\": \"9.37.0\",\n    \"eslint-config-next\": \"workspace:*\",\n    \"eslint-formatter-codeframe\": \"7.32.1\",\n    \"eslint-plugin-eslint-plugin\": \"5.2.1\",\n    \"eslint-plugin-import\": \"2.31.0\",\n    \"eslint-plugin-jest\": \"27.6.3\",\n    \"eslint-plugin-jsdoc\": \"48.0.4\",\n    \"eslint-plugin-mdx\": \"3.1.5\",\n    \"eslint-plugin-react\": \"7.37.0\",\n    \"eslint-plugin-react-hooks\": \"0.0.0-experimental-ab18f33d-20260220\",\n    \"event-stream\": \"4.0.1\",\n    \"execa\": \"2.0.3\",\n    \"expect\": \"29.7.0\",\n    \"expect-type\": \"0.14.2\",\n    \"express\": \"4.17.0\",\n    \"faker\": \"5.5.3\",\n    \"faunadb\": \"2.6.1\",\n    \"find-up\": \"4.1.0\",\n    \"firebase\": \"7.14.5\",\n    \"flat\": \"5.0.2\",\n    \"fs-extra\": \"9.0.0\",\n    \"get-port\": \"5.1.1\",\n    \"get-port-please\": \"3.1.1\",\n    \"glob\": \"7.1.6\",\n    \"globals\": \"16.4.0\",\n    \"gzip-size\": \"5.1.1\",\n    \"html-validator\": \"5.1.18\",\n    \"http-proxy\": \"1.18.1\",\n    \"husky\": \"9.0.11\",\n    \"image-size\": \"1.2.1\",\n    \"is-animated\": \"3.0.19\",\n    \"isomorphic-unfetch\": \"3.0.0\",\n    \"jest\": \"29.7.0\",\n    \"jest-diff\": \"29.7.0\",\n    \"jest-environment-jsdom\": \"29.7.0\",\n    \"jest-extended\": \"4.0.2\",\n    \"jest-junit\": \"16.0.0\",\n    \"jest-snapshot\": \"30.0.0-alpha.6\",\n    \"js-yaml\": \"4.2.0\",\n    \"json5\": \"2.2.3\",\n    \"kleur\": \"^4.1.0\",\n    \"ky\": \"0.19.1\",\n    \"ky-universal\": \"0.6.0\",\n    \"lint-staged\": \"15.2.2\",\n    \"lodash\": \"4.18.1\",\n    \"lost\": \"8.3.1\",\n    \"minimatch\": \"3.0.4\",\n    \"moment\": \"^2.24.0\",\n    \"nanoid\": \"3.1.30\",\n    \"next\": \"workspace:*\",\n    \"node-plop\": \"0.31.1\",\n    \"npm-run-all\": \"4.1.5\",\n    \"nprogress\": \"0.2.0\",\n    \"octokit\": \"3.1.0\",\n    \"outdent\": \"0.8.0\",\n    \"pixrem\": \"5.0.0\",\n    \"playwright\": \"1.61.0\",\n    \"playwright-chromium\": \"1.61.0\",\n    \"postcss\": \"8.5.23\",\n    \"postcss-nested\": \"4.2.1\",\n    \"postcss-pseudoelements\": \"5.0.0\",\n    \"postcss-short-size\": \"4.0.0\",\n    \"postcss-trolling\": \"0.1.7\",\n    \"prettier\": \"3.6.2\",\n    \"pretty-bytes\": \"5.3.0\",\n    \"pretty-ms\": \"7.0.0\",\n    \"proper-lockfile\": \"4.1.2\",\n    \"random-seed\": \"0.3.0\",\n    \"react\": \"19.0.0\",\n    \"react-builtin\": \"npm:react@19.3.0-canary-a8342585-20261117\",\n    \"react-dom\": \"19.0.0\",\n    \"react-dom-builtin\": \"npm:react-dom@19.3.0-canary-a8342585-20261117\",\n    \"react-dom-experimental-builtin\": \"npm:react-dom@0.0.0-experimental-a8342585-20261117\",\n    \"react-experimental-builtin\": \"npm:react@0.0.0-experimental-a8342585-20261117\",\n    \"react-is-builtin\": \"npm:react-is@19.3.0-canary-a8342585-20261117\",\n    \"react-server-dom-turbopack\": \"npm:react-server-dom-turbopack@19.3.0-canary-a8342585-20261117\",\n    \"react-server-dom-turbopack-experimental\": \"npm:react-server-dom-turbopack@0.0.0-experimental-a8342585-20261117\",\n    \"react-server-dom-webpack\": \"npm:react-server-dom-webpack@19.3.0-canary-a8342585-20261117\",\n    \"react-server-dom-webpack-experimental\": \"npm:react-server-dom-webpack@0.0.0-experimental-a8342585-20261117\",\n    \"react-ssr-prepass\": \"1.0.8\",\n    \"react-virtualized\": \"9.22.3\",\n    \"request-promise-core\": \"1.1.2\",\n    \"resolve-from\": \"5.0.0\",\n    \"sass\": \"1.54.0\",\n    \"satori\": \"0.29.0\",\n    \"scheduler-builtin\": \"npm:scheduler@0.28.0-canary-a8342585-20261117\",\n    \"scheduler-experimental-builtin\": \"npm:scheduler@0.0.0-experimental-a8342585-20261117\",\n    \"seedrandom\": \"3.0.5\",\n    \"semver\": \"7.3.7\",\n    \"serve-handler\": \"6.1.6\",\n    \"shell-quote\": \"1.7.3\",\n    \"strip-ansi\": \"6.0.0\",\n    \"styled-jsx\": \"5.1.6\",\n    \"styled-jsx-plugin-postcss\": \"3.0.2\",\n    \"swr\": \"^2.2.4\",\n    \"tailwindcss\": \"3.2.7\",\n    \"taskr\": \"1.1.0\",\n    \"tree-kill\": \"1.2.2\",\n    \"tsx\": \"4.19.2\",\n    \"turbo\": \"2.11.10\",\n    \"typescript\": \"6.0.2\",\n    \"typescript-eslint\": \"8.46.0\",\n    \"unfetch\": \"4.2.0\",\n    \"vitest\": \"3.2.7\",\n    \"wait-port\": \"0.2.2\",\n    \"webpack\": \"5.98.0\",\n    \"webpack-bundle-analyzer\": \"4.7.0\",\n    \"webpack-dev-server\": \"5.2.0\",\n    \"whatwg-fetch\": \"3.0.0\",\n    \"ws\": \"8.2.3\",\n    \"yargs\": \"16.2.0\"\n  },\n  \"engines\": {\n    \"node\": \">=20.9.0\"\n  },\n  \"packageManager\": \"pnpm@12.9.1\"\n}\n"
+        },
+        {
+          "path": "readme.md",
+          "text": "packages/next/README.md"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vercel/conductor",
+        "type": "util",
+        "title": ".conductor",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": ".conductor/README.md",
+            "lang": "md",
+            "bytes": 3312,
+            "sha256": "3da282a9f8bdb4cd727ad7afe241b3418827e557e31fd3b0381bf96dbf6b4d6c"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Conductor Configuration for Ne",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 19872,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": ".conductor"
+        }
+      },
+      "content": [
+        {
+          "path": ".conductor/README.md",
+          "text": "# Conductor Configuration for Next.js\n\nThis directory contains [Conductor](https://www.conductor.build/) configuration for parallel Claude Code agent development.\n\n## What is Conductor?\n\nConductor is a macOS application that orchestrates multiple Claude Code agents in parallel. Each agent gets its own isolated git worktree, enabling concurrent development on different features without branch conflicts.\n\n## Directory Structure\n\n```\n.conductor/\n├── conductor.json      # Main configuration (used for new workspaces)\n├── README.md           # This file\n├── scripts/\n│   ├── setup.sh        # Runs on workspace creation\n│   └── run.sh          # Runs when starting work\n└── <workspace>/        # Individual workspace directories (git worktrees, gitignored)\n```\n\n## Configuration\n\n### Main Configuration (`conductor.json`)\n\nThe root `conductor.json` defines:\n\n- **`scripts.setup`**: Runs when creating a new workspace\n  - Enables corepack for pnpm\n  - Validates Node.js version (18+)\n  - Installs dependencies with `pnpm install`\n  - Builds all packages with `pnpm build`\n\n- **`scripts.run`**: Runs when starting work in a workspace\n  - Starts watch mode (`pnpm --filter=next dev`) for fast iteration\n\n- **`environment`**: Environment variables for all workspaces\n  - Disables telemetry for cleaner development\n\n- **`worktree`**: Git worktree configuration\n  - Default branch to create worktrees from\n\n## Usage\n\n### Creating a New Workspace\n\nIn the Conductor app:\n\n1. Add this repository\n2. Create a new workspace with a descriptive name\n3. The setup script will automatically install dependencies and build\n\n### Manual Worktree Setup\n\nIf setting up worktrees manually (without Conductor app):\n\n```bash\n# Create a new worktree from canary\ngit worktree add ../next.js-worktrees/my-feature -b my-feature-branch canary\n\n# Navigate to the worktree\ncd ../next.js-worktrees/my-feature\n\n# Run the setup script (same script Conductor uses)\n./.conductor/scripts/setup.sh\n\n# Or manually:\n# pnpm install --prefer-offline\n# pnpm build\n```\n\n## Managing Worktrees\n\nView all worktrees:\n\n```bash\ngit worktree list\n```\n\n## Best Practices\n\n### Disk Space Management\n\n- Each worktree uses ~500MB-1GB after build\n- Run `pnpm sweep` periodically to clean Rust build artifacts\n- Remove unused worktrees with `git worktree remove <path>`\n\n### Development Workflow\n\n1. **Never run `pnpm build` while `pnpm dev` is active** (causes build corruption)\n2. Use `pnpm test-dev-turbo` for fastest test iteration\n3. Use `NEXT_SKIP_ISOLATE=1` for faster test runs during development\n\n### Parallel Agent Recommendations\n\n- Limit to 3-4 concurrent agents to avoid:\n  - GitHub API rate limits\n  - Disk space exhaustion\n  - System resource contention\n\n## Troubleshooting\n\n### Build Corruption\n\nIf builds become corrupted:\n\n```bash\n# Kill any running dev processes\npkill -f \"pnpm dev\"\n\n# Clean and rebuild\npnpm clean\npnpm install\npnpm build\n```\n\n### Worktree Issues\n\n```bash\n# List worktrees with status\ngit worktree list\n\n# Prune stale worktree references\ngit worktree prune\n\n# Remove a worktree\ngit worktree remove <path>\n```\n\n## Related Documentation\n\n- [Conductor App](https://www.conductor.build/)\n- [Git Worktrees](https://git-scm.com/docs/git-worktree)\n- [Next.js Contributing Guide](../contributing.md)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.vercel/github",
+        "type": "scaffold",
+        "title": ".github",
+        "description": "The React Framework",
+        "version": "0.1.0",
+        "author": "dev.vercel",
+        "files": [
+          {
+            "path": ".github/package.json",
+            "lang": "json",
+            "bytes": 92,
+            "sha256": "db4130cdabd5494f29f63c4b9acf745117bf688d0bd9448749d2484515f92826"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 552,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "vercel",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "vercel/next.js",
+          "ref": "canary",
+          "path": ".github"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/package.json",
+          "text": "{\n  \"name\": \"next-github-workflows\",\n  \"private\": true,\n  \"packageManager\": \"pnpm@12.9.1\"\n}\n"
+        }
+      ]
+    }
+  ]
+}

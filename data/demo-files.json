@@ -1,0 +1,63 @@
+{
+  "_why": "演示资产的文件清单（唯一真相源）。曾经只存在于前端的 data.js 里，删前端时被清空，导致 seed 只能生成 README。现在显式列在这里，generator 与 seed 都读它。",
+  "_shape": "id -> [{path, lang}]；正文由 server/seed.mjs 的 buildAssetFiles() 按这些路径合成",
+  "assets": {
+    "dev.nova/use-debounce-fetch": [
+      { "path": "src/useDebounceFetch.ts", "lang": "ts" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.linh/vite-react-tailwind-scaffold": [
+      { "path": "package.json", "lang": "json" },
+      { "path": "vite.config.ts", "lang": "ts" },
+      { "path": "src/main.tsx", "lang": "tsx" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.mocha/code-review-prompt-cn": [
+      { "path": "prompt.md", "lang": "md" }
+    ],
+    "dev.oldwu/api-error-schema": [
+      { "path": "schema/api-error.schema.json", "lang": "json" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.kenji/bytes-human-format": [
+      { "path": "src/bytesHumanFormat.ts", "lang": "ts" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.artemis/csv-clean-pipeline": [
+      { "path": "pipeline/csv_clean.py", "lang": "py" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.nova/empty-state-card": [
+      { "path": "src/EmptyStateCard.tsx", "lang": "tsx" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.frost/docs-landing-template": [
+      { "path": "index.html", "lang": "html" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.mocha/token-budget-guidelines": [
+      { "path": "prompt.md", "lang": "md" }
+    ],
+    "dev.kenji/retry-with-backoff": [
+      { "path": "src/retryWithBackoff.ts", "lang": "ts" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.oldwu/user-session-schema": [
+      { "path": "schema/user-session.schema.json", "lang": "json" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.artemis/log-rotate-pipeline": [
+      { "path": "pipeline/log_rotate.sh", "lang": "sh" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.linh/taro-mini-app-scaffold": [
+      { "path": "package.json", "lang": "json" },
+      { "path": "src/app.config.ts", "lang": "ts" },
+      { "path": "README.md", "lang": "md" }
+    ],
+    "dev.frost/markdown-table-of-content": [
+      { "path": "src/toc.ts", "lang": "ts" },
+      { "path": "README.md", "lang": "md" }
+    ]
+  }
+}

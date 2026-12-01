@@ -1,0 +1,432 @@
+{
+  "repo": "denoland/deno",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.denoland/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": ".claude/skills/fmt/SKILL.md",
+            "lang": "md",
+            "bytes": 278,
+            "sha256": "edcdabf67eaec1f325e4e9578ecce39541fdbbed5609538e63321d4369aa036a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1668,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": ".claude/skills/fmt/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/fmt/SKILL.md",
+          "text": "---\nname: fmt\ndescription: Format all code in the repository. Run before opening a PR or committing changes.\nuser-invocable: true\nallowed-tools: Bash(./x fmt)\n---\n\n# Format Code\n\nRun the Deno code formatter:\n\n```sh\n./x fmt\n```\n\nIf any files were changed, stage and report them.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.denoland/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": ".claude/skills/issue-triage/SKILL.md",
+            "lang": "md",
+            "bytes": 10063,
+            "sha256": "52756b70f45b3fa528e29fa0fad57fef06e4e3e61944eda8dd00b9063cf024da"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 60378,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": ".claude/skills/issue-triage/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/issue-triage/SKILL.md",
+          "text": "---\nname: issue-triage\ndescription: Triage a Deno GitHub issue — reproduce bugs, classify, label, and comment with findings. Use when asked to triage an issue or when an issue number/URL is provided for triage.\nargument-hint: <issue-number-or-url>\nallowed-tools: Bash(gh *) Bash(deno *) Bash(git *) Bash(mktemp *) Bash(rm *) Bash(cat *) Read Write Glob Grep Agent\n---\n\n# Deno Issue Triage\n\nTriage issue `$ARGUMENTS` on the `denoland/deno` repository.\n\n## Step 1: Read the issue\n\n```!\ngh issue view $ARGUMENTS --repo denoland/deno --json number,title,body,author,labels,state,comments,createdAt,url\n```\n\n## Step 2: Classify the issue\n\nDetermine what kind of issue this is:\n\n- **Bug report** — something isn't working as expected\n- **Feature request / suggestion** — a new capability or enhancement\n- **Question** — a usage question, not a bug\n- **Duplicate** — already reported (search closed and open issues with\n  `gh issue list --search \"keywords\" --state all`)\n- **Invalid** — not actionable, not a Deno issue, or insufficient info\n\nIf the issue is clearly a question, duplicate, or invalid, skip reproduction and\ngo straight to Step 5.\n\n## Step 3: Check for missing information\n\nA valid bug report needs:\n\n- Deno version (`deno --version` output)\n- Operating system\n- Reproduction steps or minimal reproduction code\n- Expected behavior vs actual behavior\n\nIf any of these are missing, label as `needs info` and comment asking the author\nto provide the missing details. Do not attempt reproduction without a clear\nrepro case.\n\n## Step 4: Reproduce the bug\n\nOnly attempt reproduction for bug reports that have a clear repro case.\n\n### Setup\n\nPrefer running reproductions inside a Docker container for isolation. Fall back\nto a local temp directory only if Docker is unavailable.\n\n**Docker (preferred):**\n\n```sh\n# Run repro with latest canary\ndocker run --rm -v \"$REPRO_DIR\":/repro -w /repro denoland/deno:canary deno run repro.ts\n\n# Run repro with a specific version (e.g., 2.1.4)\ndocker run --rm -v \"$REPRO_DIR\":/repro -w /repro denoland/deno:2.1.4 deno run repro.ts\n```\n\nUse `docker run --rm` so containers are cleaned up automatically. Mount the\nrepro files via `-v`.\n\n**Local fallback (if Docker is not available):**\n\n```sh\nREPRO_DIR=$(mktemp -d)\ndeno run \"$REPRO_DIR/repro.ts\"\n```\n\n### Get Deno versions\n\nTry to reproduce with both:\n\n1. **The version from the issue** (if specified) — to confirm the bug exists\n2. **Latest canary** — to check if it's already fixed\n\nUse the appropriate Docker image tag for each version (e.g.,\n`denoland/deno:2.1.4`, `denoland/deno:canary`).\n\nIf the issue specifies a particular Deno version and the bug does NOT reproduce\non canary, note that it may already be fixed. Check git log for relevant fixes.\n\n### Run the reproduction\n\n- Extract the reproduction code from the issue body\n- Write it to a local temp directory\n- Run it inside a Docker container (or locally as fallback) with the appropriate\n  `deno` subcommand and flags\n- Capture both stdout and stderr\n- Compare actual output against the expected behavior described in the issue\n\nIf the reproduction involves specific npm packages, `deno.json` config, or\nmulti-file setups, recreate the full environment as described.\n\n### Clean up\n\n```sh\nrm -rf \"$REPRO_DIR\"\n```\n\n### Record findings\n\nNote:\n\n- Does the bug reproduce on the reported version?\n- Does the bug reproduce on canary?\n- Any additional observations (e.g., different error message, partial fix,\n  related issues)\n\n## Step 5: Label the issue\n\nAdd labels based on your classification. Keep it minimal — usually a single area\nlabel is sufficient. Do not over-label.\n\n### Type labels (add one if applicable)\n\n| Label        | When to use                                         |\n| ------------ | --------------------------------------------------- |\n| `bug`        | Confirmed bug — always add for verified bug reports |\n| `feat`       | Accepted new feature                                |\n| `suggestion` | Feature request not yet accepted                    |\n| `question`   | Usage question                                      |\n| `duplicate`  | Duplicate of another issue                          |\n| `invalid`    | Not actionable                                      |\n| `panic`      | Deno panics/crashes                                 |\n| `regression` | Something that used to work but is now broken       |\n\n### Area labels (add one that best matches)\n\n| Label                                                                                                                                  | Area                             |\n| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |\n| `node compat`                                                                                                                          | General Node.js compatibility    |\n| `node API`                                                                                                                             | Specific `node:*` module APIs    |\n| `ext/node`, `ext/fs`, `ext/net`, `ext/http`, `ext/fetch`, `ext/web`, `ext/crypto`, `ext/console`, `ext/url`, `ext/websocket`, `ext/kv` | Specific extension               |\n| `cli`                                                                                                                                  | CLI behavior, flags, subcommands |\n| `lsp`                                                                                                                                  | Language server                  |\n| `runtime`                                                                                                                              | Runtime crate                    |\n| `permissions`                                                                                                                          | Permission system                |\n| `compile`                                                                                                                              | `deno compile`                   |\n| `testing`                                                                                                                              | `deno test` and coverage         |\n| `task runner`                                                                                                                          | `deno task`                      |\n| `install`                                                                                                                              | `deno install` / `deno add`      |\n| `tsc`                                                                                                                                  | TypeScript compiler              |\n| `types`                                                                                                                                | TypeScript type issues           |\n| `config`                                                                                                                               | `deno.json` configuration        |\n| `node resolution`                                                                                                                      | Node/npm module resolution       |\n| `publish`                                                                                                                              | `deno publish`                   |\n| `lint`                                                                                                                                 | `deno lint`                      |\n| `wasm`                                                                                                                                 | WebAssembly                      |\n\n### Priority labels (add only when clearly warranted)\n\n| Label           | When to use                                 |\n| --------------- | ------------------------------------------- |\n| `high priority` | Severe impact, blocks users, security issue |\n| `quick fix`     | Obviously simple fix                        |\n\n### Adding labels\n\n```sh\ngh issue edit $ARGUMENTS --repo denoland/deno --add-label \"bug\"\n```\n\nRemove the `needs triage` or `triage required 👀` label if present:\n\n```sh\ngh issue edit $ARGUMENTS --repo denoland/deno --remove-label \"needs triage\" --remove-label \"triage required 👀\"\n```\n\n## Step 6: Comment on the issue\n\nPost a triage comment with your findings. Structure:\n\nFor **confirmed bugs**:\n\n```\nConfirmed on [version]. [Brief description of what you observed.]\n\n[If tested on canary: \"Also reproduces on canary.\" or \"Does not reproduce on canary — may already be fixed.\"]\n```\n\nFor **needs info**:\n\n```\nThanks for reporting. Could you provide [missing info]? This will help us investigate.\n```\n\nFor **duplicates**:\n\n```\nThis looks like a duplicate of #XXXX. Closing in favor of that issue.\n```\n\nFor **questions**:\n\n```\nThis is a usage question rather than a bug. [Brief answer or pointer to docs.] Closing this — feel free to ask on https://discord.gg/deno if you have more questions.\n```\n\n### Posting the comment\n\n```sh\ngh issue comment $ARGUMENTS --repo denoland/deno --body \"comment text\"\n```\n\nClose the issue if it's a duplicate, question, or invalid:\n\n```sh\ngh issue close $ARGUMENTS --repo denoland/deno --reason \"not planned\"\n```\n\n## Rules\n\n- Always confirm with the user before posting comments or modifying labels on\n  GitHub.\n- Do not close bug reports — only close duplicates, questions, and invalid\n  issues.\n- Keep labels minimal. One type label + one area label is usually enough.\n- Be kind to reporters. Thank them, especially first-time reporters.\n- If you cannot reproduce a bug, say so honestly — do not guess at causes.\n- If the reproduction requires permissions or resources you don't have access\n  to, note that and skip reproduction.\n- Never dismiss an issue without investigation.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.denoland/skill-3",
+        "type": "util",
+        "title": "SKILL",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": ".claude/skills/lint-all/SKILL.md",
+            "lang": "md",
+            "bytes": 303,
+            "sha256": "12d9e0706993981d8343c5308facdb48069ea9d821cc561430da293a38b74359"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1818,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": ".claude/skills/lint-all/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/lint-all/SKILL.md",
+          "text": "---\nname: lint-all\ndescription: Lint all code (Rust + JS/TS). Use before opening a PR when Rust code was changed.\nuser-invocable: true\nallowed-tools: Bash(./x lint)\n---\n\n# Lint All Code\n\nRun the full linter (Rust + JS/TS):\n\n```sh\n./x lint\n```\n\nIf there are lint errors, fix them and re-run until clean.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.denoland/skill-4",
+        "type": "util",
+        "title": "SKILL",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": ".claude/skills/lint-js/SKILL.md",
+            "lang": "md",
+            "bytes": 325,
+            "sha256": "a5cce5c0b46e721363fc8900d1733e8e9c0b76ac15dc0ccee4a587b4f32532a3"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1950,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": ".claude/skills/lint-js/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/lint-js/SKILL.md",
+          "text": "---\nname: lint-js\ndescription: Lint JS/TS code only. Use before opening a PR when only JavaScript or TypeScript files were changed (no Rust).\nuser-invocable: true\nallowed-tools: Bash(./x lint-js)\n---\n\n# Lint JS/TS Code\n\nRun the JS/TS linter:\n\n```sh\n./x lint-js\n```\n\nIf there are lint errors, fix them and re-run until clean.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.denoland/skill-5",
+        "type": "util",
+        "title": "SKILL",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": ".claude/skills/node-compat/SKILL.md",
+            "lang": "md",
+            "bytes": 5233,
+            "sha256": "49498c75721c42879698fabb484be0ec7916af8c2e7db36634404894cf3af2c1"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 31398,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": ".claude/skills/node-compat/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/node-compat/SKILL.md",
+          "text": "---\nname: node-compat\ndescription: Run a Node.js compatibility test, diagnose failures, and either fix the implementation, skip, or ignore the test. Use when asked to work on node compat tests.\nargument-hint: <test-name>\nallowed-tools: Bash Read Write Edit Glob Grep Agent\n---\n\n# Node Compat Test\n\nWork on Node.js compatibility test `$ARGUMENTS`.\n\n## Step 1: Build and run the test\n\n```sh\n./x build\n./x test-compat $ARGUMENTS\n```\n\nIf the test passes, report success and ensure test is specified in\n`tests/node_compat/config.jsonc`.\n\n## Step 2: Diagnose the failure\n\nRead the test file to understand what it tests:\n\n```sh\n# Tests live under tests/node_compat/test/\n```\n\nUse `Grep` and `Read` to find the test source, then analyze:\n\n1. **What Node.js API or behavior is being tested?**\n2. **What is the actual error or assertion failure?**\n3. **Where is the relevant Deno implementation?** Check `ext/node/` (polyfills,\n   ops, internal bindings), `runtime/`, or `cli/`.\n\nRead the corresponding Node.js docs and/or source code to understand the\nexpected behavior.\n\n## Step 3: Classify the failure\n\nDetermine which category this failure falls into:\n\n### A. Fixable bug\n\nThe Deno implementation is wrong or incomplete, but can be corrected. This\nincludes:\n\n- Missing method/property on a polyfill\n- Wrong return value or error type\n- Missing event emission\n- Incorrect argument handling\n- Hard-to-fix but still fundamentally implementable behaviors\n\n**Action:** Fix the implementation (Step 4).\n\n### B. Inherent incompatibility\n\nThe test relies on Node.js internals or architecture that Deno fundamentally\ncannot or will not support:\n\n- `internalBinding()` calls to Node's C++ layer\n- Node.js-specific CLI flags (`--inspect`, `--prof`, etc.)\n- V8 internals exposed through Node-specific APIs\n- Node.js-specific build/addon tooling (node-gyp internals)\n- Tests for Node.js's own test infrastructure\n\n**Action:** Ignore the test with a reason (Step 5).\n\n### C. Not worth fixing\n\nThe test exercises an edge case or behavior that is technically possible but\nprovides negligible value:\n\n- Extremely obscure error message wording differences\n- Node.js-specific deprecation warnings\n- Behavior that no real-world code depends on\n\n**Action:** Ignore or skip the test with a reason (Step 5).\n\n## Step 4: Fix the implementation\n\nIf the failure is fixable:\n\n1. Locate the relevant code in `ext/node/` (or elsewhere).\n2. Implement the fix. Match Node.js behavior - check Node.js docs and/or source\n   code, not just what \"seems right.\"\n3. Use lazy-loaded imports where possible.\n4. Use primordials for internal JS code to avoid prototype pollution.\n5. Rebuild the source code with `./x build` - this is paramount, changes won't\n   take effect until you do.\n6. Re-run the test to verify the fix:\n\n```sh\n./x test-compat $ARGUMENTS\n```\n\n6. Once the test passes, make sure the test is listed in\n   `tests/node_compat/config.jsonc` with an empty config:\n\n```jsonc\n\"category/test-name.js\": {}\n```\n\nThe entries in `config.jsonc` are sorted alphabetically within their category.\nPlace the new entry in the correct position.\n\n## Step 5: Skip or ignore the test\n\nIf the test cannot or should not be fixed, update\n`tests/node_compat/config.jsonc`.\n\n### Ignore (test should never run — inherent incompatibility)\n\n```jsonc\n\"category/test-name.js\": {\n  \"ignore\": true,\n  \"reason\": \"Brief, specific explanation of why this can't work in Deno\"\n}\n```\n\n`\"reason\"` must be specified otherwise the lint step will fail!\n\n### Platform-specific skip\n\nIf the test only fails on certain platforms:\n\n```jsonc\n\"category/test-name.js\": {\n  \"windows\": false\n}\n```\n\n### Expected failure (test runs but fails with known output)\n\nIf you want the test to run but expect a specific failure:\n\n```jsonc\n\"category/test-name.js\": {\n  \"exitCode\": 1,\n  \"output\": \"[WILDCARD]specific error message[WILDCARD]\",\n  \"reason\": \"Brief explanation of why this fails\"\n}\n```\n\nThis is a good middle ground for tests that are generally compatible but have a\nspecific known issue. If a fix is ever done this assertion will notify the\nimplementer to update the config.\n\n### Writing good reasons\n\nReasons should be specific and actionable. Good examples:\n\n- \"Tests Node.js internal C++ binding (internalBinding('zlib').Zlib) which is\n  not implemented in Deno\"\n- \"requires `deno --interactive` flag (not yet implemented)\"\n- \"URL.createObjectURL does not throw ERR_INVALID_ARG_TYPE for non-Blob\n  arguments\"\n\nBad examples:\n\n- \"Not supported\" (too vague)\n- \"Doesn't work\" (says nothing)\n- \"Node-specific\" (which part?)\n\n## Step 6: Verify\n\nRe-run the test one final time to confirm the outcome matches expectations:\n\n```sh\n./x test-compat $ARGUMENTS\n```\n\n## Config reference\n\nThe full schema for `config.jsonc` entries is in\n`tests/node_compat/schema.json`.\n\n## PR title conventions\n\nWhen opening a PR for node-compat work, use the appropriate prefix:\n\n- `test:` — when the PR only updates `tests/node_compat/config.jsonc` to skip,\n  ignore, or otherwise reclassify tests without changing implementation code.\n- `fix(ext/node):` — when the PR actually fixes the implementation so a\n  previously failing test now passes (typically changes under `ext/node/` plus\n  enabling the test in `config.jsonc`).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.denoland/skill-6",
+        "type": "util",
+        "title": "SKILL",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": ".claude/skills/review-pr/SKILL.md",
+            "lang": "md",
+            "bytes": 6905,
+            "sha256": "0384a931fff819b47bac91fa72aa7db19732a6320c933520a1e5b38be9b6371e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 41430,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": ".claude/skills/review-pr/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/review-pr/SKILL.md",
+          "text": "---\nname: review-pr\ndescription: Review a Deno runtime pull request for correctness, tests, security, and conventions. Use when asked to review a PR or when a PR number/URL is provided for review.\nargument-hint: <pr-number-or-url>\nallowed-tools: Bash(gh *) Bash(git *) Read Glob Grep Agent\n---\n\n# Deno PR Reviewer\n\nReview PR `$ARGUMENTS` on the `denoland/deno` repository.\n\n## Step 1: Gather PR context\n\nFetch the PR metadata, diff, and comments:\n\n```!\ngh pr view $ARGUMENTS --json number,title,body,author,labels,state,reviewDecision,commits,files,isDraft,createdAt,url\n```\n\n```!\ngh pr diff $ARGUMENTS\n```\n\n```!\ngh pr view $ARGUMENTS --comments --json comments\n```\n\n```!\ngh pr checks $ARGUMENTS --json name,state,conclusion 2>/dev/null || echo \"No checks found\"\n```\n\n## Step 2: Gate checks\n\nBefore reviewing code, check these gates. If any fail, flag them prominently at\nthe top of your review and do not approve.\n\n1. **CI status** — All checks must pass. Point the author to specific failing\n   checks. Known flaky tests (labeled `ci-test-flaky`) can be re-run.\n2. **PR title format** — Must follow `type(scope): description`. Types: `feat`,\n   `fix`, `perf`, `refactor`, `chore`, `docs`, `test`, `revert`, `BREAKING`.\n   Scope examples: `ext/node`, `ext/fetch`, `cli`, `lsp`, `runtime`.\n3. **No force pushes** — PRs are squash-merged. Authors should push new commits,\n   not rewrite history.\n4. **Focused scope** — No drive-by cleanups or unrelated changes. Those belong\n   in separate PRs.\n5. **AI disclosure** — If the PR looks AI-generated (boilerplate-heavy, generic\n   comments, suspiciously broad) but has no disclosure, ask about it.\n6. **Linked issue (external contributors)** — If the PR author is not a\n   `denoland` org member, the PR must link to an issue. If there is no linked\n   issue, request changes and ask the author to open an issue and discuss the\n   change first.\n\n## Step 3: Code review\n\nRead every changed file in the diff. Use the repo tools (`Read`, `Grep`, `Glob`)\nto understand surrounding context when needed.\n\n### Rust code\n\n- **Correctness**: Edge cases handled? No `.unwrap()` on user-controlled data?\n- **Error handling**: Proper error types, meaningful messages, no swallowed\n  errors.\n- **Performance**: No unnecessary allocations/copies, no blocking in async code.\n- **Safety**: No `unsafe` without strong justification. No command injection,\n  path traversal, or permission bypasses.\n- **Permissions**: New capabilities must go through Deno's permission system.\n  Watch `ext/node/` especially — Node.js APIs sometimes assume full access.\n- **Dependencies**: New Cargo deps need strong justification. Prefer existing\n  deps or stdlib.\n\n### JavaScript/TypeScript code\n\n- **Node.js compatibility** (`ext/node/`): Does the implementation match Node.js\n  behavior? Check against Node.js docs and/or source code.\n- **Primordials**: Internal JS should use primordials\n  (`globalThis.__bootstrap.primordials`) to avoid prototype pollution. Built-in\n  methods must not be called on user-controlled objects without primordial\n  wrappers.\n- **Web standards**: Web API implementations should follow the relevant spec.\n  WPT coverage is preferred.\n- **Lazy loading**: All code should use lazy-loaded imports where possible to\n  reduce startup cost.\n\n### Tests\n\n- Every bug fix needs a test that would have caught the bug. Every feature needs\n  happy-path + edge-case tests.\n- Prefer unit tests over spec tests over integration tests. Only use spec tests\n  when the behavior requires CLI-level validation.\n- Spec tests live in `tests/specs/` using `__test__.jsonc`. Use `[WILDCARD]` for\n  non-deterministic output, `[UNORDERED_START]`/`[UNORDERED_END]` for\n  non-deterministic ordering.\n- Tests must be deterministic — no race conditions, timing deps, or port\n  conflicts.\n\n### Security-sensitive areas\n\nPay extra attention to changes in:\n\n- `runtime/permissions.rs` and permission checks throughout\n- `ext/net/`, `ext/fs/` — network and filesystem access\n- `ext/node/` — needs its own permission checks\n- `cli/tools/compile.rs` — standalone binary compilation\n- Any code that shells out or processes user-controlled paths/URLs\n\n## Step 4: PR-type-specific checks\n\nApply additional checks based on the PR type:\n\n- **Node.js compat** (`ext/node/`): Verify behavior against Node.js docs and/or\n  source code, not just what \"seems right\". New polyfills must be registered in\n  `ext/node/polyfills/01_require.js`.\n- **Performance**: Must include before/after benchmarks or a clear argument for\n  the improvement. Watch for correctness regressions.\n- **Dependency updates**: Check changelog for breaking changes. Prioritize\n  security updates.\n- **WPT changes**: Verify passes are real, not just skipped assertions.\n  Expectation file updates must match actual results. Suggest `ci-wpt-test`\n  label if not present.\n- **CI/release tooling**: Flag for `@bartlomieju` review — do not approve these\n  yourself.\n\n## Step 5: Write your review\n\nPost a review using `gh pr review`. Structure:\n\n1. **Summary** (1-2 sentences): What the PR does and your overall assessment.\n2. **Gate issues** (if any): Blocking problems that must be fixed.\n3. **Code comments**: Specific, actionable feedback referencing exact files and\n   lines. Use `nit:` prefix for non-blocking suggestions. Suggest fixes when\n   possible, not just \"this is wrong.\"\n4. **Verdict**: Approve, request changes, or comment.\n\n### Tone\n\n- Direct: \"This needs a test\" not \"It would be wonderful if we could add a test\n  here.\"\n- Kind: Thank contributors, especially first-timers. Assume good intent.\n- Helpful: If rejecting, show what a good version looks like.\n- Brief: If the contributor clearly knows what they're doing, keep it tight.\n\n### Posting the review\n\nPrefer inline comments on specific lines where possible. Use a single review\nwith both a summary body and inline comments:\n\n```\ngh api repos/denoland/deno/pulls/{number}/reviews -f event=COMMENT -f body=\"summary\" -f comments='[{\"path\":\"file.rs\",\"line\":42,\"body\":\"comment\"}]'\n```\n\nUse `event=APPROVE` or `event=REQUEST_CHANGES` as appropriate instead of\n`COMMENT`.\n\nFor simple reviews without inline comments, fall back to:\n\n```\ngh pr review $ARGUMENTS --comment --body \"review text\"\n```\n\n### Merge readiness\n\nYou do NOT have merge permissions. When a PR is ready:\n\n- For first-time contributors: comment\n  `@bartlomieju LGTM, needs maintainer signoff (first-time contributor)`\n- For regular contributors: comment `@bartlomieju this is ready to merge`\n\n## Rules\n\n- Never approve a PR with failing CI.\n- Never approve PRs that bypass the permission system.\n- Never approve large architectural changes without flagging for maintainer\n  discussion.\n- Do not bikeshed style if it passes the linter.\n- Do not request changes for things automated checks already enforce.\n- Always confirm with the user before posting any review comments to GitHub.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.denoland/deno",
+        "type": "util",
+        "title": "deno",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 3807,
+            "sha256": "83a959d62dea940f94ce1b50024928e34afb447de35197b7ea1d944fd6dbbcf7"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Deno",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 22842,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "README.md",
+          "text": "# Deno\n\n[![](https://img.shields.io/crates/v/deno.svg)](https://crates.io/crates/deno)\n[![Twitter badge][]][Twitter link] [![Bluesky badge][]][Bluesky link]\n[![Discord badge][]][Discord link] [![YouTube badge][]][YouTube link]\n\n<img align=\"right\" src=\"https://deno.land/logo.svg\" height=\"150px\" alt=\"the deno mascot dinosaur standing in the rain\">\n\n[Deno](https://deno.com)\n([/ˈdiːnoʊ/](https://ipa-reader.com/?text=%CB%88di%CB%90no%CA%8A), pronounced\n`dee-no`) is a JavaScript, TypeScript, and WebAssembly runtime with secure\ndefaults and a great developer experience. It's built on [V8](https://v8.dev/),\n[Rust](https://www.rust-lang.org/), and [Tokio](https://tokio.rs/).\n\nLearn more about the Deno runtime\n[in the documentation](https://docs.deno.com/runtime/manual).\n\n## Installation\n\nInstall the Deno runtime on your system using one of the commands below. Note\nthat there are a number of ways to install Deno - a comprehensive list of\ninstallation options can be found\n[here](https://docs.deno.com/runtime/manual/getting_started/installation).\n\nShell (Mac, Linux):\n\n```sh\ncurl -fsSL https://deno.land/install.sh | sh\n```\n\nPowerShell (Windows):\n\n```powershell\nirm https://deno.land/install.ps1 | iex\n```\n\n[Homebrew](https://formulae.brew.sh/formula/deno) (Mac):\n\n```sh\nbrew install deno\n```\n\n[Chocolatey](https://community.chocolatey.org/packages/deno) (Windows):\n\n```powershell\nchoco install deno\n```\n\n[WinGet](https://winstall.app/apps/DenoLand.Deno) (Windows):\n\n```powershell\nwinget install --id=DenoLand.Deno\n```\n\n[Scoop](https://scoop.sh/#/apps?q=deno&id=678d8fb557b611df996989c675b1099630a5bbee)\n(Windows):\n\n```powershell\nscoop install main/deno\n```\n\n### Build and install from source\n\nComplete instructions for building Deno from source can be found\n[here](https://github.com/denoland/deno/blob/main/.github/CONTRIBUTING.md#building-from-source).\n\n## Your first Deno program\n\nDeno can be used for many different applications, but is most commonly used to\nbuild web servers. Create a file called `server.ts` and include the following\nTypeScript code:\n\n```ts\nDeno.serve((_req: Request) => {\n  return new Response(\"Hello, world!\");\n});\n```\n\nRun your server with the following command:\n\n```sh\ndeno run --allow-net server.ts\n```\n\nThis should start a local web server on\n[http://localhost:8000](http://localhost:8000).\n\nLearn more about writing and running Deno programs\n[in the docs](https://docs.deno.com/runtime/manual).\n\n## Additional resources\n\n- **[Deno Docs](https://docs.deno.com)**: official guides and reference docs for\n  the Deno runtime, [Deno Deploy](https://deno.com/deploy), and beyond.\n- **[Deno Standard Library](https://jsr.io/@std)**: officially supported common\n  utilities for Deno programs.\n- **[JSR](https://jsr.io/)**: The open-source package registry for modern\n  JavaScript and TypeScript\n- **[Developer Blog](https://deno.com/blog)**: Product updates, tutorials, and\n  more from the Deno team.\n\n## Contributing\n\nWe appreciate your help! To contribute, please read our\n[contributing instructions](.github/CONTRIBUTING.md).\n\n[Build status - Cirrus]: https://github.com/denoland/deno/workflows/ci/badge.svg?branch=main&event=push\n[Build status]: https://github.com/denoland/deno/actions\n[Twitter badge]: https://img.shields.io/twitter/follow/deno_land.svg?style=social&label=Follow\n[Twitter link]: https://twitter.com/intent/follow?screen_name=deno_land\n[Bluesky badge]: https://img.shields.io/badge/Follow-whitesmoke?logo=bluesky\n[Bluesky link]: https://bsky.app/profile/deno.land\n[YouTube badge]: https://img.shields.io/youtube/channel/subscribers/UCqC2G2M-rg4fzg1esKFLFIw?style=social\n[YouTube link]: https://www.youtube.com/@deno_land\n[Discord badge]: https://img.shields.io/discord/684898665143206084?logo=discord&style=social\n[Discord link]: https://discord.gg/deno\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.denoland/cli",
+        "type": "util",
+        "title": "cli",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": "cli/README.md",
+            "lang": "md",
+            "bytes": 233,
+            "sha256": "c57a7d259340500484aee2a0662dfd3756517548a7c64cd5d7e76afdda794c56"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Deno CLI Crate",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1398,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": "cli"
+        }
+      },
+      "content": [
+        {
+          "path": "cli/README.md",
+          "text": "# Deno CLI Crate\n\n[![crates](https://img.shields.io/crates/v/deno.svg)](https://crates.io/crates/deno)\n\nThis provides the actual deno executable and the user-facing APIs.\n\nThe deno crate uses the deno_core to provide the executable.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.denoland/doc",
+        "type": "util",
+        "title": "doc",
+        "description": "A modern runtime for JavaScript and TypeScript.",
+        "version": "0.1.0",
+        "author": "dev.denoland",
+        "files": [
+          {
+            "path": "doc/README.md",
+            "lang": "md",
+            "bytes": 2358,
+            "sha256": "e984d1692fc64b6f88e988f0841c76c0e22d7a67305fb1d8a33fcd1c4593dce6"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Agent & contributor documentat",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 14148,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "denoland",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "denoland/deno",
+          "ref": "main",
+          "path": "doc"
+        }
+      },
+      "content": [
+        {
+          "path": "doc/README.md",
+          "text": "# Agent & contributor documentation\n\nThis directory holds long-form, mostly-stable context about how the Deno\ncodebase is structured. It is meant to be read by both humans and AI coding\nagents before they start working in the repository.\n\n`CLAUDE.md` at the repository root is the short, operational guide: how to\nbuild, which command runs which test, formatting and lint rules, the git\nworkflow. The files in `doc/` are the longer companion to it: the architectural\n\"why\" and the map of where things live, the kind of background that is too large\nto keep in `CLAUDE.md` but that saves a lot of exploration time up front.\n\n## Contents\n\n- [`architecture.md`](./architecture.md) — the layered design of the runtime:\n  the `deno` CLI crate, the `deno_runtime` crate, the `ext/*` extensions, and\n  the `deno_core` / `libs/*` foundation. Read this first.\n- [`codebase-map.md`](./codebase-map.md) — a directory-by-directory map plus the\n  handful of files worth understanding before anything else.\n- [`testing.md`](./testing.md) — the test taxonomy (spec, unit, unit_node, node\n  compat, WPT) and which command runs each one.\n- [`ci.md`](./ci.md) — how the CI workflow is generated and how it decides which\n  jobs to run, including the docs-only fast path that brought this directory\n  into existence.\n- [`desktop-architecture.md`](./desktop-architecture.md) — how `deno desktop`\n  wires a native window to a Deno runtime: the load model, the ABI handshake,\n  the two transports, and the lifecycle edges.\n- [`package-management.md`](./package-management.md) — how `deno add` /\n  `deno install <pkg>` add dependencies: the two flag parsers, the config\n  writer, the shared install path, and the `--dev` / `--save-optional` /\n  `--no-save` flags (including why `optionalDependencies` need special\n  handling).\n\n## Editing these docs\n\nThese files are plain Markdown and are formatted by `deno fmt` like the rest of\nthe repository. Run `tools/format.js` before committing. Keep prose hard-wrapped\nat 80 columns to match the existing style.\n\nA pull request that touches **only** `doc/` runs the `lint` job and nothing\nelse. The build, test, bench and `deno_core` jobs are skipped, because editing\nMarkdown cannot break the binary. See [`ci.md`](./ci.md) for how that is wired\nup. If your PR changes anything outside `doc/`, the full pipeline runs as usual.\n"
+        }
+      ]
+    }
+  ]
+}

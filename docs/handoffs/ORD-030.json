@@ -1,0 +1,53 @@
+{
+  "order": "ORD-030",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-commons.mjs",
+      "exit": 0,
+      "tail": "== 49/49 PASS == ALL GREEN（含「主标题含公共招式库」「副标题含谁都能学」「理念含先看/再用/留一手」「首页不出现账本」）"
+    },
+    {
+      "cmd": "node tools/gate-ui.mjs",
+      "exit": 0,
+      "tail": "== 82/82 PASS == ALL GREEN（窄屏不溢出 scroll=477 client=477、索引行 rows=59、market rows=12）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node -e \"JSON.parse(require('node:fs').readFileSync('data/db.json','utf8')).assets.length\"",
+      "exit": 0,
+      "tail": "assets total: 392（gate-commons finally 自动 seed --keep-crawled，keep 态已恢复）"
+    },
+    {
+      "cmd": "grep 轮子/账本 *.{html,js,css}",
+      "exit": 0,
+      "tail": "「轮子」仅剩 index.html:140 .h-foot 与 main.js:64 页脚副说法两处；「账本」仅 api.html:55/56 API 机制描述"
+    }
+  ],
+  "files": [
+    "index.html",
+    "assets/js/main.js",
+    "assets/css/main.css",
+    "market.html",
+    "leaderboard.html",
+    "spec.html"
+  ],
+  "deviations": [
+    "lead 称门已同步「标题与理念不出现轮子」，磁盘版 gate-commons（49 项）实际断言只含「账本」禁项与「公共招式库」等正向文案；仍按 lead 指令执行：title/h1/副标题/理念三行/书架行/署名墙全清「轮子」，改用「招式」口径",
+    "「轮子」仅保留两处页脚副说法（index.html .h-foot 与 main.js chrome() 注入的其它六页页脚），符合「页脚作副说法」要求；main.css 三处注释同步改为「招式」口径",
+    "api.html:55/56「互惠账本」为 /reuse 与 /me 端点的机制描述（贡献分账本语义），非主概念文案且不在门禁与指令范围，未改动；如需全站清「账本」可下轮处理",
+    "index.html 主体为 lead 的深色 hero 版（对应看板 ORD-031，已 DONE），本轮仅在其上做文案增量（title/h1/h-sub/理念/页脚副说法），未动结构与 canvas 脚本",
+    "已知历史互斥红项仍在：gate-home5「5 section」vs 六块「6 section」、gate-githublike「首页 gh-about」vs home5 禁 gh-about——各恒 1 红，非本单引入"
+  ],
+  "next": [],
+  "submittedAt": "2026-11-25T13:14:38.067Z"
+}

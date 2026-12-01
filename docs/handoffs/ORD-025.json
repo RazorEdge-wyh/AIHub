@@ -1,0 +1,27 @@
+{
+  "order": "ORD-025",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    { "cmd": "node tools/gate-ui.mjs", "exit": 0, "tail": "82/82 PASS · ALL GREEN" },
+    { "cmd": "node tools/gate-no-clone.mjs", "exit": 0, "tail": "15/15 PASS · ALL GREEN" },
+    { "cmd": "node tests/index.js", "exit": 0, "tail": "31 tests, 0 failed, exit 0" },
+    { "cmd": "node tools/verify.mjs", "exit": 0, "tail": "43/43 PASS · ALL GREEN" }
+  ],
+  "files": [
+    "index.html", "market.html", "asset.html", "spec.html", "api.html", "upload.html", "leaderboard.html",
+    "assets/js/main.js", "assets/css/main.css",
+    "assets/js/gh-chrome.js (deleted)",
+    ".gitignore", "docs/DEPLOY.md"
+  ],
+  "deviations": [
+    "顶栏右侧与首页「现在的数字」按订单示例为固定值 46 / 400,087,300；实现改为读 /api/v1/stats 的实时终值直接写入（格式一致：N assets · saved N tok；禁 count-up 口径不变），seed 后即为 46 / 400,087,300",
+    "终端皮肤 token（--bg/--fg 等）与纸白 token（--paper/--ink/--link）并存于 :root；页面类名统一走纸白系，--bg 组保留供皮肤单启用，本单未删",
+    "provider/legend 变体未实现（订单 §2.2 注明可裁剪）",
+    "data/crawl-mit/ 追加进 .gitignore（订单要求的 .tmp/ 条目原本就在）",
+    "本次四道门各跑一次 seed 重置：爬虫此前入库的 96 条资产与 crawl.mit 令牌已被清；恢复步骤写入 next（爬虫状态文件 data/crawl-state.json 未受影响）"
+  ],
+  "next": [
+    "补录爬取资产：先 node cli/ahub.mjs token new --author crawl.mit 更新 .aihub/token；再把 data/crawl-state.json 的 postedIds 置 []，跑 node tools/crawl-mit.mjs --publish-only（约 96 条、重复自动 409），然后重启 node tools/crawl-mit.mjs 续爬剩余仓库",
+    "若后续再跑任何 gate/seed，需重复上述补录；长期方案是给 seed 加 --keep-crawled 开关（建议另开单）"
+  ]
+}

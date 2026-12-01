@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/vanilla-toast",
+    "type": "component",
+    "title": "轻量 Toast 队列",
+    "description": "零依赖 toast：入队自动消失、按级别配色、重复消息合并",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/toast.js",
+        "lang": "js",
+        "bytes": 1492,
+        "sha256": "afb3145d617b6e67b32f24a29ac9f8bcbb70fe131acd0e1de463220a2e14d990"
+      }
+    ],
+    "reusePoints": [
+      "操作反馈直接挂",
+      "轻提示不引框架"
+    ],
+    "tokenCost": {
+      "regenerate": 6000,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "toast",
+      "通知",
+      "ui"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/toast.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** 零依赖 Toast：Toast.show('保存成功', { level: 'ok' | 'warn' | 'error', ttlMs }) */\nexport class Toast {\n  static container = null;\n  static lastText = '';\n  static lastAt = 0;\n  static mount() {\n    if (!this.container) {\n      this.container = document.createElement('div');\n      this.container.style.cssText = 'position:fixed;top:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:9999';\n      document.body.appendChild(this.container);\n    }\n    return this.container;\n  }\n  static show(text, { level = 'ok', ttlMs = 2600 } = {}) {\n    const nowTs = Date.now();\n    if (text === this.lastText && nowTs - this.lastAt < 800) return; // 重复消息 800ms 内合并\n    this.lastText = text;\n    this.lastAt = nowTs;\n    const el = document.createElement('div');\n    const color = level === 'error' ? '#b3261e' : level === 'warn' ? '#b36d1e' : '#1e6b3a';\n    el.textContent = text;\n    el.style.cssText = 'padding:8px 14px;border-radius:8px;color:#fff;font:14px/1.4 sans-serif;background:' + color + ';opacity:0;transition:opacity .2s';\n    this.mount().appendChild(el);\n    requestAnimationFrame(() => { el.style.opacity = '1'; });\n    setTimeout(() => {\n      el.style.opacity = '0';\n      setTimeout(() => el.remove(), 220);\n    }, ttlMs);\n  }\n}\n"
+    }
+  ]
+}

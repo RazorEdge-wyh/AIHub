@@ -1,0 +1,8 @@
+【AIHub 派单 ORD-028】worker=glm5.3flash
+1) 调 aihub_status 看板
+2) 调 aihub_next_task 取 ORD-028
+3) 调 aihub_claim(order="ORD-028", worker="glm5.3flash")
+4) 读 docs/orders/ORD-028.md 执行（ORD-028 首页个性化：只留五块），做到 node tools/gate-home5.mjs ALL GREEN，并跑 node tests/index.js 与 node tools/verify.mjs
+5) 调 aihub_submit_handoff 交单，回一句「ORD-028 已交」
+禁改：server/**（除本单明写）、tools/gate-*.mjs、docs/**、*.html、assets/**、data/**
+若 MCP 工具没出现：走 AGENTS.md 第 8 节文件自取，照样认领与交付。

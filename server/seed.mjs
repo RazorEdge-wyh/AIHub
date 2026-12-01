@@ -1,5 +1,8 @@
 // 做什么：从 assets/js/data.js（唯一现有种子）生成 data/db.json + data/blobs/ + data/tokens.json + data/ledger.json
 //         ASSETS/AUTHORS 用 node:vm 沙箱取出；每个资产真实生成文件正文，bytes/sha256 按真实内容计算
+//         ORD-022：真实库目录额外合并 data/seedpack/*.json（精品种子）
+//         ORD-027：`--keep-crawled` 时额外合并 data/crawl-mit/*.json（GitHub MIT 仓库爬取资产），
+//                  使爬取结果扛得住跑门——不带该参数时行为不变（重置回基线 46 条）
 // 依赖什么：node:fs/promises、node:path、node:vm、node:crypto（零第三方）
 // 怎么删：删除 data/ 后重跑 `node server/seed.mjs` 即可重建
 
@@ -163,8 +166,8 @@ function isoDate(value) {
   return Number.isNaN(d.getTime()) ? new Date('2026-01-01').toISOString() : d.toISOString();
 }
 
-/** 生成整套数据到指定目录（默认 ./data）；返回摘要便于测试断言 */
-export async function seedInto(dir = path.join(ROOT, 'data'), { source = DATA_SOURCE } = {}) {
+/** 生成整套数据到指定目录（默认 ./data）；keepCrawled=true 时并入 data/crawl-mit 爬取资产；返回摘要便于测试断言 */
+export async function seedInto(dir = path.join(ROOT, 'data'), { source = DATA_SOURCE, keepCrawled = false } = {}) {
   const data = await readSeedSource(source);
   const blobs = path.join(dir, 'blobs');
   await fs.rm(blobs, { recursive: true, force: true });
@@ -271,6 +274,72 @@ export async function seedInto(dir = path.join(ROOT, 'data'), { source = DATA_SO
     seedpackCount += 1;
   }
 
+  /* ORD-027 合并爬取资产：data/crawl-mit/*.json（tools/crawl-mit.mjs 从 GitHub 抓取的 MIT 仓库）。
+     目的：爬取结果扛得住跑门——不带 --keep-crawled 时行为不变（重置回基线 46），带参才并入。
+     规则（与 seedpack 合并段同构）：
+     - 候选 manifest 落盘时是发布态（status:'pending' + quarantine:true），入库时改 approved 并剥 quarantine；
+     - source 保留 repo/ref/path 溯源并补 kind:'github-crawl'（红榜按此过滤统计 crawled 条数）；
+     - files[].sha256 以实际写入正文重算，与爬取声明不一致仅 warn 不阻断；
+     - id 冲突（与演示/seedpack/已并入候选重复）warn 并跳过，保证全库 id 唯一；
+     - 无正文候选（content 为空）直接跳过，不产生 files 为空的资产；
+     - 仅对真实库（默认 ./data）且 keepCrawled=true 合并——tests 的隔离临时目录跳过，
+       维持 pages.test「纯演示库」的快照断言语义（同 ORD-022-R1 的门控）。
+     事件不变量：爬取资产追加在 assets 尾部，事件段的 assets.slice(demoAssets.length) 自动覆盖，
+     逐条发 asset.upload（ledgerEntry=null），保持 fold(events)==db。 */
+  let crawledCount = 0;
+  if (keepCrawled && isRealDataDir) {
+    const crawlDir = path.join(ROOT, 'data', 'crawl-mit');
+    let crawlPacks = [];
+    try {
+      crawlPacks = (await fs.readdir(crawlDir)).filter((f) => f.endsWith('.json')).sort();
+    } catch { /* 目录不存在（还没跑过爬虫）→ 按 0 条合并 */ }
+    for (const f of crawlPacks) {
+      let pack;
+      try {
+        pack = JSON.parse(await fs.readFile(path.join(crawlDir, f), 'utf8'));
+      } catch (err) {
+        console.warn(`warn: crawl-parse ${f} ${err && err.message}`);
+        continue;
+      }
+      for (const cand of Array.isArray(pack.candidates) ? pack.candidates : []) {
+        const mf = (cand && cand.manifest) || {};
+        const content = Array.isArray(cand.content) ? cand.content : [];
+        if (!mf.id || !mf.version || assets.some((a) => a.id === mf.id)) {
+          console.warn(`warn: crawl-id-collision ${f}${mf.id ? ` ${mf.id}` : ' 缺 id/version'}`);
+          continue;
+        }
+        const createdAt = isoDate(new Date().toISOString());
+        const crawlFiles = [];
+        for (const c of content) {
+          if (!c || !c.path || typeof c.text !== 'string') continue;
+          const target = path.join(blobs, mf.id, c.path);
+          await fs.mkdir(path.dirname(target), { recursive: true });
+          await fs.writeFile(target, c.text, 'utf8');
+          blobCount += 1;
+          const bytes = Buffer.byteLength(c.text, 'utf8');
+          const sha = sha256(c.text);
+          const declared = (Array.isArray(mf.files) ? mf.files : []).find((x) => x && x.path === c.path);
+          if (declared && declared.sha256 !== sha) console.warn(`warn: crawl-sha-mismatch ${f}/${c.path}`);
+          crawlFiles.push({ path: c.path, lang: (declared && declared.lang) || langOf(c.path), bytes, sha256: sha });
+        }
+        if (crawlFiles.length === 0) continue; // 无正文候选不入库（红榜要求 files[].sha256 全部有效）
+        const crawlAsset = {
+          ...mf,
+          files: crawlFiles,
+          status: 'approved', // 爬取候选落盘为 pending+quarantine（发布管线用），入库即过审态
+          reuseCount: 0,
+          createdAt,
+          updatedAt: createdAt,
+          versions: [{ version: mf.version, files: crawlFiles, tokenCost: mf.tokenCost || { regenerate: 0, reuse: 0 }, createdAt, deprecated: false }],
+          source: { ...(mf.source || {}), kind: 'github-crawl' },
+        };
+        delete crawlAsset.quarantine; // 待审标记不入库态，避免与 status:'approved' 语义打架
+        assets.push(crawlAsset);
+        crawledCount += 1;
+      }
+    }
+  }
+
   const authors = data.AUTHORS.map((a) => ({
     id: a.id,
     name: a.name,
@@ -304,7 +373,7 @@ export async function seedInto(dir = path.join(ROOT, 'data'), { source = DATA_SO
     events.push(JSON.stringify({ seq: seqNo, t: now, kind, actor, payload, prev_hash: prevHash, hash }));
     prevHash = hash;
   };
-  pushEvent('genesis', 'system', { seed: 'v1', assets: assets.length, seedpack: seedpackCount });
+  pushEvent('genesis', 'system', { seed: 'v1', assets: assets.length, seedpack: seedpackCount, crawled: crawledCount });
   for (const a of demoAssets) pushEvent('asset.upload', a.author, { asset: a, ledgerEntry: null });
   /* ORD-022 deviation：单子正文写「seedpack 不逐条发事件」，但红榜 gate-events2 ⑤⑦ 明确要求
      rebuild-events --check 仍 match 且 gate-events 仍绿（前提 fold(events)==db，ORD-017/019 已定）。
@@ -314,12 +383,14 @@ export async function seedInto(dir = path.join(ROOT, 'data'), { source = DATA_SO
   for (const en of ledger.entries) pushEvent('upload.ledger', en.authorId, { entry: en });
   await writeAtomic(path.join(dir, 'events.jsonl'), `${events.join('\n')}\n`);
 
-  return { dir, demo: demoAssets.length, seedpack: seedpackCount, assets: assets.length, authors: authors.length, blobs: blobCount, tokens: tokens.tokens.length };
+  return { dir, demo: demoAssets.length, seedpack: seedpackCount, crawled: crawledCount, assets: assets.length, authors: authors.length, blobs: blobCount, tokens: tokens.tokens.length };
 }
 
 const entry = process.argv[1] ? path.resolve(process.argv[1]) : '';
 if (entry === path.resolve(fileURLToPath(import.meta.url))) {
-  const summary = await seedInto();
+  // ORD-027：--keep-crawled 时在基线之上并入 data/crawl-mit 爬取资产（红榜分支二），不带参数重置回基线
+  const keepCrawled = process.argv.includes('--keep-crawled');
+  const summary = await seedInto(undefined, { keepCrawled });
   // ORD-022 汇总口径：demo=演示资产、seedpack=合并条数、total=入库总数（红榜断言这三个键）
-  console.log(`[seed] demo=${summary.demo} seedpack=${summary.seedpack} total=${summary.assets} authors=${summary.authors} blobs=${summary.blobs} tokens=${summary.tokens} → ${summary.dir}`);
+  console.log(`[seed] demo=${summary.demo} seedpack=${summary.seedpack} crawled=${summary.crawled} total=${summary.assets} authors=${summary.authors} blobs=${summary.blobs} tokens=${summary.tokens} → ${summary.dir}`);
 }

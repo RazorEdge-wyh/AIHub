@@ -1,0 +1,337 @@
+{
+  "repo": "ruvnet/RuView",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.ruvnet/agents",
+        "type": "util",
+        "title": "agents",
+        "description": "π RuView turns commodity WiFi signals into real-time spatial intelligence, vital",
+        "version": "0.1.0",
+        "author": "dev.ruvnet",
+        "files": [
+          {
+            "path": ".claude/commands/monitoring/agents.md",
+            "lang": "md",
+            "bytes": 1230,
+            "sha256": "f4799ec0e303d3bf7250ccc3ed3fe52405d4cd53de84a1eeabad3f61528f5bb5"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 7380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ruvnet",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ruvnet/RuView",
+          "ref": "main",
+          "path": ".claude/commands/monitoring/agents.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/commands/monitoring/agents.md",
+          "text": "# List Active Patterns\n\n## 🎯 Key Principle\n**This tool coordinates Claude Code's actions. It does NOT write code or create content.**\n\n## MCP Tool Usage in Claude Code\n\n**Tool:** `mcp__claude-flow__agent_list`\n\n## Parameters\n```json\n{\n  \"swarmId\": \"current\"\n}\n```\n\n## Description\nView all active cognitive patterns and their current focus areas\n\n## Details\nFilters:\n- **all**: Show all defined patterns\n- **active**: Currently engaged patterns\n- **idle**: Available but unused patterns\n- **busy**: Patterns actively coordinating tasks\n\n## Example Usage\n\n**In Claude Code:**\n1. List all agents: Use tool `mcp__claude-flow__agent_list`\n2. Get specific agent metrics: Use tool `mcp__claude-flow__agent_metrics` with parameters `{\"agentId\": \"coder-123\"}`\n3. Monitor agent performance: Use tool `mcp__claude-flow__swarm_monitor` with parameters `{\"interval\": 2000}`\n\n## Important Reminders\n- ✅ This tool provides coordination and structure\n- ✅ Claude Code performs all actual implementation\n- ❌ The tool does NOT write code\n- ❌ The tool does NOT access files directly\n- ❌ The tool does NOT execute commands\n\n## See Also\n- Main documentation: /CLAUDE.md\n- Other commands in this category\n- Workflow examples in /workflows/\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ruvnet/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "π RuView turns commodity WiFi signals into real-time spatial intelligence, vital",
+        "version": "0.1.0",
+        "author": "dev.ruvnet",
+        "files": [
+          {
+            "path": ".claude/skills/agentdb-advanced/SKILL.md",
+            "lang": "md",
+            "bytes": 13077,
+            "sha256": "e5524686b1e900b8c890c665747752cf5df5732dc1e217f9cf3514fc5e89efd3"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 78462,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ruvnet",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ruvnet/RuView",
+          "ref": "main",
+          "path": ".claude/skills/agentdb-advanced/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/agentdb-advanced/SKILL.md",
+          "text": "---\nname: \"AgentDB Advanced Features\"\ndescription: \"Master advanced AgentDB features including QUIC synchronization, multi-database management, custom distance metrics, hybrid search, and distributed systems integration. Use when building distributed AI systems, multi-agent coordination, or advanced vector search applications.\"\n---\n\n# AgentDB Advanced Features\n\n## What This Skill Does\n\nCovers advanced AgentDB capabilities for distributed systems, multi-database coordination, custom distance metrics, hybrid search (vector + metadata), QUIC synchronization, and production deployment patterns. Enables building sophisticated AI systems with sub-millisecond cross-node communication and advanced search capabilities.\n\n**Performance**: <1ms QUIC sync, hybrid search with filters, custom distance metrics.\n\n## Prerequisites\n\n- Node.js 18+\n- AgentDB v1.0.7+ (via agentic-flow)\n- Understanding of distributed systems (for QUIC sync)\n- Vector search fundamentals\n\n---\n\n## QUIC Synchronization\n\n### What is QUIC Sync?\n\nQUIC (Quick UDP Internet Connections) enables sub-millisecond latency synchronization between AgentDB instances across network boundaries with automatic retry, multiplexing, and encryption.\n\n**Benefits**:\n- <1ms latency between nodes\n- Multiplexed streams (multiple operations simultaneously)\n- Built-in encryption (TLS 1.3)\n- Automatic retry and recovery\n- Event-based broadcasting\n\n### Enable QUIC Sync\n\n```typescript\nimport { createAgentDBAdapter } from 'agentic-flow/reasoningbank';\n\n// Initialize with QUIC synchronization\nconst adapter = await createAgentDBAdapter({\n  dbPath: '.agentdb/distributed.db',\n  enableQUICSync: true,\n  syncPort: 4433,\n  syncPeers: [\n    '192.168.1.10:4433',\n    '192.168.1.11:4433',\n    '192.168.1.12:4433',\n  ],\n});\n\n// Patterns automatically sync across all peers\nawait adapter.insertPattern({\n  // ... pattern data\n});\n\n// Available on all peers within ~1ms\n```\n\n### QUIC Configuration\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  enableQUICSync: true,\n  syncPort: 4433,              // QUIC server port\n  syncPeers: ['host1:4433'],   // Peer addresses\n  syncInterval: 1000,          // Sync interval (ms)\n  syncBatchSize: 100,          // Patterns per batch\n  maxRetries: 3,               // Retry failed syncs\n  compression: true,           // Enable compression\n});\n```\n\n### Multi-Node Deployment\n\n```bash\n# Node 1 (192.168.1.10)\nAGENTDB_QUIC_SYNC=true \\\nAGENTDB_QUIC_PORT=4433 \\\nAGENTDB_QUIC_PEERS=192.168.1.11:4433,192.168.1.12:4433 \\\nnode server.js\n\n# Node 2 (192.168.1.11)\nAGENTDB_QUIC_SYNC=true \\\nAGENTDB_QUIC_PORT=4433 \\\nAGENTDB_QUIC_PEERS=192.168.1.10:4433,192.168.1.12:4433 \\\nnode server.js\n\n# Node 3 (192.168.1.12)\nAGENTDB_QUIC_SYNC=true \\\nAGENTDB_QUIC_PORT=4433 \\\nAGENTDB_QUIC_PEERS=192.168.1.10:4433,192.168.1.11:4433 \\\nnode server.js\n```\n\n---\n\n## Distance Metrics\n\n### Cosine Similarity (Default)\n\nBest for normalized vectors, semantic similarity:\n\n```bash\n# CLI\nnpx agentdb@latest query ./vectors.db \"[0.1,0.2,...]\" -m cosine\n\n# API\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  metric: 'cosine',\n  k: 10,\n});\n```\n\n**Use Cases**:\n- Text embeddings (BERT, GPT, etc.)\n- Semantic search\n- Document similarity\n- Most general-purpose applications\n\n**Formula**: `cos(θ) = (A · B) / (||A|| × ||B||)`\n**Range**: [-1, 1] (1 = identical, -1 = opposite)\n\n### Euclidean Distance (L2)\n\nBest for spatial data, geometric similarity:\n\n```bash\n# CLI\nnpx agentdb@latest query ./vectors.db \"[0.1,0.2,...]\" -m euclidean\n\n# API\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  metric: 'euclidean',\n  k: 10,\n});\n```\n\n**Use Cases**:\n- Image embeddings\n- Spatial data\n- Computer vision\n- When vector magnitude matters\n\n**Formula**: `d = √(Σ(ai - bi)²)`\n**Range**: [0, ∞] (0 = identical, ∞ = very different)\n\n### Dot Product\n\nBest for pre-normalized vectors, fast computation:\n\n```bash\n# CLI\nnpx agentdb@latest query ./vectors.db \"[0.1,0.2,...]\" -m dot\n\n# API\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  metric: 'dot',\n  k: 10,\n});\n```\n\n**Use Cases**:\n- Pre-normalized embeddings\n- Fast similarity computation\n- When vectors are already unit-length\n\n**Formula**: `dot = Σ(ai × bi)`\n**Range**: [-∞, ∞] (higher = more similar)\n\n### Custom Distance Metrics\n\n```typescript\n// Implement custom distance function\nfunction customDistance(vec1: number[], vec2: number[]): number {\n  // Weighted Euclidean distance\n  const weights = [1.0, 2.0, 1.5, ...];\n  let sum = 0;\n  for (let i = 0; i < vec1.length; i++) {\n    sum += weights[i] * Math.pow(vec1[i] - vec2[i], 2);\n  }\n  return Math.sqrt(sum);\n}\n\n// Use in search (requires custom implementation)\n```\n\n---\n\n## Hybrid Search (Vector + Metadata)\n\n### Basic Hybrid Search\n\nCombine vector similarity with metadata filtering:\n\n```typescript\n// Store documents with metadata\nawait adapter.insertPattern({\n  id: '',\n  type: 'document',\n  domain: 'research-papers',\n  pattern_data: JSON.stringify({\n    embedding: documentEmbedding,\n    text: documentText,\n    metadata: {\n      author: 'Jane Smith',\n      year: 2025,\n      category: 'machine-learning',\n      citations: 150,\n    }\n  }),\n  confidence: 1.0,\n  usage_count: 0,\n  success_count: 0,\n  created_at: Date.now(),\n  last_used: Date.now(),\n});\n\n// Hybrid search: vector similarity + metadata filters\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  domain: 'research-papers',\n  k: 20,\n  filters: {\n    year: { $gte: 2023 },          // Published 2023 or later\n    category: 'machine-learning',   // ML papers only\n    citations: { $gte: 50 },       // Highly cited\n  },\n});\n```\n\n### Advanced Filtering\n\n```typescript\n// Complex metadata queries\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  domain: 'products',\n  k: 50,\n  filters: {\n    price: { $gte: 10, $lte: 100 },      // Price range\n    category: { $in: ['electronics', 'gadgets'] },  // Multiple categories\n    rating: { $gte: 4.0 },                // High rated\n    inStock: true,                        // Available\n    tags: { $contains: 'wireless' },      // Has tag\n  },\n});\n```\n\n### Weighted Hybrid Search\n\nCombine vector and metadata scores:\n\n```typescript\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  domain: 'content',\n  k: 20,\n  hybridWeights: {\n    vectorSimilarity: 0.7,  // 70% weight on semantic similarity\n    metadataScore: 0.3,     // 30% weight on metadata match\n  },\n  filters: {\n    category: 'technology',\n    recency: { $gte: Date.now() - 30 * 24 * 3600000 },  // Last 30 days\n  },\n});\n```\n\n---\n\n## Multi-Database Management\n\n### Multiple Databases\n\n```typescript\n// Separate databases for different domains\nconst knowledgeDB = await createAgentDBAdapter({\n  dbPath: '.agentdb/knowledge.db',\n});\n\nconst conversationDB = await createAgentDBAdapter({\n  dbPath: '.agentdb/conversations.db',\n});\n\nconst codeDB = await createAgentDBAdapter({\n  dbPath: '.agentdb/code.db',\n});\n\n// Use appropriate database for each task\nawait knowledgeDB.insertPattern({ /* knowledge */ });\nawait conversationDB.insertPattern({ /* conversation */ });\nawait codeDB.insertPattern({ /* code */ });\n```\n\n### Database Sharding\n\n```typescript\n// Shard by domain for horizontal scaling\nconst shards = {\n  'domain-a': await createAgentDBAdapter({ dbPath: '.agentdb/shard-a.db' }),\n  'domain-b': await createAgentDBAdapter({ dbPath: '.agentdb/shard-b.db' }),\n  'domain-c': await createAgentDBAdapter({ dbPath: '.agentdb/shard-c.db' }),\n};\n\n// Route queries to appropriate shard\nfunction getDBForDomain(domain: string) {\n  const shardKey = domain.split('-')[0];  // Extract shard key\n  return shards[shardKey] || shards['domain-a'];\n}\n\n// Insert to correct shard\nconst db = getDBForDomain('domain-a-task');\nawait db.insertPattern({ /* ... */ });\n```\n\n---\n\n## MMR (Maximal Marginal Relevance)\n\nRetrieve diverse results to avoid redundancy:\n\n```typescript\n// Without MMR: Similar results may be redundant\nconst standardResults = await adapter.retrieveWithReasoning(queryEmbedding, {\n  k: 10,\n  useMMR: false,\n});\n\n// With MMR: Diverse, non-redundant results\nconst diverseResults = await adapter.retrieveWithReasoning(queryEmbedding, {\n  k: 10,\n  useMMR: true,\n  mmrLambda: 0.5,  // Balance relevance (0) vs diversity (1)\n});\n```\n\n**MMR Parameters**:\n- `mmrLambda = 0`: Maximum relevance (may be redundant)\n- `mmrLambda = 0.5`: Balanced (default)\n- `mmrLambda = 1`: Maximum diversity (may be less relevant)\n\n**Use Cases**:\n- Search result diversification\n- Recommendation systems\n- Avoiding echo chambers\n- Exploratory search\n\n---\n\n## Context Synthesis\n\nGenerate rich context from multiple memories:\n\n```typescript\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  domain: 'problem-solving',\n  k: 10,\n  synthesizeContext: true,  // Enable context synthesis\n});\n\n// ContextSynthesizer creates coherent narrative\nconsole.log('Synthesized Context:', result.context);\n// \"Based on 10 similar problem-solving attempts, the most effective\n//  approach involves: 1) analyzing root cause, 2) brainstorming solutions,\n//  3) evaluating trade-offs, 4) implementing incrementally. Success rate: 85%\"\n\nconsole.log('Patterns:', result.patterns);\n// Extracted common patterns across memories\n```\n\n---\n\n## Production Patterns\n\n### Connection Pooling\n\n```typescript\n// Singleton pattern for shared adapter\nclass AgentDBPool {\n  private static instance: AgentDBAdapter;\n\n  static async getInstance() {\n    if (!this.instance) {\n      this.instance = await createAgentDBAdapter({\n        dbPath: '.agentdb/production.db',\n        quantizationType: 'scalar',\n        cacheSize: 2000,\n      });\n    }\n    return this.instance;\n  }\n}\n\n// Use in application\nconst db = await AgentDBPool.getInstance();\nconst results = await db.retrieveWithReasoning(queryEmbedding, { k: 10 });\n```\n\n### Error Handling\n\n```typescript\nasync function safeRetrieve(queryEmbedding: number[], options: any) {\n  try {\n    const result = await adapter.retrieveWithReasoning(queryEmbedding, options);\n    return result;\n  } catch (error) {\n    if (error.code === 'DIMENSION_MISMATCH') {\n      console.error('Query embedding dimension mismatch');\n      // Handle dimension error\n    } else if (error.code === 'DATABASE_LOCKED') {\n      // Retry with exponential backoff\n      await new Promise(resolve => setTimeout(resolve, 100));\n      return safeRetrieve(queryEmbedding, options);\n    }\n    throw error;\n  }\n}\n```\n\n### Monitoring and Logging\n\n```typescript\n// Performance monitoring\nconst startTime = Date.now();\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, { k: 10 });\nconst latency = Date.now() - startTime;\n\nif (latency > 100) {\n  console.warn('Slow query detected:', latency, 'ms');\n}\n\n// Log statistics\nconst stats = await adapter.getStats();\nconsole.log('Database Stats:', {\n  totalPatterns: stats.totalPatterns,\n  dbSize: stats.dbSize,\n  cacheHitRate: stats.cacheHitRate,\n  avgSearchLatency: stats.avgSearchLatency,\n});\n```\n\n---\n\n## CLI Advanced Operations\n\n### Database Import/Export\n\n```bash\n# Export with compression\nnpx agentdb@latest export ./vectors.db ./backup.json.gz --compress\n\n# Import from backup\nnpx agentdb@latest import ./backup.json.gz --decompress\n\n# Merge databases\nnpx agentdb@latest merge ./db1.sqlite ./db2.sqlite ./merged.sqlite\n```\n\n### Database Optimization\n\n```bash\n# Vacuum database (reclaim space)\nsqlite3 .agentdb/vectors.db \"VACUUM;\"\n\n# Analyze for query optimization\nsqlite3 .agentdb/vectors.db \"ANALYZE;\"\n\n# Rebuild indices\nnpx agentdb@latest reindex ./vectors.db\n```\n\n---\n\n## Environment Variables\n\n```bash\n# AgentDB configuration\nAGENTDB_PATH=.agentdb/reasoningbank.db\nAGENTDB_ENABLED=true\n\n# Performance tuning\nAGENTDB_QUANTIZATION=binary     # binary|scalar|product|none\nAGENTDB_CACHE_SIZE=2000\nAGENTDB_HNSW_M=16\nAGENTDB_HNSW_EF=100\n\n# Learning plugins\nAGENTDB_LEARNING=true\n\n# Reasoning agents\nAGENTDB_REASONING=true\n\n# QUIC synchronization\nAGENTDB_QUIC_SYNC=true\nAGENTDB_QUIC_PORT=4433\nAGENTDB_QUIC_PEERS=host1:4433,host2:4433\n```\n\n---\n\n## Troubleshooting\n\n### Issue: QUIC sync not working\n\n```bash\n# Check firewall allows UDP port 4433\nsudo ufw allow 4433/udp\n\n# Verify peers are reachable\nping host1\n\n# Check QUIC logs\nDEBUG=agentdb:quic node server.js\n```\n\n### Issue: Hybrid search returns no results\n\n```typescript\n// Relax filters\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  k: 100,  // Increase k\n  filters: {\n    // Remove or relax filters\n  },\n});\n```\n\n### Issue: Memory consolidation too aggressive\n\n```typescript\n// Disable automatic optimization\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  optimizeMemory: false,  // Disable auto-consolidation\n  k: 10,\n});\n```\n\n---\n\n## Learn More\n\n- **QUIC Protocol**: docs/quic-synchronization.pdf\n- **Hybrid Search**: docs/hybrid-search-guide.md\n- **GitHub**: https://github.com/ruvnet/agentic-flow/tree/main/packages/agentdb\n- **Website**: https://agentdb.ruv.io\n\n---\n\n**Category**: Advanced / Distributed Systems\n**Difficulty**: Advanced\n**Estimated Time**: 45-60 minutes\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ruvnet/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "π RuView turns commodity WiFi signals into real-time spatial intelligence, vital",
+        "version": "0.1.0",
+        "author": "dev.ruvnet",
+        "files": [
+          {
+            "path": ".claude/skills/agentdb-optimization/SKILL.md",
+            "lang": "md",
+            "bytes": 12165,
+            "sha256": "0438ee74207accce878f510cfd1699aaf1a267b6e7d5a6571a27dfbd7d2009e9"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 72990,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ruvnet",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ruvnet/RuView",
+          "ref": "main",
+          "path": ".claude/skills/agentdb-optimization/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/agentdb-optimization/SKILL.md",
+          "text": "---\nname: \"AgentDB Performance Optimization\"\ndescription: \"Optimize AgentDB performance with quantization (4-32x memory reduction), HNSW indexing (150x faster search), caching, and batch operations. Use when optimizing memory usage, improving search speed, or scaling to millions of vectors.\"\n---\n\n# AgentDB Performance Optimization\n\n## What This Skill Does\n\nProvides comprehensive performance optimization techniques for AgentDB vector databases. Achieve 150x-12,500x performance improvements through quantization, HNSW indexing, caching strategies, and batch operations. Reduce memory usage by 4-32x while maintaining accuracy.\n\n**Performance**: <100µs vector search, <1ms pattern retrieval, 2ms batch insert for 100 vectors.\n\n## Prerequisites\n\n- Node.js 18+\n- AgentDB v1.0.7+ (via agentic-flow)\n- Existing AgentDB database or application\n\n---\n\n## Quick Start\n\n### Run Performance Benchmarks\n\n```bash\n# Comprehensive performance benchmarking\nnpx agentdb@latest benchmark\n\n# Results show:\n# ✅ Pattern Search: 150x faster (100µs vs 15ms)\n# ✅ Batch Insert: 500x faster (2ms vs 1s for 100 vectors)\n# ✅ Large-scale Query: 12,500x faster (8ms vs 100s at 1M vectors)\n# ✅ Memory Efficiency: 4-32x reduction with quantization\n```\n\n### Enable Optimizations\n\n```typescript\nimport { createAgentDBAdapter } from 'agentic-flow/reasoningbank';\n\n// Optimized configuration\nconst adapter = await createAgentDBAdapter({\n  dbPath: '.agentdb/optimized.db',\n  quantizationType: 'binary',   // 32x memory reduction\n  cacheSize: 1000,               // In-memory cache\n  enableLearning: true,\n  enableReasoning: true,\n});\n```\n\n---\n\n## Quantization Strategies\n\n### 1. Binary Quantization (32x Reduction)\n\n**Best For**: Large-scale deployments (1M+ vectors), memory-constrained environments\n**Trade-off**: ~2-5% accuracy loss, 32x memory reduction, 10x faster\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'binary',\n  // 768-dim float32 (3072 bytes) → 96 bytes binary\n  // 1M vectors: 3GB → 96MB\n});\n```\n\n**Use Cases**:\n- Mobile/edge deployment\n- Large-scale vector storage (millions of vectors)\n- Real-time search with memory constraints\n\n**Performance**:\n- Memory: 32x smaller\n- Search Speed: 10x faster (bit operations)\n- Accuracy: 95-98% of original\n\n### 2. Scalar Quantization (4x Reduction)\n\n**Best For**: Balanced performance/accuracy, moderate datasets\n**Trade-off**: ~1-2% accuracy loss, 4x memory reduction, 3x faster\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'scalar',\n  // 768-dim float32 (3072 bytes) → 768 bytes (uint8)\n  // 1M vectors: 3GB → 768MB\n});\n```\n\n**Use Cases**:\n- Production applications requiring high accuracy\n- Medium-scale deployments (10K-1M vectors)\n- General-purpose optimization\n\n**Performance**:\n- Memory: 4x smaller\n- Search Speed: 3x faster\n- Accuracy: 98-99% of original\n\n### 3. Product Quantization (8-16x Reduction)\n\n**Best For**: High-dimensional vectors, balanced compression\n**Trade-off**: ~3-7% accuracy loss, 8-16x memory reduction, 5x faster\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'product',\n  // 768-dim float32 (3072 bytes) → 48-96 bytes\n  // 1M vectors: 3GB → 192MB\n});\n```\n\n**Use Cases**:\n- High-dimensional embeddings (>512 dims)\n- Image/video embeddings\n- Large-scale similarity search\n\n**Performance**:\n- Memory: 8-16x smaller\n- Search Speed: 5x faster\n- Accuracy: 93-97% of original\n\n### 4. No Quantization (Full Precision)\n\n**Best For**: Maximum accuracy, small datasets\n**Trade-off**: No accuracy loss, full memory usage\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'none',\n  // Full float32 precision\n});\n```\n\n---\n\n## HNSW Indexing\n\n**Hierarchical Navigable Small World** - O(log n) search complexity\n\n### Automatic HNSW\n\nAgentDB automatically builds HNSW indices:\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  dbPath: '.agentdb/vectors.db',\n  // HNSW automatically enabled\n});\n\n// Search with HNSW (100µs vs 15ms linear scan)\nconst results = await adapter.retrieveWithReasoning(queryEmbedding, {\n  k: 10,\n});\n```\n\n### HNSW Parameters\n\n```typescript\n// Advanced HNSW configuration\nconst adapter = await createAgentDBAdapter({\n  dbPath: '.agentdb/vectors.db',\n  hnswM: 16,              // Connections per layer (default: 16)\n  hnswEfConstruction: 200, // Build quality (default: 200)\n  hnswEfSearch: 100,       // Search quality (default: 100)\n});\n```\n\n**Parameter Tuning**:\n- **M** (connections): Higher = better recall, more memory\n  - Small datasets (<10K): M = 8\n  - Medium datasets (10K-100K): M = 16\n  - Large datasets (>100K): M = 32\n- **efConstruction**: Higher = better index quality, slower build\n  - Fast build: 100\n  - Balanced: 200 (default)\n  - High quality: 400\n- **efSearch**: Higher = better recall, slower search\n  - Fast search: 50\n  - Balanced: 100 (default)\n  - High recall: 200\n\n---\n\n## Caching Strategies\n\n### In-Memory Pattern Cache\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  cacheSize: 1000,  // Cache 1000 most-used patterns\n});\n\n// First retrieval: ~2ms (database)\n// Subsequent: <1ms (cache hit)\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  k: 10,\n});\n```\n\n**Cache Tuning**:\n- Small applications: 100-500 patterns\n- Medium applications: 500-2000 patterns\n- Large applications: 2000-5000 patterns\n\n### LRU Cache Behavior\n\n```typescript\n// Cache automatically evicts least-recently-used patterns\n// Most frequently accessed patterns stay in cache\n\n// Monitor cache performance\nconst stats = await adapter.getStats();\nconsole.log('Cache Hit Rate:', stats.cacheHitRate);\n// Aim for >80% hit rate\n```\n\n---\n\n## Batch Operations\n\n### Batch Insert (500x Faster)\n\n```typescript\n// ❌ SLOW: Individual inserts\nfor (const doc of documents) {\n  await adapter.insertPattern({ /* ... */ });  // 1s for 100 docs\n}\n\n// ✅ FAST: Batch insert\nconst patterns = documents.map(doc => ({\n  id: '',\n  type: 'document',\n  domain: 'knowledge',\n  pattern_data: JSON.stringify({\n    embedding: doc.embedding,\n    text: doc.text,\n  }),\n  confidence: 1.0,\n  usage_count: 0,\n  success_count: 0,\n  created_at: Date.now(),\n  last_used: Date.now(),\n}));\n\n// Insert all at once (2ms for 100 docs)\nfor (const pattern of patterns) {\n  await adapter.insertPattern(pattern);\n}\n```\n\n### Batch Retrieval\n\n```typescript\n// Retrieve multiple queries efficiently\nconst queries = [queryEmbedding1, queryEmbedding2, queryEmbedding3];\n\n// Parallel retrieval\nconst results = await Promise.all(\n  queries.map(q => adapter.retrieveWithReasoning(q, { k: 5 }))\n);\n```\n\n---\n\n## Memory Optimization\n\n### Automatic Consolidation\n\n```typescript\n// Enable automatic pattern consolidation\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  domain: 'documents',\n  optimizeMemory: true,  // Consolidate similar patterns\n  k: 10,\n});\n\nconsole.log('Optimizations:', result.optimizations);\n// {\n//   consolidated: 15,  // Merged 15 similar patterns\n//   pruned: 3,         // Removed 3 low-quality patterns\n//   improved_quality: 0.12  // 12% quality improvement\n// }\n```\n\n### Manual Optimization\n\n```typescript\n// Manually trigger optimization\nawait adapter.optimize();\n\n// Get statistics\nconst stats = await adapter.getStats();\nconsole.log('Before:', stats.totalPatterns);\nconsole.log('After:', stats.totalPatterns);  // Reduced by ~10-30%\n```\n\n### Pruning Strategies\n\n```typescript\n// Prune low-confidence patterns\nawait adapter.prune({\n  minConfidence: 0.5,     // Remove confidence < 0.5\n  minUsageCount: 2,       // Remove usage_count < 2\n  maxAge: 30 * 24 * 3600, // Remove >30 days old\n});\n```\n\n---\n\n## Performance Monitoring\n\n### Database Statistics\n\n```bash\n# Get comprehensive stats\nnpx agentdb@latest stats .agentdb/vectors.db\n\n# Output:\n# Total Patterns: 125,430\n# Database Size: 47.2 MB (with binary quantization)\n# Avg Confidence: 0.87\n# Domains: 15\n# Cache Hit Rate: 84%\n# Index Type: HNSW\n```\n\n### Runtime Metrics\n\n```typescript\nconst stats = await adapter.getStats();\n\nconsole.log('Performance Metrics:');\nconsole.log('Total Patterns:', stats.totalPatterns);\nconsole.log('Database Size:', stats.dbSize);\nconsole.log('Avg Confidence:', stats.avgConfidence);\nconsole.log('Cache Hit Rate:', stats.cacheHitRate);\nconsole.log('Search Latency (avg):', stats.avgSearchLatency);\nconsole.log('Insert Latency (avg):', stats.avgInsertLatency);\n```\n\n---\n\n## Optimization Recipes\n\n### Recipe 1: Maximum Speed (Sacrifice Accuracy)\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'binary',  // 32x memory reduction\n  cacheSize: 5000,             // Large cache\n  hnswM: 8,                    // Fewer connections = faster\n  hnswEfSearch: 50,            // Low search quality = faster\n});\n\n// Expected: <50µs search, 90-95% accuracy\n```\n\n### Recipe 2: Balanced Performance\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'scalar',  // 4x memory reduction\n  cacheSize: 1000,             // Standard cache\n  hnswM: 16,                   // Balanced connections\n  hnswEfSearch: 100,           // Balanced quality\n});\n\n// Expected: <100µs search, 98-99% accuracy\n```\n\n### Recipe 3: Maximum Accuracy\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'none',    // No quantization\n  cacheSize: 2000,             // Large cache\n  hnswM: 32,                   // Many connections\n  hnswEfSearch: 200,           // High search quality\n});\n\n// Expected: <200µs search, 100% accuracy\n```\n\n### Recipe 4: Memory-Constrained (Mobile/Edge)\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'binary',  // 32x memory reduction\n  cacheSize: 100,              // Small cache\n  hnswM: 8,                    // Minimal connections\n});\n\n// Expected: <100µs search, ~10MB for 100K vectors\n```\n\n---\n\n## Scaling Strategies\n\n### Small Scale (<10K vectors)\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'none',    // Full precision\n  cacheSize: 500,\n  hnswM: 8,\n});\n```\n\n### Medium Scale (10K-100K vectors)\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'scalar',  // 4x reduction\n  cacheSize: 1000,\n  hnswM: 16,\n});\n```\n\n### Large Scale (100K-1M vectors)\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'binary',  // 32x reduction\n  cacheSize: 2000,\n  hnswM: 32,\n});\n```\n\n### Massive Scale (>1M vectors)\n\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'product',  // 8-16x reduction\n  cacheSize: 5000,\n  hnswM: 48,\n  hnswEfConstruction: 400,\n});\n```\n\n---\n\n## Troubleshooting\n\n### Issue: High memory usage\n\n```bash\n# Check database size\nnpx agentdb@latest stats .agentdb/vectors.db\n\n# Enable quantization\n# Use 'binary' for 32x reduction\n```\n\n### Issue: Slow search performance\n\n```typescript\n// Increase cache size\nconst adapter = await createAgentDBAdapter({\n  cacheSize: 2000,  // Increase from 1000\n});\n\n// Reduce search quality (faster)\nconst result = await adapter.retrieveWithReasoning(queryEmbedding, {\n  k: 5,  // Reduce from 10\n});\n```\n\n### Issue: Low accuracy\n\n```typescript\n// Disable or use lighter quantization\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'scalar',  // Instead of 'binary'\n  hnswEfSearch: 200,           // Higher search quality\n});\n```\n\n---\n\n## Performance Benchmarks\n\n**Test System**: AMD Ryzen 9 5950X, 64GB RAM\n\n| Operation | Vector Count | No Optimization | Optimized | Improvement |\n|-----------|-------------|-----------------|-----------|-------------|\n| Search | 10K | 15ms | 100µs | 150x |\n| Search | 100K | 150ms | 120µs | 1,250x |\n| Search | 1M | 100s | 8ms | 12,500x |\n| Batch Insert (100) | - | 1s | 2ms | 500x |\n| Memory Usage | 1M | 3GB | 96MB | 32x (binary) |\n\n---\n\n## Learn More\n\n- **Quantization Paper**: docs/quantization-techniques.pdf\n- **HNSW Algorithm**: docs/hnsw-index.pdf\n- **GitHub**: https://github.com/ruvnet/agentic-flow/tree/main/packages/agentdb\n- **Website**: https://agentdb.ruv.io\n\n---\n\n**Category**: Performance / Optimization\n**Difficulty**: Intermediate\n**Estimated Time**: 20-30 minutes\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ruvnet/skill-3",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "π RuView turns commodity WiFi signals into real-time spatial intelligence, vital",
+        "version": "0.1.0",
+        "author": "dev.ruvnet",
+        "files": [
+          {
+            "path": ".claude/skills/agentdb-vector-search/SKILL.md",
+            "lang": "md",
+            "bytes": 8963,
+            "sha256": "beecdac71c19e0ed3506737d5cb8704e6ceeb7dfa6052b425607cda0c548a5af"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 53778,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "ruvnet",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ruvnet/RuView",
+          "ref": "main",
+          "path": ".claude/skills/agentdb-vector-search/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/agentdb-vector-search/SKILL.md",
+          "text": "---\nname: \"AgentDB Vector Search\"\ndescription: \"Implement semantic vector search with AgentDB for intelligent document retrieval, similarity matching, and context-aware querying. Use when building RAG systems, semantic search engines, or intelligent knowledge bases.\"\n---\n\n# AgentDB Vector Search\n\n## What This Skill Does\n\nImplements vector-based semantic search using AgentDB's high-performance vector database with **150x-12,500x faster** operations than traditional solutions. Features HNSW indexing, quantization, and sub-millisecond search (<100µs).\n\n## Prerequisites\n\n- Node.js 18+\n- AgentDB v1.0.7+ (via agentic-flow or standalone)\n- OpenAI API key (for embeddings) or custom embedding model\n\n## Quick Start with CLI\n\n### Initialize Vector Database\n\n```bash\n# Initialize with default dimensions (1536 for OpenAI ada-002)\nnpx agentdb@latest init ./vectors.db\n\n# Custom dimensions for different embedding models\nnpx agentdb@latest init ./vectors.db --dimension 768  # sentence-transformers\nnpx agentdb@latest init ./vectors.db --dimension 384  # all-MiniLM-L6-v2\n\n# Use preset configurations\nnpx agentdb@latest init ./vectors.db --preset small   # <10K vectors\nnpx agentdb@latest init ./vectors.db --preset medium  # 10K-100K vectors\nnpx agentdb@latest init ./vectors.db --preset large   # >100K vectors\n\n# In-memory database for testing\nnpx agentdb@latest init ./vectors.db --in-memory\n```\n\n### Query Vector Database\n\n```bash\n# Basic similarity search\nnpx agentdb@latest query ./vectors.db \"[0.1,0.2,0.3,...]\"\n\n# Top-k results\nnpx agentdb@latest query ./vectors.db \"[0.1,0.2,0.3]\" -k 10\n\n# With similarity threshold (cosine similarity)\nnpx agentdb@latest query ./vectors.db \"0.1 0.2 0.3\" -t 0.75 -m cosine\n\n# Different distance metrics\nnpx agentdb@latest query ./vectors.db \"[...]\" -m euclidean  # L2 distance\nnpx agentdb@latest query ./vectors.db \"[...]\" -m dot        # Dot product\n\n# JSON output for automation\nnpx agentdb@latest query ./vectors.db \"[...]\" -f json -k 5\n\n# Verbose output with distances\nnpx agentdb@latest query ./vectors.db \"[...]\" -v\n```\n\n### Import/Export Vectors\n\n```bash\n# Export vectors to JSON\nnpx agentdb@latest export ./vectors.db ./backup.json\n\n# Import vectors from JSON\nnpx agentdb@latest import ./backup.json\n\n# Get database statistics\nnpx agentdb@latest stats ./vectors.db\n```\n\n## Quick Start with API\n\n```typescript\nimport { createAgentDBAdapter, computeEmbedding } from 'agentic-flow/reasoningbank';\n\n// Initialize with vector search optimizations\nconst adapter = await createAgentDBAdapter({\n  dbPath: '.agentdb/vectors.db',\n  enableLearning: false,       // Vector search only\n  enableReasoning: true,       // Enable semantic matching\n  quantizationType: 'binary',  // 32x memory reduction\n  cacheSize: 1000,             // Fast retrieval\n});\n\n// Store document with embedding\nconst text = \"The quantum computer achieved 100 qubits\";\nconst embedding = await computeEmbedding(text);\n\nawait adapter.insertPattern({\n  id: '',\n  type: 'document',\n  domain: 'technology',\n  pattern_data: JSON.stringify({\n    embedding,\n    text,\n    metadata: { category: \"quantum\", date: \"2025-01-15\" }\n  }),\n  confidence: 1.0,\n  usage_count: 0,\n  success_count: 0,\n  created_at: Date.now(),\n  last_used: Date.now(),\n});\n\n// Semantic search with MMR (Maximal Marginal Relevance)\nconst queryEmbedding = await computeEmbedding(\"quantum computing advances\");\nconst results = await adapter.retrieveWithReasoning(queryEmbedding, {\n  domain: 'technology',\n  k: 10,\n  useMMR: true,              // Diverse results\n  synthesizeContext: true,    // Rich context\n});\n```\n\n## Core Features\n\n### 1. Vector Storage\n```typescript\n// Store with automatic embedding\nawait db.storeWithEmbedding({\n  content: \"Your document text\",\n  metadata: { source: \"docs\", page: 42 }\n});\n```\n\n### 2. Similarity Search\n```typescript\n// Find similar documents\nconst similar = await db.findSimilar(\"quantum computing\", {\n  limit: 5,\n  minScore: 0.75\n});\n```\n\n### 3. Hybrid Search (Vector + Metadata)\n```typescript\n// Combine vector similarity with metadata filtering\nconst results = await db.hybridSearch({\n  query: \"machine learning models\",\n  filters: {\n    category: \"research\",\n    date: { $gte: \"2024-01-01\" }\n  },\n  limit: 20\n});\n```\n\n## Advanced Usage\n\n### RAG (Retrieval Augmented Generation)\n```typescript\n// Build RAG pipeline\nasync function ragQuery(question: string) {\n  // 1. Get relevant context\n  const context = await db.searchSimilar(\n    await embed(question),\n    { limit: 5, threshold: 0.7 }\n  );\n\n  // 2. Generate answer with context\n  const prompt = `Context: ${context.map(c => c.text).join('\\n')}\nQuestion: ${question}`;\n\n  return await llm.generate(prompt);\n}\n```\n\n### Batch Operations\n```typescript\n// Efficient batch storage\nawait db.batchStore(documents.map(doc => ({\n  text: doc.content,\n  embedding: doc.vector,\n  metadata: doc.meta\n})));\n```\n\n## MCP Server Integration\n\n```bash\n# Start AgentDB MCP server for Claude Code\nnpx agentdb@latest mcp\n\n# Add to Claude Code (one-time setup)\nclaude mcp add agentdb npx agentdb@latest mcp\n\n# Now use MCP tools in Claude Code:\n# - agentdb_query: Semantic vector search\n# - agentdb_store: Store documents with embeddings\n# - agentdb_stats: Database statistics\n```\n\n## Performance Benchmarks\n\n```bash\n# Run comprehensive benchmarks\nnpx agentdb@latest benchmark\n\n# Results:\n# ✅ Pattern Search: 150x faster (100µs vs 15ms)\n# ✅ Batch Insert: 500x faster (2ms vs 1s for 100 vectors)\n# ✅ Large-scale Query: 12,500x faster (8ms vs 100s at 1M vectors)\n# ✅ Memory Efficiency: 4-32x reduction with quantization\n```\n\n## Quantization Options\n\nAgentDB provides multiple quantization strategies for memory efficiency:\n\n### Binary Quantization (32x reduction)\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'binary',  // 768-dim → 96 bytes\n});\n```\n\n### Scalar Quantization (4x reduction)\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'scalar',  // 768-dim → 768 bytes\n});\n```\n\n### Product Quantization (8-16x reduction)\n```typescript\nconst adapter = await createAgentDBAdapter({\n  quantizationType: 'product',  // 768-dim → 48-96 bytes\n});\n```\n\n## Distance Metrics\n\n```bash\n# Cosine similarity (default, best for most use cases)\nnpx agentdb@latest query ./db.sqlite \"[...]\" -m cosine\n\n# Euclidean distance (L2 norm)\nnpx agentdb@latest query ./db.sqlite \"[...]\" -m euclidean\n\n# Dot product (for normalized vectors)\nnpx agentdb@latest query ./db.sqlite \"[...]\" -m dot\n```\n\n## Advanced Features\n\n### HNSW Indexing\n- **O(log n) search complexity**\n- **Sub-millisecond retrieval** (<100µs)\n- **Automatic index building**\n\n### Caching\n- **1000 pattern in-memory cache**\n- **<1ms pattern retrieval**\n- **Automatic cache invalidation**\n\n### MMR (Maximal Marginal Relevance)\n- **Diverse result sets**\n- **Avoid redundancy**\n- **Balance relevance and diversity**\n\n## Performance Tips\n\n1. **Enable HNSW indexing**: Automatic with AgentDB, 10-100x faster\n2. **Use quantization**: Binary (32x), Scalar (4x), Product (8-16x) memory reduction\n3. **Batch operations**: 500x faster for bulk inserts\n4. **Match dimensions**: 1536 (OpenAI), 768 (sentence-transformers), 384 (MiniLM)\n5. **Similarity threshold**: Start at 0.7 for quality, adjust based on use case\n6. **Enable caching**: 1000 pattern cache for frequent queries\n\n## Troubleshooting\n\n### Issue: Slow search performance\n```bash\n# Check if HNSW indexing is enabled (automatic)\nnpx agentdb@latest stats ./vectors.db\n\n# Expected: <100µs search time\n```\n\n### Issue: High memory usage\n```bash\n# Enable binary quantization (32x reduction)\n# Use in adapter: quantizationType: 'binary'\n```\n\n### Issue: Poor relevance\n```bash\n# Adjust similarity threshold\nnpx agentdb@latest query ./db.sqlite \"[...]\" -t 0.8  # Higher threshold\n\n# Or use MMR for diverse results\n# Use in adapter: useMMR: true\n```\n\n### Issue: Wrong dimensions\n```bash\n# Check embedding model dimensions:\n# - OpenAI ada-002: 1536\n# - sentence-transformers: 768\n# - all-MiniLM-L6-v2: 384\n\nnpx agentdb@latest init ./db.sqlite --dimension 768\n```\n\n## Database Statistics\n\n```bash\n# Get comprehensive stats\nnpx agentdb@latest stats ./vectors.db\n\n# Shows:\n# - Total patterns/vectors\n# - Database size\n# - Average confidence\n# - Domains distribution\n# - Index status\n```\n\n## Performance Characteristics\n\n- **Vector Search**: <100µs (HNSW indexing)\n- **Pattern Retrieval**: <1ms (with cache)\n- **Batch Insert**: 2ms for 100 vectors\n- **Memory Efficiency**: 4-32x reduction with quantization\n- **Scalability**: Handles 1M+ vectors efficiently\n- **Latency**: Sub-millisecond for most operations\n\n## Learn More\n\n- GitHub: https://github.com/ruvnet/agentic-flow/tree/main/packages/agentdb\n- Documentation: node_modules/agentic-flow/docs/AGENTDB_INTEGRATION.md\n- MCP Integration: `npx agentdb@latest mcp` for Claude Code\n- Website: https://agentdb.ruv.io\n- CLI Help: `npx agentdb@latest --help`\n- Command Help: `npx agentdb@latest help <command>`\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ruvnet/ruview",
+        "type": "scaffold",
+        "title": "RuView",
+        "description": "π RuView turns commodity WiFi signals into real-time spatial intelligence, vital",
+        "version": "0.1.0",
+        "author": "dev.ruvnet",
+        "files": [
+          {
+            "path": "pyproject.toml",
+            "lang": "txt",
+            "bytes": 8640,
+            "sha256": "012e67e6ecd4b1ed67cc35bea70dbdbbaba367a4463afa509a19e64cdab63f69"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 51840,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "ruvnet",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ruvnet/RuView",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "pyproject.toml",
+          "text": "[build-system]\nrequires = [\"setuptools>=61.0\", \"wheel\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"wifi-densepose\"\nversion = \"1.2.0\"\ndescription = \"WiFi-based human pose estimation using CSI data and DensePose neural networks\"\nreadme = \"README.md\"\nlicense = \"MIT\"\nauthors = [\n    {name = \"rUv\", email = \"ruv@ruv.net\"}\n]\nmaintainers = [\n    {name = \"rUv\", email = \"ruv@ruv.net\"}\n]\nkeywords = [\n    \"wifi\",\n    \"csi\",\n    \"pose-estimation\",\n    \"densepose\",\n    \"neural-networks\",\n    \"computer-vision\",\n    \"machine-learning\",\n    \"iot\",\n    \"wireless-sensing\"\n]\nclassifiers = [\n    \"Development Status :: 4 - Beta\",\n    \"Intended Audience :: Developers\",\n    \"Intended Audience :: Science/Research\",\n    \"Operating System :: OS Independent\",\n    \"Programming Language :: Python :: 3\",\n    \"Programming Language :: Python :: 3.9\",\n    \"Programming Language :: Python :: 3.10\",\n    \"Programming Language :: Python :: 3.11\",\n    \"Programming Language :: Python :: 3.12\",\n    \"Topic :: Scientific/Engineering :: Artificial Intelligence\",\n    \"Topic :: Scientific/Engineering :: Image Processing\",\n    \"Topic :: System :: Networking\",\n    \"Topic :: Software Development :: Libraries :: Python Modules\",\n]\nrequires-python = \">=3.9\"\ndependencies = [\n    # Core framework\n    \"fastapi>=0.104.0\",\n    \"uvicorn[standard]>=0.24.0\",\n    \"pydantic>=2.5.0\",\n    \"pydantic-settings>=2.1.0\",\n    \n    # Database\n    \"sqlalchemy>=2.0.0\",\n    \"alembic>=1.13.0\",\n    \"asyncpg>=0.29.0\",\n    \"psycopg2-binary>=2.9.0\",\n    \n    # Redis (optional)\n    \"redis>=5.0.0\",\n    \"aioredis>=2.0.0\",\n    \n    # Neural networks and ML\n    \"torch>=2.1.0\",\n    \"torchvision>=0.16.0\",\n    \"numpy>=1.24.0\",\n    \"opencv-python>=4.8.0\",\n    \"pillow>=10.0.0\",\n    \"scikit-learn>=1.3.0\",\n    \n    # Signal processing\n    \"scipy>=1.11.0\",\n    \"matplotlib>=3.7.0\",\n    \"pandas>=2.1.0\",\n    \n    # Networking and hardware\n    \"scapy>=2.5.0\",\n    \"pyserial>=3.5\",\n    \"paramiko>=3.3.0\",\n    \n    # Utilities\n    \"click>=8.1.0\",\n    \"rich>=13.6.0\",\n    \"typer>=0.9.0\",\n    \"python-multipart>=0.0.6\",\n    \"python-jose[cryptography]>=3.3.0\",\n    \"passlib[bcrypt]>=1.7.4\",\n    \"python-dotenv>=1.0.0\",\n    \"pyyaml>=6.0\",\n    \"toml>=0.10.2\",\n    \n    # Monitoring and logging\n    \"prometheus-client>=0.19.0\",\n    \"structlog>=23.2.0\",\n    \"psutil>=5.9.0\",\n    \n    # HTTP client\n    \"httpx>=0.25.0\",\n    \"aiofiles>=23.2.0\",\n    \n    # Validation and serialization\n    \"marshmallow>=3.20.0\",\n    \"jsonschema>=4.19.0\",\n    \n    # Background tasks\n    \"celery>=5.3.0\",\n    \"kombu>=5.3.0\",\n    \n    # Development and testing (optional)\n    \"pytest>=7.4.0\",\n    \"pytest-asyncio>=0.21.0\",\n    \"pytest-cov>=4.1.0\",\n    \"pytest-mock>=3.12.0\",\n    \"pytest-xdist>=3.3.0\",\n    \"pytest-bdd>=7.0.0\",\n    \"black>=23.9.0\",\n    \"isort>=5.12.0\",\n    \"flake8>=6.1.0\",\n    \"mypy>=1.6.0\",\n]\n\n[project.optional-dependencies]\ndev = [\n    \"pytest>=7.4.0\",\n    \"pytest-asyncio>=0.21.0\",\n    \"pytest-cov>=4.1.0\",\n    \"pytest-mock>=3.12.0\",\n    \"pytest-xdist>=3.3.0\",\n    \"pytest-bdd>=7.0.0\",\n    \"pytest-spec>=3.2.0\",\n    \"pytest-clarity>=1.0.1\",\n    \"pytest-sugar>=0.9.7\",\n    \"coverage[toml]>=7.3.0\",\n    \"black>=23.9.0\",\n    \"isort>=5.12.0\",\n    \"flake8>=6.1.0\",\n    \"mypy>=1.6.0\",\n    \"pre-commit>=3.5.0\",\n    \"bandit>=1.7.0\",\n    \"safety>=2.3.0\",\n    \"factory-boy>=3.3.0\",\n    \"freezegun>=1.2.0\",\n    \"responses>=0.23.0\",\n]\n\ndocs = [\n    \"sphinx>=7.2.0\",\n    \"sphinx-rtd-theme>=1.3.0\",\n    \"sphinx-autodoc-typehints>=1.25.0\",\n    \"myst-parser>=2.0.0\",\n]\n\ngpu = [\n    \"torch>=2.1.0\",\n    \"torchvision>=0.16.0\",\n    \"nvidia-ml-py>=12.535.0\",\n]\n\nmonitoring = [\n    \"grafana-api>=1.0.3\",\n    \"influxdb-client>=1.38.0\",\n    \"elasticsearch>=8.10.0\",\n]\n\ndeployment = [\n    \"gunicorn>=21.2.0\",\n    \"docker>=6.1.0\",\n    \"kubernetes>=28.1.0\",\n]\n\n[project.urls]\nHomepage = \"https://github.com/ruvnet/wifi-densepose\"\nDocumentation = \"https://github.com/ruvnet/wifi-densepose#readme\"\nRepository = \"https://github.com/ruvnet/wifi-densepose.git\"\n\"Bug Tracker\" = \"https://github.com/ruvnet/wifi-densepose/issues\"\nChangelog = \"https://github.com/ruvnet/wifi-densepose/blob/main/CHANGELOG.md\"\n\n[project.scripts]\nwifi-densepose = \"src.cli:cli\"\nwdp = \"src.cli:cli\"\n\n[project.entry-points.\"wifi_densepose.plugins\"]\n# Plugin entry points for extensibility\n\n[tool.setuptools]\npackage-dir = {\"\" = \".\"}\n\n[tool.setuptools.packages.find]\nwhere = [\".\"]\ninclude = [\"wifi_densepose*\", \"src*\"]\nexclude = [\"tests*\", \"docs*\", \"scripts*\"]\n\n[tool.setuptools.package-data]\n\"src\" = [\n    \"*.yaml\",\n    \"*.yml\",\n    \"*.json\",\n    \"*.toml\",\n    \"*.cfg\",\n    \"*.ini\",\n]\n\"src.models\" = [\"*.pth\", \"*.onnx\", \"*.pt\"]\n\"src.config\" = [\"*.yaml\", \"*.yml\", \"*.json\"]\n\n[tool.black]\nline-length = 88\ntarget-version = ['py39', 'py310', 'py311', 'py312']\ninclude = '\\.pyi?$'\nextend-exclude = '''\n/(\n  # directories\n  \\.eggs\n  | \\.git\n  | \\.hg\n  | \\.mypy_cache\n  | \\.tox\n  | \\.venv\n  | build\n  | dist\n  | migrations\n)/\n'''\n\n[tool.isort]\nprofile = \"black\"\nmulti_line_output = 3\nline_length = 88\nknown_first_party = [\"src\"]\nknown_third_party = [\n    \"fastapi\",\n    \"pydantic\",\n    \"sqlalchemy\",\n    \"torch\",\n    \"numpy\",\n    \"opencv\",\n    \"scipy\",\n    \"matplotlib\",\n    \"pandas\",\n    \"redis\",\n    \"celery\",\n    \"pytest\",\n]\n\n[tool.mypy]\npython_version = \"3.9\"\nwarn_return_any = true\nwarn_unused_configs = true\ndisallow_untyped_defs = true\ndisallow_incomplete_defs = true\ncheck_untyped_defs = true\ndisallow_untyped_decorators = true\nno_implicit_optional = true\nwarn_redundant_casts = true\nwarn_unused_ignores = true\nwarn_no_return = true\nwarn_unreachable = true\nstrict_equality = true\n\n[[tool.mypy.overrides]]\nmodule = [\n    \"scapy.*\",\n    \"cv2.*\",\n    \"torch.*\",\n    \"torchvision.*\",\n    \"matplotlib.*\",\n    \"scipy.*\",\n    \"sklearn.*\",\n    \"paramiko.*\",\n    \"serial.*\",\n]\nignore_missing_imports = true\n\n[tool.pytest.ini_options]\nminversion = \"7.0\"\naddopts = [\n    \"-ra\",\n    \"--strict-markers\",\n    \"--strict-config\",\n    \"--cov=src\",\n    \"--cov-report=term-missing\",\n    \"--cov-report=html\",\n    \"--cov-report=xml\",\n    \"--cov-fail-under=100\",\n    \"--cov-branch\",\n    \"-v\",\n]\ntestpaths = [\"tests\"]\npython_files = [\"test_*.py\", \"*_test.py\"]\npython_classes = [\"Test*\", \"Describe*\", \"When*\"]\npython_functions = [\"test_*\", \"it_*\", \"should_*\"]\nmarkers = [\n    \"slow: marks tests as slow (deselect with '-m \\\"not slow\\\"')\",\n    \"integration: marks tests as integration tests\",\n    \"unit: marks tests as unit tests\",\n    \"gpu: marks tests that require GPU\",\n    \"hardware: marks tests that require hardware\",\n    \"network: marks tests that require network access\",\n    \"tdd: marks tests following TDD approach\",\n    \"london: marks tests using London School TDD style\",\n]\nasyncio_mode = \"auto\"\n\n[tool.coverage.run]\nsource = [\"src\"]\nbranch = true\nomit = [\n    \"*/tests/*\",\n    \"*/test_*\",\n    \"*/__pycache__/*\",\n    \"*/migrations/*\",\n    \"*/venv/*\",\n    \"*/.venv/*\",\n]\n\n[tool.coverage.report]\nprecision = 2\nshow_missing = true\nskip_covered = false\nexclude_lines = [\n    \"pragma: no cover\",\n    \"def __repr__\",\n    \"if self.debug:\",\n    \"if settings.DEBUG\",\n    \"raise AssertionError\",\n    \"raise NotImplementedError\",\n    \"if 0:\",\n    \"if __name__ == .__main__.:\",\n    \"class .*\\\\bProtocol\\\\):\",\n    \"@(abc\\\\.)?abstractmethod\",\n]\n\n[tool.coverage.html]\ndirectory = \"htmlcov\"\n\n[tool.coverage.xml]\noutput = \"coverage.xml\"\n\n[tool.bandit]\nexclude_dirs = [\"tests\", \"migrations\"]\nskips = [\"B101\", \"B601\"]\n\n[tool.flake8]\nmax-line-length = 88\nextend-ignore = [\n    \"E203\",  # whitespace before ':'\n    \"E501\",  # line too long\n    \"W503\",  # line break before binary operator\n]\nexclude = [\n    \".git\",\n    \"__pycache__\",\n    \"build\",\n    \"dist\",\n    \".venv\",\n    \"venv\",\n    \"migrations\",\n]\nper-file-ignores = [\n    \"__init__.py:F401\",\n    \"tests/*:S101\",\n]\n\n[tool.ruff]\nline-length = 88\ntarget-version = \"py39\"\nselect = [\n    \"E\",  # pycodestyle errors\n    \"W\",  # pycodestyle warnings\n    \"F\",  # pyflakes\n    \"I\",  # isort\n    \"B\",  # flake8-bugbear\n    \"C4\", # flake8-comprehensions\n    \"UP\", # pyupgrade\n]\nignore = [\n    \"E501\",  # line too long, handled by black\n    \"B008\",  # do not perform function calls in argument defaults\n    \"C901\",  # too complex\n]\n\n[tool.ruff.per-file-ignores]\n\"__init__.py\" = [\"F401\"]\n\"tests/*\" = [\"S101\"]\n\n[tool.ruff.isort]\nknown-first-party = [\"src\"]\n\n# Alembic configuration\n[tool.alembic]\nscript_location = \"src/database/migrations\"\nprepend_sys_path = [\".\"]\nversion_path_separator = \"os\"\nsqlalchemy.url = \"postgresql://localhost/wifi_densepose\"\n\n[tool.semantic_release]\nversion_variable = \"src/__init__.py:__version__\"\nversion_pattern = \"pyproject.toml:version = \\\"{version}\\\"\"\nbuild_command = \"pip install build && python -m build\""
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ruvnet/aether-arena",
+        "type": "util",
+        "title": "aether-arena",
+        "description": "π RuView turns commodity WiFi signals into real-time spatial intelligence, vital",
+        "version": "0.1.0",
+        "author": "dev.ruvnet",
+        "files": [
+          {
+            "path": "aether-arena/README.md",
+            "lang": "md",
+            "bytes": 3581,
+            "sha256": "cfc32d9eb1c10a37c32b95853b9d8258a6b05842f0c5cd72a7e675a139155da9"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "AetherArena (\"AA\") — The Offic",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 21486,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ruvnet",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ruvnet/RuView",
+          "ref": "main",
+          "path": "aether-arena"
+        }
+      },
+      "content": [
+        {
+          "path": "aether-arena/README.md",
+          "text": "# AetherArena (\"AA\") — The Official Spatial-Intelligence Benchmark\n\n> **Public leaderboard. Private evaluation split. Open scorer. Signed results.**\n\nAetherArena is a **standalone, project-agnostic benchmark** for camera-free **spatial intelligence** — pose, presence, occupancy, tracking, and vitals from RF/WiFi (and, over time, mmWave / UWB / radar / lidar / multimodal). It is **not** a single-vendor leaderboard: any team, framework, or sensing modality can enter, and every entrant — including the RuView baseline that donated the seed scorer — is scored by the identical, open, pinned harness.\n\nSpecified in [ADR-149](../docs/adr/ADR-149-public-community-leaderboard-huggingface.md) (Accepted).\n\nCanonical home: **`ruvnet/aether-arena`** + a Hugging Face Space (deploy pending — see `STATUS`).\n\n---\n\n## Why\n\nWiFi/RF spatial sensing has no shared yardstick — papers self-report against inconsistent splits and metrics, with **no accounting for latency, reproducibility, or privacy leakage**. AA fixes the *measurement*, not just the models: a single deterministic scorer, a private held-out split nobody can train on, and a signed result ledger that can't be silently edited.\n\n## What gets measured (v0)\n\n| Category | Metric | Status |\n|----------|--------|--------|\n| **Pose** | PCK@0.2 (all / torso), OKS | Ranked |\n| **Presence** | accuracy, FP/FN | Ranked |\n| **Edge latency** | p50 / p95 / p99 ms | Ranked |\n| **Determinism** | proof-hash pass/fail | Ranked (gate) |\n| Tracking (MOTA) | — | activates when multi-person clips land |\n| Vitals (BPM err) | — | activates when paired vitals ground truth lands |\n| **Privacy leakage** | membership-inference ∈ [0,1] | **gated — not ranked** until the attacker ships |\n| Cross-room | degradation ratio | coming soon |\n\nThe headline rank is the **category metric**; an optional `arena_score = quality × latency_factor × privacy_factor × determinism_gate` is exposed alongside (never instead) so accuracy can't win at any cost. See ADR-149 §2.5.\n\n## How scoring works\n\nThe scorer is RuView's **already-published** `wifi-densepose-train` acceptance harness (`ruview_metrics` + ADR-145 `ablation`), run in a pinned sandbox. **You submit a model, not predictions** — predictions on data you hold prove nothing. Your model is scored against a **private** MM-Fi held-out split (CC BY-NC 4.0; Wi-Pose excluded for redistribution reasons), and one **signed, append-only** row is written to the results ledger with a determinism proof hash.\n\nSubmission lifecycle: `submitted → validated → quarantined → smoke_scored → full_scored → published` (or `rejected` with a reason). The model only ever runs inside a no-network, read-only-FS sandbox.\n\n## Submit (when the Space is live)\n\n1. Write a manifest: [`schema/aa-submission.toml`](schema/aa-submission.toml).\n2. Push your model artifact (`.safetensors` / `.rvf` / LoRA adapter) + manifest to the Space.\n3. Watch it move through the lifecycle; your signed row appears on the board.\n\n## Verify it's fair (you don't have to trust us)\n\nSee [`VERIFY.md`](VERIFY.md) — run the **open scorer** locally on the **public smoke split**, reproduce the determinism hash, and confirm RuView's own entries were scored by the identical path. That five-step check is the launch gate (ADR-149 §7).\n\n## Neutrality\n\nAA is a neutral commons. The scorer is open and versioned; any metric change is a public `harness_version` bump that **re-scores all entries**. RuView donated the seed harness and enters as one baseline — it gets no special treatment (ADR-149 §2.8).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ruvnet/archive",
+        "type": "util",
+        "title": "archive",
+        "description": "π RuView turns commodity WiFi signals into real-time spatial intelligence, vital",
+        "version": "0.1.0",
+        "author": "dev.ruvnet",
+        "files": [
+          {
+            "path": "archive/README.md",
+            "lang": "md",
+            "bytes": 3430,
+            "sha256": "2d27413b4cfca29f32fcebc0efcd046030fd921be97e491f3160e6b1605e9356"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Archive",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 20580,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ruvnet",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ruvnet/RuView",
+          "ref": "main",
+          "path": "archive"
+        }
+      },
+      "content": [
+        {
+          "path": "archive/README.md",
+          "text": "# Archive\n\nFrozen, no-longer-active components of RuView preserved for historical\nreference, reproducibility, and load-bearing legacy paths the active\ncodebase still depends on.\n\n## What lives here\n\n| Path | What it is | Why it's archived | Still load-bearing? |\n|------|------------|-------------------|---------------------|\n| `v1/` | Original Python implementation of RuView (CSI processing, hardware adapters, services, FastAPI) | Superseded by the Rust workspace at `v2/`; ~810× slower in benchmarks. Kept rather than deleted because the deterministic proof bundle (`v1/data/proof/`) is part of the pre-merge witness verification process per ADR-011 / ADR-028. | **Yes — for the proof bundle only.** Active code lives in `v2/`. |\n\n## What \"archived\" means\n\n- **Do not add new features here.** New work goes in `v2/`.\n- **Do not refactor or modernize the archived code beyond what is\n  strictly necessary** to keep the load-bearing paths working. The\n  Python proof bundle is intentionally frozen so that its SHA-256\n  reproducibility holds across releases (per ADR-028's witness\n  verification requirement).\n- **Bug fixes inside archived code are allowed** when the bug affects a\n  still-load-bearing path (currently: only the Python proof). All\n  other \"bugs\" in archived code are out-of-scope — they are part of\n  the historical record and any fix would unnecessarily churn the\n  witness hashes.\n- **CI continues to verify the load-bearing paths.**\n  `.github/workflows/verify-pipeline.yml` runs the Python proof on\n  every push and PR; if you change anything inside `archive/v1/src/`\n  or `archive/v1/data/proof/`, expect the determinism check to flag\n  it.\n\n## Quick reference for the load-bearing paths\n\n```bash\n# Run the deterministic Python proof (must print VERDICT: PASS)\npython archive/v1/data/proof/verify.py\n\n# Regenerate the expected hash (only if numpy/scipy version legitimately changed)\npython archive/v1/data/proof/verify.py --generate-hash\n\n# Run the full Python test suite (legacy, still maintained)\ncd archive/v1&& python -m pytest tests/ -x -q\n```\n\n## Why we keep `v1/` rather than delete it\n\n1. **Trust kill-switch.** The proof at `v1/data/proof/verify.py` feeds\n   a known reference signal through the full pipeline and hashes the\n   output. If the active code's behavior drifts, the hash changes and\n   CI fails. This is what stops accidental regression in the science\n   layer of the codebase.\n\n2. **Witness verification.** ADR-028's witness-bundle process bundles\n   the proof, the rust workspace test results, and firmware hashes\n   into a tarball recipients can self-verify. Removing v1 would break\n   that chain.\n\n3. **Historical reference.** ADR-011 documents the \"no mocks in\n   production code\" decision; the original violations and their fixes\n   live in this Python codebase. The ADRs reference these paths.\n\nIf the time comes to retire the proof bundle (e.g., a Rust port of\nthe proof exists and the Python version is no longer canonical), the\nright move is a single follow-up that simultaneously: ports the\nwitness-bundle process, updates `verify-pipeline.yml`, and either\ndeletes `archive/v1/` or moves it to a separate read-only repository.\nThat decision belongs in its own ADR.\n\n## See also\n\n- `docs/adr/ADR-011-python-proof-of-reality-mock-elimination.md`\n- `docs/adr/ADR-028-esp32-capability-audit.md`\n- `archive/v1/data/proof/README.md` (if present)\n- `docs/WITNESS-LOG-028.md`\n"
+        }
+      ]
+    }
+  ]
+}

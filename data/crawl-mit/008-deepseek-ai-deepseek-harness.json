@@ -1,0 +1,441 @@
+{
+  "repo": "deepseek-ai/deepseek-harness",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": ".agents/notes/AGENTS.md",
+            "lang": "md",
+            "bytes": 803,
+            "sha256": "1c1b4a6d771ed1a7b0e4fd83776dd0cfb0567f4e89f2c7b3bc8b61b73e9a01d2"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4818,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": ".agents/notes/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/notes/AGENTS.md",
+          "text": "# AGENTS.md — Agent Notes\n\nAgent Notes are effectively RFCs written by agents: durable proposals and decision records that preserve rationale, alternatives, consequences, and required verification. Follow the [documentation standard](../../docs/AGENTS.md) and the [Agent Note rules](README.md).\n\n**Every new Agent Note triggers a supersession check.** Search the active tree for older notes covering the same decision or mechanism, classify any full or partial supersession with [`dsh-archive-agent-notes`](../skills/dsh-archive-agent-notes/SKILL.md), and archive every qualifying implemented triplet in the same PR. Keep partial supersessions active and cross-linked.\n\nFiles under [`archived/`](archived/AGENTS.md) are frozen historical snapshots: never edit them or treat them as current authority.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/agents-2",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": ".agents/notes/archived/AGENTS.md",
+            "lang": "md",
+            "bytes": 1202,
+            "sha256": "63d728ce615c3a8109f0467a32525ca00c4c553e76a532fe90f13642e6986b34"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 7212,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": ".agents/notes/archived/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/notes/archived/AGENTS.md",
+          "text": "# AGENTS.md — Archived Agent Notes\n\nArchived Agent Note triplets under the kind directories are frozen historical snapshots, not current authority. Never edit, reformat, translate, repair, delete, or move a sealed artifact; use an active Agent Note or current documentation for new decisions and facts.\n\nThe archival change may only relocate a complete English/Chinese/sidecar triplet, insert the identical `Archived: YYYY-MM-DD` line below both `Status: implemented` lines, re-record the sidecar, and repair or delete inbound links. Do not inspect, verify, or repair links out of archived notes.\n\nRun the [`dsh-archive-agent-notes`](../../skills/dsh-archive-agent-notes/SKILL.md) workflow and append new artifact hashes with `pnpm run verify-archived-agent-notes --write`. The normal verifier rejects changed or missing sealed artifacts, incomplete triplets, unknown kind folders, and invalid archive metadata.\n\nThe authorized Figma-link removal from `feature/2026-08-10-durable-workflow-runs-in-chat` has three exact old-to-new seal exceptions in `scripts/archived-agent-notes.ts` for its English, Chinese, and pairing files. These exceptions permit no other content change, reversal, or deletion.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/agents-3",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": ".agents/notes/implemented/AGENTS.md",
+            "lang": "md",
+            "bytes": 1036,
+            "sha256": "d01c6586ab5f807ccdda2e6ec30185416356b13d1f2fddb40d05cdac6d35189c"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 6216,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": ".agents/notes/implemented/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/notes/implemented/AGENTS.md",
+          "text": "# AGENTS.md — Implemented Agent Notes\n\nThese Agent Notes describe shipped decisions. Follow the [root instructions](../../../AGENTS.md), [documentation standard](../../../docs/AGENTS.md), and [Agent Note format](../README.md#the-file-format); `verify-agent-note-format` gates the lifecycle-specific structure.\n\n## Keep an implemented Agent Note current with what actually shipped\n\nKeep paths, symbols, defaults, and mechanisms current in the same change that alters them. Rewrite stale facts in place; do not append change history.\n\nWhen a shipped note is unlikely to guide future work, archive its complete triplet through [`dsh-archive-agent-notes`](../../skills/dsh-archive-agent-notes/SKILL.md) instead of continuing to maintain it.\n\n### This is not a license to rewrite the *decision*\n\nUpdate factual realization in place. A reversal of the decision or its rationale requires a new Agent Note and cross-link; a fully superseded old note may be deleted only through the consolidation rule in the [Agent Note rules](../README.md).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/claude",
+        "type": "util",
+        "title": "CLAUDE",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": ".agents/notes/implemented/CLAUDE.md",
+            "lang": "md",
+            "bytes": 9,
+            "sha256": "a54ff182c7e8acf56acfd6e4b9c3ff41e2c41a31c9b211b2deb9df75d9a478f9"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": ".agents/notes/implemented/CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/notes/implemented/CLAUDE.md",
+          "text": "AGENTS.md"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/agents-skills-gitignore",
+        "type": "util",
+        "title": ".agents/skills/.gitignore",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": ".agents/skills/.gitignore",
+            "lang": "txt",
+            "bytes": 21,
+            "sha256": "15f44b86ab04299eb6042c76abc1248969d7c0f5a66c673cf0ab7e53be995410"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": ".agents/skills/.gitignore"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/.gitignore",
+          "text": "*/agents/openai.yaml\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/skill",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": ".agents/skills/agent-experience/SKILL.md",
+            "lang": "md",
+            "bytes": 495,
+            "sha256": "5037504aa94ab95fe50c3a390e0a8d625dc041b35d90aa8d55a39f7c39f8feb4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 2970,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": ".agents/skills/agent-experience/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/agent-experience/SKILL.md",
+          "text": "---\nname: agent-experience\ndescription: Use when writing or changing a model-facing tool definition (name, description, parameter schema, or its system-prompt section), and when designing skills, context loading, or multi-step workflows, to make information discoverable and use context efficiently.\n---\n\nRead and follow [tool design](../../../packages/preset/agent-preset/skills/dsh-doc/references/tool-design.md). The `dsh-doc` skill ships that file to installed DSH, so edit the rules there.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/deepseek-harness",
+        "type": "scaffold",
+        "title": "deepseek-harness",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 21374,
+            "sha256": "56a33c6e5708aa446f8a97cadcd058387318a51c1c8df6ad25188320eb8f8872"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 2673,
+            "sha256": "0f5516be2acde776f05572cbc8c3093c90549afe04ce118e11157d073d5d15f4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "DeepSeek Harness",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 144282,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"@deepseek-ai/dsh-root\",\n  \"version\": \"0.2.3-alpha.2\",\n  \"license\": \"MIT\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"packageManager\": \"pnpm@11.28.5\",\n  \"engines\": {\n    \"node\": \"^24.22.3 || >=26.13.1\"\n  },\n  \"workspaces\": [\n    \"vendor/*\",\n    \"packages/*/*\",\n    \"native/system\",\n    \"native/system/packages/*\",\n    \"apps/*\",\n    \"website\"\n  ],\n  \"scripts\": {\n    \"prepare:primary-runtime\": \"tsx scripts/primary-runtime/prepare.ts\",\n    \"build\": \"tsx scripts/build.ts\",\n    \"build:artifacts\": \"tsx scripts/build.ts --scope artifacts\",\n    \"build:check\": \"tsx scripts/build.ts --scope check\",\n    \"build:bench\": \"npm run build:native-system && npm run build:lib && tsdown --config-loader native --config benchmarks/tsdown.config.ts\",\n    \"build:official\": \"tsx scripts/build.ts --profile official\",\n    \"build:lib\": \"pnpm run build:lib:host && pnpm run build:lib:client\",\n    \"build:lib:host\": \"tsx scripts/compile-referenced-projects.ts host-libraries && node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc -p tsconfig.host.json && pnpm --filter @deepseek-ai/dsh-desktop run bundle\",\n    \"build:lib:client\": \"tsc -b tsconfig.client.json && tsdown --config-loader native --env.DSH_BUILD_FACE client\",\n    \"build:web\": \"pnpm --filter @deepseek-ai/dsh-web-frontend run build\",\n    \"build:desktop\": \"pnpm --filter @deepseek-ai/dsh-desktop run build\",\n    \"dev:desktop\": \"pnpm --filter @deepseek-ai/dsh-desktop run dev\",\n    \"start:desktop\": \"pnpm --filter @deepseek-ai/dsh-desktop run start\",\n    \"prepare:desktop\": \"pnpm --filter @deepseek-ai/dsh-desktop run prepare:package\",\n    \"package:desktop\": \"pnpm --filter @deepseek-ai/dsh-desktop run package\",\n    \"package:desktop:dir\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:dir\",\n    \"package:desktop:mac:arm64\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:mac:arm64\",\n    \"package:desktop:mac:arm64:unsigned\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:mac:arm64:unsigned\",\n    \"package:desktop:mac:arm64:dir\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:mac:arm64:dir\",\n    \"package:desktop:mac:x64\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:mac:x64\",\n    \"package:desktop:mac:x64:unsigned\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:mac:x64:unsigned\",\n    \"package:desktop:mac:x64:dir\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:mac:x64:dir\",\n    \"package:desktop:win:x64\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:win:x64\",\n    \"package:desktop:win:x64:unsigned\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:win:x64:unsigned\",\n    \"package:desktop:win:x64:dir\": \"pnpm --filter @deepseek-ai/dsh-desktop run package:win:x64:dir\",\n    \"upload:mac:arm64\": \"pnpm --filter @deepseek-ai/dsh-desktop run upload:mac:arm64\",\n    \"upload:mac:x64\": \"pnpm --filter @deepseek-ai/dsh-desktop run upload:mac:x64\",\n    \"upload:win:x64\": \"pnpm --filter @deepseek-ai/dsh-desktop run upload:win:x64\",\n    \"upload:latest:mac:arm64\": \"pnpm --filter @deepseek-ai/dsh-desktop run upload:latest:mac:arm64\",\n    \"upload:latest:mac:x64\": \"pnpm --filter @deepseek-ai/dsh-desktop run upload:latest:mac:x64\",\n    \"upload:latest:win:x64\": \"pnpm --filter @deepseek-ai/dsh-desktop run upload:latest:win:x64\",\n    \"purge:latest\": \"pnpm --filter @deepseek-ai/dsh-desktop run purge:latest\",\n    \"clean\": \"tsx scripts/clean.ts\",\n    \"change-scope\": \"tsx scripts/change-scope.ts\",\n    \"typecheck\": \"tsx scripts/build.ts --scope typecheck\",\n    \"typecheck:contracts-ready\": \"tsc -b tsconfig.client.json\",\n    \"lint\": \"tsx scripts/compile-referenced-projects.ts host-contracts && npm run lint:contracts-ready\",\n    \"lint:contracts-ready\": \"tsx scripts/run-oxlint.ts .\",\n    \"lint:fix\": \"tsx scripts/compile-referenced-projects.ts host-contracts && npm run lint:fix:contracts-ready\",\n    \"lint:fix:contracts-ready\": \"tsx scripts/run-oxlint.ts --config .oxlintrc.staged.json packages/typert/generator/tests/fixtures/type-model --fix && tsx scripts/run-oxlint.ts . --fix\",\n    \"duplication\": \"jscpd --config .jscpd.json packages scripts\",\n    \"test\": \"pnpm run build:native-system && vitest run\",\n    \"test:coverage\": \"pnpm run build:native-system && vitest run --coverage\",\n    \"build:native-system\": \"tsx native/system/scripts/build.ts --host-addon-only\",\n    \"test:coverage:partitioned\": \"tsx scripts/run-coverage-partitions.ts\",\n    \"test:coverage:merge-shards\": \"tsx scripts/merge-coverage-shards.ts\",\n    \"test:e2e\": \"vitest run --config vitest.e2e.config.ts\",\n    \"test:bench\": \"npm run build:bench && npm run build:web && npm run test:bench:built\",\n    \"test:bench:built\": \"tsx scripts/run-bench-suite.ts\",\n    \"test:bench:memory\": \"tsx scripts/run-memory-pressure-bench.ts\",\n    \"test:expected\": \"vitest run --config vitest.expected.config.ts\",\n    \"test:expected:refresh\": \"DSH_SNAPSHOT=refresh vitest run --config vitest.expected.config.ts\",\n    \"test:approval-policy\": \"node --test .github/review-ownership/check-approval.test.mjs .github/review-ownership/blame-ownership.test.mjs .github/review-ownership/author-weight.test.mjs\",\n    \"test:issue-management\": \"node .github/issue-management/policy.test.mjs\",\n    \"test:stale-pull-requests\": \"node --test .github/stale-pull-requests/remind.test.mjs\",\n    \"test:snapshot\": \"vitest run --config vitest.snapshot.config.ts\",\n    \"test:snapshot:record\": \"DSH_SNAPSHOT=record vitest run --config vitest.snapshot.config.ts --update\",\n    \"test:snapshot:refresh\": \"DSH_SNAPSHOT=refresh vitest run --config vitest.snapshot.config.ts\",\n    \"migrate:packed-session-fixtures\": \"tsx scripts/migrate-packed-session-fixtures.ts\",\n    \"migrate:sessions-to-v4\": \"tsx scripts/migrate-sessions-to-v4.ts\",\n    \"test:web\": \"npm run build && npm run test:web:built\",\n    \"test:web:refresh\": \"npm run build && DSH_SNAPSHOT=refresh vitest run --config vitest.web.config.ts\",\n    \"test:web:built\": \"vitest run --config vitest.web.config.ts\",\n    \"test:web:ci\": \"tsx scripts/run-web-snapshots.ts\",\n    \"test:web:perf\": \"npm run build && npm run test:web:perf:built\",\n    \"test:web:perf:built\": \"DSH_SNAPSHOT=replay vitest run --config vitest.web.perf.config.ts\",\n    \"test:web:stress\": \"npm run build && vitest run --config vitest.web-stress.config.ts\",\n    \"benchmark:npm-resolution\": \"tsx scripts/benchmark-npm-resolution.ts\",\n    \"benchmark:npm-resolution:next\": \"tsx scripts/benchmark-next-package-dependency.ts\",\n    \"test:gui\": \"vitest run packages/client packages/host\",\n    \"check:all\": \"tsx scripts/run-gates.ts check-all\",\n    \"check:ci\": \"tsx scripts/run-gates.ts ci-primary\",\n    \"check:ci:linux-primary\": \"tsx scripts/run-gates.ts ci-linux-primary\",\n    \"check:ci:static\": \"tsx scripts/run-gates.ts ci-static\",\n    \"check:ci:lint:contracts-ready\": \"tsx scripts/run-gates.ts ci-lint-contracts-ready\",\n    \"check:ci:coverage\": \"tsx scripts/run-gates.ts ci-coverage\",\n    \"check:ci:coverage-shard\": \"tsx scripts/run-gates.ts ci-coverage-shard\",\n    \"check:ci:unit\": \"tsx scripts/run-gates.ts ci-unit\",\n    \"check:ci:bench\": \"tsx scripts/run-gates.ts ci-bench\",\n    \"check:ci:bench-prebuilt\": \"tsx scripts/run-gates.ts ci-bench-prebuilt\",\n    \"check:ci:snapshot\": \"tsx scripts/run-gates.ts ci-snapshot\",\n    \"check:ci:artifacts\": \"tsx scripts/run-gates.ts ci-artifacts\",\n    \"check:ci:consumers\": \"tsx scripts/run-gates.ts ci-consumers\",\n    \"check:ci:build\": \"tsx scripts/run-gates.ts ci-build\",\n    \"check:ci:consumers-prebuilt\": \"tsx scripts/run-gates.ts ci-consumers-prebuilt\",\n    \"check:ci:web-snapshot-prebuilt\": \"tsx scripts/run-gates.ts ci-web-snapshot-prebuilt\",\n    \"check:windows-wine\": \"bash scripts/wine-windows-gates.sh\",\n    \"check:ci:windows-blocking\": \"tsx scripts/run-gates.ts ci-windows-blocking\",\n    \"check:ci:windows-complete\": \"tsx scripts/run-gates.ts ci-windows-complete\",\n    \"check:ci:windows-observational-ready\": \"tsx scripts/run-gates.ts ci-windows-observational-ready\",\n    \"check:node-compat\": \"tsx scripts/run-gates.ts node-compat\",\n    \"publint\": \"tsx scripts/publint-all.ts\",\n    \"doc-typecheck\": \"tsx scripts/compile-referenced-projects.ts host-contracts && npm run doc-typecheck:contracts-ready\",\n    \"doc-typecheck:contracts-ready\": \"tsx scripts/doc-typecheck.ts\",\n    \"verify-md-wrap\": \"tsx scripts/verify-md-wrap.ts\",\n    \"verify-md-links\": \"tsx scripts/verify-md-links.ts\",\n    \"verify-doc-site-fragments\": \"tsx scripts/verify-doc-site-fragments.ts\",\n    \"verify-public-repository-links\": \"tsx scripts/verify-public-repository-links.ts\",\n    \"verify-repository-references\": \"tsx scripts/verify-repository-references.ts\",\n    \"verify-concrete-terms\": \"tsx scripts/verify-concrete-terms.ts\",\n    \"verify-no-unknown-casts\": \"tsx scripts/verify-no-unknown-casts.ts\",\n    \"verify-empty-catch\": \"tsx scripts/verify-empty-catch.ts\",\n    \"verify-css-selectors\": \"tsx scripts/verify-css-selectors.ts\",\n    \"verify-cordis-root\": \"tsx scripts/verify-cordis-root.ts\",\n    \"verify-doc-refs\": \"tsx scripts/verify-doc-refs.ts\",\n    \"verify-subsystem-pages\": \"tsx scripts/verify-subsystem-pages.ts\",\n    \"verify-package-paths\": \"tsx scripts/verify-package-paths.ts\",\n    \"verify-dsh-package-licenses\": \"tsx scripts/verify-dsh-package-licenses.ts\",\n    \"verify-config-source-ownership\": \"tsx scripts/verify-config-source-ownership.ts\",\n    \"verify-package-meta\": \"tsx scripts/verify-package-meta.ts\",\n    \"verify-package-readme-model-experience\": \"tsx scripts/verify-package-readme-model-experience.ts\",\n    \"verify-package-readme-summaries\": \"tsx scripts/verify-package-readme-summaries.ts\",\n    \"verify-mermaid\": \"tsx scripts/verify-mermaid.ts\",\n    \"verify-agent-note-classification\": \"tsx scripts/verify-agent-note-classification.ts\",\n    \"verify-agent-note-format\": \"tsx scripts/verify-agent-note-format.ts\",\n    \"verify-archived-agent-notes\": \"tsx scripts/verify-archived-agent-notes.ts\",\n    \"verify-type-equiv\": \"tsx scripts/verify-type-equiv.ts\",\n    \"verify-skill-invocation-metadata\": \"tsx scripts/verify-skill-invocation-metadata.ts\",\n    \"verify-upgrade-guides\": \"tsx scripts/verify-upgrade-guides.ts\",\n    \"verify-translation-prompt\": \"tsx scripts/verify-translation-prompt.ts\",\n    \"verify-translation-pairing\": \"tsx scripts/verify-translation-pairing.ts\",\n    \"test:docs\": \"tsx scripts/run-gates.ts doc-quick\",\n    \"gen-translation-brief\": \"tsx scripts/gen-translation-brief.ts\",\n    \"verify-doc-budgets\": \"tsx scripts/verify-doc-budgets.ts\",\n    \"docs:dev\": \"pnpm --filter @deepseek-ai/website run dev\",\n    \"docs:build\": \"tsx website/build.ts && pnpm run verify-doc-site-fragments\",\n    \"docs:build:mpa\": \"tsx website/build.ts --mpa && pnpm run verify-doc-site-fragments\",\n    \"docs:preview\": \"pnpm --filter @deepseek-ai/website run preview\",\n    \"docs:check\": \"pnpm exec vitest run scripts/project-doc-site.spec.ts scripts/verify-doc-site-fragments.spec.ts website/tests/mermaid-viewer.spec.ts website/tests/image-viewer.spec.ts website/tests/code-groups.spec.ts website/tests/page-markdown-actions.spec.ts website/tests/raw-markdown.spec.ts website/tests/table-filter.spec.ts && pnpm run docs:build\",\n    \"website:dev\": \"pnpm run docs:dev\",\n    \"website:build\": \"pnpm run docs:build\",\n    \"verify-package-readme-limitations\": \"tsx scripts/verify-package-readme-limitations.ts\",\n    \"verify-node-next-types\": \"tsx scripts/verify-node-next-types.ts\",\n    \"verify-optional-dependency-imports\": \"tsx scripts/verify-optional-dependency-imports.ts\",\n    \"verify-runtime-closure\": \"tsx scripts/verify-runtime-closure.ts\",\n    \"verify-default-product-isolation\": \"tsx scripts/verify-default-product-isolation.ts\",\n    \"verify-application-entrypoints\": \"tsx scripts/verify-application-entrypoints.ts\",\n    \"verify-package-dependencies\": \"tsx scripts/verify-package-dependencies.ts\",\n    \"verify-npm-install-layout\": \"tsx scripts/verify-npm-install-layout.ts\",\n    \"verify-client-packages\": \"tsx scripts/verify-client-packages.ts\",\n    \"check:i18n\": \"tsx scripts/run-gates.ts i18n\",\n    \"verify-installer-locales\": \"node apps/desktop/scripts/installer-locales.mjs\",\n    \"verify-locale-metadata\": \"tsx scripts/verify-locale-metadata.ts\",\n    \"verify-client-ui-i18n\": \"tsx scripts/verify-client-ui-i18n.ts\",\n    \"verify-client-route-resolution\": \"tsx scripts/verify-client-route-resolution.ts\",\n    \"verify-no-bare-dispatcher\": \"tsx scripts/verify-no-bare-dispatcher.ts\",\n    \"verify-no-top-level-await\": \"tsx scripts/verify-no-top-level-await.ts\",\n    \"verify-plugin-record-callers\": \"tsx scripts/verify-plugin-record-callers.ts\",\n    \"verify-plugin-entry-exports\": \"tsx scripts/verify-plugin-entry-exports.ts\",\n    \"verify-cordis-config\": \"tsx scripts/verify-cordis-config.ts\",\n    \"rescope-vendor\": \"tsx scripts/rescope-vendor.ts\",\n    \"rescope-vendor:check\": \"tsx scripts/rescope-vendor.ts --check\",\n    \"verify-client-domain-graph\": \"tsx scripts/verify-client-domain-graph.ts\",\n    \"gen-tsconfig-paths\": \"tsx scripts/gen-tsconfig-paths.ts\",\n    \"verify-tsconfig-paths\": \"tsx scripts/gen-tsconfig-paths.ts --check\",\n    \"gen-cli-help\": \"tsx scripts/gen-cli-help.ts\",\n    \"verify-cli-help\": \"tsx scripts/gen-cli-help.ts --check\",\n    \"gen-cordis-catalog\": \"tsx scripts/gen-cordis-catalog.ts\",\n    \"verify-cordis-catalog\": \"tsx scripts/gen-cordis-catalog.ts --check\",\n    \"gen-cordis-api\": \"tsx scripts/gen-cordis-api.ts\",\n    \"verify-cordis-api\": \"tsx scripts/gen-cordis-api.ts --check\",\n    \"gen-client-catalog\": \"tsx scripts/gen-client-catalog.ts\",\n    \"gen-cordis-inspect-catalog\": \"tsx scripts/gen-cordis-inspect-catalog.ts\",\n    \"verify-cordis-inspect-catalog\": \"tsx scripts/gen-cordis-inspect-catalog.ts --check\",\n    \"verify-client-catalog\": \"tsx scripts/gen-client-catalog.ts --check\",\n    \"verify-export-jsdoc\": \"tsx scripts/verify-export-jsdoc.ts\",\n    \"gen-tool-catalog\": \"tsx scripts/gen-tool-catalog.ts\",\n    \"gen-workflow-guest\": \"tsx scripts/gen-workflow-guest.ts\",\n    \"verify-workflow-guest\": \"tsx scripts/gen-workflow-guest.ts --check\",\n    \"verify-tool-catalog\": \"tsx scripts/gen-tool-catalog.ts --check\",\n    \"gen-config-catalog\": \"tsx scripts/gen-config-catalog.ts\",\n    \"verify-config-catalog\": \"tsx scripts/gen-config-catalog.ts --check\",\n    \"gen-plugin-packages\": \"tsx scripts/gen-plugin-packages.ts\",\n    \"verify-plugin-packages\": \"tsx scripts/gen-plugin-packages.ts --check\",\n    \"gen-dependency-catalog\": \"tsx scripts/gen-dependency-catalog.ts\",\n    \"verify-dependency-catalog\": \"tsx scripts/gen-dependency-catalog.ts --check\",\n    \"gen-doc-graphs\": \"tsx scripts/gen-doc-graphs.ts\",\n    \"verify-doc-graphs\": \"tsx scripts/gen-doc-graphs.ts --check\",\n    \"gen-persistence-catalog\": \"tsx scripts/gen-persistence-catalog.ts\",\n    \"verify-persistence-catalog\": \"tsx scripts/gen-persistence-catalog.ts --check\",\n    \"persistence-changes\": \"tsx scripts/persistence-changes.ts\",\n    \"persistence-review\": \"tsx scripts/persistence-review.ts\",\n    \"verify-persistence-changes\": \"tsx scripts/persistence-changes.ts --check\",\n    \"verify-persistence-releases\": \"tsx scripts/persistence-releases.ts\",\n    \"verify-persistence-formats\": \"tsx scripts/persistence-formats.ts\",\n    \"gen-session-format-catalog\": \"tsx scripts/gen-session-format-catalog.ts\",\n    \"verify-v3-event-vocabulary\": \"tsx scripts/verify-v3-event-vocabulary.ts\",\n    \"verify-session-format-catalog\": \"tsx scripts/gen-session-format-catalog.ts --check\",\n    \"gen-third-party-notices\": \"tsx scripts/gen-third-party-notices.ts\",\n    \"verify-third-party-notices\": \"tsx scripts/gen-third-party-notices.ts --check\",\n    \"gen-module-graph\": \"tsx scripts/gen-module-graph.ts\",\n    \"verify-module-graph\": \"tsx scripts/gen-module-graph.ts --check\",\n    \"constraints\": \"tsx scripts/check-workspace-constraints.ts\",\n    \"doc-sync\": \"tsx scripts/run-gates.ts doc-sync\",\n    \"hygiene\": \"tsx scripts/run-gates.ts hygiene\",\n    \"publish:npm-baseline\": \"tsx scripts/publish-npm-baseline.ts\",\n    \"release:dsh\": \"tsx scripts/release/bump.ts --family dsh\",\n    \"release:vendor\": \"tsx scripts/release/bump.ts --family vendor\",\n    \"release:verify\": \"tsx scripts/release/verify.ts\",\n    \"release:pack\": \"tsx scripts/release/pack.ts\",\n    \"release:verify-packed-install\": \"tsx scripts/release/verify-packed-install.ts\",\n    \"release:publish\": \"tsx scripts/release/publish.ts\",\n    \"dsh\": \"node --import tsx/esm apps/cli/src/bin.ts\",\n    \"demo:ptc\": \"node scripts/demo-ptc.mjs\",\n    \"demo:inspector\": \"node --import tsx/esm apps/cli/src/bin.ts web --patch ./packages/experimental/inspector/cordis.source.patch.yml\",\n    \"mock:llm\": \"node --import tsx packages/test-support/llm-mock-server/src/bin.ts\",\n    \"start:web\": \"node --import tsx/esm apps/cli/src/bin.ts web\",\n    \"dev:web\": \"tsx scripts/dev-web.ts --poll\",\n    \"dev:bundle-registry\": \"tsx scripts/dev-bundle-registry.ts\",\n    \"postinstall\": \"node scripts/install-lefthook.mjs\",\n    \"gen-official-bundle-catalog\": \"tsx scripts/gen-official-bundle-catalog.ts\",\n    \"verify-official-bundle-catalog\": \"tsx scripts/gen-official-bundle-catalog.ts --check\",\n    \"gen-provider-data\": \"tsx packages/llm/llm-pi-ai/scripts/gen-provider-data.ts\",\n    \"verify-provider-data\": \"tsx packages/llm/llm-pi-ai/scripts/gen-provider-data.ts --check\",\n    \"verify-product-use\": \"tsx scripts/verify-product-use.ts\"\n  },\n  \"devDependencies\": {\n    \"@deepseek-ai/dsh-hooks-claude-code\": \"workspace:*\",\n    \"@deepseek-ai/dsh-hooks-codex\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tool-executor-native\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tool-executor-ptc\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tool-ralph\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tool-terminal\": \"workspace:*\",\n    \"@deepseek-ai/dsh-terminal-panel\": \"workspace:*\",\n    \"@deepseek-ai/dsh-agent\": \"workspace:*\",\n    \"@deepseek-ai/dsh-browser-use\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-browser-use-runtime\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-browser-use-playwright-mcp\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-browser-use-stagehand-native\": \"workspace:*\",\n    \"@deepseek-ai/dsh-computer-use\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-computer-use-cua-driver-native\": \"workspace:*\",\n    \"@deepseek-ai/dsh-cua\": \"workspace:*\",\n    \"@deepseek-ai/dsh-dingtalk\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-claude-code-mods\": \"workspace:*\",\n    \"@deepseek-ai/dsh-feishu\": \"workspace:*\",\n    \"@deepseek-ai/dsh-llm-replay\": \"workspace:*\",\n    \"@deepseek-ai/dsh-subagent-dsh-sdk\": \"workspace:*\",\n    \"@deepseek-ai/dsh-llm\": \"workspace:*\",\n    \"@deepseek-ai/dsh-wecom\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tencent-meeting\": \"workspace:*\",\n    \"@deepseek-ai/dsh-mcp-client\": \"workspace:*\",\n    \"@deepseek-ai/dsh-mcp-manager\": \"workspace:*\",\n    \"@deepseek-ai/dsh-linear\": \"workspace:*\",\n    \"@deepseek-ai/dsh-notion\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tencent-docs\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tool-session-query\": \"workspace:*\",\n    \"@deepseek-ai/dsh-web-fetch-http\": \"workspace:*\",\n    \"@stylistic/eslint-plugin\": \"^5.10.0\",\n    \"@testing-library/dom\": \"^10.4.1\",\n    \"@testing-library/react\": \"^16.3.3\",\n    \"@types/js-yaml\": \"^4.0.9\",\n    \"@types/jsdom\": \"^28.0.3\",\n    \"@types/mdast\": \"^4.0.4\",\n    \"@types/papaparse\": \"^5.5.2\",\n    \"@types/node\": \"^22.20.1\",\n    \"@types/react\": \"~18.3.1\",\n    \"@types/react-dom\": \"~18.3.0\",\n    \"@types/semver\": \"^7.8.0\",\n    \"@types/spdx-expression-parse\": \"^4.0.0\",\n    \"@vitest/coverage-v8\": \"^4.1.11\",\n    \"@yao-pkg/pkg\": \"6.21.0\",\n    \"@yarnpkg/cli-dist\": \"4.18.0\",\n    \"diff\": \"^9.0.0\",\n    \"eslint-plugin-sonarjs\": \"^4.2.0\",\n    \"execa\": \"^10.0.1\",\n    \"zod\": \"4.6.6\",\n    \"extract-zip\": \"^2.0.1\",\n    \"fast-check\": \"^4.9.0\",\n    \"fflate\": \"^0.8.2\",\n    \"istanbul-lib-report\": \"^3.0.1\",\n    \"js-yaml\": \"^4.3.2\",\n    \"jscpd\": \"^5.1.2\",\n    \"jsdom\": \"29.1.1\",\n    \"lefthook\": \"^2.1.12\",\n    \"lightningcss\": \"^1.33.0\",\n    \"mdast-util-from-markdown\": \"^2.1.0\",\n    \"mdast-util-gfm\": \"^3.1.0\",\n    \"mermaid\": \"11.17.2\",\n    \"micromark-extension-gfm\": \"^3.0.0\",\n    \"oxlint\": \"1.81.0\",\n    \"oxlint-tsgolint\": \"7.0.2001\",\n    \"papaparse\": \"5.5.3\",\n    \"pnpm\": \"11.28.5\",\n    \"publint\": \"^0.3.24\",\n    \"semver\": \"^7.8.5\",\n    \"smol-toml\": \"^1.9.0\",\n    \"spdx-expression-parse\": \"^5.0.0\",\n    \"tar\": \"^7.5.22\",\n    \"tsdown\": \"^0.22.2\",\n    \"tsx\": \"^4.23.13\",\n    \"typescript\": \"^6.0.3\",\n    \"vite\": \"8.2.2\",\n    \"vite-tsconfig-paths\": \"^6.1.1\",\n    \"vitest\": \"^4.1.11\",\n    \"@deepseek-ai/dsh-skill-office\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tool-workspace-dependencies\": \"workspace:*\",\n    \"@deepseek-ai/dsh-working-directory\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-worktree\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-tool-worktree\": \"workspace:*\",\n    \"@deepseek-ai/dsh-cua-bundle\": \"workspace:*\",\n    \"@deepseek-ai/dsh-cua-macos\": \"workspace:*\",\n    \"@deepseek-ai/dsh-cua-windows\": \"workspace:*\",\n    \"@deepseek-ai/dsh-timeline\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-subagent-oar\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-tool-subagent-oar\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-forge\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-forge-github\": \"workspace:*\",\n    \"@deepseek-ai/dsh-forge-gitlab\": \"workspace:*\",\n    \"@deepseek-ai/dsh-experimental-forge-session\": \"workspace:*\",\n    \"@deepseek-ai/dsh-action-cards\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tool-session-list\": \"workspace:*\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "# DeepSeek Harness\n\nEnglish | [中文](README.zh.md)\n\nDeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).\n\nIt is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).\n\nDocumentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)\n\n## Developer preview\n\nDeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**\n\nReview the [safety notice](SAFETY.md) before running the project.\n\n## Run\n\n### Run from `npm`\n\nInstall `Node.js`, then run:\n\n```sh\nnpx @deepseek-ai/dsh web\n```\n\nThe command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).\n\n### Run from source\n\nTo run from a repository checkout:\n\n```sh\ngit clone https://github.com/deepseek-ai/deepseek-harness.git\ncd deepseek-harness\npnpm install\npnpm run build\npnpm dsh web\n```\n\n`pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.\n\n## Community and support\n\n- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).\n- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.\n- Join <a href=\"https://discord.gg/4MrtZUhpxg\">DeepSeek Harness Discord community</a>.\n\n## Contributing\n\nSee [CONTRIBUTING.md](CONTRIBUTING.md).\n\n## Development\n\nStart with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).\n\n`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.\n\nFor agents, follow [AGENTS.md](AGENTS.md).\n\n## Citation\n\n```bibtex\n@misc{deepseek-harness2026,\n  title={DeepSeek Harness: Everything is a Plugin},\n  author={DeepSeek-AI},\n  year={2026},\n  publisher={GitHub},\n  howpublished={\\url{https://github.com/deepseek-ai/deepseek-harness}},\n}\n```\n\n## License\n\n[MIT](LICENSE)\n\nThird-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/benchmarks",
+        "type": "scaffold",
+        "title": "benchmarks",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": "benchmarks/package.json",
+            "lang": "json",
+            "bytes": 2444,
+            "sha256": "b2872235003c7a578d661d3ad8ec436c90e32bfb454a8d2015623802974bf447"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 14664,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": "benchmarks"
+        }
+      },
+      "content": [
+        {
+          "path": "benchmarks/package.json",
+          "text": "{\n  \"name\": \"@deepseek-ai/dsh-benchmarks\",\n  \"version\": \"0.1.3-alpha.1\",\n  \"license\": \"MIT\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"devDependencies\": {\n    \"playwright\": \"^1.49.0\",\n    \"@xterm/headless\": \"^6.0.0\",\n    \"@deepseek-ai/dsh-terminal\": \"workspace:*\",\n    \"@deepseek-ai/dsh-subprocess\": \"workspace:*\",\n    \"@deepseek-ai/dsh-llm-replay\": \"workspace:*\",\n    \"@deepseek-ai/cordis\": \"workspace:~\",\n    \"@deepseek-ai/dsh-agent\": \"workspace:*\",\n    \"@deepseek-ai/dsh-agent-loop\": \"workspace:*\",\n    \"@deepseek-ai/dsh-agent-loop-testkit\": \"workspace:*\",\n    \"@deepseek-ai/dsh-agent-preset-registry\": \"workspace:*\",\n    \"@deepseek-ai/dsh-api-remote-access\": \"workspace:*\",\n    \"@deepseek-ai/dsh-api-session-controller\": \"workspace:*\",\n    \"@deepseek-ai/dsh-brand\": \"workspace:*\",\n    \"@deepseek-ai/dsh-client-store\": \"workspace:*\",\n    \"@deepseek-ai/dsh-client-ui-chat\": \"workspace:*\",\n    \"@deepseek-ai/dsh-client-ui-conversation\": \"workspace:*\",\n    \"@deepseek-ai/dsh-deque\": \"workspace:*\",\n    \"@deepseek-ai/dsh-lazy-require\": \"workspace:*\",\n    \"@deepseek-ai/dsh-llm\": \"workspace:*\",\n    \"@deepseek-ai/dsh-sdk-client\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-format\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-format-catalog\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-format-v3-to-v4\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-persistence\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-persistence-jsonl\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-projection\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-projection-cache\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-query\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-query-sqlite\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-stats\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-title\": \"workspace:*\",\n    \"@deepseek-ai/dsh-session-turn-outline\": \"workspace:*\",\n    \"@deepseek-ai/dsh-storage\": \"workspace:*\",\n    \"@deepseek-ai/dsh-storage-domain\": \"workspace:*\",\n    \"@deepseek-ai/dsh-storage-json\": \"workspace:*\",\n    \"@deepseek-ai/dsh-subagent\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tool-testkit\": \"workspace:*\",\n    \"@deepseek-ai/dsh-tools\": \"workspace:*\",\n    \"@deepseek-ai/dsh-token-meter\": \"workspace:*\",\n    \"@deepseek-ai/dsh-typert-protocol\": \"workspace:*\",\n    \"@deepseek-ai/dsh-util-values\": \"workspace:*\",\n    \"zod\": \"4.6.6\"\n  },\n  \"peerDependencies\": {\n    \"@deepseek-ai/cordis\": \"workspace:~\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.deepseek-ai/native",
+        "type": "util",
+        "title": "native",
+        "description": "DeepSeek Harness: Everything is a Plugin.",
+        "version": "0.1.0",
+        "author": "dev.deepseek-ai",
+        "files": [
+          {
+            "path": "native/README.md",
+            "lang": "md",
+            "bytes": 996,
+            "sha256": "d5b903c6fe4fc01a53653b69d6d3c386162b66d8f03f30565a3da3e3c8ecaba4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "native/",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 5976,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "deepseek-ai",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "deepseek-ai/deepseek-harness",
+          "ref": "master",
+          "path": "native"
+        }
+      },
+      "content": [
+        {
+          "path": "native/README.md",
+          "text": "# native/\n\nEnglish | [中文](README.zh.md)\n\nNative source and public packages maintained with DeepSeek Harness. The [`system/` workspace](system/README.md) owns the Landlock launcher and POSIX flock binding, their platform packages, and the [release procedure](system/docs/release.md).\n\n## Workspace and release boundary\n\n`system/` and its packages belong to the repository's root pnpm workspace and lockfile. Harness consumers use the current workspace entry package during development and CI, so a launcher contract change and its consumer update can land and be tested together.\n\nThe main repository's `Node Addon System` workflow builds and tests each supported architecture. `Node Addon System Release` assembles those native artifacts, packs and verifies the npm tarballs, then optionally publishes them under one native version. The entry package retains platform packages as npm optional dependencies, so npm still installs only the package matching the user's operating system and CPU.\n"
+        }
+      ]
+    }
+  ]
+}

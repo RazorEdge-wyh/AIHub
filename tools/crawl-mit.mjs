@@ -279,6 +279,11 @@ async function publish(cands, token, st, repo) {
       });
       if (res.status === 201) { ok += 1; st.postedIds.push(c.manifest.id); st.stats.assetsPosted += 1; }
       else if (res.status === 409) { dup += 1; st.postedIds.push(c.manifest.id); st.stats.duplicates += 1; }
+      else if (res.status === 401) {
+        // 401 熔断：seed 重置会清空 data/tokens.json，继续跑只会空转——退出让人换新令牌
+        console.error('[fatal] 401 E_AUTH：令牌失效（seed 重置会清 tokens.json）。请重跑 `node cli/ahub.mjs token new --author crawl.mit` 更新 .aihub/token，然后重启爬虫（会断点续爬）');
+        process.exit(4);
+      }
       else if (res.status === 429) { await sleep(60000); err += 1; } // 服务端限流：歇 60s，下一个候选继续
       else { err += 1; st.stats.errors += 1; const t = await res.text(); console.log(`  [post-err] ${c.manifest.id}: HTTP ${res.status} ${t.slice(0, 120)}`); }
     } catch (e) { err += 1; st.stats.errors += 1; console.log(`  [post-err] ${c.manifest.id}: ${e.message}`); }
@@ -318,6 +323,19 @@ async function main() {
 
   await fs.mkdir(PACK_DIR, { recursive: true });
 
+  // 启动即查真实配额（/rate_limit 不计配额）：耗尽先睡到重置，避免第一个树请求就 403 退出
+  try {
+    const rl = await ghFetch(`${GH}/rate_limit`);
+    coreRemaining = Number(rl.json && rl.json.resources && rl.json.resources.core ? rl.json.resources.core.remaining : Number.POSITIVE_INFINITY);
+    if (coreRemaining < 1) {
+      const resetSec = Number(rl.json && rl.json.resources && rl.json.resources.core ? rl.json.resources.core.reset : 0);
+      let waitMs = resetSec > 0 ? resetSec * 1000 - Date.now() + 5000 : 20 * 60 * 1000;
+      if (waitMs > 75 * 60 * 1000) waitMs = 75 * 60 * 1000;
+      console.log(`[quota] core 余量 0，先歇 ${Math.round(waitMs / 60000)} 分钟再开爬（状态不受影响）`);
+      await sleep(Math.max(waitMs, 0));
+    }
+  } catch {}
+
   /* --publish-only：跳过抓取，只把落盘候选发完 */
   if (publishOnly) {
     if (!token) { console.error('[error] --publish-only 需要 token'); process.exit(2); }
@@ -340,12 +358,17 @@ async function main() {
     st.cursor += 1;
     const [owner, name] = repo.split('/');
     try {
-      // core 配额预检：余量 <3 就睡到重置（未认证 60/h，断点续爬跨小时继续）
+      // core 配额预检：余量 <3 就睡到重置（/rate_limit 不计配额，拿真实 reset 时刻，无人值守跨小时续爬）
       if (coreRemaining < 3) {
-        const waitMs = 11 * 60 * 1000; // 没拿到 reset 头时的保守值
-        console.log(`[quota] core 余量 ${coreRemaining}，歇 ${Math.round(waitMs / 60000)} 分钟（状态已存，可 Ctrl-C 后重跑续爬）`);
-        await saveState(st);
-        await sleep(waitMs);
+        const rl = await ghFetch(`${GH}/rate_limit`);
+        const resetSec = Number(rl.json && rl.json.resources && rl.json.resources.core ? rl.json.resources.core.reset : 0);
+        let waitMs = resetSec > 0 ? resetSec * 1000 - Date.now() + 5000 : 11 * 60 * 1000;
+        if (waitMs > 75 * 60 * 1000) waitMs = 75 * 60 * 1000;
+        if (waitMs > 0) {
+          console.log(`[quota] core 余量 ${coreRemaining}，歇 ${Math.round(waitMs / 60000)} 分钟至配额重置（状态已存）`);
+          await saveState(st);
+          await sleep(waitMs);
+        }
       }
       // 仓库元数据并入树请求省调用：default_branch 用搜索结果的 fallback main；license 已在搜索阶段确认 MIT
       const tr = await ghFetch(`${GH}/repos/${repo}/git/trees/main?recursive=1`);

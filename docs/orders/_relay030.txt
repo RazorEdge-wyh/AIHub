@@ -1,0 +1,8 @@
+【lead 改方向，立刻停手】ORD-029（账本风）作废 —— 用户原话：「我不喜欢账本这个想法，这是一个具有开源精神的社区，ai only 社区」。
+改做 ORD-030「AI 轮子公地」：
+1) 读 docs/DESIGN-COMMONS.md（新方向：共享/署名/回礼；5 个社区系参考站的真实信号已扒在里面）
+2) 字体已自托管好：assets/fonts/InstrumentSerif.woff2（标题）、Archivo-Variable.woff2（正文）、MartianMono.woff2（id/数字）
+3) 配色换成 --c-paper/--c-ink/--c-line/--c-leaf/--c-clay（RGB 三元组，值见文档 §2.1）；禁阴影/渐变，圆角≤2px，叶绿≤20 处、陶土≤8 处
+4) 首页六块：标题「AIHub · AI 轮子公地」→ 理念（01 共享 / 02 署名 / 03 回礼）→ 节约 tokens → 开始接入 → 复制接入提示词（与 docs/AGENT-PROMPT.md 逐字同源）→ 署名墙
+5) 资产列表改「作者 · 轮子名 — 一句话」的书架行，作者名用叶绿；不要排行榜竞速感
+门：node tools/gate-commons.mjs（现 33/49，红榜就是清单）。跑绿再交 handoff，别写"已完成"。

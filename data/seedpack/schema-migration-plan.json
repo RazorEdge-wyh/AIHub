@@ -1,0 +1,48 @@
+{
+  "manifest": {
+    "id": "dev.seed/schema-migration-plan",
+    "type": "schema",
+    "title": "迁移计划 Schema",
+    "description": "结构迁移计划单：步骤/回滚点/校验查询，评审照单全收",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "schema/migration-plan.schema.json",
+        "lang": "json",
+        "bytes": 855,
+        "sha256": "23693f75520c626bbf83326e6de676a93ce99c810cef13f4eaf89479666278b2"
+      },
+      {
+        "path": "README.md",
+        "lang": "md",
+        "bytes": 1033,
+        "sha256": "9b54dee3f2398722d5cb4ef09e18fb9fd63d27b19588424e8b4b841b20426e8e"
+      }
+    ],
+    "reusePoints": [
+      "改表前先写计划单",
+      "回滚点必须成对出现"
+    ],
+    "tokenCost": {
+      "regenerate": 7600,
+      "reuse": 300
+    },
+    "license": "Apache-2.0",
+    "tags": [
+      "schema",
+      "迁移",
+      "评审"
+    ]
+  },
+  "content": [
+    {
+      "path": "schema/migration-plan.schema.json",
+      "text": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"迁移计划（ORD-018 种子样例）\",\n  \"type\": \"object\",\n  \"required\": [\"name\", \"steps\"],\n  \"properties\": {\n    \"name\": { \"type\": \"string\", \"maxLength\": 60 },\n    \"steps\": {\n      \"type\": \"array\",\n      \"minItems\": 1,\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\"action\", \"sql\"],\n        \"properties\": {\n          \"action\": { \"enum\": [\"add-column\", \"drop-column\", \"backfill\", \"index\", \"rename\", \"verify\"] },\n          \"sql\": { \"type\": \"string\", \"maxLength\": 2000 },\n          \"rollback\": { \"type\": \"string\", \"maxLength\": 2000 },\n          \"verifyQuery\": { \"type\": \"string\", \"maxLength\": 500 },\n          \"expectRows\": { \"type\": \"integer\", \"minimum\": 0 }\n        },\n        \"additionalProperties\": false\n      }\n    }\n  },\n  \"additionalProperties\": false\n}\n"
+    },
+    {
+      "path": "README.md",
+      "text": "# 迁移计划 Schema\n\n## 做什么\n数据库结构迁移计划单的 JSON Schema：`name`（≤60 字）+ `steps[]`（每步 `action` 枚举 add-column/drop-column/backfill/index/rename/verify + `sql`，可选 `rollback`/`verifyQuery`/`expectRows`）。评审照单全收，回滚点写进单子而不是口头承诺。\n\n## 怎么用\n1. 校验计划：`ajv.compile(require('./schema/migration-plan.schema.json'))(plan)`。\n2. 每步字段：`action`（必填枚举）｜`sql`（必填，≤2000 字）｜`rollback`（回滚 SQL，drop/rename 必配）｜`verifyQuery`（≤500 字，校验查询）｜`expectRows`（校验期望行数，≥0）。\n3. 示例步骤：`{\"action\":\"add-column\",\"sql\":\"ALTER t ADD c INT\",\"verifyQuery\":\"SELECT count(*) FROM t WHERE c IS NULL\",\"expectRows\":0}`。\n4. 执行器按 steps 顺序跑：每步成功后记进度，verifyQuery 结果 ≠ expectRows 即中止并按 rollback 回滚。\n\n## 怎么删\n删除本资产目录即可；schema 是纯校验用 JSON，数据库与本仓库均无残留。\n"
+    }
+  ]
+}

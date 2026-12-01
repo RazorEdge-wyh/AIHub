@@ -1,0 +1,169 @@
+{
+  "repo": "react/create-react-app",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.react/create-react-app",
+        "type": "scaffold",
+        "title": "create-react-app",
+        "description": "Set up a modern web app by running one command.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 1802,
+            "sha256": "fbee11060b228ce7a29c6ddc119a34d69c539bf8a29a9882c42e8d81c63bbf81"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 11690,
+            "sha256": "5006fe794978779dbb7f83dba4b654977c9608677086d272749b9cc805a6ae89"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 80952,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/create-react-app",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"private\": true,\n  \"workspaces\": [\n    \"packages/*\",\n    \"docusaurus/website\"\n  ],\n  \"scripts\": {\n    \"build\": \"cd packages/react-scripts && node bin/react-scripts.js build\",\n    \"changelog\": \"lerna-changelog\",\n    \"create-react-app\": \"node tasks/cra.js\",\n    \"e2e\": \"tasks/e2e-simple.sh\",\n    \"e2e:docker\": \"tasks/local-test.sh\",\n    \"postinstall\": \"npm run build:prod -w react-error-overlay\",\n    \"publish\": \"tasks/publish.sh\",\n    \"start\": \"cd packages/react-scripts && node bin/react-scripts.js start\",\n    \"screencast\": \"node ./tasks/screencast.js\",\n    \"screencast:error\": \"svg-term --cast jyu19xGl88FQ3poMY8Hbmfw8y --out screencast-error.svg --window --at 12000 --no-cursor\",\n    \"alex\": \"alex .\",\n    \"test:integration\": \"jest test/integration\",\n    \"test\": \"cd packages/react-scripts && node bin/react-scripts.js test\",\n    \"eslint\": \"eslint .\",\n    \"prettier\": \"prettier .\",\n    \"format\": \"npm run prettier -- --write\"\n  },\n  \"devDependencies\": {\n    \"@testing-library/jest-dom\": \"^5.15.1\",\n    \"@testing-library/react\": \"^12.1.2\",\n    \"@testing-library/user-event\": \"^13.5.0\",\n    \"alex\": \"^8.2.0\",\n    \"eslint\": \"^8.3.0\",\n    \"execa\": \"^5.1.1\",\n    \"fs-extra\": \"^10.0.0\",\n    \"get-port\": \"^5.1.1\",\n    \"globby\": \"^11.0.4\",\n    \"husky\": \"^4.3.8\",\n    \"jest\": \"^27.4.3\",\n    \"lerna\": \"^4.0.0\",\n    \"lerna-changelog\": \"^2.2.0\",\n    \"lint-staged\": \"^12.1.2\",\n    \"meow\": \"^9.0.0\",\n    \"multimatch\": \"^5.0.0\",\n    \"prettier\": \"^2.5.0\",\n    \"puppeteer\": \"^12.0.1\",\n    \"strip-ansi\": \"^6.0.1\",\n    \"svg-term-cli\": \"^2.1.1\",\n    \"tempy\": \"^1.0.1\",\n    \"wait-for-localhost\": \"^3.3.0\",\n    \"web-vitals\": \"^2.1.2\"\n  },\n  \"husky\": {\n    \"hooks\": {\n      \"pre-commit\": \"lint-staged\"\n    }\n  },\n  \"lint-staged\": {\n    \"*.{js,json,yml,yaml,css,scss,ts,tsx,md}\": [\n      \"prettier --write\"\n    ]\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "## Create React App [![Build & Test](https://github.com/facebook/create-react-app/actions/workflows/build-and-test.yml/badge.svg?branch=main)](https://github.com/facebook/create-react-app/actions/workflows/build-and-test.yml) [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-green.svg)](https://github.com/facebook/create-react-app/blob/main/CONTRIBUTING.md)\n\n> [!CAUTION]\n>\n> ## Deprecated\n>\n> Create React App was one of the key tools for getting a React project up-and-running in 2017-2021, it is now in long-term stasis and we recommend that you migrate to one of React frameworks documented on [Start a New React Project](https://react.dev/learn/start-a-new-react-project).\n>\n> If you are following a tutorial to learn React, there is still value in continuing your tutorial, but we do not recommend starting production apps based on Create React App.\n\n<img alt=\"Logo\" align=\"right\" src=\"https://create-react-app.dev/img/logo.svg\" width=\"20%\" />\n\nCreate React apps with no build configuration.\n\n- [Creating an App](#creating-an-app) – How to create a new app.\n- [User Guide](https://facebook.github.io/create-react-app/) – How to develop apps bootstrapped with Create React App.\n\nCreate React App works on macOS, Windows, and Linux.<br>\nIf something doesn’t work, please [file an issue](https://github.com/facebook/create-react-app/issues/new).<br>\nIf you have questions or need help, please ask in [GitHub Discussions](https://github.com/facebook/create-react-app/discussions).\n\n## Quick Overview\n\n```sh\nnpx create-react-app my-app\ncd my-app\nnpm start\n```\n\nIf you've previously installed `create-react-app` globally via `npm install -g create-react-app`, we recommend you uninstall the package using `npm uninstall -g create-react-app` or `yarn global remove create-react-app` to ensure that npx always uses the latest version.\n\n_([npx](https://medium.com/@maybekatz/introducing-npx-an-npm-package-runner-55f7d4bd282b) comes with npm 5.2+ and higher, see [instructions for older npm versions](https://gist.github.com/gaearon/4064d3c23a77c74a3614c498a8bb1c5f))_\n\nThen open [http://localhost:3000/](http://localhost:3000/) to see your app.<br>\nWhen you’re ready to deploy to production, create a minified bundle with `npm run build`.\n\n<p align='center'>\n<img src='https://cdn.jsdelivr.net/gh/facebook/create-react-app@27b42ac7efa018f2541153ab30d63180f5fa39e0/screencast.svg' width='600' alt='npm start'>\n</p>\n\n### Get Started Immediately\n\nYou **don’t** need to install or configure tools like webpack or Babel.<br>\nThey are preconfigured and hidden so that you can focus on the code.\n\nCreate a project, and you’re good to go.\n\n## Creating an App\n\n**You’ll need to have Node 14.0.0 or later version on your local development machine** (but it’s not required on the server). We recommend using the latest LTS version. You can use [nvm](https://github.com/creationix/nvm#installation) (macOS/Linux) or [nvm-windows](https://github.com/coreybutler/nvm-windows#node-version-manager-nvm-for-windows) to switch Node versions between different projects.\n\nTo create a new app, you may choose one of the following methods:\n\n### npx\n\n```sh\nnpx create-react-app my-app\n```\n\n_([npx](https://medium.com/@maybekatz/introducing-npx-an-npm-package-runner-55f7d4bd282b) is a package runner tool that comes with npm 5.2+ and higher, see [instructions for older npm versions](https://gist.github.com/gaearon/4064d3c23a77c74a3614c498a8bb1c5f))_\n\n### npm\n\n```sh\nnpm init react-app my-app\n```\n\n_`npm init <initializer>` is available in npm 6+_\n\n### Yarn\n\n```sh\nyarn create react-app my-app\n```\n\n_[`yarn create <starter-kit-package>`](https://yarnpkg.com/lang/en/docs/cli/create/) is available in Yarn 0.25+_\n\nIt will create a directory called `my-app` inside the current folder.<br>\nInside that directory, it will generate the initial project structure and install the transitive dependencies:\n\n```\nmy-app\n├── README.md\n├── node_modules\n├── package.json\n├── .gitignore\n├── public\n│   ├── favicon.ico\n│   ├── index.html\n│   └── manifest.json\n└── src\n    ├── App.css\n    ├── App.js\n    ├── App.test.js\n    ├── index.css\n    ├── index.js\n    ├── logo.svg\n    └── serviceWorker.js\n    └── setupTests.js\n```\n\nNo configuration or complicated folder structures, only the files you need to build your app.<br>\nOnce the installation is done, you can open your project folder:\n\n```sh\ncd my-app\n```\n\nInside the newly created project, you can run some built-in commands:\n\n### `npm start` or `yarn start`\n\nRuns the app in development mode.<br>\nOpen [http://localhost:3000](http://localhost:3000) to view it in the browser.\n\nThe page will automatically reload if you make changes to the code.<br>\nYou will see the build errors and lint warnings in the console.\n\n<p align='center'>\n<img src='https://cdn.jsdelivr.net/gh/marionebl/create-react-app@9f6282671c54f0874afd37a72f6689727b562498/screencast-error.svg' width='600' alt='Build errors'>\n</p>\n\n### `npm test` or `yarn test`\n\nRuns the test watcher in an interactive mode.<br>\nBy default, runs tests related to files changed since the last commit.\n\n[Read more about testing.](https://facebook.github.io/create-react-app/docs/running-tests)\n\n### `npm run build` or `yarn build`\n\nBuilds the app for production to the `build` folder.<br>\nIt correctly bundles React in production mode and optimizes the build for the best performance.\n\nThe build is minified and the filenames include the hashes.<br>\n\nYour app is ready to be deployed.\n\n## User Guide\n\nYou can find detailed instructions on using Create React App and many tips in [its documentation](https://facebook.github.io/create-react-app/).\n\n## How to Update to New Versions?\n\nPlease refer to the [User Guide](https://facebook.github.io/create-react-app/docs/updating-to-new-releases) for this and other information.\n\n## Philosophy\n\n- **One Dependency:** There is only one build dependency. It uses webpack, Babel, ESLint, and other amazing projects, but provides a cohesive curated experience on top of them.\n\n- **No Configuration Required:** You don't need to configure anything. A reasonably good configuration of both development and production builds is handled for you so you can focus on writing code.\n\n- **No Lock-In:** You can “eject” to a custom setup at any time. Run a single command, and all the configuration and build dependencies will be moved directly into your project, so you can pick up right where you left off.\n\n## What’s Included?\n\nYour environment will have everything you need to build a modern single-page React app:\n\n- React, JSX, ES6, TypeScript and Flow syntax support.\n- Language extras beyond ES6 like the object spread operator.\n- Autoprefixed CSS, so you don’t need `-webkit-` or other prefixes.\n- A fast interactive unit test runner with built-in support for coverage reporting.\n- A live development server that warns about common mistakes.\n- A build script to bundle JS, CSS, and images for production, with hashes and sourcemaps.\n- An offline-first [service worker](https://developers.google.com/web/fundamentals/getting-started/primers/service-workers) and a [web app manifest](https://developers.google.com/web/fundamentals/engage-and-retain/web-app-manifest/), meeting all the [Progressive Web App](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app) criteria. (_Note: Using the service worker is opt-in as of `react-scripts@2.0.0` and higher_)\n- Hassle-free updates for the above tools with a single dependency.\n\nCheck out [this guide](https://github.com/nitishdayal/cra_closer_look) for an overview of how these tools fit together.\n\nThe tradeoff is that **these tools are preconfigured to work in a specific way**. If your project needs more customization, you can [\"eject\"](https://facebook.github.io/create-react-app/docs/available-scripts#npm-run-eject) and customize it, but then you will need to maintain this configuration.\n\n## Popular Alternatives\n\nCreate React App is a great fit for:\n\n- **Learning React** in a comfortable and feature-rich development environment.\n- **Starting new single-page React applications.**\n- **Creating examples** with React for your libraries and components.\n\nHere are a few common cases where you might want to try something else:\n\n- If you want to **try React** without hundreds of transitive build tool dependencies, consider [using a single HTML file or an online sandbox instead](https://reactjs.org/docs/getting-started.html#try-react).\n\n- If you need to **integrate React code with a server-side template framework** like Rails, Django or Symfony, or if you’re **not building a single-page app**, consider using [nwb](https://github.com/insin/nwb), or [Neutrino](https://neutrino.js.org/) which are more flexible. For Rails specifically, you can use [Rails Webpacker](https://github.com/rails/webpacker). For Symfony, try [Symfony's webpack Encore](https://symfony.com/doc/current/frontend/encore/reactjs.html).\n\n- If you need to **publish a React component**, [nwb](https://github.com/insin/nwb) can [also do this](https://github.com/insin/nwb#react-components-and-libraries), as well as [Neutrino's react-components preset](https://neutrino.js.org/packages/react-components/).\n\n- If you want to do **server rendering** with React and Node.js, check out [Next.js](https://nextjs.org/) or [Razzle](https://github.com/jaredpalmer/razzle). Create React App is agnostic of the backend, and only produces static HTML/JS/CSS bundles.\n\n- If your website is **mostly static** (for example, a portfolio or a blog), consider using [Gatsby](https://www.gatsbyjs.org/) or [Next.js](https://nextjs.org/). Unlike Create React App, Gatsby pre-renders the website into HTML at build time. Next.js supports both server rendering and pre-rendering.\n\n- Finally, if you need **more customization**, check out [Neutrino](https://neutrino.js.org/) and its [React preset](https://neutrino.js.org/packages/react/).\n\nAll of the above tools can work with little to no configuration.\n\nIf you prefer configuring the build yourself, [follow this guide](https://reactjs.org/docs/add-react-to-a-website.html).\n\n## React Native\n\nLooking for something similar, but for React Native?<br>\nCheck out [Expo CLI](https://github.com/expo/expo-cli).\n\n## Contributing\n\nWe'd love to have your helping hand on `create-react-app`! See [CONTRIBUTING.md](CONTRIBUTING.md) for more information on what we're looking for and how to get started.\n\n## Supporting Create React App\n\nCreate React App is a community maintained project and all contributors are volunteers. If you'd like to support the future development of Create React App then please consider donating to our [Open Collective](https://opencollective.com/create-react-app).\n\n## Credits\n\nThis project exists thanks to all the people who [contribute](CONTRIBUTING.md).<br>\n<a href=\"https://github.com/facebook/create-react-app/graphs/contributors\"><img src=\"https://opencollective.com/create-react-app/contributors.svg?width=890&button=false\" /></a>\n\nThanks to [Netlify](https://www.netlify.com/) for hosting our documentation.\n\n## Acknowledgements\n\nWe are grateful to the authors of existing related projects for their ideas and collaboration:\n\n- [@eanplatter](https://github.com/eanplatter)\n- [@insin](https://github.com/insin)\n- [@mxstbr](https://github.com/mxstbr)\n\n## License\n\nCreate React App is open source software [licensed as MIT](https://github.com/facebook/create-react-app/blob/main/LICENSE). The Create React App logo is licensed under a [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/test",
+        "type": "util",
+        "title": "test",
+        "description": "Set up a modern web app by running one command.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "test/README.md",
+            "lang": "md",
+            "bytes": 1605,
+            "sha256": "638d162250be34ec47262bacede21f449948e8d66dc430a2352c5a66e73155b4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Create React App End-to-End Te",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 9630,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/create-react-app",
+          "ref": "main",
+          "path": "test"
+        }
+      },
+      "content": [
+        {
+          "path": "test/README.md",
+          "text": "# Create React App End-to-End Tests\n\n## Usage\n\nThese tests ensure various functionality contracts are upheld across dependency upgrades.\n\nTo get started locally, run `npx jest test/ --watchAll`.\n\nIt's suggested that you filter down tests to avoid re-running everything. The most common tests will be the webpack messages.<br>\nTo only run the webpack messages, type `p` followed by `webpack-message` and press `[enter]`.\n\n## How do these work?\n\n### `fixtures/`\n\nEach `fixture/` gets spun up in a temporary directory and has its dependencies installed with Yarn PnP (for speed).<br>\nTo opt-out of PnP, create a `.disable-pnp` file in the specific fixture directory.\n\nA global (`testSetup`) is created which has a few interesting properties:\n\n- `testSetup.testDirectory`: the directory containing the test application\n- `testSetup.scripts`: an object allowing you to invoke `react-scripts` commands and friends\n\nAll tests for each `fixture/` are then ran.\n\n#### `testSetup.scripts`\n\n##### `start`\n\nThis will run the `start` command, it can be ran asynchronously or blocking if `{ smoke: true }` is used.<br>\nIf ran asynchronously, it will return the `port` and a `done` function to clean up the process.\nIf ran blocking, it will return the `stdout` and `stderr` of the process.\n\n##### `build`\n\nThis will run the `build` command and return the `stdout` and `stderr` of the process.\n\n##### `test`\n\nThis will run the `test` command and return the `stdout` and `stderr` of the process.\n\n##### `serve`\n\nThis will run serve the application.\nIt will return the `port` and a `done` function to clean up the process.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/website",
+        "type": "scaffold",
+        "title": "website",
+        "description": "Set up a modern web app by running one command.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "docusaurus/website/package.json",
+            "lang": "json",
+            "bytes": 626,
+            "sha256": "957219f9db5d49e390d9cee5a605607b43713470881a419016afd667f591385e"
+          },
+          {
+            "path": "docusaurus/website/README.md",
+            "lang": "md",
+            "bytes": 701,
+            "sha256": "f1abce26b62bf84d272163f7add513241ec931e82db1bafd0f567aba6b78e073"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Website",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 7962,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/create-react-app",
+          "ref": "main",
+          "path": "docusaurus/website"
+        }
+      },
+      "content": [
+        {
+          "path": "docusaurus/website/package.json",
+          "text": "{\n  \"name\": \"cra-docs\",\n  \"private\": true,\n  \"scripts\": {\n    \"start\": \"docusaurus start\",\n    \"build\": \"docusaurus build\",\n    \"swizzle\": \"docusaurus swizzle\",\n    \"deploy\": \"docusaurus deploy\"\n  },\n  \"dependencies\": {\n    \"@docusaurus/core\": \"^2.0.0-alpha.64\",\n    \"@docusaurus/preset-classic\": \"^2.0.0-alpha.64\",\n    \"clsx\": \"^1.1.1\",\n    \"react\": \"^16.12.0\",\n    \"react-dom\": \"^16.12.0\"\n  },\n  \"browserslist\": {\n    \"production\": [\n      \">0.2%\",\n      \"not dead\",\n      \"not op_mini all\"\n    ],\n    \"development\": [\n      \"last 1 chrome version\",\n      \"last 1 firefox version\",\n      \"last 1 safari version\"\n    ]\n  }\n}\n"
+        },
+        {
+          "path": "docusaurus/website/README.md",
+          "text": "# Website\n\nThis website is built using Docusaurus 2, a modern static website generator.\n\n### Installation\n\n```\n$ npm install\n```\n\n### Local Development\n\n```\n$ npm start\n```\n\nThis command starts a local development server and open up a browser window. Most changes are reflected live without having to restart the server.\n\n### Build\n\n```\n$ npm run build\n```\n\nThis command generates static content into the `build` directory and can be served using any static contents hosting service.\n\n### Deployment\n\n```\n$ GIT_USER=<Your GitHub username> USE_SSH=1 npm run deploy\n```\n\nIf you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.\n"
+        }
+      ]
+    }
+  ]
+}

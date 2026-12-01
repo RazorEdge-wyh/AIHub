@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/cursor-pager",
+    "type": "util",
+    "title": "游标分页收集器",
+    "description": "把任意 next 游标接口翻完：while 循环 + 上限护栏，回调逐页处理",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/pager.js",
+        "lang": "js",
+        "bytes": 957,
+        "sha256": "dbe4bbf5758431a239911085b31ac4be0906c005bae6e73d21ceca7ff15e247b"
+      }
+    ],
+    "reusePoints": [
+      "翻页接口一次拉全",
+      "游标遍历防死循环"
+    ],
+    "tokenCost": {
+      "regenerate": 3900,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "分页",
+      "游标",
+      "api"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/pager.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/**\n * 游标分页收集器：fetchPage(cursor) 返回 { items, next }；next 为 null/空即翻完。\n * maxPages 是死循环护栏（接口异常时 next 永不为空），onPage 逐页回调。\n */\nexport async function walkCursorPages(fetchPage, { startCursor = null, maxPages = 100, onPage } = {}) {\n  const all = [];\n  let cursor = startCursor;\n  for (let page = 0; page < maxPages; page += 1) {\n    const res = await fetchPage(cursor);\n    const items = Array.isArray(res.items) ? res.items : [];\n    all.push(...items);\n    if (onPage) await onPage(items, page, res.next ?? null);\n    const next = res.next ?? null;\n    if (!next || next === cursor) break; // 空游标或原地踏步都终止\n    cursor = next;\n  }\n  return all;\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "id": "dev.seed/tag-cache",
+    "type": "util",
+    "title": "带标签失效缓存",
+    "description": "TTL + 标签双维失效：get/set 按 key，invalidate 按标签批量清",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/tagCache.js",
+        "lang": "js",
+        "bytes": 994,
+        "sha256": "8b6d1a6830215d8425c6233455ec14ff5cafaaac243d2052ec42d71817a9c37a"
+      }
+    ],
+    "reusePoints": [
+      "写后失效关联键",
+      "TTL 缓存直接换"
+    ],
+    "tokenCost": {
+      "regenerate": 4000,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "缓存",
+      "ttl"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/tagCache.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** 带 TTL 与标签失效的进程内缓存：set(key, value, { ttlMs, tags }) */\nexport class TagCache {\n  constructor() {\n    this.map = new Map(); // key -> { value, expiresAt, tags }\n  }\n  set(key, value, { ttlMs = 60_000, tags = [] } = {}) {\n    this.map.set(key, { value, expiresAt: Date.now() + ttlMs, tags });\n  }\n  get(key) {\n    const hit = this.map.get(key);\n    if (!hit) return undefined;\n    if (Date.now() > hit.expiresAt) { this.map.delete(key); return undefined; }\n    return hit.value;\n  }\n  /** 按标签批量失效：任一标签命中即清 */\n  invalidate(...tags) {\n    const hitSet = new Set(tags);\n    for (const [key, hit] of this.map) {\n      if (hit.tags.some((t) => hitSet.has(t))) this.map.delete(key);\n    }\n  }\n  clear() { this.map.clear(); }\n}\n"
+    }
+  ]
+}

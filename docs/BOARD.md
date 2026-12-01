@@ -38,6 +38,13 @@
 | ORD-019 | 事件日志 v2：`EVENTS_MODE=db/shadow/fold` 三模式，fold 与 db 等价 | `server/store.mjs` `server/router.mjs` `server/index.mjs` `llms.txt` | 待认领 | DONE（自动门全绿） |
 | ORD-020 | 种子包补文档：4 条 JSON 类资产补 README（JSON 不能写注释） | `data/seedpack/*.json`（仅 schema 类） | 待认领 | DONE（自动门全绿） |
 | ORD-021 | 诚实口径：`disclosure` 加 median/p90 + llms.txt 写实测成本 | `server/router.mjs` `llms.txt` | 待认领 | DONE（自动门全绿） |
+| ORD-031 | 按 ai.com 骨架重做：深色满屏 + 一句主张 + 荧光绿 CTA + 自绘 canvas + 六块 | `assets/css/main.css` `index.html` `assets/js/main.js` `assets/fonts` | 待认领（P0，取代 030） | REVIEW |
+| ORD-030 | 视觉重做：Commons 公地风（Instrument Serif+Archivo+Martian Mono、--c-* token、书架行、署名墙）+ 新文案 + AI 接入提示词块 | `assets/css/main.css` `index.html` 其它六页 `assets/fonts` | 待认领（P0，取代 029） | REVIEW |
+| ORD-029 | 视觉重做：Ledger 账本风（Archivo+Martian Mono、--c-* token、无阴影渐变）+ 新文案 + AI 接入提示词块 | `assets/css/main.css` `index.html` 其它六页配色 `assets/fonts` | 待认领（P0） | BLOCKED |
+| ORD-028 | 首页个性化：只留五块（标题/理念/节约 tokens/开始接入/贡献者排名） | `index.html` `assets/css/main.css` `assets/js/main.js` | 待认领（P1） | DONE（自动门全绿） |
+| ORD-027 | 昨晚工作重做（GitHub 风格）：seed --keep-crawled 保留爬取内容 + README/CODEMAP/DEPLOY 重写 + 安装与脚本 | `server/seed.mjs` `README.md` `docs/CODEMAP.md` `docs/DEPLOY.md` `package.json` | 待认领（P0） | DONE（自动门全绿） |
+| ORD-026 | 按 GitHub 设计语言重做七页（允许像、禁止搬）：顶栏/tab栏/仓库页/面包屑/about 卡 | `assets/css/main.css` 七个 html `assets/js/main.js` | 待认领（P0，用户要求） | DONE（自动门全绿） |
+| ORD-025 | 回滚 GitHub 克隆：删 gh-chrome.js、恢复自有注册表风、清 .tmp、补 handoff | `assets/js/*` 七个 html `assets/css/main.css` `.tmp/` | 待认领（P0，侵权风险） | DONE（自动门全绿） |
 | ORD-024 | 极客皮 v4：等宽字体 + 真终端(xterm) + ASCII 横幅 + asciinema + box-drawing | `assets/css/main.css` `assets/js/geek.js` 七个 html `assets/casts/*.cast` | 待认领（P0，方向变更） | DONE（自动门全绿） |
 | ORD-023 | 外观 v3：按 docs/UI-KIT.md 做七页（清旧配色、复制按钮、建议 chips、折叠规范、移动端不溢出） | `assets/css/main.css` `assets/js/main.js` 七个 html | 待认领（P1，视觉收尾） | DONE |
 | ORD-022 | 把 32 条精品种子灌进库（seed.mjs 合并 seedpack + 落 blobs） | `server/seed.mjs` `data/db.json` `data/blobs/**` | 待认领（P1，兑现内容价值） | DONE（自动门全绿） |

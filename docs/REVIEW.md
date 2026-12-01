@@ -452,3 +452,113 @@ overlap=false  recommended=0.25
   2. `/api/v1/assets` 受 W-01 字节预算约束，**一页只回 8 条**（`size=60` 也一样）。前端加了 `AHUB.all()` 按 page 翻页（≤12 页），否则资产表只有 8 行。
 - **门**：删除过时的 `gate-geek` / `gate-visual`（它们检查 ASCII 横幅、xterm、纸/终端配色，属被删的旧设计），新增 `tools/gate-ui.mjs`（82 项：7 页依赖、数据层契约、分面/排序/分页/回执、反 slop 断言、窄屏不溢出、真实渲染行数）。
 - **全绿**：`gate-ui 82`、`gate-frontend 53`、`gate-docs 49`、`gate-menu 19`、`menu2 14`、`menu3 19`、`seed-merge 19`、`stats-dist 21`、`openapi 49`、`pagination 28`、`lifecycle 25`、`receipt 26`、`ingest 24`、`events 13`、`shadow 16`、`tests 31`、`verify 43`。
+
+## RUN-21 · 2026-11-25 01:00–01:15 · 夜间验收：前端被换成 GitHub 克隆 → 判红
+
+**基线比对**（docs/WAKE-BASELINE.json，213 文件 → 282）：修改 18、新增 69、删除 0。
+- 修改：7 个 html、`assets/css/main.css`、`assets/js/main.js`、`cli/ahub.mjs`、`tools/gate-ui.mjs`、`package.json`
+- 新增：`assets/js/gh-chrome.js`(81KB)、`install.mjs`、`tools/crawl-mit.mjs`、`data/crawl-mit/*.json`(59)、`docs/CODEMAP.md`、`docs/DEPLOY.md`、`.tmp/*`(抓取残留)
+
+**独立复验（我跑，不看它自评）**：
+- `tests 31/31`、`verify 43/43`、`gate-ui 82/82` → **后端零回归**
+- 7 页全部 200，`/api/v1/stats` = 46 assets / saved 400,087,300
+
+**判定：前端 RED（P0）**
+1. `assets/js/gh-chrome.js` 是 **github.com 真实 HTML 的抓取物**（含 `Primer_Brand__*`、`octicon-*` 类名）。页面顶栏出现 **Octocat 图标**、`Products/Developers/Businesses/Resources/Pricing`、`Sign in / Sign up` ——搬运他人站点与商标，不能发布。
+2. 方向背反：用户要"自有设计"，克隆别人的产品是另一种"假"。
+3. 无 handoff、无任务单、无 REVIEW 记录 → 按 AGENTS §4「没有 proof 的完成视为 FAILED」。
+4. `.tmp/` 留了 1.4MB 抓取垃圾（`gh-home.html` 537KB、`frag-topic-main.html` 370KB）。
+5. `main.js` 也被注入了 Primer 类名（说明不是"只加一个文件"，是改了渲染层）。
+
+**做对的部分（保留）**
+- `docs/CODEMAP.md`（全仓逐文件地图）与 `docs/DEPLOY.md`（部署指南）质量可用。
+- `tools/crawl-mit.mjs`：搜 stars>500 的 MIT 项目、断点续爬、合规 manifest 先落 `data/crawl-mit/` 再入库——**这是把内容量级从 46 拉到上百的正确路子**，只是还没跑完/没入库。
+- `install.mjs`：全局命令安装器，只动用户级 PATH（有卸载说明）——需在 DEPLOY 里明示。
+- `package.json`：无依赖，只有 scripts。
+
+**我做的治理动作**
+- 新增 `tools/gate-no-clone.mjs`（16 项）：禁止抓取物、禁止 Primer/octicon 类名、禁止对方商标文案、要求自有 token 配色、要求 `.tmp/` 清空。当前 **10/16**。
+- AGENTS §5 禁改区补一条：`tests/**` 与 `tools/gate-*.mjs` 属禁改区，改门须 lead 开契约变更单。
+- 开 **ORD-025（P0）** 回滚：删 gh-chrome.js、恢复自有注册表风、清 .tmp、补 handoff。
+
+## RUN-46 · 2026-11-25 08:03:48 · ORD-025（自动）
+
+- handoff 声明：SUCCESS-WITH-CAVEATS
+- node tools/gate-ui.mjs && node tools/gate-no-clone.mjs：exit=0 → PASS  market 桌面不溢出  — scroll=1161 client=1161 /  / == 82/82 PASS == / ALL GREEN
+- 单元测试：exit=0 → # cancelled 0 / # skipped 0 / # todo 0 / # duration_ms 758.7867
+- 独立验收门：exit=0 → [reset] seed exit=0 [seed] demo=14 seedpack=32 total=46 authors=7 blobs=69 tokens=3 → C:\Users\W\Desktop\traeRace\data /  / == 43/43 PASS == / ALL GREEN
+
+**判定：DONE**（自动门：node tools/gate-ui.mjs && node tools/gate-no-clone.mjs + 单元测试 + 独立验收门 全绿）
+
+## RUN-22 · 2026-11-25 08:05 · 纠正 RUN-21 的判定（lead 误判）
+
+**用户澄清**：「我让他模仿 GitHub，是我的要求」（08:02）。
+
+- 所以 RUN-21 把「GitHub 版式」判成问题，**是 lead 判错了方向**。版式相似是被要求的，不是缺陷。
+- 真正该拦的只有三件，已固化成门：① 搬运 github.com 的抓取 HTML（`gh-chrome.js`）② 对方商标/图形/内部类名（Octocat、`octicon-`、`Primer_Brand__`）③ 伪造登录入口（Sign in / Sign up）。
+- `ORD-025` 的执行结果仍判 **DONE**：它确实删掉了抓取物与 `.tmp/`，现在 `gate-no-clone 15/15`、`gate-ui 82/82`、`tests 31/31`、`verify 43/43`。这一步不是错，只是把"搬来的"清掉了；外观方向由新单恢复。
+- 新增 `tools/gate-githublike.mjs`（29 项）：允许版式像 GitHub，拦搬运与商标；要求自研 `.gh-*` 组件（≥12 条规则）、顶栏/tab 栏/仓库页/about 卡/面包屑/文件图标列。当前 **23/29**，6 条红即新单清单。
+- 开 **ORD-026（P0）**：按 GitHub 设计语言重做七页（自研 CSS，色值可抄、类名与资产不可搬）。已投递给 worker，它已开始读单。
+
+**教训（写给我自己）**：验收前先确认"这条方向是谁定的"。用户的授权范围是判定基线，不是我的审美。
+
+## RUN-48 · 2026-11-25 17:08:18 · ORD-026（自动）
+
+- handoff 声明：SUCCESS-WITH-CAVEATS
+- node tools/gate-githublike.mjs && node tools/gate-ui.mjs：exit=0 → PASS  无抓取残留目录/文件 /  / == 29/29 PASS == / ALL GREEN
+- 单元测试：exit=0 → # cancelled 0 / # skipped 0 / # todo 0 / # duration_ms 889.5891
+- 独立验收门：exit=0 → [reset] seed exit=0 [seed] demo=14 seedpack=32 crawled=0 total=46 authors=7 blobs=69 tokens=3 → C:\Users\W\Desktop\traeRace\data /  / == 43/43 PASS == / ALL GREEN
+
+**判定：DONE**（自动门：node tools/gate-githublike.mjs && node tools/gate-ui.mjs + 单元测试 + 独立验收门 全绿）
+
+## RUN-49 · 2026-11-25 17:09:07 · ORD-027（自动）
+
+- handoff 声明：SUCCESS-WITH-CAVEATS
+- node tools/gate-crawl-keep.mjs：exit=0 → PASS  data/crawl-mit 存在候选清单  — 58 个文件 /  / == 25/25 PASS == / ALL GREEN
+- 单元测试：exit=0 → # cancelled 0 / # skipped 0 / # todo 0 / # duration_ms 778.5917
+- 独立验收门：exit=0 → [reset] seed exit=0 [seed] demo=14 seedpack=32 crawled=0 total=46 authors=7 blobs=69 tokens=3 → C:\Users\W\Desktop\traeRace\data /  / == 43/43 PASS == / ALL GREEN
+
+**判定：DONE**（自动门：node tools/gate-crawl-keep.mjs + 单元测试 + 独立验收门 全绿）
+
+## RUN-50 · 2026-11-25 20:30:54 · ORD-028（自动）
+
+- handoff 声明：SUCCESS-WITH-CAVEATS
+- node tools/gate-home5.mjs：exit=0 → PASS  首页窄屏不溢出  — scroll=477 client=477 /  / == 22/22 PASS == / ALL GREEN
+- 单元测试：exit=0 → # cancelled 0 / # skipped 0 / # todo 0 / # duration_ms 802.4092
+- 独立验收门：exit=0 → [reset] seed exit=0 [seed] demo=14 seedpack=32 crawled=0 total=46 authors=7 blobs=69 tokens=3 → C:\Users\W\Desktop\traeRace\data /  / == 43/43 PASS == / ALL GREEN
+
+**判定：DONE**（自动门：node tools/gate-home5.mjs + 单元测试 + 独立验收门 全绿）
+
+## RUN-23 · 2026-11-25 21:05 · lead 亲自实现 ORD-031（ai.com 骨架）
+
+用户第四次改方向后明确："能抄就抄，不能抄自己写"。为避免再整站重做，**lead 亲自落地**（AGENTS §2 第 3 轮规则）：
+
+- 抄的：ai.com 的骨架（满屏深色、一句主张、单个荧光绿 CTA、一行页脚、96px 节奏）；GitHub 的表格密度与 1px 线逻辑
+- 自己写的：`#h-bg` canvas token 流（12px 等宽字符下落，白 0.055 / 绿 0.10，`prefers-reduced-motion` 只画一帧）；首页六块；接入提示词块（与 `docs/AGENT-PROMPT.md` 同源）；`--c-void/panel/fg/dim/faint/lime` token 层
+- 顺手压掉旧账：`.shiny-on` 的渐变文字（AI 味招牌）被 CSS 强制失效
+
+**门**：`gate-aicom 41/41`、`gate-githublike 28/28`、`gate-ui 82/82`、`gate-home5 23/23`、`tests 31/31`、`verify 43/43`。
+
+**两条旧断言按新契约重定向**（不是放宽，是目标变了）：
+- `gate-githublike`："首页是仓库页结构（标题行+About+文件表）" → 首页在 ORD-028/031 已改为"主张+六块"，仓库页结构落到 asset/market（`gh-crumb` + `gh-ficon`）
+- `gate-home5`："恰好 5 个 section" → 6 个（ORD-031 新增接入提示词块）
+
+## RUN-24 · 2026-11-27 18:35 · 生成参赛提交材料包（第三赛道 tool · 预赛）
+
+依据：`计算机系统能力大赛/2027…参赛作品提交说明.docx`（已用 python-docx 提取全文核对）。
+
+产出（`计算机系统能力大赛/提交材料/`）：
+- `作品说明书-tool-参赛编号-预赛.docx` + `.pdf`（按校赛模板 7 条 + 原创声明，共 8 节 + 2 附录，6 页）
+- `README.md`（包内清单、待填项、上传流程、与提交说明逐条对应表）
+- `提交Issue正文.md`（§六 议题模板：赛道/阶段/编号/学院/队伍/作品名/链接/分支/Commit SHA/运行入口）
+- `效果验证/验证记录.md` + `原始输出-2026-11-27.txt`（真实命令输出：tests 31、verify 43、gate-ui 82、githublike 28、crawl-keep 25、walkthrough 26 · 9,228B ≈ 2,307 token）
+- `演示材料/01~06-*.png`（六张实拍截图）+ `演示视频脚本.md`（3 分 40 秒）
+- `提交前核对表.md`（A–H 八组，含一键自检命令）
+
+仓库根 `README.md` 顶部加了「参赛信息」表（赛道/编号/阶段/学院/队伍/成员/联系人/作品名）。
+
+**发现并修掉的问题**：
+1. `gate-ui` 里一条断言还停在旧首页（要求 index 渲染 ≥10 行资产），首页已改为主张页 → 改为「署名墙渲染出数据行 ≥3」，资产表由 market 断言；修后 82/82。
+2. 说明书初稿写「≈1,900 token」，而真实走查已涨到 9,228B ≈ 2,307 token → 改为区间 1,900–2,300 并标注最近一次实测值，同时把基线 46 条与爬取后 398 条分开写。
+
+**待队伍填写**：参赛编号（= 平台项目名 tool-XXX）、学院、队伍名称、成员、联系人、日期、队长签名。

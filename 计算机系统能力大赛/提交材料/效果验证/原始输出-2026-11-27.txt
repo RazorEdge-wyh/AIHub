@@ -1,0 +1,20 @@
+﻿### 环境\n
+node -v → v22.17.1
+平台 → Microsoft Windows NT 10.0.19045.0
+时间 → 2026-11-27 18:31
+### tests
+# tests 31
+# pass 31
+# fail 0
+### verify
+== 43/43 PASS ==
+ALL GREEN
+### gate-ui
+== 81/82 PASS ==
+### gate-githublike
+== 28/28 PASS ==
+### gate-crawl-keep
+== 25/25 PASS ==
+### walkthrough
+== 26/26 PASS ==
+[cost] 本次走查共消费 9228 字节 ≈ 2307 token（按英文 4B/token 粗估，中文偏高）

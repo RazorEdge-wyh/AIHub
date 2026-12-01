@@ -1,0 +1,58 @@
+{
+  "manifest": {
+    "id": "dev.seed/scaffold-workspace",
+    "type": "scaffold",
+    "title": "monorepo 工作区脚手架",
+    "description": "npm workspaces 三包骨架：core/ web/ tools，共享版本与测试脚本",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "package.json",
+        "lang": "json",
+        "bytes": 285,
+        "sha256": "b39ee5f3fb96da325f6e568ec3f64f8f8fbd6083f35c4ed795984a8cf8cd0741"
+      },
+      {
+        "path": "packages/core/package.json",
+        "lang": "json",
+        "bytes": 259,
+        "sha256": "e76a03e7538cf237b6eaedb0010e86adca9ae8a32ead2ef3999fcb64706d7805"
+      },
+      {
+        "path": "packages/core/src/index.js",
+        "lang": "js",
+        "bytes": 441,
+        "sha256": "4a6cb33b71722f35bd902b21149a1356e2a59bbea2a83faf6c90ab1ab19163ee"
+      }
+    ],
+    "reusePoints": [
+      "多包仓库起手布局",
+      "workspace 协议现成"
+    ],
+    "tokenCost": {
+      "regenerate": 4000,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "monorepo",
+      "工作区",
+      "脚手架"
+    ]
+  },
+  "content": [
+    {
+      "path": "package.json",
+      "text": "{\n  \"name\": \"my-monorepo\",\n  \"private\": true,\n  \"description\": \"npm workspaces 三包骨架：core 共享逻辑 / web 界面 / tools 脚本\",\n  \"workspaces\": [\"packages/*\"],\n  \"engines\": { \"node\": \">=22\" },\n  \"license\": \"MIT\",\n  \"scripts\": { \"test\": \"node --test packages/*/test/\" }\n}\n"
+    },
+    {
+      "path": "packages/core/package.json",
+      "text": "{\n  \"name\": \"@my/core\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"description\": \"跨包共享的纯函数集合，零第三方依赖\",\n  \"main\": \"src/index.js\",\n  \"exports\": { \".\": \"./src/index.js\" },\n  \"keywords\": [\"core\", \"shared\"],\n  \"license\": \"MIT\"\n}\n"
+    },
+    {
+      "path": "packages/core/src/index.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** @my/core 入口：一个跨包共享的纯函数样例 */\nexport function slugify(input) {\n  return String(input)\n    .toLowerCase()\n    .trim()\n    .replace(/[^a-z0-9\\u4e00-\\u9fa5]+/g, '-')\n    .replace(/^-+|-+$/g, '');\n}\n"
+    }
+  ]
+}

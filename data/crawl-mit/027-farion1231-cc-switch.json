@@ -1,0 +1,243 @@
+{
+  "repo": "farion1231/cc-switch",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.farion1231/01-cover-claude-subscriptions",
+        "type": "prompt",
+        "title": "01-cover-claude-subscriptions",
+        "description": "A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,D",
+        "version": "0.1.0",
+        "author": "dev.farion1231",
+        "files": [
+          {
+            "path": "docs/images/claude-official-accounts/prompts/01-cover-claude-subscriptions.md",
+            "lang": "md",
+            "bytes": 3721,
+            "sha256": "fc32e2732891672e58b46bf246559e9c39b6e944d65cde3fe48b12fc5ec838b4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 22326,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "farion1231",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "farion1231/cc-switch",
+          "ref": "main",
+          "path": "docs/images/claude-official-accounts/prompts/01-cover-claude-subscriptions.md"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/images/claude-official-accounts/prompts/01-cover-claude-subscriptions.md",
+          "text": "---\ntype: conceptual\npalette: warm\nrendering: digital\ntext: title-only\nmood: balanced\nfont: clean\naspect: 5:2\nlanguage: zh\nbackend: imagegen\nwatermark: false\nsource: ../../../guides/claude-official-accounts-guide-zh.md\n---\n\n# X article cover\n\nCreate one polished editorial cover image for a Chinese software tutorial on X. Wide landscape 5:2 aspect ratio, ideally 2500 × 1000 pixels. Full bleed opaque background. Deliver a finished raster image.\n\nArticle title verbatim: 使用 CC Switch 切换多个 Claude 官方订阅以及合规问题\n\nThe article introduces CC Switch account management for Claude Code: selecting between personal subscription accounts, starting account-specific terminals, viewing usage, and discussing compliance boundaries. Depict account selection and local developer workflow. Do not visually imply Anthropic certification or guaranteed account safety.\n\n## Art direction\n\nPremium restrained technology editorial design with warm ivory background, terracotta orange, charcoal typography and a tiny desaturated sage accent. Precise digital illustration, clean geometric edges, fine lines, soft shallow shadows, subtly layered ivory cards. Sophisticated and approachable, not a flashy advertisement. Ample breathing room, around 40 percent of canvas. No neon, glowing circuitry, robots, padlocks, shields, certification seals, company endorsement marks, or stock-photo people.\n\n## Composition\n\nUse a carefully balanced horizontal composition with a dominant typographic zone occupying approximately the left 62 percent and an expressive compact conceptual illustration on the right. Keep all critical content inside generous 7 percent outer margins and away from the extreme top and bottom for crop tolerance. The title and illustration must feel integrated, with no divider line or separate boxed panels.\n\nLeft: exceptionally readable Simplified Chinese typography in a confident, clean modern sans-serif. Render the exact source title with tasteful line breaks and hierarchy:\n\n使用 CC Switch\n切换多个 Claude\n官方订阅\n以及合规问题\n\nThe second and third lines are the principal large headline; the first line is a smaller but prominent lead-in; the fourth line is a quieter secondary line. Preserve the exact words and their order. Use near-black text, with “官方订阅” in terracotta orange. Excellent Chinese glyph accuracy, consistent typographic rhythm, generous leading. No extra headline, slogan, version, date, watermark, subtitle or invented text.\n\nRight: two large slightly offset account cards, floating with subtle shallow dimensionality, one ivory and one pale terracotta. Each has a simple anonymous circular profile glyph and two or three abstract horizontal lines. Connect the two with one elegant pair of opposing curved terracotta arrows, clearly communicating account switching. In front and below, a compact charcoal terminal window with three tiny window dots and a single cream command prompt symbol “>_”. Use abstract unlabeled interface marks, no names, emails, quota numbers, token strings or realistic app screenshots. Keep the visual focused and understandable at thumbnail size, not a complicated diagram. A faint terracotta circle behind the cards can anchor the illustration but must not compete with the title.\n\n## Finishing constraints\n\nSharp editorial typesetting, beautiful optical alignment, simple coherent silhouette, no clutter. Ensure complete title is legible and no characters are cropped. No Anthropic or X logos, no legal approval claim, no “合规认证”, no “不封号”. Color descriptions are instructions only, never visible text. Do not imitate a full application screenshot. Use the entire wide canvas naturally.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.farion1231/skillrestoredialog",
+        "type": "component",
+        "title": "SkillRestoreDialog",
+        "description": "A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,D",
+        "version": "0.1.0",
+        "author": "dev.farion1231",
+        "files": [
+          {
+            "path": "src/components/skills/SkillRestoreDialog.tsx",
+            "lang": "tsx",
+            "bytes": 4998,
+            "sha256": "bd86b01f2c56cc7eae5dc0df063ec1744311fbda182e3b862abb614dac2db6bd"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 component 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 29988,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "component",
+          "farion1231",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "farion1231/cc-switch",
+          "ref": "main",
+          "path": "src/components/skills/SkillRestoreDialog.tsx"
+        }
+      },
+      "content": [
+        {
+          "path": "src/components/skills/SkillRestoreDialog.tsx",
+          "text": "import { useTranslation } from \"react-i18next\";\nimport { Button } from \"@/components/ui/button\";\nimport { DialogDescription, DialogTitle } from \"@/components/ui/dialog\";\nimport type { SkillBackupEntry } from \"@/lib/api/skills\";\nimport { cn } from \"@/lib/utils\";\nimport { V7Dialog } from \"@/components/mcp/formBits\";\n\nfunction formatSkillBackupDate(unixSeconds: number): string {\n  const date = new Date(unixSeconds * 1000);\n  return Number.isNaN(date.getTime())\n    ? String(unixSeconds)\n    : date.toLocaleString();\n}\n\ninterface SkillRestoreDialogProps {\n  open: boolean;\n  backups: SkillBackupEntry[];\n  isLoading: boolean;\n  isRestoring: boolean;\n  isDeleting: boolean;\n  /** 恢复后会在这些应用启用（写在说明里，不藏） */\n  targetsLabel: string;\n  onRestore: (backupId: string) => void;\n  onDelete: (backup: SkillBackupEntry) => void;\n  onClose: () => void;\n}\n\n/** 「从备份恢复…」：列出卸载 / 更新前留下的备份。 */\nexport function SkillRestoreDialog({\n  open,\n  backups,\n  isLoading,\n  isRestoring,\n  isDeleting,\n  targetsLabel,\n  onRestore,\n  onDelete,\n  onClose,\n}: SkillRestoreDialogProps) {\n  const { t } = useTranslation();\n  const pending = isRestoring || isDeleting;\n  return (\n    <V7Dialog\n      open={open}\n      width={600}\n      onOpenChange={(next) => {\n        if (!next && !pending) onClose();\n      }}\n    >\n      <div className=\"flex shrink-0 flex-col gap-1\">\n        <DialogTitle className=\"text-section\">\n          {t(\"skills.restoreFromBackup.title\")}\n        </DialogTitle>\n        <DialogDescription className=\"text-caption text-fg-2\">\n          {t(\"skillsPage.restore.lead\", { apps: targetsLabel })}\n        </DialogDescription>\n      </div>\n\n      <div className=\"min-h-0 overflow-y-auto overscroll-contain\">\n        {isLoading ? (\n          <p className=\"m-0 py-10 text-center text-body text-fg-2\">\n            {t(\"common.loading\")}\n          </p>\n        ) : backups.length === 0 ? (\n          <p className=\"m-0 py-10 text-center text-body text-fg-2\">\n            {t(\"skills.restoreFromBackup.empty\")}\n          </p>\n        ) : (\n          <ul className=\"m-0 list-none rounded-panel border border-border p-0\">\n            {backups.map((backup, index) => (\n              <li\n                key={backup.backupId}\n                className={cn(\n                  \"flex items-start gap-4 px-4 py-3\",\n                  index > 0 && \"border-t border-border\",\n                )}\n              >\n                <div className=\"flex min-w-0 flex-1 flex-col gap-0.5\">\n                  <div className=\"flex min-w-0 items-center gap-2\">\n                    <span className=\"truncate text-body font-medium\">\n                      {backup.skill.name}\n                    </span>\n                    <span className=\"truncate font-mono text-caption text-fg-3\">\n                      {backup.skill.directory}\n                    </span>\n                  </div>\n                  {backup.skill.description && (\n                    <span className=\"text-caption text-fg-2\">\n                      {backup.skill.description}\n                    </span>\n                  )}\n                  <span className=\"text-caption text-fg-2\">\n                    {t(\"skills.restoreFromBackup.createdAt\")}:{\" \"}\n                    {formatSkillBackupDate(backup.createdAt)}\n                  </span>\n                  <span\n                    className=\"break-all font-mono text-caption text-fg-3\"\n                    title={backup.backupPath}\n                  >\n                    {backup.backupPath}\n                  </span>\n                </div>\n                <div className=\"flex shrink-0 gap-2\">\n                  <Button\n                    type=\"button\"\n                    variant=\"neutral\"\n                    size=\"compact\"\n                    disabled={pending}\n                    onClick={() => onRestore(backup.backupId)}\n                  >\n                    {isRestoring\n                      ? t(\"skills.restoreFromBackup.restoring\")\n                      : t(\"skills.restoreFromBackup.restore\")}\n                  </Button>\n                  <Button\n                    type=\"button\"\n                    variant=\"quiet\"\n                    size=\"compact\"\n                    className=\"text-danger-text hover:text-danger-text\"\n                    disabled={pending}\n                    onClick={() => onDelete(backup)}\n                  >\n                    {isDeleting\n                      ? t(\"skills.restoreFromBackup.deleting\")\n                      : t(\"skills.restoreFromBackup.delete\")}\n                  </Button>\n                </div>\n              </li>\n            ))}\n          </ul>\n        )}\n      </div>\n\n      <div className=\"flex shrink-0 justify-end pt-1\">\n        <Button\n          type=\"button\"\n          variant=\"neutral\"\n          size=\"regular\"\n          disabled={pending}\n          onClick={onClose}\n        >\n          {t(\"common.close\")}\n        </Button>\n      </div>\n    </V7Dialog>\n  );\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.farion1231/cc-switch",
+        "type": "scaffold",
+        "title": "cc-switch",
+        "description": "A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,D",
+        "version": "0.1.0",
+        "author": "dev.farion1231",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 3000,
+            "sha256": "7953bdc6df560c05fb05e7a9fef2c00fba1941bed920645a994e343107ad6b1c"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 18000,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "farion1231",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "farion1231/cc-switch",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"cc-switch\",\n  \"version\": \"4.0.40\",\n  \"description\": \"All-in-One Assistant for Claude Code, Codex & Gemini CLI\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"pnpm tauri dev\",\n    \"build\": \"pnpm tauri build\",\n    \"tauri\": \"tauri\",\n    \"dev:renderer\": \"vite\",\n    \"build:renderer\": \"vite build\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"format\": \"prettier --write \\\"src/**/*.{js,jsx,ts,tsx,css,json}\\\" \\\"tests/**/*.{ts,tsx}\\\"\",\n    \"format:check\": \"prettier --check \\\"src/**/*.{js,jsx,ts,tsx,css,json}\\\" \\\"tests/**/*.{ts,tsx}\\\"\",\n    \"knip\": \"knip\",\n    \"test:unit\": \"vitest run\",\n    \"test:unit:watch\": \"vitest watch\"\n  },\n  \"keywords\": [],\n  \"author\": \"Jason Young\",\n  \"license\": \"MIT\",\n  \"packageManager\": \"pnpm@10.12.3\",\n  \"devDependencies\": {\n    \"@tauri-apps/cli\": \"^2.12.4\",\n    \"@testing-library/jest-dom\": \"^6.6.3\",\n    \"@testing-library/react\": \"^16.0.1\",\n    \"@testing-library/user-event\": \"^14.5.2\",\n    \"@types/node\": \"^20.0.0\",\n    \"@types/react\": \"^18.2.0\",\n    \"@types/react-dom\": \"^18.2.0\",\n    \"@vitejs/plugin-react\": \"^4.2.0\",\n    \"autoprefixer\": \"^10.4.20\",\n    \"code-inspector-plugin\": \"^1.3.3\",\n    \"cross-fetch\": \"^4.1.0\",\n    \"jsdom\": \"^25.0.0\",\n    \"knip\": \"6.46.1\",\n    \"msw\": \"^2.11.6\",\n    \"postcss\": \"^8.4.49\",\n    \"prettier\": \"^3.6.2\",\n    \"tailwindcss\": \"^3.4.17\",\n    \"tailwindcss-animate\": \"^1.0.7\",\n    \"typescript\": \"^5.3.0\",\n    \"vite\": \"^7.3.0\",\n    \"vitest\": \"^2.0.5\"\n  },\n  \"dependencies\": {\n    \"@codemirror/lang-javascript\": \"^6.2.4\",\n    \"@codemirror/lang-json\": \"^6.0.2\",\n    \"@codemirror/lang-markdown\": \"^6.5.0\",\n    \"@codemirror/lint\": \"^6.8.5\",\n    \"@codemirror/state\": \"^6.5.2\",\n    \"@codemirror/theme-one-dark\": \"^6.1.3\",\n    \"@codemirror/view\": \"^6.38.2\",\n    \"@dnd-kit/core\": \"^6.3.1\",\n    \"@dnd-kit/sortable\": \"^10.0.0\",\n    \"@dnd-kit/utilities\": \"^3.2.2\",\n    \"@hookform/resolvers\": \"^5.2.2\",\n    \"@radix-ui/react-collapsible\": \"^1.1.12\",\n    \"@radix-ui/react-dialog\": \"^1.1.15\",\n    \"@radix-ui/react-dropdown-menu\": \"^2.1.16\",\n    \"@radix-ui/react-label\": \"^2.1.7\",\n    \"@radix-ui/react-popover\": \"^1.1.15\",\n    \"@radix-ui/react-select\": \"^2.2.6\",\n    \"@radix-ui/react-slot\": \"^1.2.3\",\n    \"@radix-ui/react-switch\": \"^1.2.6\",\n    \"@radix-ui/react-tooltip\": \"^1.2.8\",\n    \"@tanstack/react-query\": \"^5.90.3\",\n    \"@tanstack/react-virtual\": \"^3.13.23\",\n    \"@tauri-apps/api\": \"^2.10.1\",\n    \"@tauri-apps/plugin-dialog\": \"^2.6.0\",\n    \"@tauri-apps/plugin-log\": \"2.8.0\",\n    \"@tauri-apps/plugin-process\": \"^2.0.0\",\n    \"@tauri-apps/plugin-updater\": \"^2.10.1\",\n    \"class-variance-authority\": \"^0.7.1\",\n    \"clsx\": \"^2.1.1\",\n    \"cmdk\": \"^1.1.1\",\n    \"codemirror\": \"^6.0.2\",\n    \"framer-motion\": \"^12.23.25\",\n    \"i18next\": \"^25.5.2\",\n    \"lucide-react\": \"^0.542.0\",\n    \"react\": \"^18.2.0\",\n    \"react-dom\": \"^18.2.0\",\n    \"react-hook-form\": \"^7.65.0\",\n    \"react-i18next\": \"^16.0.0\",\n    \"recharts\": \"^3.5.1\",\n    \"smol-toml\": \"^1.9.1\",\n    \"sonner\": \"^2.0.7\",\n    \"tailwind-merge\": \"^3.3.1\",\n    \"yaml\": \"^2.8.1\",\n    \"zod\": \"^4.1.12\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.farion1231/flatpak",
+        "type": "util",
+        "title": "flatpak",
+        "description": "A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,D",
+        "version": "0.1.0",
+        "author": "dev.farion1231",
+        "files": [
+          {
+            "path": "flatpak/README.md",
+            "lang": "md",
+            "bytes": 2855,
+            "sha256": "79cc44e361ca6ad0007058815ddc760bcfac5d9c1d941ceb28b35179208f7c07"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Flatpak Build Guide",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 17130,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "farion1231",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "farion1231/cc-switch",
+          "ref": "main",
+          "path": "flatpak"
+        }
+      },
+      "content": [
+        {
+          "path": "flatpak/README.md",
+          "text": "# Flatpak Build Guide\n\nThis directory contains the Flatpak manifest (`com.ccswitch.desktop`) for CC Switch, used to convert the generated `.deb` artifact into an installable `.flatpak` package via CI or local builds.\n\n## Dependencies\n\n- `flatpak`\n- `flatpak-builder`\n- Flathub remote (for installing `org.gnome.Platform//46` runtime)\n\nFor Ubuntu/Debian:\n\n```bash\nsudo apt install flatpak flatpak-builder\nflatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo\nflatpak install -y --user flathub org.gnome.Platform//46 org.gnome.Sdk//46\n```\n\n## Local Build (Generate .flatpak from .deb)\n\n1) Build the deb on Linux first:\n\n```bash\npnpm tauri build --bundles deb\n```\n\nThe last step of this build signs the auto-update bundles, which requires the release private key `TAURI_SIGNING_PRIVATE_KEY`. Without the key, the `.deb` is still produced but the command exits with an error. To skip updater bundle generation instead:\n\n```bash\npnpm tauri build --bundles deb -c '{\"bundle\":{\"createUpdaterArtifacts\":false}}'\n```\n\n2) Copy the generated deb to this directory:\n\n```bash\ncp \"$(find src-tauri/target/release/bundle -name '*.deb' | head -n 1)\" flatpak/cc-switch.deb\n```\n\n3) Build the local Flatpak repository and export the `.flatpak`:\n\n```bash\nflatpak-builder --force-clean --user --disable-cache --repo flatpak-repo flatpak-build flatpak/com.ccswitch.desktop.yml\nflatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak-repo CC-Switch-Linux.flatpak com.ccswitch.desktop\n```\n\n4) Install and run:\n\n```bash\nflatpak install --user ./CC-Switch-Linux.flatpak\nflatpak run com.ccswitch.desktop\n```\n\n## Permissions Note\n\nThe current manifest uses `--filesystem=home` by default for \"download and run\" convenience, allowing the app to directly read/write CLI configuration files and app data on the host (and supporting the \"directory override\" feature).\n\nIf you prefer minimal permissions (e.g., for Flathub submission or security concerns), you can replace `--filesystem=home` in `flatpak/com.ccswitch.desktop.yml` with more precise grants:\n\n```yaml\n  - --filesystem=~/.cc-switch:create\n  - --filesystem=~/.claude:create\n  - --filesystem=~/.claude.json\n  - --filesystem=~/.codex:create\n  - --filesystem=~/.gemini:create\n  - --filesystem=~/.config/opencode:create\n  - --filesystem=~/.openclaw:create\n```\n\nNote: Flatpak's `:create` modifier only works with directories, not files. Therefore, `~/.claude.json` cannot use `:create`. If this file doesn't exist on the user's machine, the app may not be able to create it with restricted permissions. Users should either run Claude Code once to generate it, or manually create an empty JSON file (content: `{}`).\n\nIf you plan to publish on Flathub or want stricter permission control, adjust the `finish-args` in `flatpak/com.ccswitch.desktop.yml` accordingly.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.farion1231/user-manual",
+        "type": "util",
+        "title": "user-manual",
+        "description": "A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,D",
+        "version": "0.1.0",
+        "author": "dev.farion1231",
+        "files": [
+          {
+            "path": "docs/user-manual/README.md",
+            "lang": "md",
+            "bytes": 681,
+            "sha256": "4d6b489c31fe23cbb02ff585b75d028de308750a4dff67551ba089497d8548b4"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "CC Switch User Manual / 用户手册 /",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4086,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "farion1231",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "farion1231/cc-switch",
+          "ref": "main",
+          "path": "docs/user-manual"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/user-manual/README.md",
+          "text": "# CC Switch User Manual / 用户手册 / ユーザーマニュアル\n\n> Claude Code / Claude Desktop / Codex / Gemini CLI / OpenCode / OpenClaw / Hermes\n\n## Language / 语言 / 言語\n\n| Language | Link |\n|----------|------|\n| [中文](./zh/README.md) | 简体中文用户手册 |\n| [English](./en/README.md) | English User Manual |\n| [日本語](./ja/README.md) | 日本語ユーザーマニュアル |\n\n## Version / 版本 / バージョン\n\n- Documentation version: v3.16.0\n- Last updated: 2026-05-29\n- Compatible with CC Switch v3.16.0+\n\n## Links\n\n- [GitHub Issues](https://github.com/farion1231/cc-switch/issues)\n- [GitHub Repository](https://github.com/farion1231/cc-switch)\n"
+        }
+      ]
+    }
+  ]
+}

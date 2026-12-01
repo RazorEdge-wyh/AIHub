@@ -1,0 +1,390 @@
+
+  #onetrust-consent-sdk {
+    font-family: var(--font-sans);
+  }
+  #onetrust-consent-sdk #onetrust-banner-sdk {
+    background: #212121 !important;
+    border-radius: 16px !important;
+  }
+  .ot-sdk-container {
+    color: #A8A8A8 !important;
+  }
+  .onetrust-policy-text {
+    padding: 24px !important;
+  }
+  #onetrust-banner-sdk #onetrust-policy-text a.ot-imprint-link {
+    color: #FFF !important;
+  }
+  #onetrust-banner-sdk #onetrust-policy,
+  #onetrust-banner-sdk.ot-wo-title #onetrust-group-container {
+    margin: 0 !important;
+  }
+  #onetrust-banner-sdk #onetrust-accept-btn-handler {
+    border-radius: var(--md, 10px);
+    background: #FFF !important;
+    display: flex;
+    height: 48px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center;
+    font-size: var(--font-size-font-s, 14px);
+    font-style: normal;
+    font-weight: 600;
+    line-height: var(--font-line-height-md, 20px); 
+    color: #141414 !important;
+    border: none !important;
+    margin: 0 !important;
+  }
+  #onetrust-banner-sdk .banner-actions-container {
+    display: flex !important;
+    flex-direction: row !important
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  #onetrust-banner-sdk #onetrust-reject-all-handler {
+    border-radius: var(--md, 10px);
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    color: #FFF !important;
+    border: none !important;
+    margin: 0 !important;
+    color: var(--common-dark, #141414);
+    text-align: center !important;
+    font-size: 11px !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    line-height: 12px !important;
+  }
+  #onetrust-policy-text {
+    padding: 12px 16px; !important;
+  }
+  #onetrust-close-btn-container {
+    display: none !important;
+  }
+  #onetrust-banner-sdk .banner-header {
+    display: none;
+  }
+  #onetrust-pc-button {
+    color: #FFF;
+  }
+  #onetrust-pc-sdk .ot-vs-config .ot-acc-hdr .ot-cat-header {
+    color: #F7F9FA !important;
+  }
+  #ot-category-title {
+    display: none !important;
+  }
+  #onetrust-pc-sdk .ot-accordion-layout .ot-cat-header {
+    color:  #F7F9FA;
+    font-size: var(--font-size-font-s, 14px) !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: var(--font-line-height-md, 20px) !important;
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk .ot-tgl input:checked+.ot-switch .ot-switch-nob {
+    background-color: #66FF00 !important;
+  }
+  #onetrust-pc-sdk .ot-vs-config .ot-acc-hdr div:last-child {
+    color: #FFF !important;
+    text-align: right;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+  }
+  #onetrust-pc-sdk #ot-pc-desc {
+    margin-bottom: 16px !important;
+  }
+  #onetrust-pc-sdk .ot-cat-item>button {
+    height: 52px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 0 !important;
+  }
+  #onetrust-pc-sdk .save-preference-btn-handler.save-preference-btn-handler.save-preference-btn-handler {
+    border-radius: 10px !important;
+    background: #FFF !important;
+    color: #141414 !important;
+    text-align: center;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+  #onetrust-pc-sdk #accept-recommended-btn-handler#accept-recommended-btn-handler {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.10) !important;
+    color: #FFF !important;
+    text-align: center;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    height: 44px !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk #ot-pc-desc {
+    color: #A8A8A8 !important;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk .ot-acc-grpcntr.ot-acc-txt {
+    background-color: #212121 !important;
+    border: 1px solid #FFFFFF1A;
+  }
+  #onetrust-pc-sdk .ot-cat-item p:not([role=heading]) {
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk .category-host-list-handler.category-host-list-handler {
+    color: #FFE591 !important;
+  }
+  #onetrust-pc-sdk.ot-ftr-stacked .ot-pc-footer.ot-pc-footer button {
+    margin: 0 !important;
+  }
+  #onetrust-pc-sdk .ot-btn-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding-bottom: 24px !important;
+    gap: 8px !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+  #onetrust-pc-sdk .ot-host-name {
+    color:  #F7F9FA;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk #ot-host-lst .ot-acc-hdr .ot-host-expand {
+    color: #FFF !important;
+
+    font-size: 14px !important;
+    font-style: normal;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    letter-spacing: 0.14px !important;
+  }
+  #onetrust-pc-sdk #clear-filters-handler {
+    color: #FFF !important;
+    text-align: right;
+    font-size: 16px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+  }
+  #onetrust-pc-sdk .ot-chkbox input:checked~label::before {
+    background-color: #FFF !important;
+  }
+  @media only screen and (max-width: 600px) {
+    #onetrust-pc-sdk #ot-fltr-cnt {
+      right: 50% !important;
+      transform: translateX(50%) !important;
+    }
+  }
+  
+<!DOCTYPE html><html lang="en" class="__variable_969ab4 __variable_83601f __variable_f910ec"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" href="/_next/static/media/101dc4c9149db667-s.p.woff2" as="font" crossorigin="" type="font/woff2"/><link rel="preload" href="/_next/static/media/3f0370209693c6c7-s.p.woff2" as="font" crossorigin="" type="font/woff2"/><link rel="preload" href="/_next/static/media/53267fe46f3954f1-s.p.ttf" as="font" crossorigin="" type="font/ttf"/><link rel="preload" href="/_next/static/media/5b01f339abf2f1a5.p.woff2" as="font" crossorigin="" type="font/woff2"/><link rel="preload" href="/_next/static/media/7612fcb78da57e63-s.p.woff2" as="font" crossorigin="" type="font/woff2"/><link rel="preload" href="/_next/static/media/771c2f18f2e31019-s.p.woff2" as="font" crossorigin="" type="font/woff2"/><link rel="preload" href="/_next/static/media/ae43a22296fa7d04-s.p.woff2" as="font" crossorigin="" type="font/woff2"/><link rel="stylesheet" href="/_next/static/css/d80086acc9090cd2.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/webpack-4cbb71914dc850b2.js"/><script src="/_next/static/chunks/4bd1b696-c2cfefe3bea7eec6.js" async=""></script><script src="/_next/static/chunks/684-e234ff3c7eff3653.js" async=""></script><script src="/_next/static/chunks/main-app-8896214a4ecac37b.js" async=""></script><script src="/_next/static/chunks/c857e369-c81d413457ba1c04.js" async=""></script><script src="/_next/static/chunks/227-85b6d83cd235d0a1.js" async=""></script><script src="/_next/static/chunks/960-571a3f3e18e69c12.js" async=""></script><script src="/_next/static/chunks/702-fac987618e18607b.js" async=""></script><script src="/_next/static/chunks/651-f0076ecfdd5fb58b.js" async=""></script><script src="/_next/static/chunks/10-2a8c11c9fbbde65b.js" async=""></script><script src="/_next/static/chunks/app/layout-8ebb3dbee13e10bb.js" async=""></script><script src="/_next/static/chunks/app/not-found-7198b8e554acc3d6.js" async=""></script><script src="/_next/static/chunks/575-ad4751442c2d9f59.js" async=""></script><script src="/_next/static/chunks/995-49269c0f7ca051a7.js" async=""></script><script src="/_next/static/chunks/app/start/page-1db51ac7aaa958a5.js" async=""></script><link rel="preload" href="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js" as="script"/><link rel="preload" href="https://js.stripe.com/v3/" as="script"/><link rel="preload" href="https://cdn.cookielaw.org/scripttemplates/otSDKStub.js" as="script"/><meta name="next-size-adjust" content=""/><link rel="icon" href="/icons/favicon.ico" type="image/x-icon"/><link rel="icon" href="/icons/favicon.png" type="image/png" sizes="32x32"/><link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"/><style>
+  #onetrust-consent-sdk {
+    font-family: var(--font-sans);
+  }
+  #onetrust-consent-sdk #onetrust-banner-sdk {
+    background: #212121 !important;
+    border-radius: 16px !important;
+  }
+  .ot-sdk-container {
+    color: #A8A8A8 !important;
+  }
+  .onetrust-policy-text {
+    padding: 24px !important;
+  }
+  #onetrust-banner-sdk #onetrust-policy-text a.ot-imprint-link {
+    color: #FFF !important;
+  }
+  #onetrust-banner-sdk #onetrust-policy,
+  #onetrust-banner-sdk.ot-wo-title #onetrust-group-container {
+    margin: 0 !important;
+  }
+  #onetrust-banner-sdk #onetrust-accept-btn-handler {
+    border-radius: var(--md, 10px);
+    background: #FFF !important;
+    display: flex;
+    height: 48px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center;
+    font-size: var(--font-size-font-s, 14px);
+    font-style: normal;
+    font-weight: 600;
+    line-height: var(--font-line-height-md, 20px); 
+    color: #141414 !important;
+    border: none !important;
+    margin: 0 !important;
+  }
+  #onetrust-banner-sdk .banner-actions-container {
+    display: flex !important;
+    flex-direction: row !important
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  #onetrust-banner-sdk #onetrust-reject-all-handler {
+    border-radius: var(--md, 10px);
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    color: #FFF !important;
+    border: none !important;
+    margin: 0 !important;
+    color: var(--common-dark, #141414);
+    text-align: center !important;
+    font-size: 11px !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    line-height: 12px !important;
+  }
+  #onetrust-policy-text {
+    padding: 12px 16px; !important;
+  }
+  #onetrust-close-btn-container {
+    display: none !important;
+  }
+  #onetrust-banner-sdk .banner-header {
+    display: none;
+  }
+  #onetrust-pc-button {
+    color: #FFF;
+  }
+  #onetrust-pc-sdk .ot-vs-config .ot-acc-hdr .ot-cat-header {
+    color: #F7F9FA !important;
+  }
+  #ot-category-title {
+    display: none !important;
+  }
+  #onetrust-pc-sdk .ot-accordion-layout .ot-cat-header {
+    color:  #F7F9FA;
+    font-size: var(--font-size-font-s, 14px) !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: var(--font-line-height-md, 20px) !important;
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk .ot-tgl input:checked+.ot-switch .ot-switch-nob {
+    background-color: #66FF00 !important;
+  }
+  #onetrust-pc-sdk .ot-vs-config .ot-acc-hdr div:last-child {
+    color: #FFF !important;
+    text-align: right;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+  }
+  #onetrust-pc-sdk #ot-pc-desc {
+    margin-bottom: 16px !important;
+  }
+  #onetrust-pc-sdk .ot-cat-item>button {
+    height: 52px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 0 !important;
+  }
+  #onetrust-pc-sdk .save-preference-btn-handler.save-preference-btn-handler.save-preference-btn-handler {
+    border-radius: 10px !important;
+    background: #FFF !important;
+    color: #141414 !important;
+    text-align: center;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+  #onetrust-pc-sdk #accept-recommended-btn-handler#accept-recommended-btn-handler {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.10) !important;
+    color: #FFF !important;
+    text-align: center;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    height: 44px !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk #ot-pc-desc {
+    color: #A8A8A8 !important;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk .ot-acc-grpcntr.ot-acc-txt {
+    background-color: #212121 !important;
+    border: 1px solid #FFFFFF1A;
+  }
+  #onetrust-pc-sdk .ot-cat-item p:not([role=heading]) {
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk .category-host-list-handler.category-host-list-handler {
+    color: #FFE591 !important;
+  }
+  #onetrust-pc-sdk.ot-ftr-stacked .ot-pc-footer.ot-pc-footer button {
+    margin: 0 !important;
+  }
+  #onetrust-pc-sdk .ot-btn-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding-bottom: 24px !important;
+    gap: 8px !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+  #onetrust-pc-sdk .ot-host-name {
+    color:  #F7F9FA;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+  #onetrust-consent-sdk #onetrust-pc-sdk #ot-host-lst .ot-acc-hdr .ot-host-expand {
+    color: #FFF !important;
+
+    font-size: 14px !important;
+    font-style: normal;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    letter-spacing: 0.14px !important;
+  }
+  #onetrust-pc-sdk #clear-filters-handler {
+    color: #FFF !important;
+    text-align: right;
+    font-size: 16px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+  }
+  #onetrust-pc-sdk .ot-chkbox input:checked~label::before {
+    background-color: #FFF !important;
+  }
+  @media only screen and (max-width: 600px) {
+    #onetrust-pc-sdk #ot-fltr-cnt {
+      right: 50% !important;
+      transform: translateX(50%) !important;
+    }
+  }
+  </style><title>AI Agents That Can Do Anything You Can - ai.com</title><meta name="description" content="ai.com lets you create an agent with its own computer, so it can use any application and do any task that you might do."/><meta name="application-name" content="ai.com"/><meta name="author" content="ai.com"/><meta name="keywords" content="AI,artificial intelligence,AGI"/><meta name="creator" content="ai.com"/><meta name="publisher" content="ai.com"/><meta name="robots" content="index, follow"/><meta name="googlebot" content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"/><meta property="og:title" content="AI Agents That Can Do Anything You Can - ai.com"/><meta property="og:description" content="ai.com lets you create an agent with its own computer, so it can use any application and do any task that you might do."/><meta property="og:url" content="https://ai.com"/><meta property="og:site_name" content="ai.com"/><meta property="og:locale" content="en_US"/><meta property="og:image" content="https://ai.com/images/metadata.jpg"/><meta property="og:image:alt" content="ai.com"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="AI Agents That Can Do Anything You Can - ai.com"/><meta name="twitter:description" content="ai.com lets you create an agent with its own computer, so it can use any application and do any task that you might do."/><meta name="twitter:image" content="https://ai.com/images/metadata.jpg"/><link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="32x32"/><link rel="icon" href="https://ai.com/icons/favicon.png"/><link rel="apple-touch-icon" href="https://ai.com/icons/favicon.png"/><script>document.querySelectorAll('body link[rel="icon"], body link[rel="apple-touch-icon"]').forEach(el => document.head.appendChild(el))</script><script src="/_next/static/chunks/polyfills-42372ed130431b0a.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><script>(self.__next_s=self.__next_s||[]).push([0,{"children":"function OptanonWrapper() { }","id":"onetrust-optanon-wrapper"}])</script><script>(self.__next_s=self.__next_s||[]).push(["https://cdn.cookielaw.org/scripttemplates/otSDKStub.js",{"data-domain-script":"019c2c58-a198-7b5c-ac6f-c2b61d3ff7b3","id":"onetrust-sdk"}])</script><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NPKJT3KL" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><div class="min-w-screen min-h-screen overflow-y-auto h-[auto]!"><div style="position:absolute;top:0;left:0;width:100vw;height:200vh;clip-path:inset(0);pointer-events:none;z-index:-1"><video autoPlay="" loop="" muted="" playsInline="" preload="auto" style="position:fixed;top:0;left:0;width:100vw;height:100vh;object-fit:cover"><source src="/videos/hero-video.webm" type="video/webm"/></video></div><header class="z-[1001] w-[90%] md:w-[370px] md:w-[438px] fixed top-8 md:top-5 left-1/2 -translate-x-1/2 flex flex-col items-center justify-between px-6 bg-[#29292980] backdrop-filter-[blur(12px)] rounded-[28px] h-[46px]"><div class="flex flex-row items-center justify-between w-full h-[46px]"><a href="/"><img alt="AI.com" loading="lazy" width="78" height="16" decoding="async" data-nimg="1" style="color:transparent" srcSet="/_next/image?url=%2Ficons%2Flogo.png&amp;w=96&amp;q=75 1x, /_next/image?url=%2Ficons%2Flogo.png&amp;w=256&amp;q=75 2x" src="/_next/image?url=%2Ficons%2Flogo.png&amp;w=256&amp;q=75"/></a><button class="hidden"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.75 4H1V5.5H15V4H1.75ZM1.75 10.5H1V12H15V10.5H1.75Z" fill="white"></path></svg></button></div></header><div class="h-[200vh] relative"><div class="h-[100vh] w-screen flex flex-col items-center justify-center relative"><div class="flex flex-col items-center justify-center w-full"><span class="bg-[rgba(152,234,255,0.2)] backdrop-blur-[32px] text-[rgba(152,234,255,1)] text-[11px] font-semibold px-2 py-1 rounded-[6px] mb-4 uppercase w-[46px] h-[24px] flex items-center justify-center">BETA</span><span class="text-[26px] text-[39px] md:h-[94px] font-medium text-[#FFF] leading-normal tracking-[-1.17px] text-center max-w-[68rem] px-6" data-testid="react-typed"><span></span></span></div><div class="relative mt-8"><a class="flex items-center justify-center gap-3 text-[21px] font-[550] bg-[rgba(241,245,249,1)] rounded-[9px] px-6 py-3 text-[#181818] w-[300px] h-[60px]" href="/connect">start <svg width="16" height="14" viewBox="0 0 16 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.4082 13.8633L7.04443 12.5098L9.29004 10.2847C9.71387 9.86084 10.2197 9.40625 10.8076 8.9209C11.4023 8.43555 11.9492 8.00146 12.4482 7.61865C12.0723 7.69385 11.6724 7.76221 11.2485 7.82373C10.8315 7.87842 10.4316 7.90576 10.0488 7.90576H0V5.95752H10.0488C10.4316 5.95752 10.8315 5.98828 11.2485 6.0498C11.6655 6.11133 12.0654 6.17627 12.4482 6.24463C11.9492 5.86182 11.4058 5.43115 10.8179 4.95264C10.23 4.47412 9.7207 4.01611 9.29004 3.57861L7.04443 1.35352L8.39795 0L15.3398 6.93164L8.4082 13.8633Z" fill="#181818"></path></svg></a></div></div><div class="h-[100vh] w-screen flex flex-col items-center justify-start relative pt-30"><div class="card w-[90%] md:w-[438px] h-[550px] items-start justify-between! p-6! bg-[#29292980]! backdrop-blur-[32px] md:pt-[120px]"><h1 class="text-[26px] leading-normal font-medium text-[#FFF]">ai.com is on a mission to accelerate the arrival of AGI by building a decentralized network of autonomous, self-improving AI agents that perform real-world tasks for the good of humanity.</h1><h2 class="text-[26px] leading-normal font-medium text-[#ffffff80]"><a class="dotted-underline" href="/connect">join now</a> <!-- -->to claim your unique ai.com/username</h2></div></div></div><div class="flex-col items-center justify-center w-screen bg-[#181818] p-6 md:p-8"><div class="info mt-[23px] md:mt-[32px] mb-[159px] mb-[58px] w-screen -mx-8 flex-row gap-8 z-[1001]" style="column-gap:120px;padding-left:32px"><div class="flex-col gap-2"><p class="text-[32px] leading-normal font-medium text-[#ffffff80]">Company</p><div class="flex-col text-[32px] font-medium leading-normal text-[#fff]"><a class="cursor-pointer" href="/company-news">Company News</a></div></div><div class="flex-col gap-2"><p class="text-[32px] leading-normal font-medium text-[#ffffff80]">Follow</p><div class="flex-col text-[32px] font-medium leading-normal text-[#fff]"><a target="_blank" href="https://x.com/aidotcom">X</a><a target="_blank" href="https://www.instagram.com/ai_com">Instagram</a><a target="_blank" href="https://www.tiktok.com/@ai.com">TikTok</a><a target="_blank" href="https://www.youtube.com/@ai_com">YouTube</a><a target="_blank" href="https://www.facebook.com/ai.com">Facebook</a><a target="_blank" href="https://www.linkedin.com/company/ai.com">LinkedIn</a></div></div></div><img alt="Info" loading="lazy" width="4128" height="846" decoding="async" data-nimg="1" style="color:transparent;width:100%;height:auto;aspect-ratio:122/25;margin-top:0" srcSet="/_next/image?url=%2Fimages%2Flogo-banner.webp&amp;w=3840&amp;q=75 1x" src="/_next/image?url=%2Fimages%2Flogo-banner.webp&amp;w=3840&amp;q=75"/><footer class="footer w-full flex flex-row items-start md:items-center gap-3 justify-start mt-6 md:mt-8 max-md:relative max-md:pb-6 max-md:pt-60!"><p>Copyright © 2026 ai.com. All rights reserved.</p><div class="flex-row items-center gap-3"><a target="_blank" class="cursor-pointer" href="https://ai.com/documents/cookie-policy.html">Cookies Policy</a><a target="_blank" class="cursor-pointer" href="https://ai.com/privacy/notice">Privacy Notice</a><a target="_blank" class="cursor-pointer" href="https://ai.com/legal/tnc">Terms and Conditions</a></div></footer></div><!--$--><!--/$--></div><script src="/_next/static/chunks/webpack-4cbb71914dc850b2.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n3:I[9243,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"702\",\"static/chunks/702-fac987618e18607b.js\",\"651\",\"static/chunks/651-f0076ecfdd5fb58b.js\",\"10\",\"static/chunks/10-2a8c11c9fbbde65b.js\",\"177\",\"static/chunks/app/layout-8ebb3dbee13e10bb.js\"],\"\"]\n5:I[3855,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"702\",\"static/chunks/702-fac987618e18607b.js\",\"651\",\"static/chunks/651-f0076ecfdd5fb58b.js\",\"10\",\"static/chunks/10-2a8c11c9fbbde65b.js\",\"177\",\"static/chunks/app/layout-8ebb3dbee13e10bb.js\"],\"default\"]\n6:I[1772,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"702\",\"static/chunks/702-fac987618e18607b.js\",\"651\",\"static/chunks/651-f0076ecfdd5fb58b.js\",\"10\",\"static/chunks/10-2a8c11c9fbbde65b.js\",\"177\",\"static/chunks/app/layout-8ebb3dbee13e10bb.js\"],\"default\"]\n7:I[7567,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"702\",\"static/chunks/702-fac987618e18607b.js\",\"651\",\"static/chunks/651-f0076ecfdd5fb58b.js\",\"10\",\"static/chunks/10-2a8c11c9fbbde65b.js\",\"177\",\"static/chunks/app/layout-8ebb3dbee13e10bb.js\"],\"AnalyticsProvider\"]\n8:I[2260,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"702\",\"static/chunks/702-fac987618e18607b.js\",\"651\",\"static/chunks/651-f0076ecfdd5fb58b.js\",\"10\",\"static/chunks/10-2a8c11c9fbbde65b.js\",\"177\",\"static/chunks/app/layout-8ebb3dbee13e10bb.js\"],\"default\"]\n9:I[8235,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"702\",\"static/chunks/702-fac987618e18607b.js\",\"651\",\"static/chunks/651-f0076ecfdd5fb58b.js\",\"10\",\"sta"])</script><script>self.__next_f.push([1,"tic/chunks/10-2a8c11c9fbbde65b.js\",\"177\",\"static/chunks/app/layout-8ebb3dbee13e10bb.js\"],\"IframeNotifierProvider\"]\na:I[1846,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"702\",\"static/chunks/702-fac987618e18607b.js\",\"651\",\"static/chunks/651-f0076ecfdd5fb58b.js\",\"10\",\"static/chunks/10-2a8c11c9fbbde65b.js\",\"177\",\"static/chunks/app/layout-8ebb3dbee13e10bb.js\"],\"BackgroundSwitcher\"]\nb:I[7555,[],\"\"]\nc:I[1295,[],\"\"]\nd:I[9543,[\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"345\",\"static/chunks/app/not-found-7198b8e554acc3d6.js\"],\"default\"]\ne:I[8053,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"702\",\"static/chunks/702-fac987618e18607b.js\",\"651\",\"static/chunks/651-f0076ecfdd5fb58b.js\",\"10\",\"static/chunks/10-2a8c11c9fbbde65b.js\",\"177\",\"static/chunks/app/layout-8ebb3dbee13e10bb.js\"],\"BypassToggle\"]\nf:I[894,[],\"ClientPageRoot\"]\n10:I[6027,[\"933\",\"static/chunks/c857e369-c81d413457ba1c04.js\",\"227\",\"static/chunks/227-85b6d83cd235d0a1.js\",\"960\",\"static/chunks/960-571a3f3e18e69c12.js\",\"575\",\"static/chunks/575-ad4751442c2d9f59.js\",\"995\",\"static/chunks/995-49269c0f7ca051a7.js\",\"397\",\"static/chunks/app/start/page-1db51ac7aaa958a5.js\"],\"default\"]\n13:I[9665,[],\"OutletBoundary\"]\n16:I[4911,[],\"AsyncMetadataOutlet\"]\n18:I[9665,[],\"ViewportBoundary\"]\n1a:I[9665,[],\"MetadataBoundary\"]\n1c:I[6614,[],\"\"]\n:HL[\"/_next/static/media/101dc4c9149db667-s.p.woff2\",\"font\",{\"crossOrigin\":\"\",\"type\":\"font/woff2\"}]\n:HL[\"/_next/static/media/3f0370209693c6c7-s.p.woff2\",\"font\",{\"crossOrigin\":\"\",\"type\":\"font/woff2\"}]\n:HL[\"/_next/static/media/53267fe46f3954f1-s.p.ttf\",\"font\",{\"crossOrigin\":\"\",\"type\":\"font/ttf\"}]\n:HL[\"/_next/static/media/5b01f339abf2f1a5.p.woff2\",\"font\",{\"crossOrigin\":\"\",\"type\":\"font/woff2\"}]\n:HL[\"/_next/static/media/7612fcb78da57e63-s.p.woff2\",\"font\",{\"crossOrigin\":\"\",\"type\":\"font/woff2\"}]\n:HL[\"/_next/static/media/771c2f18f2e31019-s.p.woff2\",\"font\",{\"cro"])</script><script>self.__next_f.push([1,"ssOrigin\":\"\",\"type\":\"font/woff2\"}]\n:HL[\"/_next/static/media/ae43a22296fa7d04-s.p.woff2\",\"font\",{\"crossOrigin\":\"\",\"type\":\"font/woff2\"}]\n:HL[\"/_next/static/css/d80086acc9090cd2.css\",\"style\"]\n2:T1720,"])</script><script>self.__next_f.push([1,"\n  #onetrust-consent-sdk {\n    font-family: var(--font-sans);\n  }\n  #onetrust-consent-sdk #onetrust-banner-sdk {\n    background: #212121 !important;\n    border-radius: 16px !important;\n  }\n  .ot-sdk-container {\n    color: #A8A8A8 !important;\n  }\n  .onetrust-policy-text {\n    padding: 24px !important;\n  }\n  #onetrust-banner-sdk #onetrust-policy-text a.ot-imprint-link {\n    color: #FFF !important;\n  }\n  #onetrust-banner-sdk #onetrust-policy,\n  #onetrust-banner-sdk.ot-wo-title #onetrust-group-container {\n    margin: 0 !important;\n  }\n  #onetrust-banner-sdk #onetrust-accept-btn-handler {\n    border-radius: var(--md, 10px);\n    background: #FFF !important;\n    display: flex;\n    height: 48px !important;\n    justify-content: center !important;\n    align-items: center !important;\n    text-align: center;\n    font-size: var(--font-size-font-s, 14px);\n    font-style: normal;\n    font-weight: 600;\n    line-height: var(--font-line-height-md, 20px); \n    color: #141414 !important;\n    border: none !important;\n    margin: 0 !important;\n  }\n  #onetrust-banner-sdk .banner-actions-container {\n    display: flex !important;\n    flex-direction: row !important\n    justify-content: space-between !important;\n    gap: 8px !important;\n  }\n  #onetrust-banner-sdk #onetrust-reject-all-handler {\n    border-radius: var(--md, 10px);\n    background-color: rgba(255, 255, 255, 0.10) !important;\n    color: #FFF !important;\n    border: none !important;\n    margin: 0 !important;\n    color: var(--common-dark, #141414);\n    text-align: center !important;\n    font-size: 11px !important;\n    font-style: normal !important;\n    font-weight: 600 !important;\n    line-height: 12px !important;\n  }\n  #onetrust-policy-text {\n    padding: 12px 16px; !important;\n  }\n  #onetrust-close-btn-container {\n    display: none !important;\n  }\n  #onetrust-banner-sdk .banner-header {\n    display: none;\n  }\n  #onetrust-pc-button {\n    color: #FFF;\n  }\n  #onetrust-pc-sdk .ot-vs-config .ot-acc-hdr .ot-cat-header {\n    color: #F7F9FA !important;\n  }\n  #ot-category-title {\n    display: none !important;\n  }\n  #onetrust-pc-sdk .ot-accordion-layout .ot-cat-header {\n    color:  #F7F9FA;\n    font-size: var(--font-size-font-s, 14px) !important;\n    font-style: normal !important;\n    font-weight: 500 !important;\n    line-height: var(--font-line-height-md, 20px) !important;\n  }\n  #onetrust-consent-sdk #onetrust-pc-sdk .ot-tgl input:checked+.ot-switch .ot-switch-nob {\n    background-color: #66FF00 !important;\n  }\n  #onetrust-pc-sdk .ot-vs-config .ot-acc-hdr div:last-child {\n    color: #FFF !important;\n    text-align: right;\n    font-size: 14px !important;\n    font-style: normal !important;\n    font-weight: 500 !important;\n    line-height: 20px !important;\n  }\n  #onetrust-pc-sdk #ot-pc-desc {\n    margin-bottom: 16px !important;\n  }\n  #onetrust-pc-sdk .ot-cat-item\u003ebutton {\n    height: 52px !important;\n    display: flex !important;\n    align-items: center !important;\n    justify-content: space-between !important;\n    padding: 12px 0 !important;\n  }\n  #onetrust-pc-sdk .save-preference-btn-handler.save-preference-btn-handler.save-preference-btn-handler {\n    border-radius: 10px !important;\n    background: #FFF !important;\n    color: #141414 !important;\n    text-align: center;\n    font-size: 14px !important;\n    font-style: normal !important;\n    font-weight: 600 !important;\n    line-height: 20px !important;\n    height: 44px !important;\n    margin: 0 !important;\n    padding: 0 !important;\n    display: flex !important;\n    align-items: center !important;\n    justify-content: center !important;\n    width: 100% !important;\n  }\n  #onetrust-pc-sdk #accept-recommended-btn-handler#accept-recommended-btn-handler {\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.10) !important;\n    color: #FFF !important;\n    text-align: center;\n    font-size: 14px !important;\n    font-style: normal !important;\n    font-weight: 600 !important;\n    line-height: 20px !important;\n    height: 44px !important;\n    margin: 0 !important;\n    width: 100% !important;\n  }\n  #onetrust-consent-sdk #onetrust-pc-sdk #ot-pc-desc {\n    color: #A8A8A8 !important;\n    font-size: 14px;\n    font-style: normal;\n    font-weight: 400;\n    line-height: 20px\n  }\n  #onetrust-consent-sdk #onetrust-pc-sdk .ot-acc-grpcntr.ot-acc-txt {\n    background-color: #212121 !important;\n    border: 1px solid #FFFFFF1A;\n  }\n  #onetrust-pc-sdk .ot-cat-item p:not([role=heading]) {\n  }\n  #onetrust-consent-sdk #onetrust-pc-sdk .category-host-list-handler.category-host-list-handler {\n    color: #FFE591 !important;\n  }\n  #onetrust-pc-sdk.ot-ftr-stacked .ot-pc-footer.ot-pc-footer button {\n    margin: 0 !important;\n  }\n  #onetrust-pc-sdk .ot-btn-container {\n    display: flex !important;\n    flex-direction: column !important;\n    align-items: center !important;\n    justify-content: center !important;\n    padding-bottom: 24px !important;\n    gap: 8px !important;\n    padding-left: 24px !important;\n    padding-right: 24px !important;\n  }\n  #onetrust-pc-sdk .ot-host-name {\n    color:  #F7F9FA;\n    font-size: 16px;\n    font-style: normal;\n    font-weight: 500;\n    line-height: 20px;\n  }\n  #onetrust-consent-sdk #onetrust-pc-sdk #ot-host-lst .ot-acc-hdr .ot-host-expand {\n    color: #FFF !important;\n\n    font-size: 14px !important;\n    font-style: normal;\n    font-weight: 500 !important;\n    line-height: 20px !important;\n    letter-spacing: 0.14px !important;\n  }\n  #onetrust-pc-sdk #clear-filters-handler {\n    color: #FFF !important;\n    text-align: right;\n    font-size: 16px !important;\n    font-style: normal !important;\n    font-weight: 500 !important;\n    line-height: 20px !important;\n  }\n  #onetrust-pc-sdk .ot-chkbox input:checked~label::before {\n    background-color: #FFF !important;\n  }\n  @media only screen and (max-width: 600px) {\n    #onetrust-pc-sdk #ot-fltr-cnt {\n      right: 50% !important;\n      transform: translateX(50%) !important;\n    }\n  }\n  "])</script><script>self.__next_f.push([1,"4:T23ff,"])</script><script>self.__next_f.push([1,"(function() {\n              var mainObserver = new MutationObserver(function() {\n                var element = document.getElementById('onetrust-consent-sdk');\n                \n                if (element) {\n                  // Styling override\n                  var titleNode = document.getElementById('onetrust-policy-text');\n                  var linkNode = titleNode ? titleNode.firstElementChild : null;\n                  var acceptButton = document.getElementById('accept-recommended-btn-handler');\n                  var buttonGroup = document.getElementsByClassName('ot-btn-container');\n                  if (buttonGroup[0] \u0026\u0026 acceptButton) {\n                    buttonGroup[0].appendChild(acceptButton);\n                  }\n              \n                  var linkNodeText = linkNode ? linkNode.textContent : '';\n                  if (linkNode) {\n                    linkNode.remove();\n                  }\n                  \n                  var logo = document.getElementsByClassName('ot-pc-logo')[0];\n                  if (logo) {\n                    logo.remove();\n                  }\n              \n                  var pcButton = document.createElement('span');\n                  pcButton.textContent = ' ' + linkNodeText;\n                  pcButton.id = 'onetrust-pc-button';\n                  pcButton.style.color = '#FFF';\n                  pcButton.style.cursor = 'pointer';\n                  pcButton.addEventListener('click', function() {\n                    window.OneTrust.ToggleInfoDisplay();\n                  });\n                  \n                  if (titleNode) {\n                    titleNode.appendChild(pcButton);\n                  }\n\n                  var input = document.getElementById('vendor-search-handler');\n                  if (input) {\n                    var inputObserver = new MutationObserver(function() {\n                      if (input.placeholder.includes('…')) {\n                        input.placeholder = input.placeholder.replace('…', '');\n                      }\n                    });\n                    inputObserver.observe(input, { \n                      attributes: true, \n                      attributeFilter: ['placeholder'] \n                    });\n                  }\n                  \n                  var pcTitle = document.getElementById('ot-pc-title');\n                  if (pcTitle) {\n                    var pcTitleParent = pcTitle.parentElement;\n                    var pcHeader = document.createElement('div');\n                    pcHeader.id = 'preference-center-header';\n                    pcHeader.appendChild(pcTitle);\n                    \n                    var closeButtonSvg = '\u003csvg id=\"pc-header-button-close\" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" style=\"cursor: pointer;\"\u003e' +\n                      '\u003cpath d=\"M3.5249 3.5249C3.76898 3.28082 4.16461 3.28082 4.40869 3.5249L7.99951 7.11475L11.5239 3.59131C11.7679 3.34735 12.1636 3.34757 12.4077 3.59131C12.6518 3.83539 12.6518 4.23102 12.4077 4.4751L8.8833 7.99854L12.4087 11.5239C12.6527 11.7679 12.6524 12.1636 12.4087 12.4077C12.1646 12.6518 11.769 12.6518 11.5249 12.4077L7.99951 8.88232L4.40869 12.4751C4.16461 12.7192 3.768 12.7192 3.52393 12.4751C3.28024 12.231 3.28012 11.8353 3.52393 11.5913L7.11572 7.99854L3.5249 4.40869C3.28088 4.16466 3.28098 3.76899 3.5249 3.5249Z\" fill=\"white\"\u003e\u003c/path\u003e' +\n                    '\u003c/svg\u003e';\n                    pcHeader.insertAdjacentHTML('beforeend', closeButtonSvg);\n                    \n                    var closeButton = pcHeader.querySelector('#pc-header-button-close');\n                    var oldCloseButton = document.getElementById('close-pc-btn-handler');\n                    \n                    if (closeButton \u0026\u0026 oldCloseButton) {\n                      closeButton.addEventListener('click', function(e) {\n                        oldCloseButton.click();\n                      });\n                    }\n                    \n                    pcHeader.style.display = 'flex';\n                    pcHeader.style.alignItems = 'center';\n                    pcHeader.style.marginBottom = '16px';\n                    if (pcTitleParent) {\n                      pcTitleParent.insertBefore(pcHeader, pcTitleParent.children[1]);\n                    }\n                  }\n                  \n                  // Update preference center description text\n                  var pcDesc = document.getElementById('ot-pc-desc');\n                  if (pcDesc) {\n                    pcDesc.textContent = 'Cookies help us to make our website work, improve your experience and show you relevant ads. You can choose which types of cookies to allow. Click on each cookies category to learn more and adjust your settings.';\n                  }\n                  \n                  // Icon replacement\n                  // Back Button on cookie list\n                  var backIcon = document.getElementById('ot-back-arw');\n                  if (backIcon) {\n                    var backButton = backIcon.parentNode;\n                    backIcon.remove();\n                    var newBackIconSvg = '\u003csvg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"\u003e' +\n                      '\u003cpath d=\"M10 12L6.17678 8.17678C6.07915 8.07915 6.07915 7.92085 6.17678 7.82322L10 4\" stroke=\"white\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/\u003e' +\n                    '\u003c/svg\u003e';\n                    backButton.insertAdjacentHTML('afterbegin', newBackIconSvg);\n                  }\n\n                  // Search Icon\n                  var searchInput = document.getElementById('vendor-search-handler');\n                  if (searchInput) {\n                    var searchBar = searchInput.parentNode;\n                    var searchIcon = searchBar.lastElementChild;\n                    if (searchIcon) {\n                      searchIcon.remove();\n                    }\n                    var newSearchIcon = '\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"\u003e' + \n            '\u003cpath d=\"M8.75 3.125C11.8566 3.125 14.375 5.6434 14.375 8.75C14.375 10.0778 13.913 11.2966 13.1436 12.2588L17.1084 16.2246C17.3525 16.4687 17.3525 16.8643 17.1084 17.1084C16.8643 17.3525 16.4687 17.3525 16.2246 17.1084L12.2588 13.1436C11.2966 13.913 10.0778 14.375 8.75 14.375C5.6434 14.375 3.125 11.8566 3.125 8.75C3.125 5.6434 5.6434 3.125 8.75 3.125ZM8.75 4.375C6.33375 4.375 4.375 6.33375 4.375 8.75C4.375 11.1662 6.33375 13.125 8.75 13.125C11.1662 13.125 13.125 11.1662 13.125 8.75C13.125 6.33375 11.1662 4.375 8.75 4.375Z\" fill=\"#A8A8A8\"/\u003e'\n            +'\u003c/svg\u003e';\n                    searchBar.insertAdjacentHTML('beforeend', newSearchIcon);\n                  }\n\n                  // Filter Icon\n                  var filterButton = document.getElementById('filter-btn-handler');\n                  if (filterButton) {\n                    var filterSvg = filterButton.firstElementChild;\n                    if (filterSvg) {\n                      filterSvg.remove();\n                    }\n                    var newFilterSvg = '\u003csvg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"\u003e' +\n                      '\u003cpath d=\"M4.74512 6.49683H15.2544\" stroke=\"#A0A9BE\" stroke-width=\"1.25\" stroke-linecap=\"round\"/\u003e' +\n                      '\u003cpath d=\"M6.49707 10.0002L13.5033 9.99995\" stroke=\"#A0A9BE\" stroke-width=\"1.25\" stroke-linecap=\"round\"/\u003e' +\n                      '\u003cpath d=\"M8.24805 13.5032H11.7511\" stroke=\"#A0A9BE\" stroke-width=\"1.25\" stroke-linecap=\"round\"/\u003e' +\n                    '\u003c/svg\u003e';\n                    filterButton.insertAdjacentHTML('afterbegin', newFilterSvg);\n\n                    filterButton.addEventListener('click', function() {\n                      var filterClearHandler = document.getElementById('clear-filters-handler');\n                      filterClearHandler.style.setProperty('color', '#FFF', 'important');\n\n                      var filterApplyHandler = document.getElementById('filter-apply-handler');\n                      filterApplyHandler.style.setProperty('color', '#FFF', 'important');\n                      filterApplyHandler.style.setProperty('background-color', 'rgba(255, 255, 255, 0.10)', 'important');\n\n                      var filterCancelHandler = document.getElementById('filter-cancel-handler');\n                      filterCancelHandler.style.setProperty('background-color', '#FFF', 'important');\n                      filterCancelHandler.style.setProperty('color', '#141414', 'important');\n                    });\n                  }\n                  \n                  mainObserver.disconnect();\n                  \n                  var event = new CustomEvent('onetrust-loaded');\n                  window.dispatchEvent(event);\n                }\n              });\n\n              if (document.body) {\n                mainObserver.observe(document.body, { childList: true, subtree: true });\n              } else {\n                document.addEventListener('DOMContentLoaded', function() {\n                  mainObserver.observe(document.body, { childList: true, subtree: true });\n                });\n              }\n            })();"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"b\":\"FlzPVeyGMWz5ldWNwWMrn\",\"p\":\"\",\"c\":[\"\",\"start\"],\"i\":false,\"f\":[[[\"\",{\"children\":[\"start\",{\"children\":[\"__PAGE__\",{}]}]},\"$undefined\",\"$undefined\",true],[\"\",[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/css/d80086acc9090cd2.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"className\":\"__variable_969ab4 __variable_83601f __variable_f910ec\",\"suppressHydrationWarning\":true,\"children\":[[\"$\",\"head\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"$2\"}}],[\"$\",\"meta\",null,{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1.0\"}],[\"$\",\"link\",null,{\"rel\":\"icon\",\"href\":\"/icons/favicon.ico\",\"type\":\"image/x-icon\"}],[\"$\",\"link\",null,{\"rel\":\"icon\",\"href\":\"/icons/favicon.png\",\"type\":\"image/png\",\"sizes\":\"32x32\"}],[\"$\",\"link\",null,{\"rel\":\"icon\",\"href\":\"/icons/favicon.svg\",\"type\":\"image/svg+xml\"}]]}],[\"$\",\"body\",null,{\"suppressHydrationWarning\":true,\"children\":[[\"$\",\"$L3\",null,{\"src\":\"https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js\",\"strategy\":\"afterInteractive\"}],[\"$\",\"$L3\",null,{\"src\":\"https://js.stripe.com/v3/\",\"strategy\":\"afterInteractive\"}],[[\"$\",\"$L3\",null,{\"id\":\"onetrust-optanon-wrapper\",\"strategy\":\"beforeInteractive\",\"dangerouslySetInnerHTML\":{\"__html\":\"function OptanonWrapper() { }\"}}],[\"$\",\"$L3\",null,{\"id\":\"onetrust-sdk\",\"src\":\"https://cdn.cookielaw.org/scripttemplates/otSDKStub.js\",\"strategy\":\"beforeInteractive\",\"data-domain-script\":\"019c2c58-a198-7b5c-ac6f-c2b61d3ff7b3\"}]],[[\"$\",\"$L3\",null,{\"id\":\"gtm-script\",\"strategy\":\"afterInteractive\",\"dangerouslySetInnerHTML\":{\"__html\":\"(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\\nnew Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\\nj=d.createElement(s),dl=l!='dataLayer'?'\u0026l='+l:'';j.async=true;j.src=\\n'https://ai.com/gtm/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\\n})(window,document,'script','dataLayer','GTM-NPKJT3KL');\"}}],[\"$\",\"noscript\",null,{\"children\":[\"$\",\"iframe\",null,{\"src\":\"https://www.googletagmanager.com/ns.html?id=GTM-NPKJT3KL\",\"height\":\"0\",\"width\":\"0\",\"style\":{\"display\":\"none\",\"visibility\":\"hidden\"}}]}]],[\"$\",\"$L3\",null,{\"id\":\"onetrust-customization\",\"strategy\":\"afterInteractive\",\"dangerouslySetInnerHTML\":{\"__html\":\"$4\"}}],[\"$\",\"$L5\",null,{\"children\":[\"$\",\"$L6\",null,{\"children\":[\"$\",\"$L7\",null,{\"children\":[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$L9\",null,{\"children\":[\"$\",\"div\",null,{\"className\":\"min-w-screen min-h-screen overflow-y-auto h-[auto]!\",\"children\":[[\"$\",\"$La\",null,{}],[\"$\",\"$Lb\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$Lc\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[\"$\",\"$Ld\",null,{}],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}],[\"$\",\"$Le\",null,{}]]}]}]}]}]}]}]]}]]}]]}],{\"children\":[\"start\",[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$Lb\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$Lc\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],{\"children\":[\"__PAGE__\",[\"$\",\"$1\",\"c\",{\"children\":[[\"$\",\"$Lf\",null,{\"Component\":\"$10\",\"searchParams\":{},\"params\":{},\"promises\":[\"$@11\",\"$@12\"]}],null,[\"$\",\"$L13\",null,{\"children\":[\"$L14\",\"$L15\",[\"$\",\"$L16\",null,{\"promise\":\"$@17\"}]]}]]}],{},null,false]},null,false]},null,false],[\"$\",\"$1\",\"h\",{\"children\":[null,[\"$\",\"$1\",\"AArvvlIg7LfUtDsqKr38Av\",{\"children\":[[\"$\",\"$L18\",null,{\"children\":\"$L19\"}],[\"$\",\"meta\",null,{\"name\":\"next-size-adjust\",\"content\":\"\"}]]}],[\"$\",\"$L1a\",null,{\"children\":\"$L1b\"}]]}],false]],\"m\":\"$undefined\",\"G\":[\"$1c\",\"$undefined\"],\"s\":false,\"S\":true}\n"])</script><script>self.__next_f.push([1,"1d:\"$Sreact.suspense\"\n1e:I[4911,[],\"AsyncMetadata\"]\n11:{}\n12:{}\n1b:[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$1d\",null,{\"fallback\":null,\"children\":[\"$\",\"$L1e\",null,{\"promise\":\"$@1f\"}]}]}]\n"])</script><script>self.__next_f.push([1,"15:null\n"])</script><script>self.__next_f.push([1,"19:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n14:null\n"])</script><script>self.__next_f.push([1,"17:{\"metadata\":[[\"$\",\"title\",\"0\",{\"children\":\"AI Agents That Can Do Anything You Can - ai.com\"}],[\"$\",\"meta\",\"1\",{\"name\":\"description\",\"content\":\"ai.com lets you create an agent with its own computer, so it can use any application and do any task that you might do.\"}],[\"$\",\"meta\",\"2\",{\"name\":\"application-name\",\"content\":\"ai.com\"}],[\"$\",\"meta\",\"3\",{\"name\":\"author\",\"content\":\"ai.com\"}],[\"$\",\"meta\",\"4\",{\"name\":\"keywords\",\"content\":\"AI,artificial intelligence,AGI\"}],[\"$\",\"meta\",\"5\",{\"name\":\"creator\",\"content\":\"ai.com\"}],[\"$\",\"meta\",\"6\",{\"name\":\"publisher\",\"content\":\"ai.com\"}],[\"$\",\"meta\",\"7\",{\"name\":\"robots\",\"content\":\"index, follow\"}],[\"$\",\"meta\",\"8\",{\"name\":\"googlebot\",\"content\":\"index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1\"}],[\"$\",\"meta\",\"9\",{\"property\":\"og:title\",\"content\":\"AI Agents That Can Do Anything You Can - ai.com\"}],[\"$\",\"meta\",\"10\",{\"property\":\"og:description\",\"content\":\"ai.com lets you create an agent with its own computer, so it can use any application and do any task that you might do.\"}],[\"$\",\"meta\",\"11\",{\"property\":\"og:url\",\"content\":\"https://ai.com\"}],[\"$\",\"meta\",\"12\",{\"property\":\"og:site_name\",\"content\":\"ai.com\"}],[\"$\",\"meta\",\"13\",{\"property\":\"og:locale\",\"content\":\"en_US\"}],[\"$\",\"meta\",\"14\",{\"property\":\"og:image\",\"content\":\"https://ai.com/images/metadata.jpg\"}],[\"$\",\"meta\",\"15\",{\"property\":\"og:image:alt\",\"content\":\"ai.com\"}],[\"$\",\"meta\",\"16\",{\"property\":\"og:type\",\"content\":\"website\"}],[\"$\",\"meta\",\"17\",{\"name\":\"twitter:card\",\"content\":\"summary_large_image\"}],[\"$\",\"meta\",\"18\",{\"name\":\"twitter:title\",\"content\":\"AI Agents That Can Do Anything You Can - ai.com\"}],[\"$\",\"meta\",\"19\",{\"name\":\"twitter:description\",\"content\":\"ai.com lets you create an agent with its own computer, so it can use any application and do any task that you might do.\"}],[\"$\",\"meta\",\"20\",{\"name\":\"twitter:image\",\"content\":\"https://ai.com/images/metadata.jpg\"}],[\"$\",\"link\",\"21\",{\"rel\":\"icon\",\"href\":\"/favicon.ico\",\"type\":\"image/x-icon\",\"sizes\":\"32x32\"}],[\"$\",\"link\",\"22\",{\"rel\":\"icon\",\"href\":\"https://ai.com/icons/favicon.png\"}],[\"$\",\"link\",\"23\",{\"rel\":\"apple-touch-icon\",\"href\":\"https://ai.com/icons/favicon.png\"}]],\"error\":null,\"digest\":\"$undefined\"}\n"])</script><script>self.__next_f.push([1,"1f:{\"metadata\":\"$17:metadata\",\"error\":null,\"digest\":\"$undefined\"}\n"])</script></body></html>

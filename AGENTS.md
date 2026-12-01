@@ -50,7 +50,7 @@ SPEC 冻结 → 下派 ORD-xxx → worker claim → 实现+自测 → handoff �
 ## 5. 硬规则
 
 - 缺失细节：不许发问，按"最省 token、最保守、可回滚"实现，并在 `deviations` 记一条。
-- 禁改区（未经单里明写不得改动）：`docs/SPEC-v1.md`、`schema/manifest.schema.json`、根目录 `*.html`、`assets/**`、`.trae/**`。
+- 禁改区（未经单里明写不得改动）：`docs/SPEC-v1.md`、`schema/manifest.schema.json`、根目录 `*.html`、`assets/**`、`.trae/**`、**`tests/**` 与 `tools/gate-*.mjs`（验收门属于禁改区：改门必须由 lead 开契约变更单）**。
 - 零第三方依赖：只用 Node 22 内置模块；不跑 `npm install`。
 - 不建 git commit / 不 push，除人类明确要求。
 - 每个"完成"的声明必须能被 `node --test tests/` 或 curl 复现。

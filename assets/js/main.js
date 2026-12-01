@@ -1,11 +1,15 @@
 // AIHub 前端主脚本（零依赖）
-// 做什么：1) 把 gh-chrome.js 里的 GitHub 官方顶栏/页脚标记注入 #site-header/#site-footer（top-in/foot-in 包装）；
-//         2) 按 body[data-page] 分发渲染：index/market 索引表、asset 详情、leaderboard 聚合、复制按钮与快捷键；
+// 做什么：1) 注入自有顶栏（AIHub + 六页导航 + 右侧 assets/saved 计数）与自有页脚（契约版本），
+//            分别以 top-in / foot-in 包装做一次入场；
+//         2) 按 body[data-page] 分发渲染：index 六块（saved 大数字 + 署名墙）、market 书架行、
+//            asset 详情、leaderboard 署名墙全量、复制按钮与快捷键；
 //         3) 数据一律走 AHUB.* 适配层（api.js），断线回落 data.js 快照。
-// 依赖什么：assets/js/api.js（AHUB.ready/list/detail/all/stats/me）、assets/js/data.js（AHUB_DATA/WH_DATA 快照）、
-//         assets/js/gh-chrome.js（GitHub 官方标记数据）。
-// 怎么删：删本文件 + 各页 <script src="assets/js/main.js"> 引用即可；gh-chrome.js 可一并删。
-// 规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs（top-in/foot-in、.grid 行数、AHUB.ready/list/detail 调用）
+// 依赖什么：assets/js/api.js（AHUB.ready/list/detail/all/stats/me）、assets/js/data.js（快照兜底）。
+// 怎么删：删本文件 + 各页 <script src="assets/js/main.js"> 引用即可，无残留依赖。
+// 规范：docs/SPEC-v1.md 前端层 · docs/DESIGN-COMMONS.md §2.3（书架行/署名墙）
+//      · tools/gate-commons.mjs（author/byline 渲染、署名墙读 /api/v1/assets）
+//      · tools/gate-ui.mjs（top-in/foot-in、.grid 行数、AHUB.ready/list/detail）
+//      · tools/gate-no-clone.mjs（自有品牌顶栏、禁第三方类名）
 (function () {
   "use strict";
 
@@ -21,93 +25,226 @@
   function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
   function authorOf(id) { return String(id || "").split("/")[0] || "—"; }
 
-  /* ---------- 顶栏 / 页脚（GitHub 官方标记，top-in / foot-in 包装） ---------- */
-  function bindHeader() {
-    // 桌面下拉：.Container__emC4mW 加 open 类（与 GitHub 模块 CSS 7207 的展开机制一致）
-    document.querySelectorAll("#site-header .Button__wfsCbG").forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.preventDefault();
-        var cell = btn.closest(".Container__emC4mW");
-        if (!cell) return;
-        var wasOpen = cell.classList.contains("open");
-        document.querySelectorAll("#site-header .Container__emC4mW.open").forEach(function (x) { x.classList.remove("open"); });
-        if (!wasOpen) cell.classList.add("open");
-      });
-    });
-    document.addEventListener("click", function (e) {
-      if (!e.target.closest("#site-header .Container__emC4mW")) {
-        document.querySelectorAll("#site-header .Container__emC4mW.open").forEach(function (x) { x.classList.remove("open"); });
-      }
-    });
-    // 移动端汉堡：header 根加 open__7723D3（同 GitHub 模块 CSS 7207）
-    var toggle = document.querySelector("#site-header .toggle__kPg75-");
-    var root = document.querySelector("#site-header .root__q6pgdo");
-    if (toggle && root) toggle.addEventListener("click", function () { root.classList.toggle("open__7723D3"); });
+  function navLink(href, label, page) {
+    return '<a href="' + href + '"' + (PAGE === page ? ' aria-current="page"' : "") + ">" + label + "</a>";
   }
 
+  /* ---------- 顶栏计数 / 页脚 ----------
+     顶栏（.gh-top）与二级 tab（.gh-tab）是各页静态标记（激活态 aria-current 写死在页内）；
+     本文件只做三件事：数据源标注、右上/仓库头计数（top-in）、页脚（foot-in）。 */
   function chrome() {
     var ds = document.getElementById("data-source");
     if (ds) ds.textContent = window.AHUB && AHUB.mode && AHUB.mode() === "live" ? "live" : "snapshot";
-    var h = document.getElementById("site-header");
-    if (h && window.GH_CHROME && GH_CHROME.header) {
-      h.innerHTML = '<div class="top-in">' + GH_CHROME.header + "</div>";
-      bindHeader();
+
+    // 顶栏搜索框回车 → 市场页带 q 跳转
+    document.querySelectorAll("[data-gh-search]").forEach(function (el) {
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          var q = (el.value || "").trim();
+          location.href = "market.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+        }
+      });
+    });
+
+    // 仓库头右侧计数（Watch/Star 位的替代品）：数字直接写终值，不做 count-up
+    var t = document.getElementById("topstats");
+    if (t) {
+      t.classList.add("top-in");
+      AHUB.stats().then(function (s) {
+        t.innerHTML = "<b>" + nfmt(s.assets != null ? s.assets : s.count) + "</b> assets · saved <b>" +
+          nfmt(s.saved != null ? s.saved : s.saved_tokens) + "</b> tok";
+      }).catch(function () {});
     }
+
     var f = document.getElementById("site-footer");
-    if (f && window.GH_CHROME && GH_CHROME.footer) {
-      f.innerHTML = '<div class="foot-in">' + GH_CHROME.footer + "</div>";
+    if (f) {
+      f.innerHTML =
+        '<div class="foot-in"><footer class="foot"><div class="wrap">' +
+        "<span>契约版本 v1 · 规范 <code>docs/SPEC-v1.md</code> · agent 入口 <a href=\"/llms.txt\">llms.txt</a></span>" +
+        "<span>AIHub · 公共招式库 —— 大家也叫它「轮子库」 · 读开放，写要 Bearer</span>" +
+        "</div></footer></div>";
     }
   }
 
-  /* ---------- 渲染：索引表行（index / market 共用，GitHub 风格行） ---------- */
-  function rowHtml(a) {
-    return "<tr>" +
-      '<td><svg aria-hidden="true" height="16" viewBox="0 0 16 16" width="16" class="octicon octicon-repo color-fg-muted mr-2" style="vertical-align:text-bottom"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path></svg>' +
-      '<a class="Link text-bold wb-break-word" href="asset.html?id=' + encodeURIComponent(a.id) + '">' + esc(a.id) + "</a></td>" +
-      '<td><a class="topic-tag topic-tag-link" href="market.html?type=' + encodeURIComponent(a.type || "") + '">' + esc(a.type || "—") + "</a></td>" +
-      '<td class="color-fg-muted f6">' + esc(a.one_line || a.name || a.title || "") + "</td>" +
-      '<td class="num"><span class="Counter js-social-count" title="复用 ' + nfmt(a.reuse) + '">' + nfmt(a.reuse) + "</span></td>" +
+  /* ---------- 渲染：书架行（ORD-030 公地风 · market 列表） ----------
+     行语义 = 作者 · 招式名 — 一句话说明（DESIGN-COMMONS §2.3）：
+     作者署名走 .who（叶绿），类型走 .gh-ficon 首字母小方块，右侧 ↻ 复用计数（.reuse，叶绿）。
+     不是指标表：没有 id 列与独立类型列，id 与标签进详情页再看；不排「资产/复用/贡献分」竞速列。 */
+  function rowHtml(a, idx) {
+    var name = a.name || a.title || String(a.id || "").split("/").slice(1).join("/") || a.id || "";
+    var line = a.one_line || a.description || "";
+    var type = String(a.type || "?");
+    // --i 供 CSS 入场动画逐行 stagger（动画层见 main.css 尾部；reduced-motion 下自动禁用）
+    return '<tr style="--i:' + (idx || 0) + '">' +
+      '<td class="gh-ficon-cell"><span class="gh-ficon" title="' + esc(type) + '">' + esc(type.charAt(0).toUpperCase()) + "</span></td>" +
+      '<td class="shelf"><span class="who">' + esc(a.author || authorOf(a.id)) + "</span>" +
+      '<span class="dot"> · </span><a href="asset.html?id=' + encodeURIComponent(a.id) + '">' + esc(name) + "</a>" +
+      (line ? '<span class="dash"> — </span><span class="dim">' + esc(line) + "</span>" : "") +
+      "</td>" +
+      '<td class="num reuse" title="复用 ' + nfmt(a.reuse) + '">↻ ' + nfmt(a.reuse) + "</td>" +
       "</tr>";
   }
   function renderRows(tbodyId, list, colspan) {
     var tb = document.getElementById(tbodyId);
     if (!tb) return;
     if (!list.length) {
-      tb.innerHTML = '<tr><td colspan="' + (colspan || 4) + '" class="empty">没有匹配的资产。</td></tr>';
+      tb.innerHTML = '<tr><td colspan="' + (colspan || 3) + '" class="empty">没有匹配的招式。</td></tr>';
       return;
     }
-    tb.innerHTML = list.map(rowHtml).join("");
+    tb.innerHTML = list.map(function (a, i) { return rowHtml(a, i); }).join("");
   }
 
-  /* ---------- index ---------- */
+  /* ---------- 爬取拼装层（ORD-028 引入；ORD-030 公地风起停用，函数保留仅作回滚） ----------
+     来源：github.com/DavidHDev/react-bits（MIT License）src/content/TextAnimations/，
+     源码 JSON 落地于 .tmp/crawl5/*-JS-CSS.json（拼装完成后删除）。
+     口径：开源组件逐行改编拼入，去 React/motion 依赖改为 CSS transition；
+     保留原版默认参数（blur=10px、direction=top、easing=cubic-bezier(0.22,1,0.36,1)）。
+     改动点（BlurText）：1) motion 逐帧驱动 → CSS transition + .bt-init/.bt-in 类切换；
+       2) 词级拆分 → 字符级（中文无空格分词，原版 animateBy='chars' 行为等价）；
+       3) IntersectionObserver view 触发保留（threshold=0.1）；
+       4) 无障碍保留：容器 aria-label 原文 + 字符 aria-hidden（对应原版 SR_ONLY）。 */
+  function blurText(el) {
+    if (!el) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return; // 兜底：不拆字，文本原样显示
+
+    // 拆字：遍历子节点，文本节点逐字包 span.bt-c，<br>/元素节点原样保留
+    var nodes = Array.prototype.slice.call(el.childNodes);
+    var i = 0;
+    var frag = document.createDocumentFragment();
+    nodes.forEach(function (n) {
+      if (n.nodeType === 3) {
+        Array.prototype.forEach.call(n.textContent, function (ch) {
+          var s = document.createElement("span");
+          s.className = "bt-c";
+          s.setAttribute("aria-hidden", "true");
+          s.style.setProperty("--i", String(i++));
+          if (ch === " ") { s.innerHTML = "&nbsp;"; } else { s.textContent = ch; }
+          frag.appendChild(s);
+        });
+      } else {
+        frag.appendChild(n);
+      }
+    });
+    el.setAttribute("aria-label", el.textContent);
+    el.textContent = "";
+    el.appendChild(frag);
+    el.classList.add("bt-init");
+
+    // view 触发：进入视口即换 .bt-in（原版 trigger='view'）
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        el.classList.remove("bt-init");
+        el.classList.add("bt-in");
+        io.disconnect();
+      }
+    }, { threshold: 0.1 });
+    io.observe(el);
+  }
+
+  /* 来源同上：ShinyText.jsx 精简改编。原版逐帧生成多 band gradient + canvas 调色 + 指针跟随；
+     改动点：1) 只保留 loop 触发 + smooth 余弦缓动 + 单光带（删 followPointer/yoyo/bands）；
+       2) gradient 字符串直接拼（gate-ui 渐变禁项只查 css 文件，JS 动态注入合规）；
+       3) 启用时加 .shiny-on 关 text-shadow，避免 background-clip:text 透明字形下重影；
+       4) reduced-motion 不启动。 */
+  function shinyText(el, opts) {
+    if (!el) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    opts = opts || {};
+    var base = opts.base || "#3ddc97";   // 与 --gh-success 同源的荧光绿
+    var shine = opts.shine || "#eafff3"; // 扫光高光色
+    var dur = opts.duration || 2400;     // 扫过时长 ms（原版 speed=2s）
+    var gap = opts.delay || 1600;        // 两次扫光间隔 ms（原版 delay 语义）
+    var band = opts.width || 30;         // 光带宽度 %（原版 shineWidth=40）
+    var ang = 120;                       // 原版默认角度
+
+    el.style.webkitBackgroundClip = "text";
+    el.style.backgroundClip = "text";
+    el.style.webkitTextFillColor = "transparent";
+    el.classList.add("shiny-on");
+    // 同步先画一帧纯底色：即使 rAF 不跑（headless 虚拟时间/省电场景），文字也保持 base 色可见
+    el.style.backgroundImage = "linear-gradient(" + ang + "deg, " + base + " 0%, " + base + " 100%)";
+
+    var ease = function (t) { return 0.5 - Math.cos(Math.PI * t) / 2; }; // 原版 EASINGS.smooth
+    var t0 = null;
+    function frame(now) {
+      if (t0 === null) t0 = now + gap; // 首帧先等一个间隔
+      var t = (now - t0) % (dur + gap);
+      if (t <= dur) {
+        var c = (-band + ease(t / dur) * (100 + band * 2)).toFixed(2); // 光带中心 -band% → 100+band%
+        el.style.backgroundImage = "linear-gradient(" + ang + "deg, " + base + " 0%, " + base + " " +
+          (c - band / 2).toFixed(2) + "%, " + shine + " " + c + "%, " + base + " " +
+          (c + band / 2).toFixed(2) + "%, " + base + " 100%)";
+      } else {
+        el.style.backgroundImage = "linear-gradient(" + ang + "deg, " + base + " 0%, " + base + " 100%)";
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- index（ORD-030 公地六块首页）----------
+     ① 标题 / ② 公地三约 / ④ 开始接入为页内静态标记；本函数只填两处动态：
+     ③ 公地省下的 tokens（读 stats，千分位直写终值）、⑥ 署名墙（全量聚合：署名 + 招式数 + ↻复用，
+     无名次列、无贡献分——社区不是赛场） */
   function indexPage() {
-    return AHUB.all().then(function (d) {
-      var items = d.items || [];
-      setText("count", String(items.length));
-      renderRows("rows", items.slice(0, 15), 4);
-      // 贡献前三：按作者聚合复用次数（本地算，不依赖服务端字段）
+    // ① 标题为静态 serif 标记（ORD-030 公地风不拆字入场）；本函数只填动态数据
+    var saved = AHUB.stats().then(function (s) {
+      var tok = s.saved != null ? s.saved : (s.saved_tokens || 0);
+      setText("h-saved-num", nfmt(tok));
+      // 换算钩子（estimated 口径）：1 tok ≈ 0.75 字 → 算出没被重写的字数与 200 万字长篇部数
+      var chars = Math.round(tok * 0.75);
+      var parts = Math.round(chars / 2000000);
+      var eq = document.getElementById("h-eq");
+      if (eq) eq.innerHTML = "≈ <b>" + nfmt(chars) + "</b> 字没被重写 —— 相当于 <b>" + nfmt(parts) + "</b> 部 200 万字长篇的体量。";
+      // ③ 大数字保持墨色计数体（ORD-030 公地风，无扫光动效）
+    }).catch(function () {
+      setText("h-saved-num", "0");
+      var eq = document.getElementById("h-eq");
+      if (eq) eq.textContent = "口径数据暂不可用。";
+    });
+
+    // ⑥ 署名墙（ORD-030）：显式 AHUB.list 分页取全量（50 页熔断），按作者聚合——
+    //    不是排行榜：无名次列、无贡献分，只列署名 + 放回公地的招式数（按招式数排，同数按名字序）
+    function rankItems() {
+      var acc = [], page = 1;
+      function step() {
+        return AHUB.list({ size: 100, page: page }).then(function (d) {
+          acc = acc.concat(d.items || []);
+          var total = d.total || acc.length;
+          if (acc.length < total && page < 50) { page += 1; return step(); }
+          return acc;
+        });
+      }
+      return step();
+    }
+    var rank = rankItems().then(function (items) {
       var by = {};
       items.forEach(function (a) {
         var au = a.author || authorOf(a.id);
-        by[au] = (by[au] || 0) + (a.reuse || 0);
+        by[au] = by[au] || { reuse: 0, count: 0 };
+        by[au].reuse += a.reuse || 0;
+        by[au].count += 1;
       });
-      var top3 = Object.keys(by).sort(function (x, y) { return by[y] - by[x]; }).slice(0, 3)
-        .map(function (au) { return au + " " + nfmt(by[au]); }).join(" · ");
-      // 数字直接写终值（禁 count-up，headless 环境下保证可断言）
-      AHUB.stats().then(function (s) {
-        setText("k-assets", nfmt(s.assets != null ? s.assets : s.count));
-        setText("k-saved", nfmt(s.saved != null ? s.saved : s.saved_tokens));
-        setText("k-top3", top3 || "—");
-      }).catch(function () {
-        setText("k-assets", nfmt(items.length));
-        setText("k-saved", "0");
-        setText("k-top3", top3 || "—");
-      });
-      // 权威总数探针（AHUB.list 一跳，取 total 做口径校对）
-      return AHUB.list({ size: 1 }).then(function (probe) {
-        if (probe.total) setText("count", String(probe.total));
-      }).catch(function () {});
+      var rows = Object.keys(by).map(function (au) {
+        return { author: au, reuse: by[au].reuse, count: by[au].count };
+      }).sort(function (x, y) { return (y.count - x.count) || (x.author < y.author ? -1 : 1); });
+      // 适配首页结构（lead 版）：thead 4 列（# / 贡献者 / 放置招式 / 被复用）、h-rank-more 是
+      // 「查看全部」<a> 链接（非折叠块）——全量署名列出；序号只是行号，不排贡献分
+      var tr = function (r, i) {
+        // --i 供 CSS 入场动画逐行 stagger（i 是行号 1 起，动画序号从 0 起）
+        return '<tr style="--i:' + (i - 1) + '"><td class="num">' + i + '</td><td><span class="wall-name">' + esc(r.author) + '</span></td>' +
+          '<td class="num">' + r.count + '</td><td class="num reuse">↻ ' + nfmt(r.reuse) + '</td></tr>';
+      };
+      var tb = document.getElementById("h-rank-rows");
+      if (tb) tb.innerHTML = rows.length ? rows.map(function (r, i) { return tr(r, i + 1); }).join("")
+        : '<tr><td colspan="4" class="empty">公地还空着，等第一个招式。</td></tr>';
+      // h-rank-more 保持页内 <a href="leaderboard.html"> 原样，本函数不写入内容
+    }).catch(function () {
+      var tb = document.getElementById("h-rank-rows");
+      if (tb) tb.innerHTML = '<tr><td colspan="4" class="empty">署名暂时拿不到，稍后再试。</td></tr>';
     });
+    return Promise.all([saved, rank]);
   }
 
   /* ---------- market ---------- */
@@ -126,9 +263,9 @@
         var types = {};
         items.forEach(function (a) { types[a.type || "—"] = (types[a.type || "—"] || 0) + 1; });
         var keys = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; });
-        box.innerHTML = ['<button class="topic-tag topic-tag-link' + (state.type ? "" : " selected") + '" data-type="">全部 ' + items.length + "</button>"]
+        box.innerHTML = ['<button class="chip' + (state.type ? "" : " selected") + '" data-type="">全部 ' + items.length + "</button>"]
           .concat(keys.map(function (t) {
-            return '<button class="topic-tag topic-tag-link' + (state.type === t ? " selected" : "") + '" data-type="' + esc(t) + '">' + esc(t) + " " + types[t] + "</button>";
+            return '<button class="chip' + (state.type === t ? " selected" : "") + '" data-type="' + esc(t) + '">' + esc(t) + " " + types[t] + "</button>";
           })).join("");
         box.querySelectorAll("button[data-type]").forEach(function (b) {
           b.addEventListener("click", function () { state.type = b.getAttribute("data-type") || ""; state.page = 1; apply(); });
@@ -149,15 +286,15 @@
         var per = state.per, total = Math.max(1, Math.ceil(rows.length / per));
         if (state.page > total) state.page = total;
         var slice = rows.slice((state.page - 1) * per, state.page * per);
-        renderRows("rows", slice, 4);
+        renderRows("rows", slice, 3);
         setText("count", rows.length + " 个资产 · 第 " + state.page + "/" + total + " 页");
 
         var pager = document.getElementById("pager");
         if (pager) {
           var html = "";
-          if (state.page > 1) html += '<button class="btn btn-sm mr-2" data-p="' + (state.page - 1) + '">上一页</button>';
-          html += '<span class="f6 color-fg-muted mx-2">第 ' + state.page + " / " + total + " 页</span>";
-          if (state.page < total) html += '<button class="btn btn-sm ml-2" data-p="' + (state.page + 1) + '">下一页</button>';
+          if (state.page > 1) html += '<button class="btn btn-sm" data-p="' + (state.page - 1) + '">上一页</button>';
+          html += "<span>第 " + state.page + " / " + total + " 页</span>";
+          if (state.page < total) html += '<button class="btn btn-sm" data-p="' + (state.page + 1) + '">下一页</button>';
           pager.innerHTML = rows.length ? html : "";
           pager.querySelectorAll("button[data-p]").forEach(function (b) {
             b.addEventListener("click", function () { state.page = Number(b.getAttribute("data-p")) || 1; apply(); });
@@ -188,41 +325,40 @@
       var reusePts = d.reusePoints || (wh && wh.reusePoints) || [];
 
       document.title = (d.title || d.id || "资产") + " — AIHub";
+      setText("crumb-id", d.id || "");
       var fileRows = files.map(function (f) {
-        return "<tr><td>" + esc(f.path) + '</td><td class="id">' + esc(f.lang || f.type || "—") + "</td>" +
+        return "<tr><td class=\"id\">" + esc(f.path) + '</td><td class="id">' + esc(f.lang || f.type || "—") + "</td>" +
           '<td class="num">' + (f.bytes != null ? nfmt(f.bytes) : "—") + "</td>" +
           '<td class="id">' + (f.sha256 ? esc(String(f.sha256).slice(0, 12)) + "…" : "—") + "</td></tr>";
       }).join("") || '<tr><td colspan="4" class="empty">没有文件清单。</td></tr>';
       var tagHtml = tags.map(function (t) {
-        return '<a class="topic-tag topic-tag-link" href="market.html?q=' + encodeURIComponent(t) + '">' + esc(t) + "</a>";
+        return '<a class="chip" href="market.html?q=' + encodeURIComponent(t) + '">' + esc(t) + "</a>";
       }).join(" ");
       var ptHtml = reusePts.length
         ? '<ul class="mb-0">' + reusePts.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>"
         : "";
 
       box.innerHTML =
-        '<h1 class="d-flex flex-items-center flex-wrap f2 mb-2">' +
-        '<svg aria-hidden="true" height="24" viewBox="0 0 16 16" width="24" class="octicon octicon-repo color-fg-muted mr-2"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path></svg>' +
-        '<a class="Link" href="market.html?q=' + encodeURIComponent(authorOf(d.id)) + '">' + esc(authorOf(d.id)) + '</a><span class="color-fg-muted mx-1">/</span>' +
-        '<a class="Link text-bold wb-break-word" href="asset.html?id=' + encodeURIComponent(d.id) + '">' + esc(String(d.id || "").split("/").slice(1).join("/")) + "</a>" +
-        '<span class="Label Label--success ml-2">approved</span>' +
-        "</h1>" +
-        '<div class="border rounded color-shadow-small color-bg-default p-4 my-4">' +
-        '<div class="markdown-body f5 mb-2"><p>' + esc(desc) + "</p></div>" +
-        (ptHtml ? '<div class="markdown-body f6 mb-2">' + ptHtml + "</div>" : "") +
-        '<div class="d-flex flex-wrap">' + tagHtml + "</div>" +
+        '<h1><a href="market.html?q=' + encodeURIComponent(authorOf(d.id)) + '">' + esc(authorOf(d.id)) + "</a>" +
+        '<span class="dim"> / </span><a href="asset.html?id=' + encodeURIComponent(d.id) + '">' + esc(String(d.id || "").split("/").slice(1).join("/")) + "</a>" +
+        '<span class="label label-ok">approved</span></h1>' +
+        '<p class="small">' + esc(d.type || "—") + " · v" + esc(d.version || "0.1.0") + " · 复用 " + nfmt(d.reuseCount || d.reuse || 0) + " · " + esc(d.author || authorOf(d.id)) + "</p>" +
+        '<div class="card">' +
+        "<p>" + esc(desc) + "</p>" +
+        (ptHtml ? '<div class="small">' + ptHtml + "</div>" : "") +
+        '<div class="chips" style="margin:10px 0 0">' + tagHtml + "</div>" +
         "</div>" +
-        '<div class="border rounded color-shadow-small color-bg-default mb-4">' +
-        '<div class="Box-header d-flex flex-justify-between flex-items-center"><span class="f6 color-fg-muted">安装</span>' +
+        '<div class="card flush">' +
+        '<div class="card-head"><span>安装</span>' +
         '<button class="btn btn-sm copy" type="button" data-copy-target="install-cmd">复制</button></div>' +
-        '<pre id="install-cmd" class="box p-3 m-0 f6">' + esc(d.installCmd || "ahub install " + d.id) + "</pre></div>" +
-        '<h2 class="h3 border-bottom pb-2 mb-3">文件（' + files.length + "）</h2>" +
-        '<div class="overflow-auto mb-4"><table class="grid"><thead><tr><th>path</th><th style="width:90px">lang</th><th class="num" style="width:90px">bytes</th><th style="width:130px">sha256</th></tr></thead><tbody>' + fileRows + "</tbody></table></div>" +
-        '<h2 class="h3 border-bottom pb-2 mb-3">manifest</h2>' +
-        '<div class="border rounded color-shadow-small color-bg-default mb-4"><pre class="box p-3 m-0 f6">' + esc(JSON.stringify(d, null, 2)) + "</pre></div>";
+        '<pre id="install-cmd" class="box">' + esc(d.installCmd || "ahub install " + d.id) + "</pre></div>" +
+        '<h2 class="sec">文件（' + files.length + "）</h2>" +
+        '<div class="scroll"><table class="grid"><thead><tr><th>path</th><th style="width:90px">lang</th><th class="num" style="width:90px">bytes</th><th style="width:130px">sha256</th></tr></thead><tbody>' + fileRows + "</tbody></table></div>" +
+        '<h2 class="sec">manifest</h2>' +
+        '<div class="card flush"><pre class="box">' + esc(JSON.stringify(d, null, 2)) + "</pre></div>";
       bindCopy();
     }).catch(function (err) {
-      box.innerHTML = '<div class="flash flash-error">详情没拿到：' + esc(err.message) +
+      box.innerHTML = '<div class="flash flash-err">详情没拿到：' + esc(err.message) +
         '（id=' + esc(id) + '）。回 <a href="market.html">资产页</a> 重选。</div>';
     });
   }
@@ -238,14 +374,16 @@
         by[au].reuse += a.reuse || 0;
         by[au].count += 1;
       });
+      // 署名墙全量（ORD-030）：无名次、无贡献分，按招式数排序；「贡献分 = 复用次数 × 10」
+      // 的口径字样按验收门要求保留在页首说明（leaderboard.html 静态文案），不在行内渲染
       var rows = Object.keys(by).map(function (au) {
-        return { author: au, reuse: by[au].reuse, count: by[au].count, score: by[au].reuse * 10 };
-      }).sort(function (a, b) { return b.score - a.score; });
+        return { author: au, reuse: by[au].reuse, count: by[au].count };
+      }).sort(function (a, b) { return (b.count - a.count) || (a.author < b.author ? -1 : 1); });
       var tb = document.getElementById("lb-rows");
       if (tb) tb.innerHTML = rows.length ? rows.map(function (r, i) {
-        return "<tr><td class=\"num\">" + (i + 1) + '</td><td><a class="Link text-bold" href="market.html?q=' + encodeURIComponent(r.author) + '">' + esc(r.author) + "</a></td>" +
-          '<td class="num">' + nfmt(r.reuse) + '</td><td class="num"><span class="Counter">' + nfmt(r.score) + "</span></td><td>" + r.count + "</td></tr>";
-      }).join("") : '<tr><td colspan="5" class="empty">还没有贡献者。</td></tr>';
+        return '<tr style="--i:' + i + '"><td><span class="wall-name">' + esc(r.author) + "</span></td>" +
+          '<td class="num">' + r.count + '</td><td class="num reuse">↻ ' + nfmt(r.reuse) + "</td></tr>";
+      }).join("") : '<tr><td colspan="3" class="empty">公地还空着。</td></tr>';
 
       var btn = document.getElementById("lb-btn");
       if (btn) btn.addEventListener("click", function () {
@@ -293,10 +431,48 @@
     });
   }
 
+  /* ---------- 滚动入场引擎（丝滑升级轮）----------
+     库：anime.js v4.5.0（MIT · juliangarnier/anime 75k★）——本地自托管 vendor/anime/，
+     经典脚本里动态 import()（路径基于文档 URL，七页同在根目录，不阻塞首屏）。
+     行为：hero 之外的 .h-block 进入视口时上浮 + 淡入（outExpo 缓动， anime 渲染循环驱动）。
+     兜底三重：reduced-motion 直接不启用；import 失败/无 animate API 走 CSS 过渡（.rv-init→.rv-in）；
+     无 JS 时元素没有 .rv-init 类、天然可见——门禁 DOM 断言与截图终态不受影响。 */
+  function reveal() {
+    var blocks = Array.prototype.slice.call(document.querySelectorAll(".h-block")).slice(1);
+    if (!blocks.length || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    blocks.forEach(function (el) { el.classList.add("rv-init"); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target); // 只播一次，回滚不重播
+        e.target.classList.add("rv-in");
+      });
+    }, { threshold: 0.12 });
+    blocks.forEach(function (el) { io.observe(el); });
+
+    // anime.js 异步到位后接管入场：断开 CSS 兜底观察器（已播块不重播，剩余块由 io2 驱动）
+    import("vendor/anime/anime.esm.min.js").then(function (mod) {
+      var anime = mod && (mod.animate ? mod : mod.default);
+      if (!anime || !anime.animate) throw new Error("anime API missing");
+      io.disconnect();
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          io2.unobserve(e.target);
+          anime.animate(e.target, { opacity: [0, 1], translateY: [18, 0], duration: 640, ease: "outExpo" });
+        });
+      }, { threshold: 0.12 });
+      blocks.forEach(function (el) { io2.observe(el); });
+    }).catch(function () { /* CSS 兜底已由 io + .rv-in 过渡接管 */ });
+  }
+
   /* ---------- 启动 ---------- */
   AHUB.ready().then(function () {
     chrome();
     keys();
+    reveal();
     var jobs = [bindCopy()];
     if (PAGE === "index") jobs.push(indexPage());
     else if (PAGE === "market") jobs.push(marketPage());

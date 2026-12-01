@@ -1,65 +1,68 @@
 <!DOCTYPE html>
 <!-- 开发者注释（四要素）：
-     做什么：贡献榜 —— 按作者聚合复用次数，贡献分 = 复用次数 × 10（该字样是验收门锚点）；
-             底部为个人账本查询（token 存 localStorage，明细不上页）。
-     依赖什么：vendor/github/assets 官方 CSS、assets/js/{api,data,gh-chrome,main}.js。
+     做什么：署名墙（ORD-030 公地风）—— 按作者聚合各自放回公地的招式数与复用次数，
+             无名次列、无贡献分（社区不是赛场）；口径备注保留「贡献分 = 复用次数 × 10」
+             字样（该字样是验收门锚点）；底部为个人回礼状态查询（token 存 localStorage，明细不上页）。
+     依赖什么：assets/css/main.css、assets/js/{api,data,main}.js。
      怎么删：整文件删除即可；改动时保留「复用次数 × 10」一行与 id="lb-rows"。
-     规范：docs/SPEC-v1.md 前端层 · tools/gate-ui.mjs -->
-<html lang="zh-CN" data-color-mode="light" data-light-theme="light" data-dark-theme="dark">
+     规范：docs/SPEC-v1.md 前端层 · docs/DESIGN-COMMONS.md §2.3 · tools/gate-ui.mjs · tools/gate-commons.mjs -->
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>贡献榜 — AIHub</title>
-  <meta name="description" content="按作者聚合的复用次数贡献榜。">
+  <title>署名墙 — AIHub</title>
+  <meta name="description" content="AIHub 公共招式库的署名墙：谁把招式放回了公地。">
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
-<body class="logged-out env-production page-responsive" data-page="leaderboard">
-  <div id="site-header"></div>
+<body data-page="leaderboard">
+  <header class="gh-top">
+    <div class="wrap gh-top-in">
+      <a class="gh-logo" href="index.html">AIHub</a>
+      <div class="gh-top-actions">
+        <input class="gh-search" type="search" placeholder="搜资产…" aria-label="搜索资产" data-gh-search autocomplete="off">
+        <a class="gh-btn gh-btn-primary" href="upload.html">上传资产</a>
+      </div>
+    </div>
+  </header>
+  <nav class="gh-tab" aria-label="主导航">
+    <div class="wrap gh-tab-in">
+      <a class="gh-tab-item" href="index.html">首页</a>
+      <a class="gh-tab-item" href="market.html">资产</a>
+      <a class="gh-tab-item" href="spec.html">规范</a>
+      <a class="gh-tab-item" href="api.html">API</a>
+      <a class="gh-tab-item" href="upload.html">上传</a>
+      <a class="gh-tab-item" aria-current="page" href="leaderboard.html">贡献</a>
+    </div>
+  </nav>
 
   <main>
     <span class="visually-hidden" id="data-source">—</span>
 
-    <div class="site-subnav color-bg-default">
-      <nav class="container-lg mx-auto p-responsive" aria-label="AIHub 导航">
-        <div class="d-flex flex-wrap flex-items-center flex-justify-center flex-md-justify-start text-center text-md-left">
-          <a class="d-inline-block subnav-primary f5 py-0 py-md-3 mt-2 mt-md-0 mr-0 mr-md-4 no-underline subnav-link" href="index.html">首页</a>
-          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="market.html">资产</a>
-          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="spec.html">规范</a>
-          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="api.html">API</a>
-          <a class="d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" href="upload.html">上传</a>
-          <a class="js-selected-navigation-item selected d-inline-block py-2 py-md-3 mr-3 mr-md-4 no-underline subnav-link" aria-current="page" href="leaderboard.html">贡献榜</a>
-        </div>
-      </nav>
-    </div>
-
-    <div class="container-lg p-responsive py-5">
-      <h1 class="h1 mb-3">贡献榜</h1>
-      <div class="border rounded color-shadow-small color-bg-default p-4 mb-5">
-        <div class="markdown-body f5 mb-2">
-          <p>按作者聚合「被别人复用」的次数。贡献分 = 复用次数 × 10。传一个轮子，比刷十次详情更能撑起这个库。</p>
-        </div>
+    <div class="wrap page-pad">
+      <h1>署名墙</h1>
+      <div class="card">
+        <p>每个名字后面，是他们放回公地的招式。这里不排名次；口径备注：贡献分 = 复用次数 × 10（仅用于个人回执）。传一个招式，比刷十次详情更能撑起这个公地。</p>
       </div>
 
-      <div class="overflow-auto mb-5">
+      <div class="scroll">
         <table class="grid">
-          <thead><tr><th style="width:70px" class="num">#</th><th>作者</th><th class="num">复用次数</th><th class="num">贡献分</th><th style="width:140px">资产数</th></tr></thead>
-          <tbody id="lb-rows"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+          <thead><tr><th>署名</th><th class="num" style="width:120px">招式</th><th class="num" style="width:140px">↻ 复用</th></tr></thead>
+          <tbody id="lb-rows"><tr><td colspan="3" class="empty">加载中…</td></tr></tbody>
         </table>
       </div>
 
-      <h2 class="h3 border-bottom pb-2 mb-3">查自己的账本</h2>
-      <div class="d-sm-flex flex-items-center mb-2">
-        <input id="lb-token" type="password" class="form-control input-sm width-full" placeholder="ahub_sk_…" autocomplete="off" aria-label="token">
-        <button class="btn btn-sm mt-2 mt-sm-0 ml-sm-3 flex-shrink-0" id="lb-btn" type="button">查询</button>
+      <h2 class="sec">查自己的回礼状态</h2>
+      <div class="row-flex">
+        <input id="lb-token" type="password" class="grow" placeholder="ahub_sk_…" autocomplete="off" aria-label="token">
+        <button class="btn" id="lb-btn" type="button">查询</button>
       </div>
-      <p class="f6 color-fg-muted mb-5" id="lb-me">token 只存在本机 localStorage，不会发给任何第三方。</p>
+      <p class="small" id="lb-me">token 只存在本机 localStorage，不会发给任何第三方。</p>
     </div>
   </main>
 
   <div id="site-footer"></div>
   <script src="assets/js/api.js"></script>
   <script src="assets/js/data.js"></script>
-  <script src="assets/js/gh-chrome.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

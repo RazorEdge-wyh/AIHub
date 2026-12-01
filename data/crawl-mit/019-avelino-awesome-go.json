@@ -1,0 +1,100 @@
+{
+  "repo": "avelino/awesome-go",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.avelino/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "A curated list of awesome Go frameworks, libraries and software",
+        "version": "0.1.0",
+        "author": "dev.avelino",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 3359,
+            "sha256": "f83e67f6bb7fdfdeb86a3aa3ceaa580ca427ac1591b2c31d54701646d84a83d0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 20154,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "avelino",
+          "Go"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "avelino/awesome-go",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# awesome-go · LLM Contribution Guide\n\nThis document summarizes the project context and the conventions that language models must follow when helping on this repository.\n\n## Project Snapshot\n\n- Purpose: maintain the curated `README.md` list of Go resources and generate the static site via `go run .`.\n- Primary language: Go 1.26 (`go 1.26.0` in `go.mod`, toolchain `go1.27.3`). Supporting JavaScript exists only for the GitHub Action in `.github/scripts`.\n- Key entry points:\n  - `main.go`: reads `README.md`, builds category pages, and writes artifacts to `out/` using templates in `tmpl/`.\n  - `pkg/markdown` and `pkg/slug`: helper packages used by the generator.\n  - `.github/workflows/`: CI pipelines for PR quality validation, stale checks, site deployment, and Go tests.\n\n## When Modifying the Awesome List\n\n- Read and respect `CONTRIBUTING.md` (alphabetical order, one item per PR, descriptions end with a period, etc.).\n- Keep categories with at least three entries and verify surrounding entries still meet quality standards.\n- Avoid promotional copy; descriptions must stay concise and neutral.\n- Do not drop existing content unless removal is requested and justified.\n\n## Coding Guidelines\n\n- Go:\n  - Use standard formatting (`gofmt`) and idiomatic Go style.\n  - Favor small, testable functions; keep exported APIs documented with Go-style comments.\n  - Maintain ≥80% coverage for non-data packages and ≥90% for data packages when adding new testable code.\n- JavaScript (GitHub Action script):\n  - Keep Node 20 compatibility.\n  - Uphold strict mode and existing patterns (async helpers, early returns, descriptive errors).\n- Generated site output is not committed; do not add files under `out/`.\n\n## Testing & Validation\n\n- Preferred commands before submitting Go changes:\n  - `go test ./...`\n  - `go test -run ^TestStaleRepository$` (mirrors the scheduled workflow focus).\n- For list-only modifications, run linting/formatting on touched files if tools are configured locally.\n- The `PR Quality Checks` workflow will run `.github/scripts/check-quality.js`; ensure referenced links in PR bodies are reachable.\n\n## CI Overview\n\n- `tests.yaml`: runs `go test main_test.go main.go` on pushes/PRs. The job uses the `golang:1.27.3` container.\n- `pr-quality-check.yaml`: validates PR metadata (forge link, pkg.go.dev, coverage). `.github/scripts/detect-pr-type` reads the README.md diff and only runs the checks when the PR adds a new link; removal-only and formatting-only changes skip them. The detect and quality jobs use the `golang:1.27.3` container.\n- `run-check.yaml`: scheduled stale repository audit via `go test -run ^TestStaleRepository$`. The job uses the `golang:1.27.3` container.\n- `site-deploy.yaml`: builds and deploys the static site to Netlify on `main` pushes. The job uses the `golang:1.27.3` container.\n- Third-party actions are pinned to a full commit SHA. `.github/dependabot.yml` opens grouped weekly pull requests for `github-actions` and `gomod`.\n\n## Documentation & Housekeeping\n\n- Update this `AGENTS.md` whenever repository conventions change.\n- Keep documentation in English; follow American English spelling for code and comments.\n- Remove unused files/modules when confirmed obsolete.\n- Align rendered documentation (`README.md`, `COVERAGE.md`, etc.) with any behavior changes made to `main.go` or helper packages.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.avelino/awesome-go",
+        "type": "scaffold",
+        "title": "awesome-go",
+        "description": "A curated list of awesome Go frameworks, libraries and software",
+        "version": "0.1.0",
+        "author": "dev.avelino",
+        "files": [
+          {
+            "path": "go.mod",
+            "lang": "txt",
+            "bytes": 677,
+            "sha256": "aa2cb2f22e644f28515571236dcf7ef68c6e1511ecd617efb768af8b7c043d08"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4062,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "avelino",
+          "Go"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "avelino/awesome-go",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "go.mod",
+          "text": "module github.com/avelino/awesome-go\n\ngo 1.26.0\n\ntoolchain go1.27.3\n\nrequire (\n\tgithub.com/PuerkitoBio/goquery v1.13.0\n\tgithub.com/avelino/slugify v0.0.0-20180501145920-855f152bd774\n\tgithub.com/microcosm-cc/bluemonday v1.0.27\n\tgithub.com/otiai10/copy v1.14.1\n\tgithub.com/yuin/goldmark v1.8.7\n\tgolang.org/x/oauth2 v0.37.0\n)\n\nrequire (\n\tgithub.com/andybalholm/cascadia v1.3.4 // indirect\n\tgithub.com/aymerick/douceur v0.2.0 // indirect\n\tgithub.com/gorilla/css v1.0.1 // indirect\n\tgithub.com/otiai10/mint v1.6.3 // indirect\n\tgolang.org/x/net v0.62.0 // indirect\n\tgolang.org/x/sync v0.24.0 // indirect\n\tgolang.org/x/sys v0.49.0 // indirect\n\tgolang.org/x/text v0.43.0 // indirect\n)\n"
+        }
+      ]
+    }
+  ]
+}

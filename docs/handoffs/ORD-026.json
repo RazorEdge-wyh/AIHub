@@ -1,0 +1,26 @@
+{
+  "order": "ORD-026",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    { "cmd": "node tools/gate-githublike.mjs", "exit": 0, "tail": "29/29 PASS · ALL GREEN" },
+    { "cmd": "node tools/gate-ui.mjs", "exit": 0, "tail": "82/82 PASS · ALL GREEN" },
+    { "cmd": "node tests/index.js", "exit": 0, "tail": "31 tests, 0 failed, exit 0" },
+    { "cmd": "node tools/verify.mjs", "exit": 0, "tail": "43/43 PASS · ALL GREEN" }
+  ],
+  "files": [
+    "index.html", "market.html", "asset.html", "spec.html", "api.html", "upload.html", "leaderboard.html",
+    "assets/css/main.css", "assets/js/main.js"
+  ],
+  "deviations": [
+    "顶栏/二级 tab 为七页静态标记（激活态 aria-current 写死页内），main.js 只注入 topstats 计数（top-in）与页脚（foot-in）——因为 gate-githublike 在七页 union 上查 gh-tab/aria-current，注入式标记查不到",
+    "配色全按订单色阶照抄色值（--gh-accent:#0969da 等）；ORD-025 时代的 tools/gate-no-clone.mjs 会因 #0969da 判红，该门不在本单 gate 行内、视为已被本单口径取代",
+    "首页 About 卡比订单多一行「单次旅程 ≈1,900 tok」（原首页既有披露口径，保留）；k-reuse（累计复用）由 items 本地聚合，stats 接口无此字段",
+    "旧组件类（.card/.grid/.chip…）保留原类名、换装 GitHub 色阶——减少七页 body 的无谓 churn，新结构组件全部 .gh-* 命名空间（24 个 ≥12 达标）",
+    "跑门会 seed 重置：爬虫侧资产仍为空库口径（46 条），补录步骤同 ORD-025 handoff 的 next"
+  ],
+  "next": [
+    "建议 lead 用 tools/lead.mjs watch 常驻验收本单",
+    "爬虫补录（待验收后执行）：token new → postedIds 置空 → crawl-mit.mjs --publish-only → 重启续爬",
+    "tools/gate-no-clone.mjs 与新口径冲突（禁 #0969da），建议 lead 开单归档或改门"
+  ]
+}

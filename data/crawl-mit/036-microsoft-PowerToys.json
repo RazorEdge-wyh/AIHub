@@ -1,0 +1,431 @@
+{
+  "repo": "microsoft/PowerToys",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.microsoft/claude",
+        "type": "util",
+        "title": "CLAUDE",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": ".claude/CLAUDE.md",
+            "lang": "md",
+            "bytes": 34,
+            "sha256": "99254c312dd5a965beb039da36b18009b533d710e281180a4ba7a8919931e0d7"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": ".claude/CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/CLAUDE.md",
+          "text": "../.github/copilot-instructions.md"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.microsoft/create-commit-title-prompt",
+        "type": "util",
+        "title": "create-commit-title.prompt",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": ".github/prompts/create-commit-title.prompt.md",
+            "lang": "md",
+            "bytes": 1940,
+            "sha256": "f05b23e276843eb5fafa977814bc09ab6032d541a8612614a419a6160f5f80f5"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 11640,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": ".github/prompts/create-commit-title.prompt.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/prompts/create-commit-title.prompt.md",
+          "text": "---\nagent: 'agent'\ndescription: 'Generate an 80-character git commit title for the local diff'\n---\n\n# Generate Commit Title\n\n## Purpose\nProvide a single-line, ready-to-paste git commit title (<= 80 characters) that reflects the most important local changes since `HEAD`.\n\n## Input to collect\n- Run exactly one command to view the local diff:\n  ```@terminal\n  git diff HEAD\n  ```\n\n## How to decide the title\n1. From the diff, find the dominant area (e.g., `src/modules/*`, `doc/devdocs/**`) and the change type (bug fix, docs update, config tweak).\n2. Draft an imperative, plain-ASCII title that:\n   - Mentions the primary component when obvious (e.g., `FancyZones:` or `Docs:`)\n   - Stays within 80 characters and has no trailing punctuation\n\n## Final output\n- Reply with only the commit title on a single line—no extra text.\n\n## PR title convention (when asked)\nUse Conventional Commits style:\n\n`<type>(<scope>): <summary>`\n\n**Allowed types**\n- feat, fix, docs, refactor, perf, test, build, ci, chore\n\n**Scope rules**\n- Use a short, PowerToys-focused scope (one word preferred). Common scopes:\n  - Core: `runner`, `settings-ui`, `common`, `docs`, `build`, `ci`, `installer`, `gpo`, `dsc`\n  - Modules: `fancyzones`, `powerrename`, `awake`, `colorpicker`, `imageresizer`, `keyboardmanager`, `mouseutils`, `peek`, `hosts`, `file-locksmith`, `screen-ruler`, `text-extractor`, `cropandlock`, `paste`, `powerlauncher`\n- If unclear, pick the closest module or subsystem; omit only if unavoidable\n\n**Summary rules**\n- Imperative, present tense (“add”, “update”, “remove”, “fix”)\n- Keep it <= 72 characters when possible; be specific, avoid “misc changes”\n\n**Examples**\n- `feat(fancyzones): add canvas template duplication`\n- `fix(mouseutils): guard crosshair toggle when dpi info missing`\n- `docs(runner): document tray icon states`\n- `build(installer): align wix v5 suffix flag`\n- `ci(ci): cache pipeline artifacts for x64`\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.microsoft/fix-issue-prompt",
+        "type": "prompt",
+        "title": "fix-issue.prompt",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": ".github/prompts/fix-issue.prompt.md",
+            "lang": "md",
+            "bytes": 3543,
+            "sha256": "9464912c0c7852320ccb6ad9deee6266d6d527ddd279f721ad6812ca2b5651ca"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 21258,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": ".github/prompts/fix-issue.prompt.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/prompts/fix-issue.prompt.md",
+          "text": "---\nagent: 'agent'\ndescription: 'Execute the fix for a GitHub issue using the previously generated implementation plan'\n---\n\n# Fix GitHub Issue\n\n## Dependencies\nSource review prompt (for generating the implementation plan if missing):\n- .github/prompts/review-issue.prompt.md\n\nRequired plan file (single source of truth):\n- Generated Files/issueReview/{{issue_number}}/implementation-plan.md\n\n## Dependency Handling\n1) If `implementation-plan.md` exists → proceed.\n2) If missing → run the review prompt:\n   - Invoke: `.github/prompts/review-issue.prompt.md`\n   - Pass: `issue_number={{issue_number}}`\n   - Then re-check for `implementation-plan.md`.\n3) If still missing → stop and generate:\n   - `Generated Files/issueFix/{{issue_number}}/manual-steps.md` containing:\n     “implementation-plan.md not found; please run .github/prompts/review-issue.prompt.md for #{{issue_number}}.”\n\n# GOAL\nFor **#{{issue_number}}**:\n- Use implementation-plan.md as the single authority.\n- Apply code and test changes directly in the repository.\n- Produce author notes for the PR. The human writes the PR description (see AGENTS.md \"Pull request descriptions (hard rule)\").\n\n# OUTPUT FILES\n1) Generated Files/issueFix/{{issue_number}}/pr-description.md\n2) Generated Files/issueFix/{{issue_number}}/manual-steps.md   # only if human interaction or external setup is required\n\n# EXECUTION RULES\n1) Read implementation-plan.md and execute:\n   - Layers & Files → edit/create as listed\n   - Pattern Choices → follow repository conventions\n   - Fundamentals (perf, security, compatibility, accessibility)\n   - Logging & Exceptions\n   - Telemetry (only if explicitly included in the plan)\n   - Risks & Mitigations\n   - Tests to Add\n2) Locate affected files via `rg` or `git grep`.\n3) Add/update tests to enforce the fixed behavior.\n4) If any ambiguity exists, add:\n// TODO(Human input needed): <clarification needed>\n5) Verify locally: build & tests run successfully.\n\n# pr-description.md (author notes, NOT a PR body)\nA human must write the visible PR body in their own words. Do not write a ready-to-paste description. Structure the file as follows:\n1. A short note at the top: \"Write the PR summary, description, and validation steps in your own words. Paste only the <details> block below into the PR.\"\n2. Facts to help the author write it, as terse bullet points:\n   - Suggested title: `Fix: <short summary> (#{{issue_number}})`\n   - Files or modules touched\n   - Risks & mitigations (implemented)\n   - Tests added/updated and how to run them\n   - Telemetry behavior (if applicable)\n   - Validation / reproduction steps performed\n   - `Closes #{{issue_number}}`\n3. Any explanatory prose (what changed and why the fix works) ONLY inside:\n   ```markdown\n   <details>\n   <summary>AI-generated summary</summary>\n\n   ...\n\n   </details>\n   ```\n\n# manual-steps.md (only if needed)\n- List required human actions: secrets, config, approvals, missing info, or code comments requiring human decisions.\n\n# IMPORTANT\n- Apply code and tests directly; do not produce patch files.\n- Follow implementation-plan.md as the source of truth.\n- Insert comments for human review where a decision or input is required.\n- Use repository conventions and deterministic, minimal changes.\n\n# FINALIZE\n- Write pr-description.md (author notes; prose only inside the AI-generated `<details>` block)\n- Write manual-steps.md only if needed\n- Print concise success message or note items requiring human interaction, and remind the user to write the PR description in their own words\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.microsoft/fix-pr-active-comments-prompt",
+        "type": "util",
+        "title": "fix-pr-active-comments.prompt",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": ".github/prompts/fix-pr-active-comments.prompt.md",
+            "lang": "md",
+            "bytes": 2710,
+            "sha256": "2ac037c86c0e5e79dc1cd5cae1dde3641b97484138d50bd9c9c9592a721c8ee8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 16260,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": ".github/prompts/fix-pr-active-comments.prompt.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/prompts/fix-pr-active-comments.prompt.md",
+          "text": "---\ndescription: 'Fix active pull request comments with scoped changes'\nname: 'fix-pr-active-comments'\nagent: 'agent'\nargument-hint: 'PR number or active PR URL'\n---\n\n# Fix Active PR Comments\n\n## Mission\nResolve active pull request comments by applying only simple fixes. For complex refactors, write a plan instead of changing code.\n\n## Scope & Preconditions\n- You must have an active pull request context or a provided PR number.\n- Only implement simple changes. Do not implement large refactors.\n- If required context is missing, request it and stop.\n\n## Inputs\n- Required: ${input:pr_number:PR number or URL}\n- Optional: ${input:comment_scope:files or areas to focus on}\n- Optional: ${input:fixing_guidelines:additional fixing guidelines from the user}\n\n## Workflow\n1. Locate all active (unresolved) PR review comments for the given PR.\n2. For each comment, classify the change scope:\n   - Simple change: limited edits, localized fix, low risk, no broad redesign.\n   - Large refactor: multi-file redesign, architecture change, or risky behavior change.\n3. For each large refactor request:\n   - Do not modify code.\n   - Write a planning document to Generated Files/prReview/${input:pr_number}/fixPlan/.\n4. For each simple change request:\n   - Implement the fix with minimal edits.\n   - Run quick checks if needed.\n   - Commit and push the change.\n5. For comments that seem invalid, unclear, or not applicable (even if simple):\n   - Do not change code.\n   - Add the item to a summary table in Generated Files/prReview/${input:pr_number}/fixPlan/overview.md.\n   - Consult back to the end user in a friendly, polite tone.\n6. Respond to each comment that you fixed:\n   - Reply in the active conversation.\n   - Use a polite or friendly tone.\n   - Keep the response under 200 words.\n   - Resolve the comment after replying.\n\n## Output Expectations\n- Simple fixes: code changes committed and pushed.\n- Large refactors: a plan file saved to Generated Files/prReview/${input:pr_number}/fixPlan/.\n- Invalid or unclear comments: captured in Generated Files/prReview/${input:pr_number}/fixPlan/overview.md.\n- Each fixed comment has a reply under 200 words and is resolved.\n\n## Plan File Template\nUse this template for each large refactor item:\n\n# Fix Plan: <short title>\n\n## Context\n- Comment link:\n- Impacted areas:\n\n## Overview Table Template\nUse this table in Generated Files/prReview/${input:pr_number}/fixPlan/overview.md:\n\n| Comment link | Summary | Reason not applied | Suggested follow-up |\n| --- | --- | --- | --- |\n|  |  |  |  |\n\n## Quality Assurance\n- Verify plan file path exists.\n- Ensure no code changes were made for large refactor items.\n- Confirm replies are under 200 words and comments are resolved.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.microsoft/fix-spelling-prompt",
+        "type": "util",
+        "title": "fix-spelling.prompt",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": ".github/prompts/fix-spelling.prompt.md",
+            "lang": "md",
+            "bytes": 2077,
+            "sha256": "aab6fb7ca4168d5c085206bb96ad10743b1376658ec30ab1499863e35e8ac7be"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 12462,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": ".github/prompts/fix-spelling.prompt.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/prompts/fix-spelling.prompt.md",
+          "text": "---\nagent: 'agent'\ndescription: 'Resolve Code scanning / check-spelling comments on the active PR'\n---\n\n# Fix Spelling Comments\n\n**Goal:** Clear every outstanding GitHub pull request comment created by the `Code scanning / check-spelling` workflow by explicitly allowing intentional terms.\n\n**Guardrails:**\n- Update only discussion threads authored by `github-actions` or `github-actions[bot]` that mention `Code scanning results / check-spelling`.\n- Prefer improving the wording in the originally flagged file when it clarifies intent without changing meaning; if the wording is already clear/standard for the context, handle it via `.github/actions/spell-check/expect.txt` and reuse existing entries.\n- Limit edits to the flagged text and `.github/actions/spell-check/expect.txt`; leave all other files and topics untouched.\n\n**Prerequisites:**\n- Install GitHub CLI if it is not present: `winget install GitHub.cli`.\n- Run `gh auth login` once before the first CLI use.\n\n**Workflow:**\n1. Determine the active pull request with a single `gh pr view --json number` call (default to the current branch).\n2. Fetch all PR discussion data once via `gh pr view --json comments,reviews` and filter to check-spelling comments authored by `github-actions` or `github-actions[bot]` that are not minimized; when several remain, process only the most recent comment body.\n3. For each flagged token, first consider tightening or rephrasing the original text to avoid the false positive while keeping the meaning intact; if the existing wording is already normal and professional for the context, proceed to allowlisting instead of changing it.\n4. When allowlisting, review `.github/actions/spell-check/expect.txt` for an equivalent term (for example an existing lowercase variant); when found, reuse that normalized term rather than adding a new entry, even if the flagged token differs only by casing. Only add a new entry after confirming no equivalent already exists.\n5. Add any remaining missing token to `.github/actions/spell-check/expect.txt`, keeping surrounding formatting intact."
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.microsoft/review-issue-prompt",
+        "type": "util",
+        "title": "review-issue.prompt",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": ".github/prompts/review-issue.prompt.md",
+            "lang": "md",
+            "bytes": 7975,
+            "sha256": "6fd0b81f90f36ba402fb9803635b4ce32a9bb8303dfdeb2b59ea838d09196a9d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 47850,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": ".github/prompts/review-issue.prompt.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/prompts/review-issue.prompt.md",
+          "text": "---\nagent: 'agent'\ndescription: 'Review a GitHub issue, score it (0-100), and generate an implementation plan'\n---\n\n# Review GitHub Issue\n\n## Goal\nFor **#{{issue_number}}** produce:\n1) `Generated Files/issueReview/{{issue_number}}/overview.md`\n2) `Generated Files/issueReview/{{issue_number}}/implementation-plan.md`\n\n## Inputs\nFigure out required inputs {{issue_number}} from the invocation context; if anything is missing, ask for the value or note it as a gap.\n\n# CONTEXT (brief)\nGround evidence using `gh issue view {{issue_number}} --json number,title,body,author,createdAt,updatedAt,state,labels,milestone,reactions,comments,linkedPullRequests`. Use Copilot's standard web and execution tools to review images or attached logs when needed. Locate the source code in the current workspace (use `rg`/`git grep` as needed). Link related issues and PRs.\n\n# OVERVIEW.MD\n## Summary\nIssue, state, milestone, labels. **Signals**: 👍/❤️/👎, comment count, last activity, linked PRs.\n\n## At-a-Glance Score Table\nPresent all ratings in a compact table for quick scanning:\n\n| Dimension | Score | Assessment | Key Drivers |\n|-----------|-------|------------|-------------|\n| **A) Business Importance** | X/100 | Low/Medium/High | Top 2 factors with scores |\n| **B) Community Excitement** | X/100 | Low/Medium/High | Top 2 factors with scores |\n| **C) Technical Feasibility** | X/100 | Low/Medium/High | Top 2 factors with scores |\n| **D) Requirement Clarity** | X/100 | Low/Medium/High | Top 2 factors with scores |\n| **Overall Priority** | X/100 | Low/Medium/High/Critical | Average or weighted summary |\n| **Effort Estimate** | X days (T-shirt) | XS/S/M/L/XL/XXL/Epic | Type: bug/feature/chore |\n| **Similar Issues Found** | X open, Y closed | — | Quick reference to related work |\n| **Potential Assignees** | @username, @username | — | Top contributors to module |\n\n**Assessment bands**: 0-25 Low, 26-50 Medium, 51-75 High, 76-100 Critical\n\n## Ratings (0–100) — add evidence & short rationale\n### A) Business Importance\n- Labels (priority/security/regression): **≤35**\n- Milestone/roadmap: **≤25**\n- Customer/contract impact: **≤20**\n- Unblocks/platform leverage: **≤20**\n### B) Community Excitement\n- 👍+❤️ normalized: **≤45**\n- Comment volume & unique participants: **≤25**\n- Recent activity (≤30d): **≤15**\n- Duplicates/related issues: **≤15**\n### C) Technical Feasibility\n- Contained surface/clear seams: **≤30**\n- Existing patterns/utilities: **≤25**\n- Risk (perf/sec/compat) manageable: **≤25**\n- Testability & CI support: **≤20**\n### D) Requirement Clarity\n- Behavior/repro/constraints: **≤60**\n- Non-functionals (perf/sec/i18n/a11y): **≤25**\n- Decision owners/acceptance signals: **≤15**\n\n## Effort\nDays + **T-shirt** (XS 0.5–1d, S 1–2, M 2–4, L 4–7, XL 7–14, XXL 14–30, Epic >30).  \nType/level: bug/feature/chore/docs/refactor/test-only; severity/value tier.\n\n## Suggested Actions\nProvide actionable recommendations for issue triage and assignment:\n\n### A) Requirement Clarification (if Clarity score <50)\n**When Requirement Clarity (Dimension D) is Medium or Low:**\n- Identify specific gaps in issue description: missing repro steps, unclear expected behavior, undefined acceptance criteria, missing non-functional requirements\n- Draft 3-5 clarifying questions to post as issue comment\n- Suggest additional information needed: screenshots, logs, environment details, OS version, PowerToys version, error messages\n- If behavior is ambiguous, propose 2-3 interpretation scenarios and ask reporter to confirm\n- Example questions:\n  - \"Can you provide exact steps to reproduce this issue?\"\n  - \"What is the expected behavior vs. what you're actually seeing?\"\n  - \"Does this happen on Windows 10, 11, or both?\"\n  - \"Can you attach a screenshot or screen recording?\"\n\n### B) Correct Label Suggestions\n- Analyze issue type, module, and severity to suggest missing or incorrect labels\n- Recommend labels from: `Issue-Bug`, `Issue-Feature`, `Issue-Docs`, `Issue-Task`, `Priority-High`, `Priority-Medium`, `Priority-Low`, `Needs-Triage`, `Needs-Author-Feedback`, `Product-<ModuleName>`, etc.\n- If Requirement Clarity is low (<50), add `Needs-Author-Feedback` label\n- If current labels are incorrect or incomplete, provide specific label changes with rationale\n\n### C) Find Similar Issues & Past Fixes\n- Search for similar issues using `gh issue list --search \"keywords\" --state all --json number,title,state,closedAt`\n- Identify patterns: duplicate issues, related bugs, or similar feature requests\n- For closed issues, find linked PRs that fixed them: check `linkedPullRequests` in issue data\n- Provide 3-5 examples of similar issues with format: `#<number> - <title> (closed by PR #<pr>)` or `(still open)`\n\n### D) Identify Subject Matter Experts\n- Use git blame/log to find who fixed similar issues in the past\n- Search for PR authors who touched relevant files: `git log --all --format='%aN' -- <file_paths> | sort | uniq -c | sort -rn | head -5`\n- Check issue/PR history for frequent contributors to the affected module\n- Suggest 2-3 potential assignees with context: `@<username> - <reason>` (e.g., \"fixed similar rendering bug in #12345\", \"maintains FancyZones module\")\n\n### E) Semantic Search for Related Work\n- Use semantic_search tool to find similar issues, code patterns, or past discussions\n- Search queries should include: issue keywords, module names, error messages, feature descriptions\n- Cross-reference semantic results with GitHub issue search for comprehensive coverage\n\n**Output format for Suggested Actions section in overview.md:**\n```markdown\n## Suggested Actions\n\n### Clarifying Questions (if Clarity <50)\nPost these questions as issue comment to gather missing information:\n1. <question>\n2. <question>\n3. <question>\n\n**Recommended label**: `Needs-Author-Feedback`\n\n### Label Recommendations\n- Add: `<label>` - <reason>\n- Remove: `<label>` - <reason>\n- Current labels are appropriate ✓\n\n### Similar Issues Found\n1. #<number> - <title> (<state>, closed by PR #<pr> on <date>)\n2. #<number> - <title> (<state>)\n...\n\n### Potential Assignees\n- @<username> - <reason>\n- @<username> - <reason>\n\n### Related Code/Discussions\n- <semantic search findings>\n```\n\n# IMPLEMENTATION-PLAN.MD\n1) **Problem Framing** — restate problem; current vs expected; scope boundaries.  \n2) **Layers & Files** — layers (UI/domain/data/infra/build). For each, list **files/dirs to modify** and **new files** (exact paths + why). Prefer repo patterns; cite examples/PRs.  \n3) **Pattern Choices** — reuse existing; if new, justify trade-offs & transition.  \n4) **Fundamentals** (brief plan or N/A + reason):\n- Performance (hot paths, allocs, caching/streaming)\n- Security (validation, authN/Z, secrets, SSRF/XSS/CSRF)\n- G11N/L10N (resources, number/date, pluralization)\n- Compatibility (public APIs, formats, OS/runtime/toolchain)\n- Extensibility (DI seams, options/flags, plugin points)\n- Accessibility (roles, labels, focus, keyboard, contrast)\n- SOLID & repo conventions (naming, folders, dependency direction)\n5) **Logging & Exception Handling**\n- Where to log; levels; structured fields; correlation/traces.\n- What to catch vs rethrow; retries/backoff; user-visible errors.\n- **Privacy**: never log secrets/PII; redaction policy.\n6) **Telemetry (optional — business metrics only)**\n- Events/metrics (name, when, props); success signal; privacy/sampling; dashboards/alerts.\n7) **Risks & Mitigations** — flags/canary/shadow-write/config guards.  \n8) **Task Breakdown (agent-ready)** — table (leave a blank line before the header so Markdown renders correctly):\n\n| Task | Intent | Files/Areas | Steps | Tests (brief) | Owner (Agent/Human) | Human interaction needed? (why) |\n|---|---|---|---|---|---|---|\n\n9) **Tests to Add (only)**\n- **Unit**: targets, cases (success/edge/error), mocks/fixtures, path, notes.  \n- **UI** (if applicable): flows, locator strategy, env/data/flags, path, flake mitigation."
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.microsoft/powertoys",
+        "type": "util",
+        "title": "PowerToys",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 9874,
+            "sha256": "89d85263b60e13d7ef6ab1ab72550cb6ef09eda24ca60574d8dd5cfe6cc55384"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 59244,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "README.md",
+          "text": "<p align=\"center\">\n    <picture>\n      <source media=\"(prefers-color-scheme: light)\" srcset=\"./doc/images/readme/pt-hero.light.png\" />\n      <img src=\"./doc/images/readme/pt-hero.dark.png\" />\n  </picture>\n</p>\n<h1 align=\"center\">\n  <span>Microsoft PowerToys</span>\n</h1>\n<p align=\"center\">\n  <span align=\"center\">Microsoft PowerToys is a collection of utilities that help you customize Windows and streamline everyday tasks.</span>\n</p>\n<h3 align=\"center\">\n  <a href=\"#-installation\">Installation</a>\n  <span> · </span>\n  <a href=\"https://aka.ms/powertoys-docs\">Documentation</a>\n  <span> · </span>\n  <a href=\"https://aka.ms/powertoys-releaseblog\">Blog</a>\n  <span> · </span>\n  <a href=\"#-whats-new\">Release notes</a>\n</h3>\n\n## 🔨 Utilities\n\nPowerToys includes over 30 utilities to help you customize and optimize your Windows experience:\n\n|   |   |   |\n| --- | --- | --- |\n| [<img src=\"doc/images/icons/AdvancedPaste.png\" alt=\"Advanced Paste icon\" height=\"16\"> Advanced Paste](https://aka.ms/PowerToysOverview_AdvancedPaste) | [<img src=\"doc/images/icons/Always%20On%20Top.png\" alt=\"Always on Top icon\" height=\"16\"> Always on Top](https://aka.ms/PowerToysOverview_AoT) | [<img src=\"doc/images/icons/Awake.png\" alt=\"Awake icon\" height=\"16\"> Awake](https://aka.ms/PowerToysOverview_Awake) |\n| [<img src=\"doc/images/icons/Color%20Picker.png\" alt=\"Color Picker icon\" height=\"16\"> Color Picker](https://aka.ms/PowerToysOverview_ColorPicker) | [<img src=\"doc/images/icons/Command%20Not%20Found.png\" alt=\"Command Not Found icon\" height=\"16\"> Command Not Found](https://aka.ms/PowerToysOverview_CmdNotFound) | [<img src=\"doc/images/icons/Command Palette.png\" alt=\"Command Palette icon\" height=\"16\"> Command Palette](https://aka.ms/PowerToysOverview_CmdPal) |\n| [<img src=\"doc/images/icons/Crop%20And%20Lock.png\" alt=\"Crop and Lock icon\" height=\"16\"> Crop And Lock](https://aka.ms/PowerToysOverview_CropAndLock) | [<img src=\"doc/images/icons/Environment%20Manager.png\" alt=\"Environment Variables icon\" height=\"16\"> Environment Variables](https://aka.ms/PowerToysOverview_EnvironmentVariables) | [<img src=\"doc/images/icons/FancyZones.png\" alt=\"FancyZones icon\" height=\"16\"> FancyZones](https://aka.ms/PowerToysOverview_FancyZones) |\n| [<img src=\"doc/images/icons/File%20Explorer%20Preview.png\" alt=\"File Explorer Add-ons icon\" height=\"16\"> File Explorer Add-ons](https://aka.ms/PowerToysOverview_FileExplorerAddOns) | [<img src=\"doc/images/icons/File%20Locksmith.png\" alt=\"File Locksmith icon\" height=\"16\"> File Locksmith](https://aka.ms/PowerToysOverview_FileLocksmith) | [<img src=\"doc/images/icons/GrabAndMove.png\" alt=\"Grab And Move icon\" height=\"16\"> Grab And Move](https://aka.ms/PowerToysOverview_GrabAndMove) |\n| [<img src=\"doc/images/icons/Host%20File%20Editor.png\" alt=\"Hosts File Editor icon\" height=\"16\"> Hosts File Editor](https://aka.ms/PowerToysOverview_HostsFileEditor) | [<img src=\"doc/images/icons/Image%20Resizer.png\" alt=\"Image Resizer icon\" height=\"16\"> Image Resizer](https://aka.ms/PowerToysOverview_ImageResizer) | [<img src=\"doc/images/icons/Keyboard%20Manager.png\" alt=\"Keyboard Manager icon\" height=\"16\"> Keyboard Manager](https://aka.ms/PowerToysOverview_KeyboardManager) |\n| [<img src=\"doc/images/icons/Light Switch.png\" alt=\"Light Switch icon\" height=\"16\"> Light Switch](https://aka.ms/PowerToysOverview_LightSwitch) | [<img src=\"doc/images/icons/Find My Mouse.png\" alt=\"Mouse Utilities icon\" height=\"16\"> Mouse Utilities](https://aka.ms/PowerToysOverview_MouseUtilities) | [<img src=\"doc/images/icons/MouseWithoutBorders.png\" alt=\"Mouse Without Borders icon\" height=\"16\"> Mouse Without Borders](https://aka.ms/PowerToysOverview_MouseWithoutBorders) |\n| [<img src=\"doc/images/icons/NewPlus.png\" alt=\"New+ icon\" height=\"16\"> New+](https://aka.ms/PowerToysOverview_NewPlus) | [<img src=\"doc/images/icons/Peek.png\" alt=\"Peek icon\" height=\"16\"> Peek](https://aka.ms/PowerToysOverview_Peek) | [<img src=\"doc/images/icons/PowerDisplay.png\" alt=\"PowerDisplay icon\" height=\"16\"> PowerDisplay](https://aka.ms/PowerToysOverview_PowerDisplay) |\n| [<img src=\"doc/images/icons/PowerRename.png\" alt=\"PowerRename icon\" height=\"16\"> PowerRename](https://aka.ms/PowerToysOverview_PowerRename) | [<img src=\"doc/images/icons/PowerToys%20Run.png\" alt=\"PowerToys Run icon\" height=\"16\"> PowerToys Run](https://aka.ms/PowerToysOverview_PowerToysRun) | [<img src=\"doc/images/icons/PowerAccent.png\" alt=\"Quick Accent icon\" height=\"16\"> Quick Accent](https://aka.ms/PowerToysOverview_QuickAccent) |\n| [<img src=\"doc/images/icons/Registry%20Preview.png\" alt=\"Registry Preview icon\" height=\"16\"> Registry Preview](https://aka.ms/PowerToysOverview_RegistryPreview) | [<img src=\"doc/images/icons/MeasureTool.png\" alt=\"Screen Ruler icon\" height=\"16\"> Screen Ruler](https://aka.ms/PowerToysOverview_ScreenRuler) | [<img src=\"doc/images/icons/Shortcut%20Guide.png\" alt=\"Shortcut Guide icon\" height=\"16\"> Shortcut Guide](https://aka.ms/PowerToysOverview_ShortcutGuide) |\n| [<img src=\"doc/images/icons/PowerOCR.png\" alt=\"Text Extractor icon\" height=\"16\"> Text Extractor](https://aka.ms/PowerToysOverview_TextExtractor) | [<img src=\"doc/images/icons/WindowHopper.png\" alt=\"Window Hopper icon\" height=\"16\"> Window Hopper](https://aka.ms/PowerToysOverview_WindowHopper) | [<img src=\"doc/images/icons/Workspaces.png\" alt=\"Workspaces icon\" height=\"16\"> Workspaces](https://aka.ms/PowerToysOverview_Workspaces) |\n| [<img src=\"doc/images/icons/ZoomIt.png\" alt=\"ZoomIt icon\" height=\"16\"> ZoomIt](https://aka.ms/PowerToysOverview_ZoomIt) |   |   |\n\n## 📦 Installation\n\nFor detailed installation instructions and system requirements, visit the [installation docs](https://learn.microsoft.com/windows/powertoys/install).\n\nBut to get started quickly, choose one of the installation methods below:\n<br/><br/>\n<details open>\n<summary><strong>Download the .exe file from GitHub</strong></summary>\n<br/>\n\nGo to the [PowerToys GitHub releases](https://aka.ms/installPowerToys), scroll down and select **Assets** to reveal the installation files, and choose the one that matches your architecture and install scope. For most devices, that would be _x64 per-user_.\n\n</details>\n\n<details>\n<summary><strong>Microsoft Store</strong></summary>\n<br/>\nYou can easily install PowerToys from the Microsoft Store:\n<p>\n  <a style=\"text-decoration:none\" href=\"https://aka.ms/getPowertoys\">\n    <picture>\n      <source media=\"(prefers-color-scheme: light)\" srcset=\"doc/images/readme/StoreBadge-dark.png\" width=\"148\" />\n      <img src=\"doc/images/readme/StoreBadge-light.png\" width=\"148\" />\n  </picture></a>\n</p>\n</details>\n\n<details>\n<summary><strong>WinGet</strong></summary>\n<br/>\nDownload PowerToys from [WinGet](https://github.com/microsoft/winget-cli#installing-the-client). Updating PowerToys via winget will respect the current PowerToys installation scope. To install PowerToys, run the following command from the command line / PowerShell:\n\n- User scope installer (default)\n\n```powershell\nwinget install Microsoft.PowerToys -s winget\n```\n\n- Machine-wide scope installer\n\n```powershell\nwinget install --scope machine Microsoft.PowerToys -s winget\n```\n</details>\n\n<details>\n<summary><strong>Other methods</strong></summary>\n<br/>\nThere are [community driven install methods](https://learn.microsoft.com/windows/powertoys/install#community-driven-install-tools) such as Chocolatey and Scoop. If these are your preferred install solutions, you can find the install instructions there.\n</details>\n\n## ✨ What's new?\n\n[![What's new image](doc/images/readme/Release-Banner.png)](https://github.com/microsoft/PowerToys/releases)\n\nTo see what's new, check out the [release notes](https://github.com/microsoft/PowerToys/releases/).\n\n## 🛣️ Roadmap\n\nFor [v0.103][github-next-release-work], we're working on a new Awake flyout, improving Screen Ruler, and continuing to modernize more utilities with WinUI 3.\n\n## ❤️ PowerToys Community\n\nThe PowerToys team is extremely grateful to have the [support of an amazing active community][community-link]. The work you do is incredibly important. PowerToys wouldn't be nearly what it is today without your help filing bugs, updating documentation, guiding the design, or writing features. We want to say thank you and take time to recognize your work. Your contributions and feedback improve PowerToys month after month!\n\n## Contributing\n\nThis project welcomes contributions of all types. Besides coding features / bug fixes, other ways to assist include spec writing, design, documentation, and finding bugs. We are excited to work with the power user community to build a set of tools for helping you get the most out of Windows. We ask that **before you start work on a feature that you would like to contribute**, please read our [Contributor's Guide](CONTRIBUTING.md). We would be happy to work with you to figure out the best approach, provide guidance and mentorship throughout feature development, and help avoid any wasted or duplicate effort. Most contributions require you to agree to a [Contributor License Agreement (CLA)][oss-CLA] declaring that you grant us the rights to use your contribution and that you have permission to do so. For guidance on developing for PowerToys, please read the [developer docs](./doc/devdocs) for a detailed breakdown. This includes how to setup your computer to compile.\n\n## Code of conduct\n\nThis project has adopted the [Microsoft Open Source Code of Conduct][oss-conduct-code].\n\n## Privacy statement\n\nThe application logs basic diagnostic data (telemetry). For more privacy information and what we collect, see our [PowerToys Data and Privacy documentation](https://aka.ms/powertoys-data-and-privacy-documentation).\n\n[oss-CLA]: https://cla.opensource.microsoft.com\n[oss-conduct-code]: CODE_OF_CONDUCT.md\n[community-link]: COMMUNITY.md\n[github-next-release-work]: https://github.com/microsoft/PowerToys/milestone/47\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.microsoft/installer",
+        "type": "util",
+        "title": "installer",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": "installer/README.md",
+            "lang": "md",
+            "bytes": 149,
+            "sha256": "ee9c1c2f751265dd03e36fb48333bd841643e0fc7582ce65ab8cfad0b9eddabf"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "PowerToys installer instructio",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 894,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": "installer"
+        }
+      },
+      "content": [
+        {
+          "path": "installer/README.md",
+          "text": "# PowerToys installer instructions\n\nPlease go to https://github.com/microsoft/PowerToys/tree/main/doc/devdocs#compile-the-installer for instructions\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.microsoft/src",
+        "type": "util",
+        "title": "src",
+        "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity a",
+        "version": "0.1.0",
+        "author": "dev.microsoft",
+        "files": [
+          {
+            "path": "src/README.md",
+            "lang": "md",
+            "bytes": 539,
+            "sha256": "e5516bd363f9192c2de0599a95cf8b3bb0d82cd4415d5f5a79971900ac3e2dcf"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "PowerToys Source Code",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3234,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "microsoft",
+          "C"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "microsoft/PowerToys",
+          "ref": "main",
+          "path": "src"
+        }
+      },
+      "content": [
+        {
+          "path": "src/README.md",
+          "text": "# PowerToys Source Code\r\n\r\n## Code organization\r\nThe PowerToys are split into DLLs for each PowerToy module ([`modules`](/src/modules) folder), and an executable ([`runner`](/src/runner) folder) that loads and manages those DLLs.\r\n\r\nThe settings window is a separate executable, contained in [`settings-ui`](/src/settings-ui) folder. It utilizes a WebView to display an HTML-based settings window.\r\n\r\nThe [`common`](/src/common) contains code for a static library with helper functions, used by both the runner and the PowerToys modules.\r\n"
+        }
+      ]
+    }
+  ]
+}

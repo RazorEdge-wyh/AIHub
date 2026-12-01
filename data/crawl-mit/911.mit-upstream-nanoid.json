@@ -1,0 +1,58 @@
+{
+  "repo": "ai/nanoid",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.ai/nanoid",
+        "type": "util",
+        "title": "nanoid · 短 ID 生成器",
+        "description": "作者 ai 的 nanoid（MIT）：加密安全的短 ID 生成，适合 URL 友好标识与并发去重场景。",
+        "version": "1.0.0",
+        "author": "dev.ai",
+        "files": [
+          {
+            "path": "src/index.js",
+            "lang": "js",
+            "bytes": 6202,
+            "sha256": "eff47c0efe0a0f951736190494c52c457edaaab34347a7be71c4f093586f6e3f"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "短 ID 生成场景",
+          "URL 标识与去重直接复用",
+          "替换自写随机串"
+        ],
+        "tokenCost": {
+          "regenerate": 37212,
+          "reuse": 775
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "nanoid",
+          "js",
+          "mit-upstream"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ai/nanoid",
+          "ref": "main",
+          "path": "index.js",
+          "author": "ai",
+          "author_url": "https://github.com/ai",
+          "license_url": "https://github.com/ai/nanoid/blob/main/LICENSE"
+        }
+      },
+      "content": [
+        {
+          "path": "src/index.js",
+          "text": "import { urlAlphabet } from './url-alphabet/index.js'\n\nexport { urlAlphabet }\n\n// `crypto.getRandomValues` rejects requests over 65536 bytes,\n// so bigger buffers are filled by chunks.\nconst GET_RANDOM_LIMIT = 65536\n\nfunction fillRandom(buffer) {\n  for (let i = 0; i < buffer.length; i += GET_RANDOM_LIMIT) {\n    crypto.getRandomValues(buffer.subarray(i, i + GET_RANDOM_LIMIT))\n  }\n}\n\nexport function random(bytes) {\n  // `|=` convert `bytes` to number to prevent `valueOf` abusing\n  bytes |= 0\n  if (bytes < 0) throw new RangeError('Wrong ID size')\n  // `random()` is used rarely and not in hot paths, so it makes\n  // a direct crypto call instead of using a byte pool.\n  let buffer = Buffer.allocUnsafe(bytes)\n  fillRandom(buffer)\n  return buffer\n}\n\nexport function customRandom(alphabet, defaultSize, getRandom) {\n  // Random bytes are 0-255. `random % alphabet.length` can waste\n  // that entropy by making some symbols more likely.\n  //\n  // `safeByteCutoff` will be divided by `alphabet.length` without remainder\n  // fixing issue of broken distribution.\n  //\n  // Example: with 17 symbols, `safeByteCutoff` is 255.\n  // Bytes 0-254 preserve entropy evenly: each symbol gets 15 source bytes.\n  // Byte 255 would map to `0` again, making one symbol slightly more likely.\n  // So we reject 255.\n  let safeByteCutoff = 256 - (256 % alphabet.length)\n\n  // Power-of-two alphabets can use `& mask` instead of modulo.\n  if (safeByteCutoff === 256) {\n    let mask = alphabet.length - 1\n\n    return (size = defaultSize) => {\n      if (!size) return ''\n      let id = ''\n      while (true) {\n        let bytes = getRandom(size)\n        // A compact alternative for `for (let i = 0; i < step; i++)`.\n        // `|=` convert `size` to integer, so it can be used as a byte index\n        let i = (size |= 0)\n        while (i--) {\n          // Here, `& mask` is equivalent to `% alphabet.length`, but faster\n          id += alphabet[bytes[i] & mask]\n          if (id.length >= size) return id\n        }\n      }\n    }\n  }\n\n  return (size = defaultSize) => {\n    if (!size) return ''\n    let id = ''\n    // Secure random calls are expensive because system calls\n    // for entropy collection take time. To avoid extra calls,\n    // extra bytes are requested in advance to cover rejections.\n    //\n    // `step` determines how many random bytes to request.\n    // `1.6` is a magic number chosen from benchmarks.\n    let step = Math.ceil((1.6 * 256 * size) / safeByteCutoff)\n    while (true) {\n      let bytes = getRandom(step)\n      // A compact alternative for `for (let i = 0; i < step; i++)`.\n      let i = step\n      while (i--) {\n        // Reject bytes >= `safeByteCutoff` to avoid modulo bias\n        // and give each symbol an equal chance.\n        if (bytes[i] < safeByteCutoff) {\n          id += alphabet[bytes[i] % alphabet.length]\n          if (id.length >= size) return id\n        }\n      }\n    }\n  }\n}\n\n// The string pool optimizations in `customAlphabet()` and `nanoid()`\n// were ported from the nope-id project by Orhan Aydoğdu:\n// https://github.com/orhanayd/nope-id\n\n// Maximum size of the pre-generated string pool in `customAlphabet()`.\nconst POOL_MAX = GET_RANDOM_LIMIT / 2\n\nexport function customAlphabet(alphabet, defaultSize = 21) {\n  if (\n    typeof alphabet !== 'string' ||\n    !alphabet ||\n    alphabet.length > 256\n  ) {\n    return customRandom(alphabet, defaultSize, random)\n  }\n  for (let i = 0; i < alphabet.length; i++) {\n    if (alphabet.charCodeAt(i) > 255) {\n      // The fast path below writes char codes to a byte buffer,\n      // so it supports only single-byte characters.\n      return customRandom(alphabet, defaultSize, random)\n    }\n  }\n\n  // Alphabet char codes to write IDs into a byte buffer directly.\n  let charCodes = Uint8Array.from(alphabet, str => {\n    return str.charCodeAt(0)\n  })\n  let alphabetLen = alphabet.length\n  // The smallest `2^n - 1` covering all alphabet indexes. Rejecting\n  // `byte & mask >= alphabetLen` avoids modulo bias without `%` operation.\n  let mask = (2 << (31 - Math.clz32((alphabetLen - 1) | 1))) - 1\n\n  // IDs are pre-generated into a string pool: accepted alphabet chars are\n  // written to a byte buffer, converted to a string with one\n  // `Buffer#toString()` call, and every ID is a cheap `String#substring()`.\n  // It avoids per-character string concatenations and pays string\n  // allocation cost once per refill.\n  //\n  // The pool starts at the first requested size and grows geometrically,\n  // so short-living generators do not pay for a full pool.\n  let pool = ''\n  let poolOffset = 0\n  let poolNext = 0\n\n  return (size = defaultSize) => {\n    // `|=` convert `size` to number to prevent `valueOf` abusing\n    // and pool offset pollution\n    size |= 0\n    if (size < 0) throw new RangeError('Wrong ID size')\n    if (size === 0) return ''\n    if (poolOffset + size > pool.length) {\n      let target = Math.max(poolNext, size)\n      poolNext = Math.min(target * 16, POOL_MAX)\n      let buffer = Buffer.allocUnsafe(target)\n      if (mask === alphabetLen - 1) {\n        // Power-of-two alphabets like `urlAlphabet` accept every byte,\n        // so random bytes are translated in place without rejections.\n        fillRandom(buffer)\n        for (let i = 0; i < target; i++) {\n          buffer[i] = charCodes[buffer[i] & mask]\n        }\n      } else {\n        // Rejection sampling accepts `alphabetLen` of every `mask + 1`\n        // random bytes. `1.6` requests extra bytes to cover\n        // unlucky streaks in most fills.\n        let randomBytes = Buffer.allocUnsafe(\n          Math.ceil((1.6 * (mask + 1) * target) / alphabetLen)\n        )\n        let accepted = 0\n        while (accepted < target) {\n          fillRandom(randomBytes)\n          for (let i = 0; i < randomBytes.length; i++) {\n            let index = randomBytes[i] & mask\n            if (index < alphabetLen) {\n              buffer[accepted++] = charCodes[index]\n              if (accepted === target) break\n            }\n          }\n        }\n      }\n      pool = buffer.toString('latin1')\n      poolOffset = 0\n    }\n    poolOffset += size\n    return pool.substring(poolOffset - size, poolOffset)\n  }\n}\n\nexport const nanoid = customAlphabet(urlAlphabet)\n"
+        }
+      ]
+    }
+  ]
+}

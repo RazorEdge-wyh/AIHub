@@ -1,0 +1,440 @@
+{
+  "repo": "electron/electron",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.electron/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": ".claude/skills/chrome-release-cls/SKILL.md",
+            "lang": "md",
+            "bytes": 7729,
+            "sha256": "bb1f37dbfc4c45465941e807be1eb34035e142a3e208e822d25aaa4ee62cb025"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 46374,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": ".claude/skills/chrome-release-cls/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/chrome-release-cls/SKILL.md",
+          "text": "---\nname: chrome-release-cls\ndescription: Given a Chrome Releases blog post URL (chromereleases.googleblog.com), extract every CVE/bug and find the underlying Gerrit CL that fixed it by searching the local Chromium checkout and sub-repos. Use when asked to map Chrome security release notes to fixing CLs, or to find which commits correspond to CVEs in a Chrome stable update.\n---\n\n# Chrome Release → Fixing CL Mapper\n\nMaps every security fix in a Chrome Releases blog post to the Gerrit CL(s) that fixed it.\n\n## Input\n\n`$ARGUMENTS` — a `https://chromereleases.googleblog.com/...` URL. If empty, ask the user for one.\n\n## Procedure\n\n### 1. Extract CVE → bug ID pairs from the blog post\n\nThe blog HTML buries bug IDs inside `<a>` tags, so strip tags first. Run:\n\n```bash\ncurl -sL \"$URL\" | python3 -c '\nimport sys, re, html\nt = re.sub(r\"<[^>]+>\", \" \", sys.stdin.read())\nt = re.sub(r\"\\s+\", \" \", html.unescape(t))\nseen = set()\nfor m in re.finditer(r\"\\[\\s*(\\d{6,})\\s*\\]\\s*(Critical|High|Medium|Low)\\s*(CVE-\\d{4}-\\d+):\\s*([^.]+?)\\.\", t):\n    if m.group(3) in seen: continue\n    seen.add(m.group(3))\n    print(f\"{m.group(3)}|{m.group(1)}|{m.group(2)}|{m.group(4).strip()}\")\n' > /tmp/cve_bugs.txt\ncat /tmp/cve_bugs.txt\n```\n\nIf this yields nothing, the page may have changed format — fall back to `grep -oE 'CVE-[0-9]{4}-[0-9]+'` and `grep -oE 'crbug\\.com/[0-9]+'` and pair them by order.\n\n### 2. Find the fixing CL for each bug\n\nSearch git history in the Chromium checkout and relevant sub-repos for commits whose `Bug:` or `Fixed:` footer references the bug ID, then extract the `Reviewed-on:` Gerrit URL.\n\nRepo selection by component keyword:\n- ANGLE → `third_party/angle`\n- Skia, Graphite → `third_party/skia`\n- PDFium → `third_party/pdfium`\n- Dawn → `third_party/dawn`\n- V8, Turbofan, Maglev, Turboshaft → `v8`\n- everything else → `.` (chromium/src)\n\nAlways also fall back to `.` if the hinted repo has no match.\n\n```bash\ncd /root/src/electron/src   # chromium root (parent of electron/)\n\nlookup() {\n  local bug=\"$1\" repos=\"$2\"\n  for repo in $repos . v8 third_party/skia third_party/angle third_party/pdfium third_party/dawn; do\n    local hits\n    hits=$(git -C \"$repo\" log --all --since='6 months ago' -E \\\n           --grep=\"(Bug|Fixed):.*\\\\b${bug}\\\\b\" --format='%H' 2>/dev/null | sort -u)\n    [[ -z \"$hits\" ]] && continue\n    while read -r h; do\n      git -C \"$repo\" log -1 --format='%B' \"$h\" | grep '^Reviewed-on:' | sed 's/^/    /'\n      echo \"      ↳ $(git -C \"$repo\" log -1 --format='%s' \"$h\")\"\n    done <<<\"$hits\"\n    return 0\n  done\n  echo \"    (not found locally)\"\n}\n```\n\nDrive it from `/tmp/cve_bugs.txt`. Prefer the **non-`[M1xx]`-prefixed** commit subject as the canonical main CL; the `[M1xx]` ones are branch cherry-picks.\n\n### 3. Handle misses\n\nFor any bug with no local hit:\n- `git -C <repo> fetch origin` then re-search `--remotes` (fix may be newer than the checkout).\n- **Search gitiles history** — works with or without a checkout and needs no auth. Query `refs/heads/main` plus the release's branch refs (`refs/branch-heads/<Chromium branch number>` for `chromium/src`, `refs/branch-heads/<V8 major.minor>` for `v8/v8`, likewise `angle/angle` and `skia` on chromium.googlesource.com, and `pdfium.googlesource.com/pdfium`, `dawn.googlesource.com/dawn`, `aomedia.googlesource.com/aom`). The response starts with a `)]}'` line; gitiles `grep` is a substring match over the whole commit message, so check the hit's `Bug:`/`Fixed:` footer:\n  ```bash\n  gitiles_grep() {  # gitiles_grep <host> <repo> <ref> <bug>   e.g. chromium v8/v8 refs/branch-heads/15.2 558734727\n    curl -s \"https://$1.googlesource.com/$2/+log/$3?format=JSON&n=50&grep=$4\" | tail -n +2 | python3 -c '\n  import sys, json, re\n  for c in json.load(sys.stdin).get(\"log\", []):\n      if re.search(r\"^(Bug|Fixed):.*\\b\" + sys.argv[1] + r\"\\b\", c[\"message\"], re.M):\n          print(c[\"commit\"], c[\"message\"].splitlines()[0])\n  ' \"$4\"\n  }\n  ```\n  For `chromium/src` **always bound the walk with a range** — an unbounded grep over its full history times out (HTTP 502): pass `refs/branch-heads/<previous milestone's branch>..refs/branch-heads/<this branch>` and `refs/branch-heads/<this branch>..refs/heads/main` as the ref (branch number = third component of the Chrome version, e.g. 8010 for 153.0.8010.x; the previous milestone's is in `https://chromiumdash.appspot.com/fetch_milestones?mstone=<N-1>`). The sub-repos are small enough to walk unbounded (a few seconds). A hit gives the sha, the ref, and (from the commit message) the `Reviewed-on:` CL — report it as the fix even if Gerrit refuses to show that CL.\n- Query Gerrit directly: `curl -s \"https://chromium-review.googlesource.com/changes/?q=bug:${BUG}&n=10\" | tail -n +2 | python3 -m json.tool` (also try `skia-review`, `pdfium-review`, `dawn-review`, `aomedia-review`).\n- **`b/` bug format (Skia, Graphite, Dawn):** These repos reference bugs as `b/<id>` in commit messages rather than `Bug: <id>` footers. The Gerrit `bug:` query will return nothing. Use `message:<id>` search instead:\n  ```bash\n  curl -s \"https://skia-review.googlesource.com/changes/?q=message:${BUG}&n=5\" | tail -n +2\n  ```\n  Apply the same pattern for `dawn-review.googlesource.com` when the component is Dawn.\n- **Tracing main CLs from merges:** When only `[M1xx]` merge CLs are found, query the CL detail for `cherry_pick_of_change` to find the original main CL number:\n  ```bash\n  curl -s \"https://chromium-review.googlesource.com/changes/${CL_NUM}?o=CURRENT_REVISION\" | tail -n +2 | python3 -c \"\n  import sys, json\n  d = json.load(sys.stdin)\n  print(d.get('cherry_pick_of_change', 'none'))\n  \"\n  ```\n- **A CL that is restricted in Gerrit may still be public in git.** The change record and the repository have separate ACLs, and the change often stays hidden for days after the commit has landed on main and the branch-heads. So RESTRICTED is only a valid verdict once git history (local, `--remotes` after a fetch) *and* gitiles have both come up empty — a Gerrit miss on its own is not enough.\n- If still nothing and the bug was reported very recently (especially by \"Google Threat Intelligence\" or marked in-the-wild), the CL is likely still access-restricted — report it as RESTRICTED rather than guessing, and flag it for a re-check (restrictions are commonly lifted within hours).\n\n### 4. Special cases\n\n- **Roll CLs — skip and find the upstream fix:** For components whose fixes land in upstream repos (PDFium, Dawn, Skia, Graphite, libaom, libvpx, ffmpeg), the chromium-review hit will be a `Roll src/third_party/...` commit. Do not report the roll CL as the fix. Instead, query the component's own Gerrit instance directly for the actual fixing CL:\n  - PDFium → `pdfium-review.googlesource.com` (use `bug:` or `message:` query)\n  - Dawn → `dawn-review.googlesource.com` (use `message:` query — uses `b/` format)\n  - Skia / Graphite → `skia-review.googlesource.com` (use `message:` query — uses `b/` format)\n  - libaom → `aomedia-review.googlesource.com`\n  \n  Only if the upstream Gerrit instance returns no results should you fall back to reporting the roll CL — in that case, include the roll CL and note that the actual fix is upstream but the specific CL could not be identified.\n- Multiple `Reviewed-on:` lines in one commit body: cherry-picks keep the original line plus a new one. The **first** `Reviewed-on:` is the original CL.\n- A bug may have multiple distinct fix CLs (fix + follow-up hardening) — list all of them.\n\n### 5. Output\n\nProduce a markdown table per severity level: `CVE | Bug | Component | Fix CL (main)`. Link bugs as `https://crbug.com/<id>`. Save raw output (including all branch merges) to `/tmp/cve_cls.txt` and mention the path.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.electron/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": ".claude/skills/chrome-release-verify/SKILL.md",
+            "lang": "md",
+            "bytes": 10072,
+            "sha256": "917f83b2297ca8c35bf57c746b4dba0897e0702f04aba4869d145c9526d73023"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 60432,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": ".claude/skills/chrome-release-verify/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/chrome-release-verify/SKILL.md",
+          "text": "---\nname: chrome-release-verify\ndescription: End-to-end Chrome security backport for an Electron release branch. Given a Chrome Releases blog URL and a branch (e.g. 41-x-y), determines which CVE fixes are missing from the *actual synced source*, writes the cherry-pick patches locally, validates them with `e sync --3` + `lint --patches`, then pushes a single PR. Use when asked to backport a Chrome security release to N-x-y, \"is CVE-X already in N-x-y?\", or to produce/validate the cherry-pick set for a release branch.\n---\n\n# Chrome Release → Validated Backport PR\n\nInput: `$ARGUMENTS` = `<release-branch> <chrome-releases-blog-url>` (e.g. `41-x-y https://chromereleases.googleblog.com/2026/04/stable-channel-update-for-desktop_15.html`). Ask if either is missing.\n\nThe flow is **local-first**: nothing is pushed until every patch applies via `e sync --3` and passes `lint --patches`.\n\n## 1. Map CVE → bug → fix CL\n\nRun `/chrome-release-cls <blog-url>` (or its inline procedure) to produce `/tmp/cve_bugs.txt` (`CVE|bug|severity|desc`) and a per-bug canonical fix CL. For each CL also note `repo` (path under `src/`: `.`, `v8`, `third_party/{skia,angle,pdfium,dawn}`, `third_party/libaom/source/libaom`) and `gerrit-host`.\n\n**Prefer the target-milestone merge CL** if one exists (e.g. on `41-x-y` ≈ M146, prefer the `[M146]` cherry-pick over the main CL) — it's already rebased and far less likely to conflict. Find it via `git log --all --grep` on the Change-Id, or Gerrit `?q=bug:<n>`. If Chrome did _not_ merge a fix to the target milestone, that is **not** by itself a reason to skip — Chrome's merge window is shorter than Electron's support window. Fall back to the main CL (or a nearby-milestone rebase, see step 5) and let step 3 decide whether the vulnerable code exists on the branch.\n\n## 2. Prepare a synced worktree\n\nReuse `bp-<NN>` from `e show configs` if present, else `e worktree add bp-<NN> ~/src/electron-bp-<NN> --source <current> --no-sync`.\n\n```bash\ncd <root>/src/electron\ngit fetch origin <branch>\ngit checkout -B security-backport/<branch>/<short-date> origin/<branch>\ne use bp-<NN>\ne sync 2>&1 | tee /tmp/bp_sync.log\n```\n\nIf sync fails with `NotADirectoryError: '<root>/src/.git/objects/info/alternates'`, remove `GIT_CACHE_PATH` from the bp config's `env` and retry.\n\n## 3. Verify IN-TREE vs NEEDS-BACKPORT\n\nFor each bug, three checks against the **synced** repo:\n\n1. `git -C \"$repo\" log HEAD --since='1 year ago' -E --grep=\"\\b${bug}\\b\" --format='%h %s'`\n2. Fetch Change-Id from Gerrit, then `git log HEAD --grep=\"^Change-Id: ${cid}$\"`\n3. `grep -rlE \"(\\b${bug}\\b|${cid})\" <root>/src/electron/patches/`\n\nAny hit ⇒ IN-TREE. All empty ⇒ NEEDS-BACKPORT.\n\nRows that step 1 (or an upstream triage report you were handed) left as **RESTRICTED / no public CL** are not inherited — re-resolve them here before classifying. Run `git -C \"$repo\" fetch origin` and `git -C \"$repo\" log --all --remotes -E --grep=\"(Bug|Fixed):.*\\b${bug}\\b\" --format='%h %s'`, the `chrome-release-cls` skill's `gitiles_grep` on `refs/heads/main` and the branch-heads refs of `chromium/src`, `v8` and the component's repo, and a fresh Gerrit `?q=bug:<id>` / `?q=message:<id>` query. The Gerrit change record is often restricted while the fix commit is already public in git, and restrictions lift during a run, so an earlier RESTRICTED verdict is a hint, not a result. A row stays RESTRICTED only when all of those are empty; it is never IN-TREE by omission — list it separately in the report so a human can follow up.\n\nFor each NEEDS-BACKPORT CL, also fetch its file list (`/changes/<proj>~<cl>/revisions/current/files`) and **skip** if every file is under `chrome/browser/`, `chrome/android/`, `ios/`, or `components/**/android/` — Electron doesn't compile those.\n\nReport the table now (`CVE | Sev | Bug | Component | Verdict | CL`) and the proposed backport set; get user sign-off before continuing.\n\n## 4. Write patches locally (no push yet)\n\nFor each backport CL, fetch the raw patch and write it into `patches/<dir>/`:\n\n```bash\ncurl -s \"https://${host}.googlesource.com/changes/${proj//\\//%2F}~${cl}/revisions/current/patch\" \\\n  | base64 -d > \"patches/${dir}/cherry-pick-${short}.patch\"\necho \"cherry-pick-${short}.patch\" >> \"patches/${dir}/.patches\"\n```\n\nFor repos with no Gerrit host `e cherry-pick` supports (e.g. **libaom** on aomedia), instead `git cherry-pick` the upstream commits onto the synced sub-repo HEAD and `git format-patch` the result.\n\nFor any newly-created `patches/<dir>/`, append to `patches/config.json` **preserving the compact one-line-per-entry style**:\n\n```json\n  { \"patch_dir\": \"src/electron/patches/<dir>\", \"repo\": \"src/third_party/<dir-or-nested-path>\" }\n```\n\n## 5. Validate with `e sync --3`\n\n```bash\ne sync --3 2>&1 | tee /tmp/bp_sync3.log\n```\n\nOn `Patch failed at NNNN <subject>`:\n\n- `cd` into the failing repo, inspect `git diff` for conflict markers.\n- **Test-only files** (e.g. `web_tests/VirtualTestSuites`, `*_unittest.cc` context drift): take ours (`git checkout --ours -- <file>`) if the security-relevant hunks merged cleanly.\n- **Substantive code conflicts**: a conflict is not a reason to drop. Work through, in order:\n  1. A merge of the same Change-Id on the **target milestone** (`git log --all --grep` on the Change-Id, or Gerrit `?q=change:<Change-Id>`) — swap to it.\n  2. The same Change-Id on a **nearby milestone** (the author's rebase, e.g. an `[M152]` CL when the target is M150 — status NEW is fine), and any **prerequisite CL** the fix was written against (the refactor that introduced the helpers or signatures the fix touches). Pick those so the fix applies verbatim; list prerequisites in the report.\n  3. Otherwise **hand-port** the fix's semantics onto the branch's code, inside the pick's patch file: resolve the hunks in the target repo, fold them into the pick's commit (`git commit --fixup` + autosquash rebase), then re-export. Keep the upstream commit header verbatim and append an `Electron adaptation notes (<branch>)` paragraph to the patch header describing **every** adaptation (renamed member, changed signature, helper inlined, ...). Adapt mechanically and structurally only — never change what the fix checks or guards, and never invent semantics the upstream diff doesn't have. Mark the row `BACKPORTED (adapted)` and flag it for reviewer attention in the report and the PR body. An adapted pick is held to the same bar as any other: `e sync --3`, `lint --patches`, and whatever build gate the caller imposes.\n- **DROPPED** is reserved for two cases: (a) the vulnerable code is **absent** on the branch (file, function or feature doesn't exist), or (b) a **subsystem rewrite** where the fix has no counterpart to attach to. Every DROPPED row must say which, with the evidence. Remove a dropped patch fully (delete the file, remove from `.patches` and `config.json`).\n- After resolving: `git add <files> && git -c commit.gpgsign=false am --continue`, then `e patches <repo>` to export the resolved patch, then re-run `e sync --3`. Repeat until clean.\n\n## 6. Export → lint → re-apply loop\n\n```bash\ne patches all\nnode script/lint.js --patches   # must exit 0\n```\n\nIf lint reports findings (typically trailing whitespace on `+` content lines), fixing them **changes the bytes the patch writes**, which invalidates the `index <old>..<new>` blob hashes that `e patches` baked in. Hand-editing a `.patch` and pushing it as-is will pass lint locally but fail CI's Apply Patches re-export check with a one-line `index` hash diff.\n\nSo whenever lint (or you) modifies any `.patch` file after export, round-trip once more:\n\n```bash\n# fix the lint findings in patches/**/*.patch, then:\ne sync            # re-apply the edited patches (no --3 needed; they applied cleanly last time)\ne patches all     # re-export so index blob hashes match the edited content\nnode script/lint.js --patches      # must now exit 0\ngit diff --quiet -- patches/ || { echo \"patches changed again — repeat the loop\"; }\n```\n\nRepeat until `lint --patches` exits 0 **and** `git diff -- patches/` is empty after the final `e patches all`. Only then is the patch set CI-stable.\n\n## 7. Commit, push, PR\n\n```bash\ngit add patches/\ngit commit -m \"chore: cherry-pick <N> changes from <dirs>\"\ngit push origin HEAD\ngh pr create --repo electron/electron --base <branch> --head <this-branch> \\\n  --title \"chore: cherry-pick <N> changes from <dirs>\" \\\n  --label \"<branch>\" --label backport-check-skip --label semver/patch --label \"security 🔒\" \\\n  --body-file /tmp/pr_body.md\n```\n\nPR body format — follow `.github/PULL_REQUEST_TEMPLATE.md` (`Description of Change` / `Checklist` / `Release Notes` sections; PRs that don't follow it are auto-closed):\n\n```markdown\n#### Description of Change\n\nBackports the following changes:\n\n* [`<shortCommit>`](<gerrit-CL-url>) from <patchDir> — <subject>\n* [`<shortCommit>`](<gerrit-CL-url>) from <patchDir> — <subject> (adapted for <branch>; see patch header)\n* ...\n\n#### Checklist\n\n- [x] I have filled out the PR description\n- [x] [I have reviewed and verified the changes](https://github.com/electron/governance/blob/main/policy/ai.md)\n\n#### Release Notes\n\nNotes: Backported fixes from upstream Chromium and V8.\n```\n\n**Keep the PR body low-key about security.** The PR is public the moment it opens, while the fixes only protect users after a release ships — don't advertise the exploit map in between. Concretely: no CVE numbers, no crbug.com links, no \"security\"/\"0-day\"/severity wording anywhere in the title, body, or `Notes:` line. The `security 🔒` label is fine (it's how releases track these). Upstream commit subjects stay verbatim even when they say \"UAF\" — rewriting them breaks traceability to the Gerrit CL. Adjust the `Notes:` wording to match what's actually in the set (e.g. drop \"and V8\" if no v8 patches).\n\nKeep the CVE↔CL mapping out of the PR entirely: leave it in the local notes file (`/tmp/cve_cls.txt`) and report it to the user in chat, including any adapted, dropped or skipped fixes with reasons.\n\nRestore `e use <previous>` when done.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.electron/skill-3",
+        "type": "util",
+        "title": "SKILL",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": ".claude/skills/electron-chromium-upgrade/SKILL.md",
+            "lang": "md",
+            "bytes": 14173,
+            "sha256": "ce5b064b1d77c66f8d8e39188c0507416c51fd774f13081a0c8bfaeed7364122"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 85038,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": ".claude/skills/electron-chromium-upgrade/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/electron-chromium-upgrade/SKILL.md",
+          "text": "---\nname: electron-chromium-upgrade\ndescription: Guide for performing Chromium version upgrades in the Electron project. Use when working on the roller/chromium/main branch to fix patch conflicts during `e sync --3`. Covers the patch application workflow, conflict resolution, analyzing upstream Chromium changes, and proper commit formatting for patch fixes.\n---\n\n# Electron Chromium Upgrade: Phase One\n\n## Summary\n\nRun `e sync --3` repeatedly, fixing patch conflicts as they arise, until it succeeds. Then export patches and commit changes atomically.\n\n## Success Criteria\n\n**Linter Requirements**:\n- Code/patch edits: Title must be exactly `{CL-Number}: {upstream CL original title}` with `Ref: {URL}` in the body.\n- Metadata-only patch updates (hashes/line numbers): Message must be exactly `chore: update patches` with no body.\n\nPhase One is complete when:\n- `e sync --3` exits with code 0 (no patch failures)\n- All changes are committed per the commit guidelines\n\nDo not stop until these criteria are met.\n\n**CRITICAL** Do not delete or skip patches unless 100% certain the patch is no longer needed. Complicated conflicts or hard to resolve issues should be presented to the user after you have exhausted all other options. Do not delete the patch just because you can't solve it.\n\n**CRITICAL** Never use `git am --skip` and then manually recreate a patch by making a new commit. This destroys the original patch's authorship, commit message, and position in the series. If `git am --continue` reports \"No changes\", investigate why — the changes were likely absorbed by a prior conflict resolution's 3-way merge. Present this situation to the user rather than skipping and recreating.\n\n## Context\n\nThe `roller/chromium/main` branch is created by automation to update Electron's Chromium dependency SHA. No work has been done to handle breaking changes between the old and new versions.\n\n**Key directories:**\n- Current directory: Electron repo (always run `e` commands here)\n- `..` (parent): Chromium repo (where most patches apply)\n- `patches/`: Patch files organized by target\n- `docs/development/patches.md`: Patch system documentation\n\n## Pre-flight Checks\n\nRun these once at the start of each upgrade session:\n\n1. **Clear rerere cache** (if enabled): `git rerere clear` in both the electron and `..` repos. Stale recorded resolutions from a prior attempt can silently apply wrong merges.\n2. **Ensure pre-commit hooks are installed**: Check that `git config core.hooksPath` prints `.husky/_` and that `.husky/_/pre-commit` exists (husky does not use `.git/hooks/`). If not, run `yarn husky` to install it. The hook runs `lint-staged`, which handles clang-format for C++ files and runs `script/lint-roller-chromium-changes.mjs` on every commit.\n\n## Workflow\n\n1. Run `e sync --3` (the `--3` flag enables 3-way merge, always required)\n2. If succeeds → skip to step 5\n3. If patch fails:\n   - Identify target repo and patch from error output\n   - Analyze failure (see references/patch-analysis.md)\n   - Fix conflict in target repo's working directory\n   - Run `git am --continue` in affected repo\n   - Repeat until all patches for that repo apply\n   - IMPORTANT: Once `git am --continue` succeeds you MUST run `e patches {target}` to export fixes\n   - Return to step 1\n4. When `e sync --3` succeeds, run `e patches all`\n5. **Regenerate the derived file lists.** Electron checks in lists that mirror Chromium's DEPS pins, and the gn-check CI job fails the roll on every platform if any of them is stale. The roller bot bumps `DEPS` without running the pre-commit hook that normally regenerates them, so run the generators by hand now (the gn-check job runs the `--check` form of each):\n   ```bash\n   node script/gen-hunspell-filenames.js   # filenames.hunspell.gni (from ../third_party/hunspell_dictionaries)\n   node script/gen-libc++-filenames.js     # filenames.libcxx.gni / filenames.libcxxabi.gni\n   node script/gen-siso-revision.js        # build/siso_revision (the gen_siso_revision sync hook usually did this already)\n   node script/gen-filenames.mts --check   # fails only if lib/ or docs/api changed; regenerate without --check if it does\n   ```\n   Then `git status` and commit each changed file on its own:\n   - `build/siso_revision` → `chore: update siso revision` (exact title, no body). CI builds siso from this file.\n   - `filenames.libcxx.gni` → `chore: update libc++ filenames` (exact title, no body, that file only).\n   - `filenames.hunspell.gni` (and `filenames.libcxxabi.gni`, which has no dedicated pattern) → a `{CL-Number}: {upstream CL original title}` commit with a `Ref:` line, where the CL is the upstream commit that moved the pin. Find it from the dep's new SHA in Chromium's `DEPS` (hunspell is `src/third_party/hunspell_dictionaries`, libc++abi is `src/third_party/libc++abi/src`):\n     ```bash\n     cd .. && git log --format='%h %s%n%(trailers:key=Reviewed-on,valueonly)' refs/patches/upstream-head -S<new-dep-sha> -- DEPS\n     ```\n6. **Read `references/phase-one-commit-guidelines.md` NOW**, then commit changes following those instructions exactly.\n\n## Commands Reference\n\n| Command | Purpose |\n|---------|---------|\n| `e sync --3` | Clone deps and apply patches with 3-way merge |\n| `git am --continue` | Continue after resolving conflict (run in target repo) |\n| `e patches {target}` | Export commits from target repo to patch files |\n| `e patches all` | Export all patches from all targets |\n| `e patches {target} --commit-updates` | Export patches and auto-commit trivial changes |\n| `e patches --list-targets` | List targets and config paths |\n\n## Patch System Mental Model\n\n```\npatches/{target}/*.patch  →  [e sync --3]  →  target repo commits\n                          ←  [e patches]   ←\n```\n\n## When to Edit Patches\n\n| Situation | Action |\n|-----------|--------|\n| During active `git am` conflict | Fix in target repo, then `git am --continue` |\n| Modifying patch outside conflict | Edit `.patch` file directly |\n| Creating new patch (rare, avoid) | Commit in target repo, then `e patches {target}` |\n\nFix existing patches 99% of the time rather than creating new ones.\n\n## Patch Fixing Rules\n\n1. **Preserve authorship**: Keep original author in TODO comments (from patch `From:` field)\n2. **Never change TODO assignees**: `TODO(name)` must retain original name\n3. **Update descriptions**: If upstream changed (e.g., `DCHECK` → `CHECK_IS_TEST`), update patch commit message to reflect current state\n4. **Never skip-and-recreate a patch**: If `git am --continue` says \"No changes — did you forget to use 'git add'?\", do NOT run `git am --skip` and create a replacement commit. The patch's changes were already absorbed by a prior 3-way merge resolution. This means an earlier conflict resolution pulled in too many changes. Present the situation to the user for guidance — the correct fix may require re-doing an earlier resolution more carefully to keep each patch's changes separate.\n\n# Electron Chromium Upgrade: Phase Two\n\n## Summary\n\nRun `e build -k 999 -- --quiet` repeatedly, fixing build issues as they arise, until it succeeds. Then run `e start --version` to validate Electron launches and commit changes atomically.\n\nRun Phase Two immediately after Phase One is complete.\n\n## Success Criteria\n\n**Linter Requirements**:\n- Code/patch edits: Title must be exactly `{CL-Number}: {upstream CL original title}` with `Ref: {URL}` in the body.\n- Metadata-only patch updates (hashes/line numbers): Message must be exactly `chore: update patches` with no body.\n\nPhase Two is complete when:\n- `e build -k 999 -- --quiet` exits with code 0 (no build failures)\n- `e start --version` has been run to check Electron launches\n- `npm run gn-check` exits with code 0 and every `script/gen-*` `--check` passes (see step 7 — this is what the gn-check CI job runs, and it fails the roll independently of the build)\n- All changes are committed per the commit guidelines\n\nDo not stop until these criteria are met. Do not delete code or features, never comment out code in order to take short cut. Make all existing code, logic and intention work.\n\n## Context\n\nThe `roller/chromium/main` branch is created by automation to update Electron's Chromium dependency SHA. No work has been done to handle breaking changes between the old and new versions. Chromium APIs frequently are renamed or refactored. In every case the code in Electron must be updated to account for the change in Chromium, strongly avoid making changes to the code in chromium to fix Electrons build.\n\n**Key directories:**\n- Current directory: Electron repo (always run `e` commands here)\n- `..` (parent): Chromium repo (do not touch this code to fix build issues, just read it to obtain context)\n\n## Workflow\n\n1. Run `e build -k 999 -- --quiet` (the `--quiet` flag suppresses per-target status lines, showing only errors and the final result)\n2. If succeeds → skip to step 6\n3. If build fails:\n    - Identify underlying file in \"electron\" from the compilation error message\n    - Analyze failure\n    - Fix build issue by adapting Electron's code for the change in Chromium\n    - Run `e build -t {target_that_failed}.o` to build just the failed target we were specifically fixing\n        - You can identify the target_that_failed from the failure line in the build log. E.g. `FAILED: 2e506007-8d5d-4f38-bdd1-b5cd77999a77 \"./obj/electron/chromium_src/chrome/process_singleton_posix.o\" CXX obj/electron/chromium_src/chrome/process_singleton_posix.o` the target name is `obj/electron/chromium_src/chrome/process_singleton_posix.o`\n    - **Read `references/phase-two-commit-guidelines.md` NOW**, then commit changes following those instructions exactly.\n    - Return to step 1\n4. **CRITICAL**: After ANY commit (especially patch commits), immediately run `git status` in the electron repo\n    - Look for other modified `.patch` files that only have index/hunk header changes\n    - These are dependent patches affected by your fix\n    - Commit them immediately with: `git commit -am \"chore: update patches\"`\n5. Return to step 1\n6. When `e build` succeeds, run `e start --version`\n7. **Run the gn-check CI job locally.** CI runs `linux-gn-check`, `macos-gn-check` and `windows-gn-check` on every roll; a green build does not imply they pass. Run exactly what the job runs (see `.github/workflows/pipeline-segment-electron-gn-check.yml`), from the electron directory:\n    ```bash\n    npm run gn-check                          # `gn check` on electron targets against the current out dir\n    node script/gen-hunspell-filenames.js --check\n    node script/gen-libc++-filenames.js --check\n    node script/gen-siso-revision.js --check\n    node script/gen-filenames.mts --check\n    ```\n    - A `gn check` failure means a header is included from a target that is not in `deps` — fix `BUILD.gn`/`filenames.gni` (or the include) in Electron, then re-run. CI checks the `testing` and `release` graphs on all three platforms, so an include guarded by another platform's `BUILDFLAG` can still fail there; read the included header's `BUILD.gn` visibility/deps when the local check passes but CI does not.\n    - A `gen-*` `--check` failure means a derived list is stale: run the generator without `--check` and commit per Phase One step 5.\n8. Check if you have any pending changes in the Chromium repo by running `git status`\n    - If you have changes follow the instructions below in \"A. Patch Fixes\" to correctly commit those modifications into the appropriate patch file\n9. Final commit self-check: run `git log --format='%h %B'` over the commits this upgrade added (everything since the `chore: bump chromium in DEPS` commit) and verify that each upstream CL is referenced by exactly one non-fixup commit — full messages, not just titles, since `Ref:` lines live in commit bodies. If a CL appears in more than one non-fixup commit, consolidate with `git commit --fixup` + autosquash rebase per `references/phase-two-commit-guidelines.md`\n\n## Commands Reference\n\n| Command | Purpose |\n|---------|---------|\n| `e build -k 999 -- --quiet` | Build Electron, continue on errors, suppress status lines |\n| `e build -t {target}.o` | Build just one specific target to verify a fix |\n| `e build --no-remote -t {target}.o` | Same, built locally — use when the remote executor fails on toolchain/module inputs rather than on Electron code |\n| `e start --version` | Validate Electron launches after successful build |\n| `npm run gn-check` | `gn check` over Electron targets, as the gn-check CI job runs it |\n\n## Two Types of Build Fixes\n\n### A. Patch Fixes (for files in chromium_src or patched Chromium files)\n\nWhen the error is in a file that Electron patches (check with `grep -l \"filename\" patches/chromium/*.patch`):\n\n1. Edit the file in the Chromium source tree (e.g., `/src/chrome/browser/...`)\n2. Create a fixup commit targeting the original patch commit:\n    ```bash\n    cd ..  # to chromium repo\n    git add <modified-file>\n    git commit --fixup=<original-patch-commit-hash>\n    GIT_SEQUENCE_EDITOR=: git rebase --autosquash --autostash -i <commit>^\n    ```\n3. Export the updated patch: `e patches chromium`\n4. Commit the updated patch file following `references/phase-one-commit-guidelines.md`.\n\nTo find the original patch commit to fixup: `git log --oneline | grep -i \"keyword from patch name\"`\n\nThe base commit for rebase is the Chromium commit before patches were applied. Find it by checking the `refs/patches/upstream-head` ref.\n\n### B. Electron Code Fixes (for files in shell/, electron/, etc.)\n\nWhen the error is in Electron's own source code:\n\n1. Edit files directly in the electron repo\n2. Commit directly (no patch export needed)\n\n# Critical: Read Before Committing\n\n- Before ANY Phase One commits: Read `references/phase-one-commit-guidelines.md`\n- Before ANY Phase Two commits: Read `references/phase-two-commit-guidelines.md`\n\n# Skill Directory Structure\nThis skill has additional reference files in `references/`:\n- patch-analysis.md - How to analyze patch failures\n- phase-one-commit-guidelines.md - Commit format for Phase One\n- phase-two-commit-guidelines.md - Commit format for Phase Two\n\nRead these when referenced in the workflow steps.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.electron/patch-analysis",
+        "type": "util",
+        "title": "patch-analysis",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": ".claude/skills/electron-chromium-upgrade/references/patch-analysis.md",
+            "lang": "md",
+            "bytes": 4908,
+            "sha256": "574fed83e4289d0d5ceac8f38d43506a6d522188ed4dc9124611f04e7a6933a2"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 29448,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": ".claude/skills/electron-chromium-upgrade/references/patch-analysis.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/electron-chromium-upgrade/references/patch-analysis.md",
+          "text": "# Analyzing Patch Failures\n\n## Investigation Steps\n\n1. **Read the patch file** at `patches/{target}/{patch_name}.patch`\n\n2. **Examine current state** of the file in Chromium at mentioned line numbers\n\n3. **Check recent upstream changes:**\n   ```bash\n   cd ..  # or relevant target repo\n   git log --oneline -10 -- {file}\n   ```\n\n4. **Find Chromium CL** in commit messages:\n   ```\n   Reviewed-on: https://chromium-review.googlesource.com/c/chromium/src/+/{CL_NUMBER}\n   ```\n\n## Critical: Resolve by Intent, Not by Mechanical Merge\n\nWhen resolving a patch conflict, do NOT blindly preserve the patch's old code. Instead:\n\n1. **Understand the upstream CL's full scope** — not just the conflicting hunk.\n   Run `git show <commit> --stat` and read diffs for all affected files.\n   Upstream may have removed structs, members, or methods that the patch\n   references in other hunks or files.\n\n2. **Re-read the patch commit message** to understand its *intent* — what\n   behavior does it need to preserve or add?\n\n3. **Implement the intent against the new upstream code.** If the patch's\n   purpose is \"add a feature flag guard\", add only the guard — don't also\n   restore old code inside the guard that upstream separately removed.\n\n### Lesson: Upstream Removals Break Patch References\n\n- **Trigger:** Patch conflict involves an upstream refactor (not just context drift)\n- **Strategy:** After identifying the upstream CL, check its full diff for\n  removed types, members, and methods. If the patch's old code references\n  something removed, the resolution must use the new upstream mechanism.\n- **Evidence:** An upstream CL removed a `HeadlessModeWindow` struct from a\n  header, but the conflict was only in a `.mm` file. Mechanically keeping the\n  patch's old line (`headless_mode_window_ = ...`) produced code referencing\n  a nonexistent type — caught only on review, not at patch-apply time.\n\n### Lesson: Separate Patch Purpose from Patch Implementation\n\n- **Trigger:** Conflict between \"upstream simplified code\" vs \"patch has older code\"\n- **Strategy:** Identify the *minimal* change the patch needs. If the patch\n  wraps code in a conditional, only add the conditional — don't restore old\n  code that was inside the conditional but was separately cleaned up upstream.\n- **Evidence:** An occlusion patch needed only a feature flag check, but the\n  old patch also contained a version check that upstream intentionally removed.\n  Mechanically preserving the old patch code re-added the removed check.\n\n### Lesson: Finish the Adaptation at Conflict Time\n\n- **Trigger:** A patch conflict involves an upstream API removal or replacement\n- **Strategy:** When resolving the conflict, fully adapt the patch to use the\n  new API in the same commit. Don't remove the old code and leave behind stale\n  references that will \"be fixed in Phase Two.\" Each patch fix commit should be\n  a complete resolution.\n- **Evidence:** A safestorage patch conflicted because Chromium removed Keychain V1.\n  The conflict was resolved by removing V1 hunks, but the remaining code still\n  called V1 methods (`FindGenericPassword` with 3 args, `ItemDelete` with\n  `SecKeychainItemRef`). These should have been adapted to V2 APIs in the same\n  commit, not deferred.\n\n## Common Failure Patterns\n\n| Pattern | Cause | Solution |\n|---------|-------|----------|\n| Context lines don't match | Surrounding code changed | Update context in patch |\n| File not found | File renamed/moved | Update patch target path |\n| Function not found | Refactored upstream | Find new function name |\n| `DCHECK` → `CHECK_IS_TEST` | Macro change | Update to new macro |\n| Deleted code | Feature removed | Verify patch still needed |\n\n## Using Git Blame\n\nTo find the CL that changed specific lines:\n\n```bash\ncd ..\ngit blame -L {start},{end} -- {file}\ngit log -1 {commit_sha}  # Look for Reviewed-on: line\n```\n\n## Verifying Patch Necessity\n\nBefore deleting a patch, verify:\n1. The patched functionality was intentionally removed upstream\n2. Electron doesn't need the patch for other reasons\n3. No other code depends on the patched behavior\n\nWhen in doubt, keep the patch and adapt it.\n\n## Phase Two: Build-Time Patch Issues\n\nSometimes patches that applied successfully in Phase One cause build errors in Phase Two. This can happen when:\n\n1. **Incomplete types**: A patch disables a header include, but new upstream code uses the type\n2. **Missing members**: A patch modifies a class, but upstream added new code referencing the original\n\n### Finding Which Patch Affects a File\n\n```bash\ngrep -l \"filename.cc\" patches/chromium/*.patch\n```\n\nMatching Existing Patch Patterns\n\nWhen fixing build errors in patched files, examine the existing patch to understand its style:\n- Does it use #if 0 / #endif guards?\n- Does it use #if BUILDFLAG(...) conditionals?\n- What's the pattern for disabled functionality?\n\nApply fixes consistent with the existing patch style.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.electron/phase-one-commit-guidelines",
+        "type": "util",
+        "title": "phase-one-commit-guidelines",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": ".claude/skills/electron-chromium-upgrade/references/phase-one-commit-guidelines.md",
+            "lang": "md",
+            "bytes": 8373,
+            "sha256": "11c7c00cf0a9529167a1ea5e05835c2a5b252301f34fcc3c3ede6f33fe09932e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 50238,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": ".claude/skills/electron-chromium-upgrade/references/phase-one-commit-guidelines.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/electron-chromium-upgrade/references/phase-one-commit-guidelines.md",
+          "text": "# Phase One Commit Guidelines\n\nOnly follow these instructions if there are uncommitted changes to `patches/` after Phase One succeeds.\n\nIgnore other instructions about making commit messages, our guidelines are CRITICALLY IMPORTANT and must be followed.\n\n## Each Commit Must Be Complete\n\nWhen resolving a patch conflict, fully adapt the patch to the new upstream code in the same commit. If the upstream change removes an API the patch uses, update the patch to use the replacement API now — don't leave stale references knowing they'll need fixing later. The goal is that each commit represents a finished resolution, not a partial one that defers known work to a future phase.\n\n## Lint Enforcement\n\nCommits on `roller/chromium/*` branches are validated by `script/lint-roller-chromium-changes.mjs`. Every commit MUST match one of the allowed patterns below — there is no fallback. If a commit cannot be made to match an allowed pattern, add a `Skip-Lint: <reason>` trailer as a last-resort escape hatch.\n\nAllowed commit patterns:\n\n1. `fixup! <existing-commit-title>` — fixup against another commit on the branch\n2. `chore: bump chromium in DEPS to <version>` — must be the *only* change to `DEPS`, no other files\n3. `chore: update patches` — exact title, no commit body, only non-content patch changes (index hashes, line numbers, hunk headers)\n4. `chore: update siso revision` — exact title, the only change is `build/siso_revision` (rewritten by the `gen_siso_revision` sync hook)\n5. `chore: update libc++ filenames` — exact title, the only change is `filenames.libcxx.gni` (regenerated by `script/gen-libc++-filenames.js`)\n6. A commit referencing one Chromium CL: title must be exactly `<CL_NUMBER>: <upstream CL's original title>`\n7. A commit referencing multiple Chromium CLs: title is not enforced\n\nA Chromium CL is referenced by including the full Gerrit URL anywhere in the commit message, e.g. `Ref: https://chromium-review.googlesource.com/c/chromium/src/+/7536483`. Appending `#nolint` to the URL excludes that CL from validation (and from the single-CL title check).\n\n## Commit Message Style\n\n**Titles** follow the 60/80-character guideline: simple changes fit within 60 characters, otherwise the limit is 80 characters. Exception: upstream Chromium CL titles are used verbatim even if longer.\n\nAlways include a `Co-Authored-By` trailer identifying the AI model that assisted (e.g., `Co-Authored-By: <AI model attribution>`).\n\n### Patch conflict fixes\n\nUse the upstream CL number and original title as the commit title:\n\n```\n<CL-Number>: <upstream CL's original title>\n\nRef: <Chromium CL link>\n\nCo-Authored-By: <AI model attribution>\n```\n\nUse the **upstream CL's original commit title** verbatim — do not paraphrase or rewrite it. To find it: `git log -1 --format=%s <chromium-commit-hash>`.\n\nFor a CL link in the format `https://chromium-review.googlesource.com/c/chromium/src/+/7536483` the `CL-Number` is `7536483`.\n\nOnly add a description body if it provides clarity beyond the title (e.g., when the patch adaptation is non-obvious). For straightforward context drift or simple API renames, the title + Ref is sufficient.\n\n### Upstreamed patch removal\n\nWhen patches are no longer needed (applied cleanly with \"already applied\" or confirmed upstreamed), group ALL removals into a single commit:\n\n```\nchore: remove upstreamed patches\n\nRef: <Chromium CL link for patch 1>\nRef: <Chromium CL link for patch 2>\n...\n\nCo-Authored-By: <AI model attribution>\n```\n\nIncluding multiple `Ref:` lines satisfies the linter (multi-CL commits skip the title format check). Extract each CL URL from the patch file's `Reviewed-on:` trailer (for cherry-picks) or by searching the upstream history (for non-cherry-pick patches).\n\nIf only one patch is being removed and you can identify its corresponding CL, prefer the single-CL format from \"Patch conflict fixes\" above so the commit conforms to the standard `<CL-Number>: <subject>` pattern. Fall back to `chore: remove upstreamed patches` (plural) only when grouping multiple removals.\n\n### Trivial patch updates\n\nAfter all fix commits, stage remaining trivial changes (index hashes, line numbers, context lines only):\n\n```bash\ngit add patches\ngit commit -m \"chore: update patches\"\n```\n\nThe commit message MUST be exactly `chore: update patches` — no qualifier, no body, no trailers. The linter rejects this commit if any patch file contains `+`/`-` content lines (lines that are not diff headers, hunk markers, or `index` lines).\n\n**Conflict resolution can produce trivial results.** A `git am` conflict doesn't always mean the patch content changed — context drift alone can cause a conflict. After resolving and exporting, inspect the patch diff: if only index hashes, line numbers, and context lines changed (not the patch's own `+`/`-` lines), it's trivial and belongs here, not in a `<CL-Number>: <subject>` commit.\n\n## Atomic Commits\n\nEach patch conflict fix gets its own commit with its own Ref — one commit per upstream CL.\n\nNever combine unrelated upstream CLs into one commit. Two CLs touching the same `.patch` file is NOT a relationship: when a single patch file contains hunks caused by different upstream CLs (e.g., a formatting CL and an API-removal CL that both drifted the same patch), stage per CL with `git add -p` and commit each CL's hunks separately, so each commit contains only the changes its own CL caused. Multiple `Ref:` lines in one commit are only for changes genuinely motivated by those CLs together (such as the grouped `chore: remove upstreamed patches` case above).\n\nIMPORTANT: Try really hard to find the CL reference per the instructions below. Each change you made should in theory have been in response to a change made in Chromium that you identified or can identify. Try for a while to identify and include the ref in the commit message. Do not give up easily.\n\n## Self-Contained Commits Help Bisecting (Advisory)\n\nMaintainers bisect rolls with build-tools' `e rcv`, which reconstructs intermediate\nChromium versions by cherry-picking this branch's commits, keyed on the Gerrit CL URL(s)\nin each commit message. Commits without a CL URL are skipped during reconstruction.\n\nThe preferences below make reconstructions more accurate. They are nice-to-haves, not\nrequirements — completing the roll always comes first:\n\n- Keep the `Ref:` on any commit that changes code or patch content. Reserve Ref-less\n  `chore: update patches` for metadata-only changes (index hashes, line numbers, hunk\n  headers).\n- When practical, fold a CL's patch-file fixes into that CL's own commit rather than a\n  later catch-all `chore: update patches` commit.\n- Squash any `fixup!` commits (e.g. `git rebase --autosquash`) before finishing.\n- Prefer one CL per commit. A commit spanning multiple CLs is fine when the changes are\n  genuinely coupled — include a `Ref:` line for every CL involved.\n\n## Finding CL References\n\nUse `git log` or `git blame` on Chromium source files. Look for:\n\n```\nReviewed-on: https://chromium-review.googlesource.com/c/chromium/src/+/XXXXXXX\n```\n\nIf no CL can be found after thorough searching, the commit must use a `Skip-Lint` trailer (it will otherwise fail lint):\n\n```\n<short description of the patch fix>\n\nCo-Authored-By: <AI model attribution>\nSkip-Lint: <reason — e.g., \"no upstream CL; local build fix\">\n```\n\nSkip-Lint is a last resort. Do not reach for it before genuinely exhausting the search.\n\n## Example Commits\n\n### Patch conflict fix (simple — title is sufficient)\n\n```\n7536483: [DomStorage] Share PurgeOrigins() between LevelDB and SQLite\n\nRef: https://chromium-review.googlesource.com/c/chromium/src/+/7536483\n\nCo-Authored-By: <AI model attribution>\n```\n\n### Patch conflict fix (complex — description adds value)\n\n```\n7540447: Cleanup Keychain V1\n\nUpstream deleted the V1 Keychain API. Removed V1 hunks and adapted\nkeychain_password_mac.mm to use KeychainV2 APIs.\n\nRef: https://chromium-review.googlesource.com/c/chromium/src/+/7540447\n\nCo-Authored-By: <AI model attribution>\n```\n\n### Upstreamed patch removal (multiple)\n\n```\nchore: remove upstreamed patches\n\nRef: https://chromium-review.googlesource.com/c/chromium/src/+/7531001\nRef: https://chromium-review.googlesource.com/c/chromium/src/+/7531234\n\nCo-Authored-By: <AI model attribution>\n```\n\n### Trivial patch updates\n\n```\nchore: update patches\n```\n\n(No body, no trailers.)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.electron/phase-two-commit-guidelines",
+        "type": "util",
+        "title": "phase-two-commit-guidelines",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": ".claude/skills/electron-chromium-upgrade/references/phase-two-commit-guidelines.md",
+            "lang": "md",
+            "bytes": 7288,
+            "sha256": "352f2f509b8ed3024ba08dc32597e201a873a0dc95f9f61413f1c1e7a39af7fe"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 43728,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": ".claude/skills/electron-chromium-upgrade/references/phase-two-commit-guidelines.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/electron-chromium-upgrade/references/phase-two-commit-guidelines.md",
+          "text": "# Phase Two Commit Guidelines\n\nOnly follow these instructions if there are uncommitted changes in the Electron repo after any fixes are made during Phase Two that result a target that was failing, successfully building.\n\nIgnore other instructions about making commit messages, our guidelines are CRITICALLY IMPORTANT and must be followed.\n\n## Lint Enforcement\n\nCommits on `roller/chromium/*` branches are validated by `script/lint-roller-chromium-changes.mjs`. Every commit MUST match one of the allowed patterns below — there is no fallback. If a commit cannot be made to match an allowed pattern, add a `Skip-Lint: <reason>` trailer as a last-resort escape hatch.\n\nAllowed commit patterns:\n\n1. `fixup! <existing-commit-title>` — fixup against another commit on the branch\n2. `chore: bump chromium in DEPS to <version>` — must be the *only* change to `DEPS`, no other files\n3. `chore: update patches` — exact title, no commit body, only non-content patch changes (index hashes, line numbers, hunk headers)\n4. A commit referencing one Chromium CL: title must be exactly `<CL_NUMBER>: <upstream CL's original title>`\n5. A commit referencing multiple Chromium CLs: title is not enforced\n\nA Chromium CL is referenced by including the full Gerrit URL anywhere in the commit message, e.g. `Ref: https://chromium-review.googlesource.com/c/chromium/src/+/7536483`. Appending `#nolint` to the URL excludes that CL from validation (and from the single-CL title check).\n\n## Commit Message Style\n\n**Titles** follow the 60/80-character guideline: simple changes fit within 60 characters, otherwise the limit is 80 characters. Exception: upstream Chromium CL titles are used verbatim even if longer.\n\nAlways include a `Co-Authored-By` trailer identifying the AI model that assisted (e.g., `Co-Authored-By: <AI model attribution>`).\n\n## Two Commit Types\n\n### For Electron Source Changes (shell/, electron/, etc.)\n\n```\n{CL-Number}: {upstream CL's original title}\n\nRef: {Chromium CL link}\n\nCo-Authored-By: <AI model attribution>\n```\n\nUse the **upstream CL's original commit title** — do not paraphrase or rewrite it. To find it: `git log -1 --format=%s <chromium-commit-hash>`.\n\nOnly add a description body if it provides clarity beyond what the title already says (e.g., when Electron's adaptation is non-obvious). For simple renames, method additions, or straightforward API updates, the title + Ref link is sufficient.\n\nEach change should have its own commit and its own Ref. Logically group into commits that make sense rather than one giant commit. Include multiple \"Ref\" links in one commit only when the changes are genuinely one inseparable adaptation motivated by those CLs together — never combine unrelated CLs into a single commit.\n\n**Check for an existing commit first — one commit per CL for the whole upgrade.** Before creating a `{CL-Number}: {title}` commit, check whether a commit referencing that CL already exists on the branch:\n\n```bash\ngit log --oneline --grep={CL-Number}\n```\n\nA commit for the same CL may already exist from Phase One (e.g., a patch fix for the same upstream change), from an earlier build-fix iteration, or from before a context compaction. If one exists, do NOT create a second commit with the same Ref — fold the new changes into the existing commit:\n\n```bash\ngit add <files>\ngit commit --fixup=<existing-commit-hash>\nGIT_SEQUENCE_EDITOR=: git rebase --autosquash -i <existing-commit-hash>^\n```\n\nIf the autosquash rebase hits conflicts, run `git rebase --abort` and keep the `fixup! ...` commit as-is — the linter allows it (pattern 1) and it keeps the pairing visible to reviewers.\n\nFor a CL link in the format `https://chromium-review.googlesource.com/c/chromium/src/+/2958369` the \"CL-Number\" is `2958369`.\n\nIMPORTANT: Try really hard to find the CL reference. Each change you made should in theory have been in response to a change in Chromium. Do not give up easily.\n\n### For Patch Updates (patches/chromium/*.patch)\n\nUse the same fixup workflow as Phase One and follow `references/phase-one-commit-guidelines.md` for the commit message format (`<CL-Number>: <upstream CL's original title>`).\n\n## Dependent Patch Header Updates\n\nAfter any patch modification, check for other affected patches:\n\n```bash\ngit status\n# If other .patch files show as modified with only index, line number, and context changes:\ngit add patches/\ngit commit -m \"chore: update patches\"\n```\n\nThe commit message MUST be exactly `chore: update patches` — no qualifier, no body, no trailers. The linter rejects this commit if any patch file contains `+`/`-` content lines (lines that are not diff headers, hunk markers, or `index` lines).\n\n\n### Required Patterns\n\nTo pass the linter, use specific Chromium CL formats instead of generic titles:\n- ✅ `7865783: Remove CookiePartitionKeyCollection::Todo()` (instead of generic \"fix build\")\n- ✅ `7860920: [GlowUp] Create rounded components/vector_icons/ icons` (instead of generic \"fix patches\")\n- ✅ `chore: update patches` (exactly these words, no body allowed, for metadata-only patch updates)\n\n## Self-Contained Commits Help Bisecting (Advisory)\n\nMaintainers bisect rolls with build-tools' `e rcv`, which reconstructs intermediate\nChromium versions by cherry-picking this branch's commits, keyed on the Gerrit CL URL(s)\nin each commit message. Commits without a CL URL are skipped during reconstruction.\n\nThe preferences below make reconstructions more accurate. They are nice-to-haves, not\nrequirements — completing the roll always comes first:\n\n- Keep the `Ref:` on any commit that changes code or patch content. Reserve Ref-less\n  `chore: update patches` for metadata-only changes (index hashes, line numbers, hunk\n  headers).\n- When practical, fold a CL's patch-file fixes into that CL's own commit rather than a\n  later catch-all `chore: update patches` commit.\n- Squash any `fixup!` commits (e.g. `git rebase --autosquash`) before finishing.\n- Prefer one CL per commit. A commit spanning multiple CLs is fine when the changes are\n  genuinely coupled — include a `Ref:` line for every CL involved.\n\n## Finding CL References\n\nUse git log or git blame on Chromium source files. Look for:\n\n```\nReviewed-on: https://chromium-review.googlesource.com/c/chromium/src/+/XXXXXXX\n```\n\nIf no CL can be found after thorough searching, the commit must use a `Skip-Lint` trailer (it will otherwise fail lint):\n\n```\n<short description of the change>\n\nCo-Authored-By: <AI model attribution>\nSkip-Lint: <reason — e.g., \"no upstream CL; local build fix\">\n```\n\nSkip-Lint is a last resort. Do not reach for it before genuinely exhausting the search.\n\n## Example Commits\n\n### Electron Source Fix (simple — title is self-explanatory)\n\n```\n7535923: Rename ozone buildflags\n\nRef: https://chromium-review.googlesource.com/c/chromium/src/+/7535923\n\nCo-Authored-By: <AI model attribution>\n```\n\n### Electron Source Fix (complex — description adds value)\n\n```\n7534194: Convert some functions in ui::Clipboard to async\n\nAdapted ExtractCustomPlatformNames calls to use RunLoop pattern\nconsistent with existing ReadImage implementation, since upstream\nconverted the API from synchronous return to callback-based.\n\nRef: https://chromium-review.googlesource.com/c/chromium/src/+/7534194\n\nCo-Authored-By: <AI model attribution>\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.electron/electron",
+        "type": "scaffold",
+        "title": "electron",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 5811,
+            "sha256": "1875af208eefe31eeea38be2970081a00dfb9e0dea7bae81f7d16701bc207ab6"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 4450,
+            "sha256": "cb788749d3f0d3991e9c17b0cbcd9fd15a8c9bd73e45874d0a936fdbd9d3745b"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 61566,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"@electron-ci/dev-root\",\n  \"version\": \"0.0.0-development\",\n  \"repository\": \"https://github.com/electron/electron\",\n  \"description\": \"Build cross platform desktop apps with JavaScript, HTML, and CSS\",\n  \"devDependencies\": {\n    \"@azure/storage-blob\": \"^12.28.0\",\n    \"@datadog/datadog-ci\": \"^5.17.0\",\n    \"@electron/asar\": \"^4.3.0\",\n    \"@electron/docs-parser\": \"^3.0.3\",\n    \"@electron/fiddle-core\": \"^2.2.2\",\n    \"@electron/get\": \"^5.0.0\",\n    \"@electron/github-app-auth\": \"^3.2.0\",\n    \"@electron/lint-roller\": \"^4.0.0\",\n    \"@electron/typescript-definitions\": \"^10.0.0\",\n    \"@hurdlegroup/robotjs\": \"^0.12.3\",\n    \"@octokit/rest\": \"^22.0.1\",\n    \"@sentry/cli\": \"3.6.2\",\n    \"@types/minimist\": \"^1.2.5\",\n    \"@types/node\": \"^26.6.5\",\n    \"@types/stream-json\": \"^1.7.8\",\n    \"folder-hash\": \"^4.1.2\",\n    \"husky\": \"^9.1.7\",\n    \"lint-staged\": \"^17.3.0\",\n    \"markdownlint-cli2\": \"^0.18.0\",\n    \"minimist\": \"^1.2.8\",\n    \"node-gyp\": \"^12.3.0\",\n    \"oxfmt\": \"^0.42.0\",\n    \"oxlint\": \"^1.80.0\",\n    \"pre-flight\": \"^2.0.0\",\n    \"rolldown\": \"^1.2.8\",\n    \"semver\": \"^7.6.3\",\n    \"stream-json\": \"^1.9.1\",\n    \"tap-xunit\": \"^2.4.1\",\n    \"typescript\": \"^7.0.2\",\n    \"yaml\": \"^2.8.1\"\n  },\n  \"private\": true,\n  \"scripts\": {\n    \"asar\": \"asar\",\n    \"generate-version-json\": \"node script/generate-version-json.js\",\n    \"lint\": \"node ./script/lint.js && npm run lint:fmt && npm run lint:docs && npm run lint:chromium-roller\",\n    \"lint:js\": \"node ./script/lint.js --js\",\n    \"lint:fmt\": \"oxfmt --check \\\"{lib,spec,script,build,default_app,npm,typings}/**/*.{js,ts,mjs,mts,cjs}\\\"\",\n    \"format\": \"oxfmt --write \\\"{lib,spec,script,build,default_app,npm,typings}/**/*.{js,ts,mjs,mts,cjs}\\\"\",\n    \"lint:clang-format\": \"python3 script/run-clang-format.py -r -c shell/ || (echo \\\"\\\\nCode not formatted correctly.\\\" && exit 1)\",\n    \"lint:clang-tidy\": \"node ./script/run-clang-tidy.mts\",\n    \"lint:cpp\": \"node ./script/lint.js --cc\",\n    \"lint:objc\": \"node ./script/lint.js --objc\",\n    \"lint:py\": \"node ./script/lint.js --py\",\n    \"lint:gn\": \"node ./script/lint.js --gn\",\n    \"lint:docs\": \"npm run lint:js-in-markdown && npm run lint:fmt-in-markdown && npm run create-typescript-definitions && npm run lint:ts-check-js-in-markdown && npm run lint:docs-fiddles && npm run lint:docs-relative-links && npm run lint:markdown && npm run lint:api-history\",\n    \"lint:docs-fiddles\": \"oxlint docs/fiddles\",\n    \"lint:docs-relative-links\": \"lint-roller-markdown-links --resource-root . --root docs \\\"**/*.md\\\"\",\n    \"lint:markdown\": \"node ./script/lint.js --md\",\n    \"lint:ts-check-js-in-markdown\": \"lint-roller-markdown-ts-check --root docs \\\"**/*.md\\\" --ignore \\\"breaking-changes.md\\\"\",\n    \"lint:js-in-markdown\": \"lint-roller-markdown-oxlint --root docs \\\"**/*.md\\\"\",\n    \"lint:fmt-in-markdown\": \"lint-roller-markdown-oxfmt --root docs \\\"**/*.md\\\" --config docs/.oxfmtrc.json\",\n    \"lint:api-history\": \"lint-roller-markdown-api-history --root \\\"./docs/api/\\\" --schema \\\"./docs/api-history.schema.json\\\" --breaking-changes-file \\\"./docs/breaking-changes.md\\\" --check-placement --check-strings \\\"*.md\\\"\",\n    \"lint:chromium-roller\": \"node ./script/lint-roller-chromium-changes.mjs\",\n    \"create-api-json\": \"node script/create-api-json.mjs\",\n    \"create-typescript-definitions\": \"npm run create-api-json && electron-typescript-definitions --api=electron-api.json && node spec/ts-smoke/runner.js\",\n    \"gn-typescript-definitions\": \"npm run create-typescript-definitions && node script/cp.mjs electron.d.ts\",\n    \"pre-flight\": \"pre-flight\",\n    \"gn-check\": \"node ./script/gn-check.js\",\n    \"gn-format\": \"node ./script/lint.js --gn --fix\",\n    \"precommit\": \"lint-staged\",\n    \"preinstall\": \"node -e 'process.exit(0)'\",\n    \"pretest\": \"npm run create-typescript-definitions\",\n    \"prepare\": \"husky\",\n    \"repl\": \"node ./script/start.js --interactive\",\n    \"start\": \"node ./script/start.js\",\n    \"test\": \"node ./script/spec-runner.js\",\n    \"tsc\": \"tsc\",\n    \"bundle\": \"node build/bundle/bundle.mjs\",\n    \"typecheck\": \"node build/bundle/typecheck.mjs\"\n  },\n  \"license\": \"MIT\",\n  \"author\": \"Electron Community\",\n  \"keywords\": [\n    \"electron\"\n  ],\n  \"lint-staged\": {\n    \"*\": [\n      \"npm run lint:chromium-roller\"\n    ],\n    \"*.{js,ts,mjs,mts,cjs}\": [\n      \"oxfmt --write\"\n    ],\n    \"*.{js,ts,mjs,mts}\": [\n      \"node script/lint.js --js --fix --only --\",\n      \"oxfmt --write\"\n    ],\n    \"*.{js,mjs,ts,mts,d.ts}\": [\n      \"node script/gen-filenames.mts\"\n    ],\n    \"*.{cc,mm,c,h}\": [\n      \"python3 script/run-clang-format.py -r -c --fix\"\n    ],\n    \"*.md\": [\n      \"npm run lint:docs\"\n    ],\n    \"*.{gn,gni}\": [\n      \"npm run gn-check\",\n      \"node ./script/lint.js --gn --fix --only --\"\n    ],\n    \"*.py\": [\n      \"node script/lint.js --py --fix --only --\"\n    ],\n    \"docs/api/**/*.md\": [\n      \"node script/gen-filenames.mts\",\n      \"markdownlint-cli2 --config .autofix.markdownlint-cli2.jsonc --fix\"\n    ],\n    \"{*.patch,.patches}\": [\n      \"node script/lint.js --patches --only --\",\n      \"node script/check-patch-diff.mts\"\n    ],\n    \"DEPS\": [\n      \"node script/gen-hunspell-filenames.js\",\n      \"node script/gen-libc++-filenames.js\",\n      \"node script/gen-siso-revision.js\"\n    ],\n    \".github/workflows/pipeline-segment-electron-build.yml\": [\n      \"node script/copy-pipeline-segment-publish.js\"\n    ]\n  },\n  \"resolutions\": {\n    \"dbus-native/xml2js\": \"0.5.0\",\n    \"minimist@npm:~0.0.1\": \"0.2.4\",\n    \"put\": \"npm:@nornagon/put@0.0.8\",\n    \"get-intrinsic\": \"^1.3.0\",\n    \"js-yaml@npm:4.1.0\": \"4.3.1\",\n    \"markdown-it@npm:14.1.0\": \"14.3.0\",\n    \"serialize-javascript@npm:^6.0.2\": \"^7.0.5\"\n  },\n  \"packageManager\": \"yarn@4.18.0\",\n  \"workspaces\": [\n    \".github/workflows\",\n    \"script/pgo\",\n    \"spec\",\n    \"spec/fixtures/native-addon/*\"\n  ],\n  \"dependenciesMeta\": {\n    \"@sentry/cli\": {\n      \"built\": true\n    }\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "[![Electron Logo](https://electronjs.org/images/electron-logo.svg)](https://electronjs.org)\n\n[![GitHub Actions Build Status](https://github.com/electron/electron/actions/workflows/build.yml/badge.svg)](https://github.com/electron/electron/actions/workflows/build.yml)\n\n:memo: Available Translations: 🇨🇳 🇧🇷 🇪🇸 🇯🇵 🇷🇺 🇫🇷 🇺🇸 🇩🇪.\nView these docs in other languages on our [Crowdin](https://crowdin.com/project/electron) project.\n\nThe Electron framework lets you write cross-platform desktop applications\nusing JavaScript, HTML and CSS. It is based on [Node.js](https://nodejs.org/) and\n[Chromium](https://www.chromium.org) and is used by the\n[Visual Studio Code](https://github.com/Microsoft/vscode/) and many other [apps](https://electronjs.org/apps).\n\nFollow [@electronjs](https://twitter.com/electronjs) on Twitter for important\nannouncements.\n\nThis project adheres to the Contributor Covenant\n[code of conduct](https://github.com/electron/electron/tree/main/CODE_OF_CONDUCT.md).\nBy participating, you are expected to uphold this code. Please report unacceptable\nbehavior to [coc@electronjs.org](mailto:coc@electronjs.org).\n\n## Installation\n\nTo install prebuilt Electron binaries, use [`npm`](https://docs.npmjs.com/).\nThe preferred method is to install Electron as a development dependency in your\napp:\n\n```sh\nnpm install electron --save-dev\n```\n\nFor more installation options and troubleshooting tips, see\n[installation](docs/tutorial/installation.md). For info on how to manage Electron versions in your apps, see\n[Electron versioning](docs/tutorial/electron-versioning.md).\n\n## Platform support\n\nEach Electron release provides binaries for macOS, Windows, and Linux.\n\n* macOS (Ventura and up): Electron provides 64-bit Intel and Apple Silicon / ARM binaries for macOS.\n* Windows (Windows 10 and up): Electron provides `x64` (`amd64`) and `arm64` binaries for Windows.\n* Linux: Electron provides `x64` (`amd64`) and `arm64` binaries for Linux. Electron supports major Linux distributions (e.g., Ubuntu, Fedora, Debian) in versions that are still supported by both Chromium and the distro maker (without requiring a paid subscription). The prebuilt binaries are built on Ubuntu.\n\nIn general, Electron tries to [align with Chromium on platform support](https://support.google.com/chrome/answer/95346).\n\n## Electron Fiddle\n\nUse [`Electron Fiddle`](https://github.com/electron/fiddle)\nto build, run, and package small Electron experiments, to see code examples for all of Electron's APIs, and\nto try out different versions of Electron. It's designed to make the start of your journey with\nElectron easier.\n\n## Resources for learning Electron\n\n* [electronjs.org/docs](https://electronjs.org/docs) - All of Electron's documentation\n* [electron/fiddle](https://github.com/electron/fiddle) - A tool to build, run, and package small Electron experiments\n\n## Programmatic usage\n\nMost people use Electron from the command line, but if you require `electron` inside\nyour **Node app** (not your Electron app) it will return the file path to the\nbinary. Use this to spawn Electron from Node scripts:\n\n```javascript\nconst electron = require('electron')\nconst proc = require('node:child_process')\n\n// will print something similar to /Users/maf/.../Electron\nconsole.log(electron)\n\n// spawn Electron\nconst child = proc.spawn(electron)\n```\n\n### Mirrors\n\n* [China](https://npmmirror.com/mirrors/electron/)\n\nSee the [Advanced Installation Instructions](https://www.electronjs.org/docs/latest/tutorial/installation#mirror) to learn how to use a custom mirror.\n\n## Documentation translations\n\nWe crowdsource translations for our documentation via [Crowdin](https://crowdin.com/project/electron).\nWe currently accept translations for Chinese (Simplified), French, German, Japanese, Portuguese,\nRussian, and Spanish.\n\n## Contributing\n\nIf you are interested in reporting/fixing issues and contributing directly to the code base, please see [CONTRIBUTING.md](CONTRIBUTING.md) for more information on what we're looking for and how to get started.\n\n## Community\n\nInfo on reporting bugs, getting help, finding third-party tools and sample apps,\nand more can be found on the [Community page](https://www.electronjs.org/community).\n\n## License\n\n[MIT](https://github.com/electron/electron/blob/main/LICENSE)\n\nWhen using Electron logos, make sure to follow [OpenJS Foundation Trademark Policy](https://trademark-policy.openjsf.org/).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.electron/devcontainer",
+        "type": "prompt",
+        "title": ".devcontainer",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": ".devcontainer/README.md",
+            "lang": "md",
+            "bytes": 2540,
+            "sha256": "3409d41605e4b3c14e5a0162112122ca660f201c7b00c857daccee3141885220"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Electron Dev on Codespaces",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 15240,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": ".devcontainer"
+        }
+      },
+      "content": [
+        {
+          "path": ".devcontainer/README.md",
+          "text": "# Electron Dev on Codespaces\n\nWelcome to the Codespaces Electron Developer Environment.\n\n## Quick Start\n\nUpon creation of your codespace you should have [build tools](https://github.com/electron/build-tools) installed and an initialized gclient checkout of Electron.  In order to build electron you'll need to run the following command.\n\n```bash\ne build\n```\n\nThe initial build will take ~8 minutes.  Incremental builds are substantially quicker.  If you pull changes from upstream that touch either the `patches` folder or the `DEPS` folder you will have to run `e sync` in order to keep your checkout up to date.\n\n## Directory Structure\n\nCodespaces doesn't lean very well into gclient based checkouts, the directory structure is slightly strange.  There are two locations for the `electron` checkout that both map to the same files under the hood.\n\n```graphql\n# Primary gclient checkout container\n/workspaces/gclient/*\n  └─ src/* - # Chromium checkout\n     └─ electron - # Electron checkout\n# Symlinked Electron checkout (identical to the above)\n/workspaces/electron\n```\n\n## Reclient\n\nIf you are a maintainer [with Reclient access](../docs/development/reclient.md) you'll need to ensure you're authenticated when you spin up a new codespaces instance.  You can validate this by checking `e d rbe info` - your build-tools configuration should have `Access` type `Cache & Execute`:\n\n```console\nAuthentication Status: Authenticated\nSince:     2024-05-28 10:29:33 +0200 CEST\nExpires:   2024-08-26 10:29:33 +0200 CEST\n...\nAccess:    Cache & Execute\n```\n\nTo authenticate if you're not logged in, run `e d rbe login` and follow the link to authenticate.\n\n## Running Electron\n\nYou can run Electron in a few ways.  If you just want to see if it launches:\n\n```bash\n# Enter an interactive JS prompt headlessly\nxvfb-run e start -i\n```\n\nBut if you want to actually see Electron you will need to use the built-in VNC capability.  If you click \"Ports\" in codespaces and then open the `VNC web client` forwarded port you should see a web based VNC portal in your browser.  When you are asked for a password use `builduser`.\n\nOnce in the VNC UI you can open `Applications -> System -> XTerm` which will open a VNC based terminal app and then you can run `e start` like normal and Electron will open in your VNC session.\n\n## Running Tests\n\nYou run tests via build-tools and `xvfb`.\n\n```bash\n# Run all tests\nxvfb-run e test\n\n# Run the main process tests\nxvfb-run e test --runners=main\n\n# Run the old remote tests\nxvfb-run e test --runners=remote\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.electron/default-app",
+        "type": "scaffold",
+        "title": "default_app",
+        "description": ":electron: Build cross-platform desktop apps with JavaScript, HTML, and CSS",
+        "version": "0.1.0",
+        "author": "dev.electron",
+        "files": [
+          {
+            "path": "default_app/package.json",
+            "lang": "json",
+            "bytes": 95,
+            "sha256": "3688987acbbeeea464615eee547ab4feca1c33e71ff85607e84e5167ebc595fc"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 570,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "electron",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "electron/electron",
+          "ref": "main",
+          "path": "default_app"
+        }
+      },
+      "content": [
+        {
+          "path": "default_app/package.json",
+          "text": "{\n  \"name\": \"electron\",\n  \"productName\": \"Electron\",\n  \"main\": \"main.js\",\n  \"type\": \"module\"\n}\n"
+        }
+      ]
+    }
+  ]
+}

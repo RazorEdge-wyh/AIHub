@@ -1,0 +1,385 @@
+{
+  "repo": "morluto/rea",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.morluto/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Reverse engineer anything with agents, from app behavior down to native binaries",
+        "version": "0.1.0",
+        "author": "dev.morluto",
+        "files": [
+          {
+            "path": ".agents/skills/rea-analysis-optimization/SKILL.md",
+            "lang": "md",
+            "bytes": 9112,
+            "sha256": "554817f8535aba08f642b0ee3e8bc81bc3046cf82c2afb9fd1ce85a7fd07b471"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 54672,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "morluto",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "morluto/rea",
+          "ref": "main",
+          "path": ".agents/skills/rea-analysis-optimization/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/rea-analysis-optimization/SKILL.md",
+          "text": "---\nname: rea-analysis-optimization\ndescription: Optimize REA providers and shared analysis workflows for agent context, latency, CPU, and memory while preserving correctness and Evidence. Use for analysis bottlenecks and cache or query design; CI/test-suite optimization belongs to rea-ci-tests-audit.\n---\n\n# REA analysis optimization\n\nFind a concrete source of unnecessary work, change it at its owner, and verify\nequivalent completed investigations. A useful outcome can also be a measured\ndecision to leave an implementation alone.\n\nFollow the checkout's [performance priorities](../../../AGENTS.md#performance),\n[tool design](../../../docs/development/tool-design.md), and\n[testing guide](../../../docs/development/testing.md). This skill supplies an optimization\nworkflow, not additional permission to execute targets, publish, or merge.\nUse the current contracts, provider prerequisites, and user authorization.\n\nReserve performance measurements for changes that target performance or have a\nconcrete regression concern. Routine cleanup uses correctness checks and does\nnot require this optimization workflow or synthetic benchmarks merely because\nhelper calls, imports, or representations change.\n\nRead [the Kuna case study](references/kuna-case-study.md) when selecting a\nreuse strategy or interpreting a benchmark. Its pinned observations illustrate\ntradeoffs; they are not current-provider guarantees or universal speedups.\n\n## Pin the question and the correctness oracle\n\nDescribe the analyst's completed task, including the facts and relationships\nneeded to answer it, requested detail, source access, and meaningful unknowns.\nChoose a representative real artifact and a small or empty case. Record the\nbaseline revision, target digest, engine identity, options, host, and entrypoint.\nUse a separate checkout for changes without disturbing other work.\n\nEstablish an oracle independent of the changed implementation: source-built\nfixture expectations, independently mapped file bytes, or a native producer\npaired with checks of its interpretation. Comparing two wrappers around the\nsame faulty decoder does not establish correctness. Preserve address widths,\nsame-address alternatives, unresolved endpoints, coverage, and source linkage.\nAn empty result proves absence only within the actually examined scope.\n\n## Locate the earliest unnecessary work\n\nTrace one public CLI or MCP task through shared application code to its producer.\nMeasure relevant phases: admission and identity checks, native analysis,\ndecoding, lookup, projection, serialization, Evidence retention, and cleanup.\nInclude catalog discovery and extra calls when they affect the completed task.\n\nUse the evidence to choose the smallest structural correction:\n\n| Observed cost                     | Candidate correction                                                        | Condition to establish                                                                |\n| --------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |\n| Repeated scans of validated facts | Reuse existing order, `Map`/`Set` index, or single pass                     | The owner establishes ordering and identity; every matching alternative survives      |\n| Full-tree re-parse / deep-clone   | Validate once with `ownedJson*` or envelope-only parse                      | Payload is exclusively owned or already validated by the owning decoder boundary      |\n| Unnecessary secondary pass/spawn  | Derive a tiny pass-1 existence summary / pruning index                      | The summary is exact for the primary stream so skipping preserves identical answers   |\n| Repeated equivalent engine work   | Share a validated result or in-flight producer                              | Inputs, freshness, lifetime, and per-caller outcomes remain explicit                  |\n| Full reports for selected facts   | Push selection or projection to the earliest capable owner                  | Required facts and evidence remain reachable; examined coverage is reported           |\n| Large temporary transport buffers | Decode incrementally or use bounded source reads                            | Validate the whole admitted document; retained facts and copies still consume memory  |\n| Full-file archive buffering       | Stream SHA-256 + prefix and use random-access `FileHandle`                  | Single-descriptor TOCTOU stability re-verified before close; identity kept on failure |\n| Full-collection re-indexing       | Update secondary indexes incrementally on mutations                         | Incremental updates match full rebuilds; reset isolates snapshots                     |\n| Unbounded listings or traversals  | Optional `limit`/`offset` or `max_depth`/`max_nodes` + `O(limit)` fast path | Omitted bounds stay complete; truncated replies report `partial` and continuation     |\n| Unbounded IPC/pipe frame buffers  | High-water `pause()`/`resume()` backpressure in frame reader                | Bounded memory under slow consumers; cancellation and close remain clean              |\n| Many repeated homogeneous reads   | Share admission, decoding, or batch work                                    | Preserve item identity, order where required, and individual failures                 |\n\nDo not introduce an index, generic cache, batch endpoint, or orchestration layer\nwithout identifying the work it removes and its maintenance/resource cost.\nProjection after materializing a full report may reduce output while leaving\nanalysis time and peak memory unchanged. Fix missing or incorrect facts before\nbenchmarking an alternative composition against a better-covered workflow.\n\n## Keep one interpretation and a defined reuse lifetime\n\nLet the producer boundary validate and normalize facts once. Consumers query\nthat representation through the shared CLI/MCP implementation; adapters should\nnot rebuild relationships or independently reinterpret raw reports. Keep lookup\nidentity separate from display formatting. Reuse contracts when their intent\nmatches, honoring requested detail and complete Evidence access.\n\nFor every cache or shared producer, state its key, owner, invalidation, retained\nsize, and lifetime. Account for result-affecting target bytes, engine contents,\nanalysis options, architecture/load mapping, and parser/schema versions where\nthey affect reuse. Validate live state before calling a cached observation\ncurrent. Cache a refusal only when it is deterministic for that validated key;\nmalformed, partial, transient, or cancelled attempts need explicit retry policy.\n\nOne cancelled waiter must not invalidate a successful peer. Preserve producer\nfailure context and each caller's cancellation reason. Retain ownership and\ncapacity charges until shared work and cleanup settle; preserve completed\nobservations when cleanup fails. Exercise invalidation, concurrent consumers,\nlast-waiter cancellation, close, and cleanup retry when those paths change.\n\nBound the process family and retained state, not just a parent heap or worker\ncount. Account for decoding and serialization expansion before allocation.\nChoose CPU, memory, concurrency, and disk limits from the host and workload;\nstop before OOM and verify owned cleanup. A guard-stopped task is incomplete.\nDo not replace a transport buffer cap with an unbounded retained inventory or\nhide partial results behind a success status.\n\n## Compare completed tasks and limit the claim\n\nRun the affected real public workflow before and after with equivalent inputs,\nresults, coverage, and Evidence semantics. Include small inputs so setup costs\nand regressions are visible. Distinguish fresh sessions, warm runtime caches,\nand OS file caches. Alternate or repeat runs when variance affects the decision.\nChoose meaningful boundary regressions for cases the actual engine cannot\nreliably reproduce; a fake engine does not qualify a real provider.\n\nReport task outcome, relevant phase timings, total elapsed and CPU time, peak\nprocess-family memory and its accounting method, resource stops, and cleanup.\nCheck the payload exit status as well as the profiler's. Keep failed attempts\nand identify unmeasured costs; a passing retry does not explain a failure.\n\nFor token claims, count schemas/discovery, arguments, replies, retries, and\ncontinuations needed to finish the task. Label tokenizer estimates separately\nfrom actual model usage and record the client/catalog behavior. Smaller JSON\nalone establishes neither fewer model tokens nor better investigation quality.\nDo not claim a complex-software advantage without completed representative\ninvestigations and comparable correctness/coverage.\n\nFinish with the bottleneck, owning change, preserved semantics, executed\nchecks, before/after measurements, and remaining limits. Keep any integration\nrecord current with its tested revision and distinguish merged production work\nfrom experiment-only code. Stop when the demonstrated bottleneck is resolved\nor further benefit remains speculative.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.morluto/openai",
+        "type": "util",
+        "title": "openai",
+        "description": "Reverse engineer anything with agents, from app behavior down to native binaries",
+        "version": "0.1.0",
+        "author": "dev.morluto",
+        "files": [
+          {
+            "path": ".agents/skills/rea-analysis-optimization/agents/openai.yaml",
+            "lang": "yaml",
+            "bytes": 283,
+            "sha256": "56b9f54df5f01eb8a0ebd0eadb33f565519737494849ad188865f9f595a03da3"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1698,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "morluto",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "morluto/rea",
+          "ref": "main",
+          "path": ".agents/skills/rea-analysis-optimization/agents/openai.yaml"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/rea-analysis-optimization/agents/openai.yaml",
+          "text": "interface:\n  display_name: \"REA analysis optimization\"\n  short_description: \"Optimize analysis with preserved Evidence and measured costs\"\n  default_prompt: \"Use $rea-analysis-optimization to find and verify a concrete analysis bottleneck while preserving correctness and Evidence.\"\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.morluto/kuna-case-study",
+        "type": "prompt",
+        "title": "kuna-case-study",
+        "description": "Reverse engineer anything with agents, from app behavior down to native binaries",
+        "version": "0.1.0",
+        "author": "dev.morluto",
+        "files": [
+          {
+            "path": ".agents/skills/rea-analysis-optimization/references/kuna-case-study.md",
+            "lang": "md",
+            "bytes": 6520,
+            "sha256": "69af48780802f81033b0332274a9caf36e8b2125d6e5ade4b55002e469a39a2a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 39120,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "morluto",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "morluto/rea",
+          "ref": "main",
+          "path": ".agents/skills/rea-analysis-optimization/references/kuna-case-study.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/rea-analysis-optimization/references/kuna-case-study.md",
+          "text": "# Kuna: reuse before adding machinery\n\nRead this reference for concrete examples of the skill's decisions. The records\nbelow concern static Linux analysis with caller-supplied Kuna. They do not\nestablish parity with another provider or a general advantage for Code Mode,\natomic tools, or any particular orchestration design.\n\n## Exact-address lookup: a measured, narrow improvement\n\n[PR #4695](https://github.com/morluto/rea/pull/4695) reused the validated string\ninventory's numeric address order. Previously, each `list_strings(address)`\nfiltered all cached facts. The owner now performs a binary lower-bound lookup\nand returns every encoding at that address: O(log n + matches), without a\nsecond retained lookup index.\n\nThe owning implementation is\n[`KunaStringInventory.ts`](../../../../src/kuna/KunaStringInventory.ts), consumed\nby [`KunaStringQueries.ts`](../../../../src/kuna/KunaStringQueries.ts). Inspect\ntheir current versions before adapting the example. Numeric u64 addresses,\nsame-address encodings, duplicate rejection, source digests, caller selection,\nand the existing session lifetime were part of the contract. Full listings and\nliteral/regex searches kept their semantics. An attempted removal of the\nduplicate-detection set was dropped: no stable memory benefit was established,\nand it delayed malformed-input rejection.\n\n### Recorded workload and results\n\nThe benchmark used unmodified Kuna 1.833 and LLVM 16 on Linux x86-64, with\n602,544 string facts. Baseline was `be0b2d138`; the final feature was\n`5f564962da0e1b17f00a68a74a312539f0209a01`, subsequently integrated in\n`c6b62754b095a134d6d67877508fa34311a2eda2`. These are historical observations,\nnot a benchmark of every subsequent main revision.\n\nThe same production stdio MCP task discovered the catalog, opened the binary,\nmade one cold selected read and 28 warm exact reads, checked retained Evidence,\nand closed the session. Five selected addresses and two absent selectors were\nread four times. A native filtered scan selected the strings; an independent\nELF load-header mapping checked the source bytes and terminators. Returned\nfacts, source linkage, target digests, and cleanup were checked.\n\nThree alternating fresh sessions per implementation used one CPU, a 4 GiB\nprocess-family hard limit, a 3 GiB early stop, and no swap. OS file caches were\nwarm. Whole-harness costs include the independent native oracle, hashing,\ncatalog/client work, and correctness checks.\n\n| Median                                   |     Before |      After |\n| ---------------------------------------- | ---------: | ---------: |\n| 28 warm exact MCP reads                  |   495.2 ms |    90.8 ms |\n| Cold selected MCP read                   |    11.30 s |    11.01 s |\n| Whole harness elapsed                    |    28.24 s |    27.43 s |\n| Whole process-family CPU                 |    27.71 s |    26.89 s |\n| Kernel family peak, including file cache | 2237.6 MiB | 2240.6 MiB |\n\nWarm totals ranged from 491.7–544.3 ms before to 84.8–99.5 ms after: about\n5.5 times faster at this phase. Cold/whole-task timing and memory overlapped;\nno stable improvement in those costs was established. One small SQLite pair\n(7,985 facts) measured 20 warm reads at 88.6 → 80.5 ms and the whole harness at\n13.68 → 13.94 s. The large-inventory lookup benefit does not generalize to a\nwhole-task speedup on small inputs.\n\nCatalog hashes, call counts, and normalized facts were unchanged. A\n`cl100k_base` estimate over one pass of raw catalog JSON, arguments, and replies\nwas about 846,000 tokens in both lanes, with about 802,562 from the catalog.\nThis was transport serialization, not rendered model context or actual usage;\nclient discovery, prompts, replay, and protocol framing were unmeasured.\n**No token reduction or improved agent investigation outcome was established.**\n\nPinned target SHA-256:\n`f62d254b7f2bf42df8c8b07d46ee3bb4c2cafeca436b2e6bc6ccbe4581f58f40`.\nPinned engine SHA-256:\n`d858918b0766435cd96b999a77f2d5a31a0cc4f07256421c883b5b9dc4dd58e4`.\nAll six normalized-result sequence digests were\n`4d2f90269da8568984090b20274163c4a7c2a0538aab63530bd2fe44840a0bba`.\nSelected byte agreement does not prove native discovery completeness; missing\nstrings and relationships can remain unknown.\n\n## Other transferable changes and their limits\n\n- [Cached string inventory and search, #4095](https://github.com/morluto/rea/pull/4095):\n  share validated facts across queries in a defined session. Audit key inputs\n  and lifetime before extending reuse across targets or engine revisions.\n- [Shared single-function work, #4045](https://github.com/morluto/rea/pull/4045)\n  and [repeat-request reuse, #4169](https://github.com/morluto/rea/pull/4169):\n  avoid duplicate native work while retaining per-caller cancellation and\n  cleanup ownership. A query count alone cannot reveal duplicate subprocesses.\n- [Streamed strings, #4318](https://github.com/morluto/rea/pull/4318)\n  and [streamed call graph, #4329](https://github.com/morluto/rea/pull/4329):\n  remove fixed aggregate transport-buffer failures through incremental parsing.\n  Streaming transport does not bound every retained object or final reply.\n  These links establish changes; no numerical speedup is asserted here.\n\nTyped reference facts, native string-query projection, and shared native byte\nreads remained experimental at the 2026-10-17 checkpoint\n`65f2f9a22bc892f61d2b00f9a4611124f57d4bff` on\n`experiment/atomic-codemode-20261016`. Some experiments used a patched native\nengine. Check current integration and bring-your-own engine capabilities before\nproposing them; a working experiment is not a stock-provider guarantee.\n\n## Applying the reasoning elsewhere\n\nFor another provider or format, inspect its actual representation and native\ncapabilities before borrowing the implementation. Existing numeric ordering\nmay support range reads; an on-disk native query may avoid materializing an\ninventory; an immutable parse may support several views. Measure the relevant\nalternative rather than requiring every provider to use Kuna's cached array.\n\nFor live observations, immutable artifact caching rules are insufficient:\nvalidate the process/session identity and freshness required by the caller.\nFor compact replies, preserve access to source Evidence and report examined\ncoverage; projection must not silently turn an unresolved edge into no edge.\nFor batching, test mixed successes and failures and measure the entire task,\nincluding discovery, extra calls, native work, and serialization.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.morluto/skill-2",
+        "type": "schema",
+        "title": "SKILL",
+        "description": "Reverse engineer anything with agents, from app behavior down to native binaries",
+        "version": "0.1.0",
+        "author": "dev.morluto",
+        "files": [
+          {
+            "path": ".agents/skills/rea-changelog-update/SKILL.md",
+            "lang": "md",
+            "bytes": 7626,
+            "sha256": "8e96ab7ae894201b80a1b36aca2f6baab4ded023bd4e5ae4828c3da12bf2163b"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 schema 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 45756,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "schema",
+          "morluto",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "morluto/rea",
+          "ref": "main",
+          "path": ".agents/skills/rea-changelog-update/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/rea-changelog-update/SKILL.md",
+          "text": "---\nname: rea-changelog-update\ndescription: Prepare or rewrite REA release changelogs and GitHub release notes from pinned Git history, with verified contributor thanks and Release Please synchronization.\n---\n\n# REA changelog update\n\nUse this for release-note preparation and contributor attribution. Read\n[docs/development/releasing.md](../../../docs/development/releasing.md) from the repository root for\npublication authority and the existing checkpoint checks. This skill prepares\nnotes; it does not authorize merging, tagging, or publishing.\n\n## Inventory before prose\n\nFetch complete history and tags. Select the published baseline tag from\n`.release-please-manifest.json` on the release PR's **base branch**, and pin that\nbranch's exact SHA as the editorial target. REA tags are `rea-agents-VERSION`.\nUse the proposed version, including its prerelease suffix; do not change the\n`always-bump-minor` strategy to imitate OpenClaw's calendar versions.\n\n```bash\nnode scripts/release-notes.mjs inventory \\\n  --repository morluto/rea --base rea-agents-PREVIOUS \\\n  --target FULL_BASE_BRANCH_SHA --version VERSION \\\n  --manifest /tmp/rea-VERSION.contributions.json\nnode scripts/release-notes.mjs record \\\n  --manifest /tmp/rea-VERSION.contributions.json \\\n  --summary \\\n  --output /tmp/rea-VERSION.record.md\n```\n\nRead the inventory, not just the existing bot draft. It includes side-branch\ncommits, GitHub-associated PRs whose merge commits are in the range, commit\nauthors/co-authors, and confirmed closing issues with their reporters. GitHub\nconnections are paginated. Network errors stop generation; rerun into a new\noutput file after recovery. Existing output files are never overwritten.\n\nUnresolved commit identities are retained as names/emails with `user: null`;\nnever guess a handle or thank the merger as a substitute. The report preserves\nunknowns. This is a reviewed metadata snapshot, not independent proof that a\nhuman authored a patch. For unattributed identities, unusual merge strategies,\nbackports, reversions, or references that GitHub did not associate, inspect\nthe source PRs and diffs and report the limitation. The current collector uses\nconfirmed PR-closing relationships for issue-reporter credit; unrelated issue\nmentions are not automatically credited. Do not claim that merely inventoried\nwork still ships after a revert.\n\n## Write for users and retain credit\n\nRewrite only the newest `## [VERSION]` section in `CHANGELOG.md`, preserving its\nversion/date/link heading. Use single-line Markdown list items under:\n\n- `### Highlights`: a few release-defining user outcomes; no quota for small releases.\n- `### Changes`: capabilities and meaningful behavior changes.\n- `### Fixes`: reliability, correctness, compatibility, and safety fixes.\n- `### ⚠ BREAKING CHANGES`: retain when applicable, with migrations and original\n  PR/commit references required by the existing checkpoint validator.\n\nGroup related work by analyst workflow or user impact. Explain the resulting\nbehavior in short, concrete entries. Highlights summarize the release; avoid\nrepeating their full descriptions in Changes. Internal cleanup, tests, CI, and\nroutine documentation generally belong only in the provenance file. Read ambiguous PRs/diffs before making\nclaims. Distinguish simulated-provider checks from real-provider verification.\n\nCredit each represented contribution once in the public notes with its link\nand `Thanks @...` for its verified human author, known co-authors, and confirmed\nclosing-issue reporters. Grouping preserves all those credits in one line.\nWhen Highlights, detailed entries or migrations reference the same work,\nput its thanks in one of those entries, not all of them. Include issue links.\nDirect-commit bullets carry the commit link and known human credit.\nExclude GitHub bots and known agent accounts. REA's observed Anthropic, Cursor,\nCodex, and Copilot co-author trailers resolve to `@claude`, `@cursoragent`,\n`@codex`, and `@Copilot` with GitHub type `User`; the credit policy excludes\nthem while retaining their metadata.\nAt the REA maintainer's request, omit `@morluto` self-thanks while preserving\nauthorship in the inventory. Other human contributors remain eligible.\nUse explicit GitHub links for cross-repository references to avoid ambiguous\n`#NNN` numbers. Unknown handles stay unknown; they are not fabricated credit.\n\nAppend the generated `record --summary` provenance link verbatim at the end\nof this release. The linked inventory accounts for every discovered in-range\nPR and direct contribution, including internal work omitted from the prose.\nDo not paste the full `record` output into public notes: it duplicates thanks\nand obscures the user-facing changes. Full records remain available for review.\nDo not hand-edit generated credits to make validation pass. Refresh the inventory\nwhen product history changes; a prose-only correction can reuse the snapshot.\n\n## Finalize with Release Please\n\nBefore changing the live release PR, have authorization for that PR update.\nLocal preparation and validation can proceed independently.\n\n1. Add `rea:release-notes-finalized` to the selected open release PR **before**\n   editing its branch/body. Main proposal pushes respect this label. This is\n   our workflow guard, not Release Please's `autorelease: snooze` mechanism.\n   A proposal already running must finish before editing. Do not dispatch\n   manual preparation over finalized notes.\n2. On that release branch, save the reviewed inventory as\n   `docs/releases/VERSION.contributions.json`. This is durable public release\n   provenance, not a temporary planning file. Do not add credentials or local\n   environment dumps. Keep the existing version artifacts aligned.\n3. Run the existing checkpoint validator and the new checker:\n\n   ```bash\n   node scripts/release-notes.mjs check \\\n     --manifest docs/releases/VERSION.contributions.json\n   node scripts/release-notes.mjs render \\\n     --manifest docs/releases/VERSION.contributions.json \\\n     --output /tmp/rea-VERSION.notes.md\n   ```\n\n   The checker supports inline PR bodies, including their surrounding metadata,\n   up to GitHub's 65,536-character limit. It fails on larger notes rather than\n   truncating credit; Release Please's overflow-link bodies are not integrated.\n\n4. Update the release PR body with the rendered section while preserving its\n   Release Please header/footer and component/version structure. Use a body\n   file for `gh pr edit --body-file`; changing only `CHANGELOG.md` does not\n   change Release Please's release body. Push only authorized changes.\n5. Freshly fetch the PR body to a file and run `check --pr-body FILE`. Review\n   the complete diff and wait for current CI. Publication checks the body\n   again before release creation. Avoid further body edits while publishing.\n\nThe finalization label freezes bot refreshes, not main. New product changes\nafter the inventory target require refreshing the notes before publication.\nThe workflow checks target ancestry and allows only release metadata paths\nafter that target. It also requires the inventory target to equal the reviewed\nmerge's first parent, so intervening main commits require a fresh inventory.\nReview diffs within the allowed release metadata paths too: the path guard does\nnot prove that package dependency/script edits are version-only changes.\nTo resume automatic proposals, remove the finalization label and let the bot\nregenerate; expect editorial changes to be replaced.\n\nExisting releases without a contribution inventory retain their current\npublication path. Never retag or republish a package to correct release prose.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.morluto/openai-2",
+        "type": "util",
+        "title": "openai",
+        "description": "Reverse engineer anything with agents, from app behavior down to native binaries",
+        "version": "0.1.0",
+        "author": "dev.morluto",
+        "files": [
+          {
+            "path": ".agents/skills/rea-ci-tests-audit/agents/openai.yaml",
+            "lang": "yaml",
+            "bytes": 259,
+            "sha256": "389cac55e7a6faf9b22e871b18adcdfd3bd89bdd00aa9e6636de07ca913ec916"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1554,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "morluto",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "morluto/rea",
+          "ref": "main",
+          "path": ".agents/skills/rea-ci-tests-audit/agents/openai.yaml"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/rea-ci-tests-audit/agents/openai.yaml",
+          "text": "interface:\n  display_name: \"REA CI and tests audit\"\n  short_description: \"Audit CI/test correctness and measured performance\"\n  default_prompt: \"Use $rea-ci-tests-audit to investigate CI and test correctness, drift, and performance before proposing changes.\"\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.morluto/rea",
+        "type": "prompt",
+        "title": "rea",
+        "description": "Reverse engineer anything with agents, from app behavior down to native binaries",
+        "version": "0.1.0",
+        "author": "dev.morluto",
+        "files": [
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 16339,
+            "sha256": "9c179937fc873c989674e7d1c1c90e111a8f634b143a25111f5c2ae16e8ea922"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "REA: Reverse Engineer Anything",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 98034,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "morluto",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "morluto/rea",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "README.md",
+          "text": "<div align=\"center\">\n\n**English** · [简体中文](docs/readme/README_zh.md) · [繁體中文](docs/readme/README_zh-TW.md) · [日本語](docs/readme/README_ja.md) · [한국어](docs/readme/README_ko.md) · [Türkçe](docs/readme/README_tr.md) · [Русский](docs/readme/README_ru.md) · [Tiếng Việt](docs/readme/README_vi.md) · [ไทย](docs/readme/README_th.md) · [Deutsch](docs/readme/README_de.md) · [Español](docs/readme/README_es.md) · [Français](docs/readme/README_fr.md) · [Українська](docs/readme/README_uk.md) · [Polski](docs/readme/README_pl.md) · [Português (Brasil)](docs/readme/README_pt-BR.md) · [العربية](docs/readme/README_ar.md) · [فارسی](docs/readme/README_fa.md) · [Bahasa Indonesia](docs/readme/README_id.md) · [Italiano](docs/readme/README_it.md)\n· [Ελληνικά](docs/readme/README_el.md) · [മലയാളം](docs/readme/README_ml.md) · [Roman Urdu](docs/readme/README_ur-Latn.md) · [Română](docs/readme/README_ro.md) · [Български](docs/readme/README_bg.md)\n\n# REA: Reverse Engineer Anything\n\n### One MCP for reverse engineering across binaries, applications, and runtime behavior.\n\n**See a feature you like. Understand how it works, down to the binary level.**\n\n[![GitHub stars](https://img.shields.io/github/stars/morluto/rea?style=flat-square&logo=github)](https://github.com/morluto/rea/stargazers)\n[![Monthly npm downloads](https://img.shields.io/npm/dm/rea-agents?style=flat-square&label=npm%20downloads)](https://www.npmjs.com/package/rea-agents)\n[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)\n[![Join the REA Discord](https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/GkcryMnJDM)\n[![Follow REA on X](https://img.shields.io/badge/X-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/reatools)\n[![Supported platforms: macOS, Windows, and Linux](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square)](docs/getting-started/installation.md)\n[![skills.sh](https://skills.sh/b/morluto/rea?style=flat-square)](https://skills.sh/morluto/rea/reverse-engineer-anything)\n\n**[Website](https://rea.tools/) · [Guides](https://rea.tools/guides/) · [Showcases](https://rea.tools/showcase/)**\n\n<a href=\"https://discord.com/invite/GkcryMnJDM\"><img alt=\"Join the REA community on Discord\" src=\"https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white\" height=\"40\"></a>\n\n[Quick start](#quick-start) · [Showcases](#showcases) · [How REA works](#how-rea-works) · [What you can analyze](#what-you-can-analyze) · [Build RL environments](#build-rl-environments) · [FAQ](#faq) · [Documentation](#documentation)\n\n<code>npx rea-agents setup</code>\n\n</div>\n\n> [!IMPORTANT]\n> Get REA from [morluto/rea](https://github.com/morluto/rea),\n> [rea.tools](https://rea.tools/), or the [rea-agents npm package](https://www.npmjs.com/package/rea-agents).\n> Follow the installation and release links from these official sources. A similar\n> repository name or copied README does not establish that a download is official.\n\n<div align=\"center\">\n\n<br />\n\n<img src=\"docs/assets/rea-hopper-analysis.png\" alt=\"REA launching its analysis bridge inside Hopper while inspecting a native binary\" width=\"1200\" />\n\n<br /><br />\n\n<table aria-label=\"REA community\">\n<tr>\n<td align=\"center\" width=\"360\">\n  <a href=\"https://discord.gg/GkcryMnJDM\">\n    <img src=\"docs/assets/discord.svg\" height=\"42\" alt=\"Discord\" /><br />\n    <strong>Join the Reverse Engineering Community</strong>\n  </a><br />\n  <sub>Discord · Q&amp;A · Show and Tell</sub>\n</td>\n</tr>\n</table>\n\n<br />\n\n</div>\n\n---\n\nSee a feature in an app that you want in your own product? Ask your agent to investigate it with REA. It can inspect the app without its source code, explain how the feature works, show the evidence, and build a version for your project.\n\nREA connects your agent to tools for inspecting native binaries, JavaScript and Electron apps, .NET assemblies, and websites. You can also use the same tools from your terminal. Analysis runs locally, and results include the evidence and limitations behind each conclusion.\n\nSetup registers REA with your agent and installs matching workflow instructions. Native analysis can use an existing Hopper, Ghidra, IDA or Kuna installation; setup can optionally install Hopper with approval. Static JavaScript analysis needs no native analysis engine.\n\n## Quick start\n\n**[Get started at rea.tools](https://rea.tools/get-started/)** for step-by-step\ninstructions by operating system, agent, and analysis provider.\n\n### Connect your agent (MCP)\n\nWith [Node.js and npm](docs/reference/supported-targets.md) installed, run this from a trusted\ndirectory outside the project you plan to analyze.\n\n```bash\nnpx rea-agents setup\n```\n\nChoose your agent, review and approve the setup plan, then restart your agent.\nSetup backs up existing configuration and adds REA's MCP connection and\ninvestigation skill. See the\n[installation guide](docs/getting-started/installation.md) for supported clients,\nplugins, manual registration, and troubleshooting.\n\nTry asking your agent:\n\n```text\nUnderstand how search works in the Notes app, show me the evidence, and build a\nsimilar feature for my project.\n```\n\nReplace Notes with your target app and the feature you want to understand.\n\n### Use REA from the terminal (CLI)\n\nInspect an extracted JavaScript/Electron app directory or ASAR:\n\n```bash\nnpx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --json\n```\n\nThe result includes modules, imports, Electron boundaries and their evidence.\nReplace the path with your target, such as `\"D:/apps/example\"` on Windows.\n\nTo install the `rea` command for regular use:\n\n```bash\nnpm install --global rea-agents\nrea --help\n```\n\nFor native analysis, configure a provider first. The\n[CLI and Evidence guide](docs/getting-started/cli.md) covers provider selection,\nnative commands, snapshots, and scripting. For Linux prerequisites, see the\n[installation guide](docs/getting-started/installation.md#linux-owned-process-prerequisite).\n\n### Update REA\n\nFor a global npm or Bun installation, run the updater and follow its setup\ninstructions.\n\n```bash\nrea update\n```\n\nIf you use `npx`, refresh your agent setup with:\n\n```bash\nnpx rea-agents@latest setup\n```\n\nReview the setup changes and restart your agent. See\n[update and uninstall instructions](docs/getting-started/installation.md#diagnose-update-and-remove)\nfor package runner options and troubleshooting.\n\n## Showcases\n\n<a href=\"https://rea.tools/showcase/\">\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/assets/rea-showcases-dark.svg\" />\n    <img alt=\"Illustrations of the DX-Ball sound-pan, Notion clipboard-bridge, and TH04 bullet-ring showcases\" src=\"docs/assets/rea-showcases.svg\" />\n  </picture>\n</a>\n\n<table>\n<tbody>\n<tr>\n<td>\n<h3>DX-Ball: reconstruct a sound-pan calculation</h3>\n<p>Recover a position-to-pan helper from x86 instructions and verify the C reconstruction against 3,205 original-x86 cases and all 63 compiled function bytes.</p>\n<a href=\"https://rea.tools/showcase/dx-ball/\">Read the case study</a> ·\n<a href=\"https://github.com/N0zoM1z0/dx-ball\">Reconstruction repository</a>\n</td>\n</tr>\n<tr>\n<td>\n<h3>Notion: trace the Electron clipboard bridge</h3>\n<p>Follow the renderer’s clipboard API through preload and IPC into the main process to see how Notion handles rich clipboard data.</p>\n<a href=\"https://rea.tools/showcase/notion/\">Read the case study</a>\n</td>\n</tr>\n<tr>\n<td>\n<h3>TH04: recover a DOS bullet-ring calculation</h3>\n<p>Recover fixed and aimed angle calculations from the PC-98 game’s 16-bit instructions and compare the reconstructed C++ with historical compiler output.</p>\n<a href=\"https://rea.tools/showcase/th04/\">Read the case study</a> ·\n<a href=\"https://github.com/N0zoM1z0/th04\">Reconstruction repository</a>\n</td>\n</tr>\n</tbody>\n</table>\n\nIf you've used REA on something interesting, we'd love to see it. Share your\ncase in an [issue](https://github.com/morluto/rea/issues) or a\n[pull request](https://github.com/morluto/rea/pulls), including the target,\nyour question, how REA helped, and what you found.\n\n## How REA works\n\nYour agent uses REA through MCP to inspect a target and trace the relevant code.\nIt can use the evidence REA returns to ask follow-up questions, explain behavior,\nor build and test an implementation. The CLI uses the same workflows.\n\n![REA investigation flow: your agent asks about a local target, REA inspects and traces it using analysis tools, and the agent uses the returned code, references and unknowns to explain, implement and test.](website/public/assets/figures/rea-investigation-flow.svg)\n\n[Open the full-size figure](website/public/assets/figures/rea-investigation-flow.svg).\n\n<a id=\"current-status\"></a>\n\n## What you can analyze\n\nREA covers native binaries, JavaScript and Electron apps, websites, .NET\nassemblies, Android apps, firmware, and recorded runtime and network activity.\n\n[Supported targets and requirements](docs/reference/supported-targets.md)\n\n<a id=\"choosing-a-deep-analysis-provider\"></a>\n\nFor native decompilation, choose a provider that supports your target format\nand host OS. See [choosing a deep analysis provider](docs/reference/supported-targets.md#choosing-a-deep-analysis-provider).\n\n## Build RL environments\n\nBuild a local environment from a recorded web session or a Linux desktop app\nso an agent can practice a task and check its result.\n[Build an RL environment with REA](https://rea.tools/guides/rl-environments/).\n\n## FAQ\n\n<details>\n<summary><strong>Which agents can use REA?</strong></summary>\n\nAny agent that supports local MCP servers. Setup configures the\n[supported agents](docs/getting-started/installation.md#supported-agents); other clients can use\n[manual MCP registration](docs/getting-started/installation.md#mcp-registry).\n\n</details>\n\n<details>\n<summary><strong>Do I need a native analysis engine?</strong></summary>\n\nDeep native analysis uses Hopper, Ghidra, IDA or Kuna, depending on the target\nand operation. Static JavaScript and .NET inspection work without a native\nanalysis engine. Setup can install Hopper after approval; Ghidra, IDA and Kuna\nuse your existing installations. See [provider setup](docs/getting-started/installation.md#hopper)\nfor the options and their supported targets.\n\n</details>\n\n<details>\n<summary><strong>Do I need to start Hopper first?</strong></summary>\n\nREA starts Hopper when an operation needs it. On macOS, a first-run dialog may\nask you to choose demo mode or activate your license. Complete that prompt in the\nsame user session before your first CLI/MCP operation or unattended job. Open\nHopper manually if needed. See\n[Hopper startup and troubleshooting](docs/getting-started/installation.md#launcher-paths-and-troubleshooting).\n\n</details>\n\n<details>\n<summary><strong>What does installing the skill from skills.sh do?</strong></summary>\n\nThe skill supplies investigation instructions for your agent. Use `npx rea-agents setup`\nto register REA's MCP server and install the matching instructions, then restart\nyour agent. See [skill-only installation](docs/getting-started/installation.md#skill-only-installation).\n\n</details>\n\n<details>\n<summary><strong>What code does REA return?</strong></summary>\n\nNative analysis returns pseudocode and assembly. JavaScript/Electron analysis\nrecovers modules and their relationships. Your agent uses these findings to\nwrite and test an implementation; the [showcases](#showcases) give worked examples.\n\n</details>\n\n<details>\n<summary><strong>Does REA upload my app?</strong></summary>\n\nREA analyzes targets locally. Your agent receives the tool results, and its\nmodel provider has its own data policy.\n\n</details>\n\n<details>\n<summary><strong>What should I do if I hit a bug?</strong></summary>\n\nUpdate first; a recent release may already fix it.\n\nFor a CLI installed with `npm install --global` or `bun add --global`:\n\n```bash\nrea update\n```\n\nFor agent setup through `npx`:\n\n```bash\nnpx rea-agents@latest setup\n```\n\nIf you're using an agent, complete the [setup refresh](#update-rea) and restart\nit. Retry the same task. If the problem persists, [open an issue](https://github.com/morluto/rea/issues)\nwith your REA version, target type, steps to reproduce and error output.\n\n</details>\n\n## Documentation\n\nStart with the website's [worked guides](https://rea.tools/guides/).\nFor exact options, prerequisites and result contracts:\n\n- [Installation and setup](docs/getting-started/installation.md): agent registration, provider configuration, updates and uninstall.\n- [Readiness and troubleshooting](docs/getting-started/installation.md#check-readiness-for-your-task): diagnose one agent or analysis engine.\n- [CLI and Evidence](docs/getting-started/cli.md): commands, provider selection, snapshots, import/export and exit statuses.\n- [MCP contracts](docs/reference/mcp-contracts.md) and [agent prompts](docs/getting-started/mcp-prompts.md): tool results, sessions and guided investigations.\n- [Tool catalog](docs/reference/mcp-contracts.md#generated-catalog): generated inventory of tools, providers and CLI commands.\n\nReport vulnerabilities through [SECURITY.md](SECURITY.md).\n\n## Community & Support\n\n- **Discord** — Ask questions and share what you’re investigating with our passionate community of over 50,000 reverse engineers and builders! [![Join the REA Discord](https://img.shields.io/badge/Join%20Discord-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/GkcryMnJDM)\n- **Twitter / X** — Follow [@reatools](https://x.com/reatools) for updates and announcements.\n- **Feedback & Ideas** — Want a new feature or support for a file format? [Open a GitHub issue](https://github.com/morluto/rea/issues) or [join our Discord](https://discord.gg/GkcryMnJDM) and let us know.\n\n## Star history\n\n🎉 **400,000 GitHub stars — thank you!**\n\nThanks to everyone using REA, reporting bugs, requesting features, testing builds, and contributing fixes.\n\n<a href=\"https://rea.tools/contributors/\">\n  <img src=\"website/public/contributors/avatars.png\" alt=\"REA contributors\" />\n</a>\n\n<a href=\"https://www.star-history.com/?repos=morluto%2Frea&amp;type=date\">\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://api.star-history.com/chart?repos=morluto/rea&amp;type=date&amp;theme=dark&amp;legend=top-left\" />\n    <source media=\"(prefers-color-scheme: light)\" srcset=\"https://api.star-history.com/chart?repos=morluto/rea&amp;type=date\" />\n    <img alt=\"REA GitHub star history\" src=\"https://api.star-history.com/chart?repos=morluto/rea&amp;type=date\" />\n  </picture>\n</a>\n\n## Contributing\n\nWe'd love your help with REA! [Open an issue](https://github.com/morluto/rea/issues) to\nreport a bug or suggest a feature, or [send a pull request](https://github.com/morluto/rea/pulls)\nto improve the code or docs.\n\nSee [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and checks. See the\n[testing guide](docs/development/testing.md) for verification lanes.\n\n## Disclaimer\n\nSee [DISCLAIMER.md](DISCLAIMER.md) for responsible-use guidance.\n\nThe project's position on illegal or unauthorized use covers all REA versions,\ndistribution channels, and platforms; each copy retains its applicable licenses.\n\nREA is for lawful research, education, interoperability, software preservation,\nand analysis of software you own or are authorized to examine.\n\n## License\n\n[MIT](LICENSE)\n\nREA-authored code is licensed under MIT. Third-party material retains its own\nlicenses and copyright notices; see\n[Third-party notices](THIRD_PARTY_NOTICES.md) for the dependency inventory,\npreserved license texts, and external-tool terms.\n\n**You must legally obtain and be authorized to use commercial tools**, including\nIDA Pro / Hex-Rays decompilers, Hopper, and JEB, under their applicable\nlicenses. REA grants no tool license, key, or activation entitlement. Trials and\ndemos remain subject to vendor terms, including user, feature, automation, and\noutput sharing restrictions. Cracked copies, stolen keys, unauthorized key\nsharing, and bypassing license restrictions are not authorized. This guidance\ndoes not amend MIT or third-party licenses.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.morluto/assets",
+        "type": "util",
+        "title": "assets",
+        "description": "Reverse engineer anything with agents, from app behavior down to native binaries",
+        "version": "0.1.0",
+        "author": "dev.morluto",
+        "files": [
+          {
+            "path": "assets/README.md",
+            "lang": "md",
+            "bytes": 441,
+            "sha256": "a4e978a2771e0dfd503ba9807d35dc2784d454310a19a76f7a4bd6dda9c70d28"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Plugin icon",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 2646,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "morluto",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "morluto/rea",
+          "ref": "main",
+          "path": "assets"
+        }
+      },
+      "content": [
+        {
+          "path": "assets/README.md",
+          "text": "# Plugin icon\n\n`rea-plugin.png` is a square adaptation of the left panel of REA's GitHub\nsocial preview, retrieved on 2026-10-28:\n\nhttps://repository-images.githubusercontent.com/1209966933/1a3fef9a-be4b-41f4-8830-a94c0e8288cc\n\nThe image was adapted with imagegen, preserving the cyan REA lettering,\npixel typography, orange rule, and taglines. Both plugin manifests reference\nthis shared asset; only the PNG is included in the npm package.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.morluto/docs",
+        "type": "prompt",
+        "title": "docs",
+        "description": "Reverse engineer anything with agents, from app behavior down to native binaries",
+        "version": "0.1.0",
+        "author": "dev.morluto",
+        "files": [
+          {
+            "path": "docs/README.md",
+            "lang": "md",
+            "bytes": 9985,
+            "sha256": "38d0d708b4bb4ccd20a22d7e38a2b80aa3e774c3f95548cb5a534d4d92b9370d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Documentation directory",
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 59910,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "morluto",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "morluto/rea",
+          "ref": "main",
+          "path": "docs"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/README.md",
+          "text": "# Documentation directory\n\nFind an installation step, investigation guide, or contributor reference by task.\nThe [REA website](https://rea.tools/) has worked examples and product pages.\n\n## Getting started\n\n- [Installation and setup](getting-started/installation.md)\n- [Supported targets and requirements](reference/supported-targets.md)\n- [Client configuration and troubleshooting](getting-started/client-configuration.md)\n- [CLI and Evidence](getting-started/cli.md)\n- [Guided MCP prompts and completion](getting-started/mcp-prompts.md)\n\n## Desktop applications\n\n- [Desktop installation directories](desktop-applications.md)\n- [Desktop application capture](desktop-application-capture.md)\n- [Desktop application state](desktop-application-state.md)\n- [Desktop application tasks](desktop-application-tasks.md)\n- [Desktop application export](desktop-application-export.md)\n- [Desktop build computer](desktop-build-computer.md)\n- [Desktop build witness](desktop-build-witness.md)\n\n## Agent environments\n\n- [Build RL environments with REA](agent-environments-quickstart.md)\n- [Agent environments from recorded captures](agent-environments.md)\n\n## Native binaries\n\n- [Native binary investigation](guides/native/native-investigation.md)\n- [Go binary build metadata](guides/native/go-binaries.md)\n- [DWARF compile units](guides/native/dwarf-units.md)\n- [Offline binary diagnostics](guides/native/binary-diagnostics.md)\n- [ELF separate debug files](guides/native/elf-debug-link.md)\n- [ELF and Mach-O initializer functions](guides/native/native-initializers.md)\n- [ELF unwind function ranges](guides/native/elf-unwind-ranges.md)\n- [Linux kernel build config](guides/native/kernel-build-config.md)\n- [Recorded crash evidence](guides/native/recorded-crashes.md)\n- [Windows Shell Link shortcuts](guides/native/windows-shortcut.md)\n- [Acquired NTFS metadata](guides/native/ntfs-metadata.md)\n- [Binary hardening](binary-hardening.md)\n- [ELF note tables](elf-notes.md)\n- [ELF dependency tables](elf-dependencies.md)\n- [Linux kernel modules](kernel-modules.md)\n- [PE Authenticode certificate tables](pe-certificates.md)\n- [PE import and delay-load tables](pe-imports.md)\n- [PE TLS callbacks and load configuration](pe-load-config.md)\n- [Match native functions across builds](native-function-matching.md)\n- [Rust binary dependency metadata](rust-binaries.md)\n- [Static CUDA and HIP code objects](gpu-code-objects.md)\n\n## JavaScript and Electron\n\n- [JavaScript Application Graph](guides/javascript/javascript-application-graph.md)\n- [Cross-layer JavaScript application workflows](guides/javascript/javascript-application-workflows.md)\n- [JavaScript artifact reconstruction](guides/javascript/javascript-artifact-reconstruction.md)\n- [JavaScript source recovery](guides/javascript/javascript-recovery.md)\n- [Passive Node and Electron runtime observation](guides/javascript/javascript-runtime-observation.md)\n- [JavaScript static/runtime reconciliation](guides/javascript/javascript-runtime-reconciliation.md)\n- [Electron file-page observation](guides/javascript/electron-observation.md)\n- [V8 code cache inspection](guides/javascript/v8-code-cache.md)\n- [Electron fuse state](electron-fuses.md)\n- [Static JavaScript route inventory](javascript-route-inventory.md)\n- [Bun standalone executables](bun-standalone.md)\n- [Deno compile executables](deno-standalone.md)\n- [Node.js single executable applications](node-sea.md)\n\n## Browser and captured websites\n\n- [Website observation with CDP](guides/web/browser-observation.md)\n- [Browser scenario contract](guides/web/browser-scenario-contract.md)\n- [Website runtime source attribution](guides/web/web-runtime.md)\n- [Historical web network captures](guides/web/web-network-captures.md)\n- [HTTP/3 capture lab](http3-capture-lab.md)\n- [Captured website source locations](guides/web/web-source-location.md)\n- [Captured website module relationships](guides/web/website-module-trace.md)\n- [Captured website scripts and static JavaScript analysis](guides/web/website-script-export.md)\n- [Offline Playwright traces](playwright-traces.md)\n\n## Android applications\n\n- [Static Android APK analysis](guides/android/android-analysis.md)\n- [Apktool resource decoding](guides/android/apktool-resource-analysis.md)\n- [ADB device inspection and acquisition](guides/android/adb-device-analysis.md)\n- [Flutter build identification](guides/android/flutter-analysis.md)\n- [Android boot and vendor_boot images](android-boot-image.md)\n- [APK signature schemes](apk-signature.md)\n\n## Apple applications\n\n- [Apple Application Inventory Projection](guides/apple/apple-application-analysis.md)\n- [Apple IPS crash reports](apple-ips.md)\n\n## .NET assemblies\n\n- [Managed-code analysis](guides/managed/managed-code-analysis.md)\n- [NuGet packages](guides/managed/nuget-nupkg.md)\n- [.NET single-file bundles](dotnet-bundles.md)\n- [IL2CPP metadata](il2cpp-metadata.md)\n\n## Firmware\n\n- [Firmware analysis](guides/firmware/firmware-analysis.md)\n- [Android OTA update payloads](guides/firmware/android-ota-payload.md)\n- [Flattened devicetree inspection](devicetree.md)\n- [ESP flash images](esp-flash-image.md)\n- [ESP images](esp-image.md)\n- [U-Boot FIT images](fit-images.md)\n- [Intel HEX and S-record images](hex-records.md)\n- [UF2 and DfuSe images](uf2-dfuse.md)\n- [U-Boot legacy uImage containers](uimage.md)\n\n## HarmonyOS packages\n\n- [Static HarmonyOS package inventory](guides/harmony/harmony-analysis.md)\n\n<a id=\"additional-guides\"></a>\n\n## Packages and metadata\n\n- [Offline API contract inventory](api-contracts.md)\n- [CycloneDX dependencies](guides/native/cyclonedx-view.md)\n- [Maven POM and Gradle module metadata](maven-gradle-metadata.md)\n- [Release exposure](release-exposure.md)\n- [Model file declarations](model-artifacts.md)\n- [Python packaged applications](python-packaged-applications.md)\n- [CPython pyc inspection](python-pyc.md)\n- [Erlang BEAM files](erlang-beam.md)\n- [Godot PCK archives](godot-pck.md)\n- [UnityFS AssetBundle archives](unityfs.md)\n- [iNES containers](ines-containers.md)\n- [WeChat mini-program wxapkg archives](wxapkg.md)\n- [GPU asset headers: DDS, GLB, KTX and KTX2](gpu-asset-headers.md)\n\n## WebAssembly\n\n- [Offline WebAssembly artifacts](guides/wasm/wasm-artifacts.md)\n\n## EVM contracts\n\n- [Offline EVM bytecode](guides/evm/evm-bytecode.md)\n\n## Databases and recorded packets\n\n- [SQLite database snapshots](guides/data/sqlite-databases.md)\n- [Recorded packet capture inspection](guides/data/packet-captures.md)\n- [Packet capture summaries](guides/data/pcap-analysis.md)\n\n## Process capture and instrumentation\n\n- [Process capture](guides/runtime/process-capture.md)\n- [Frida instrumentation](guides/runtime/frida-instrumentation.md)\n\n## Provider setup and formats\n\n- [Ghidra provider semantics](providers/ghidra-provider.md)\n- [DOS MZ and COM analysis with Ghidra](providers/ghidra-dos.md)\n- [Optional NativeAOT metadata recovery](providers/ghidra-nativeaot.md)\n- [MIPS ELF analysis through Ghidra](providers/ghidra-mips.md)\n- [PSP static ELF analysis through Ghidra](providers/ghidra-psp.md)\n- [RISC-V ELF analysis through Ghidra](providers/ghidra-riscv.md)\n- [Windows Ghidra P0](providers/windows-ghidra-p0.md)\n- [Headerless raw-binary analysis with Ghidra](providers/raw-binary.md)\n- [IDA provider](providers/ida-provider.md)\n- [JEB instrumentation and analysis](providers/jeb-analysis.md)\n- [GameCube DOL analysis through Ghidra](ghidra-dol.md)\n- [PowerPC ELF analysis through Ghidra](ghidra-ppc.md)\n- [Kuna provider](kuna-provider.md)\n- [Reverse-engineering tool integrations](reverse-engineering-tools.md)\n\n## Contracts and evidence\n\n- [MCP runtime contracts](reference/mcp-contracts.md)\n- [Reconstruction obligation ledgers](reference/reconstruction-obligation-ledgers.md)\n- [Reconstruction coverage](reconstruction-coverage.md)\n\n## Development and verification\n\n- [Documentation ownership and authoring](development/documentation.md)\n- [Settings and recovery](reference/limits-and-recovery.md)\n- [REA limit inventory](reference/rea-limit-inventory.md)\n- [MCP tool design](development/tool-design.md)\n- [Testing REA](development/testing.md)\n- [Client and agent verification](development/client-verification.md)\n- [Reconstruction readiness conformance](development/reconstruction-readiness.md)\n- [Releasing REA](development/releasing.md)\n- [Testing lanes and provider verification](testing-lanes.md)\n- [Measure MCP catalog costs in Codex](mcp-catalog-evaluation.md)\n- [Static analysis in GitHub Actions](ci-analysis.md)\n\n## Release migrations\n\n- [Upgrading from REA 6.1 to 6.2](migrations/migration-6.2.md)\n\n## Signal recordings\n\n- [Recorded signal inspection](guides/signals/signal-recordings.md)\n\n<a id=\"machine-owned-documentation\"></a>\n\n## Generated files and release records\n\n| Path                                      | Owner and update command                                                                                |\n| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |\n| `public/product-catalog.json`             | Ignored contract projection; `npm run docs:generate`                                                    |\n| `verification/managed-conformance-*.json` | Ignored managed conformance projections; `npm run evidence:generate`                                    |\n| `error-contract.schema.json`              | Tracked schema from contracts; `npm run docs:error-schema`                                              |\n| `user-visible-errors.csv`                 | Generated error code and category per domain and provider-owned error case; `npm run docs:error-schema` |\n| `releases/<version>.contributions.json`   | Durable release contribution record; follow the [release guide](development/releasing.md)               |\n\nRegenerate catalogs and Evidence projections from their canonical source.\nRelease records preserve the exact commit messages and references for each release.\nGuides share authored images in `assets/`.\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "id": "dev.seed/time-range-math",
+    "type": "util",
+    "title": "时间区间运算",
+    "description": "区间重叠检测、合并相邻/重叠区间、从并集里挖掉一段",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/timeRange.js",
+        "lang": "js",
+        "bytes": 1283,
+        "sha256": "4a8c5b47adcabf2360a0d42faf53b4f8a6e82a3eacab15e7a4a0cb070af710f2"
+      }
+    ],
+    "reusePoints": [
+      "排期冲突检测",
+      "空闲时段合并"
+    ],
+    "tokenCost": {
+      "regenerate": 5200,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "时间",
+      "区间"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/timeRange.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** 时间区间工具：区间 = { start: number, end: number }（毫秒时间戳，左闭右开） */\nexport function overlaps(a, b) {\n  return a.start < b.end && b.start < a.end;\n}\n\n/** 合并重叠或相邻的区间，返回按 start 升序的不相交区间 */\nexport function mergeRanges(ranges) {\n  const sorted = [...ranges].sort((x, y) => x.start - y.start);\n  const out = [];\n  for (const r of sorted) {\n    const last = out[out.length - 1];\n    if (last && r.start <= last.end) last.end = Math.max(last.end, r.end);\n    else out.push({ start: r.start, end: r.end });\n  }\n  return out;\n}\n\n/** 从 ranges 并集里挖掉 hole，返回剩余区间（用于假期扣除、维护窗口剔除） */\nexport function subtractRange(ranges, hole) {\n  const remain = [];\n  for (const r of mergeRanges(ranges)) {\n    if (r.end <= hole.start || r.start >= hole.end) { remain.push(r); continue; }\n    if (r.start < hole.start) remain.push({ start: r.start, end: hole.start });\n    if (hole.end < r.end) remain.push({ start: hole.end, end: r.end });\n  }\n  return remain;\n}\n"
+    }
+  ]
+}

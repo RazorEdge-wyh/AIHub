@@ -1,0 +1,48 @@
+{
+  "manifest": {
+    "id": "dev.seed/scaffold-node-lib",
+    "type": "scaffold",
+    "title": "Node 库脚手架",
+    "description": "零依赖库起手式：入口 + 冒烟测试 + package 元数据，测试即文档",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/index.js",
+        "lang": "js",
+        "bytes": 498,
+        "sha256": "2c175cdd0538fb8fc257c8e1e947c4bfab9c883ff399c1c2cd7c3851beb011eb"
+      },
+      {
+        "path": "test/index.test.js",
+        "lang": "js",
+        "bytes": 338,
+        "sha256": "1c40a42f5f05b1c56c4b5f5ae75811ee70016c1e4dfef37c70a053e82a798a34"
+      }
+    ],
+    "reusePoints": [
+      "开源库起手三件套",
+      "测试冒烟一步到位"
+    ],
+    "tokenCost": {
+      "regenerate": 3400,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "脚手架",
+      "库",
+      "测试"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/index.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** 库入口：导出一个小而真的工具（kebab → camelCase）作为样例实现 */\nexport function kebabToCamel(input) {\n  return String(input)\n    .split('-')\n    .filter(Boolean)\n    .map((seg, i) => (i === 0 ? seg : seg[0].toUpperCase() + seg.slice(1)))\n    .join('');\n}\n"
+    },
+    {
+      "path": "test/index.test.js",
+      "text": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { kebabToCamel } from '../src/index.js';\n\ntest('kebabToCamel 冒烟', () => {\n  assert.equal(kebabToCamel('foo-bar-baz'), 'fooBarBaz');\n  assert.equal(kebabToCamel(''), '');\n  assert.equal(kebabToCamel('a'), 'a');\n  assert.equal(kebabToCamel('-x-'), 'x');\n});\n"
+    }
+  ]
+}

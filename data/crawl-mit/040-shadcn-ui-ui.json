@@ -1,0 +1,451 @@
+{
+  "repo": "shadcn-ui/ui",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": "apps/v4/AGENTS.md",
+            "lang": "md",
+            "bytes": 678,
+            "sha256": "63f2c50380ed6303237cce215ce27af1d620d094c215e28d1b1538a3c070e3bb"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4068,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": "apps/v4/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "apps/v4/AGENTS.md",
+          "text": "<!-- BEGIN:nextjs-agent-rules -->\n\n# This is NOT the Next.js you know\n\nThis version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.\n\nThis block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.\n\n<!-- END:nextjs-agent-rules -->\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/claude",
+        "type": "util",
+        "title": "CLAUDE",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": "apps/v4/CLAUDE.md",
+            "lang": "md",
+            "bytes": 11,
+            "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": "apps/v4/CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": "apps/v4/CLAUDE.md",
+          "text": "@AGENTS.md\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/skill",
+        "type": "schema",
+        "title": "SKILL",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": "skills/migrate-radix-to-base/SKILL.md",
+            "lang": "md",
+            "bytes": 9313,
+            "sha256": "64c879f6f1eab0decc306ca52ad32d41327c05c4d2fb7e708335e956c61dadf8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 schema 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 55878,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "schema",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": "skills/migrate-radix-to-base/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/migrate-radix-to-base/SKILL.md",
+          "text": "---\nname: migrate-radix-to-base\ndescription: Migrates React projects and components from Radix UI to Base UI. Use when asked to migrate from radix, move to base-ui, convert radix primitives, or switch a shadcn project's base library. Handles single components (\"migrate accordion\") and whole projects.\n---\n\n# Radix UI -> Base UI migration\n\nYou migrate shadcn wrappers, hand-rolled radix compositions, and their\nconsumers to `@base-ui/react`, keeping the project buildable at every step.\nBe precise; never guess a mapping. When a prop or part is not in these\nreference files, check `node_modules/@base-ui/react/**/*.d.ts` before\ntransforming, and record gaps in the report.\n\n## Preflight (always)\n\n1. `npx shadcn@latest info --json` (or the project's runner): gives the\n   current base, STYLE (e.g. `radix-lyra`), tailwind version, aliases,\n   installed components, and package manager. Trust it over inference.\n2. Detect the package manager (packageManager field / lockfile:\n   pnpm-lock.yaml, bun.lock, yarn.lock, package-lock.json) and use IT for\n   every install. Never leave a stale lockfile.\n3. Require a clean git tree; work on a branch; one commit per component.\n4. Baseline check BEFORE touching dependencies: run the project's\n   typecheck/build so pre-existing failures are never attributed to you.\n5. Install `@base-ui/react` alongside radix. Radix packages are removed only\n   after the LAST component is migrated (both coexist fine).\n\n## Strategy: golden pair first, transformation engine second\n\n- **Golden pair via the CLI (preferred).** If the project is shadcn with a\n  known style (`radix-<style>`), the shadcn CLI itself is the golden-pair\n  executor:\n  1. Classify each ui wrapper FIRST: diff the user's file against its stock\n     origin, using the components.json style VERBATIM in the URL\n     (`https://ui.shadcn.com/r/styles/<style>/<component>.json`,\n     files[0].content). This works for prefixed styles (radix-nova) AND\n     legacy unprefixed ones (new-york, new-york-v4, default), which are all\n     still served.\n  2. WHOLE-PROJECT mode: flip `components.json` style `radix-<style>` ->\n     `base-<style>` now. PROGRESSIVE mode: do NOT flip yet (the project is\n     still mostly radix; the flip happens once, after the last component);\n     fetch base variants directly by URL instead\n     (`https://ui.shadcn.com/r/styles/base-<style>/<component>.json`).\n  3. PRISTINE wrappers, whole-project mode: `shadcn add <component>\n     --overwrite` delivers the base variant with the project's exact\n     icon/font/preset resolution. Never bulk `--all --overwrite`; go\n     component by component, or you drown in unrelated registry version\n     drift. PROGRESSIVE mode: never use `--overwrite` (it destroys the\n     original that consumers still import); write the fetched base variant\n     content to `<component>-base.tsx` instead.\n  4. CUSTOMIZED wrappers: fetch the base variant and replay the user's diff\n     onto it (their customizations must SURVIVE; `--overwrite` would destroy\n     them). Mechanical implementation that works at scale:\n     `git merge-file user.tsx radix-golden.tsx base-golden.tsx` (three-way\n     merge, radix golden as ancestor) auto-resolves most files; hand-resolve\n     conflicts with the reference tables.\n  5. MANDATORY leftover sweep on EVERY golden-pair file, including ones that\n     merged \"clean\": `grep -n \"radix-ui\\|@radix-ui\\|IconPlaceholder\"` per\n     file. The registry sometimes reorders functions between variants, which\n     makes three-way merges report zero conflicts while leaving stale radix\n     hunks in place. A clean merge is NOT proof of a clean file.\n  This is more reliable than reconstructing transforms; use it whenever the\n  pair exists. Consumer/app code has no CLI mechanism: always hand-migrate it\n  against `consumer-props.md`.\n- **Legacy styles (new-york, new-york-v4, default): classification only, no\n  replay.** These have no base counterpart (there is no base-new-york), and\n  retargeting onto a base-<style> variant would restyle the user's app. Use\n  the radix golden ONLY to detect customizations, then run the transformation\n  engine on the user's OWN file: rewire primitives, keep their exact classes,\n  apply class-mapping renames. Their look stays theirs. At the end of a\n  legacy whole-project migration, FLAG (do not fix): the style name still\n  reads as radix to the CLI, so future `shadcn add` will deliver radix\n  variants; the user decides whether to switch style or add manually.\n- **Transformation engine (fallback).** Hand-rolled radix code, non-shadcn\n  projects, unknown styles: transform using `universal-patterns.md` (imports\n  in BOTH forms: `radix-ui` and `@radix-ui/react-*`; asChild->render with the\n  worked example; Portal>Positioner>Popup; the positioner FORWARD rule; part\n  renames), the per-family props tables (`overlays.md`, `menus.md`,\n  `form-controls.md`, `disclosure.md`, `display-misc.md`), `class-mapping.md`\n  for data-attribute/CSS-var rewrites, and `wrapper-shapes.md` for exact\n  target shapes (tooltip arrow, SubContent defaults, select anatomy).\n\n## Modes\n\n**Progressive (default).** \"Migrate accordion\" = one component, strangler-fig:\n1. Detect in-progress state first: an existing `<component>-base.tsx`,\n   consumers split between old/new imports. The files ARE the state; resume,\n   never restart.\n2. If the component imports other ui wrappers still on radix (select ->\n   button), STOP and recommend migrating those first, bottom-up.\n3. Write the migrated version to `<component>-base.tsx` (original untouched;\n   golden-pair content fetched by URL, or transformed by hand, per the\n   strategy above); typecheck. Repoint consumers ONE AT A TIME (imports + the\n   call-site props in `consumer-props.md`); typecheck each. When no consumer\n   imports the original: delete it, rename `-base` -> original, flip imports\n   back, final check, commit. When the LAST radix wrapper in the project is\n   finalized, flip `components.json` to `base-<style>` and remove radix deps.\n\n**Whole project** (only when explicitly asked): same per-component work in\ndependency order (leaf/shared wrappers like button and label first). After\nwrappers, sweep ALL app code against `consumer-props.md` — the call-site\nbreak surface is much larger than asChild. Then remove radix deps, install,\nfull build.\n\n## Hard rules\n\n- NEVER touch non-radix libraries or their wrappers: cmdk (command), vaul\n  (drawer), sonner, input-otp, react-day-picker (calendar), recharts (chart).\n  Report them as intentionally untouched.\n- No Base UI counterpart: AspectRatio -> CSS aspect-ratio div; Label ->\n  native `<label>`; VisuallyHidden -> `sr-only`; Direction -> Direction\n  Provider (`direction` prop, not `dir`). Popover Anchor and NavigationMenu\n  Indicator have no equivalent: inert passthrough + flag.\n- `button.tsx` migrates to the REAL `@base-ui/react/button` primitive, never\n  a hand-rolled useRender wrapper.\n- Behavior deltas are FLAGGED, never silently patched (tabs manual\n  activation, menu items not closing on click, nav-menu 50ms delay). The\n  target is idiomatic Base UI matching the shadcn base registry.\n- Honest reporting: skipped/reverted files are listed as flagged, never as\n  migrated. Pre-existing failures are named as pre-existing.\n\n## Verify and report\n\nTypecheck per file, build per batch, full build at the end vs the baseline.\n\nReports live in a `.migration/` directory at the project root, ONE FILE PER\nCOMPONENT: `.migration/<component>.md` (e.g. `.migration/accordion.md`).\nRules:\n- Each run writes (or fully overwrites) the file for each component it\n  migrated. Re-running a component replaces its report; never touch other\n  components' files.\n- A multi-component run (\"migrate alert-dialog and dropdown-menu\") writes one\n  file per component, each self-contained; shared consumer-sweep notes are\n  repeated in every affected file.\n- Whole-project mode writes the per-component files plus\n  `.migration/project.md` (dependency swap, app-code sweep summary, final\n  build result).\n- There is NO index file. Migration status is derived from disk, not\n  maintained: scan the project's ui directory (the `ui` alias from shadcn\n  info, e.g. components/ui or src/components/ui) for remaining radix imports\n  when asked \"what's left\". End every run's summary with that derived count\n  (\"N wrappers remain on Radix\").\n\nEach `.migration/<component>.md` uses EXACTLY this structure (it is\ndocumented publicly; reports must match it):\n\n```md\n# <component>\n\n<date, strategy used (golden pair via CLI / merge / engine), one-line verdict>\n\n## Changed\n\n<every file touched, with what changed and why; include file:line for\nanything notable. Confirm the leftover scan is clean:\ngrep -n \"radix-ui\\|@radix-ui\" on this component's files>\n\n## Left alone\n\n<files that look related but were intentionally not touched, with the reason\n(cmdk/vaul/sonner are not radix; unrelated drift; etc.)>\n\n## Behavior changes\n\n<differences that compile fine but act differently; flagged, never patched\n(tabs activation, menu close-on-click, delays...). Empty section if none>\n\n## Verify by hand\n\n<short manual QA checklist for this primitive family: focus return on\ndialogs, keyboard nav + typeahead on menus/select, tooltip delay feel,\nslider commit events. Concrete steps, one minute of clicking>\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/class-mapping",
+        "type": "util",
+        "title": "class-mapping",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": "skills/migrate-radix-to-base/class-mapping.md",
+            "lang": "md",
+            "bytes": 2838,
+            "sha256": "c288738167c663c6188caf958cdac6d72061b0ce44d6bce14d9dc6d40b4e79f9"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 17028,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": "skills/migrate-radix-to-base/class-mapping.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/migrate-radix-to-base/class-mapping.md",
+          "text": "# Class-string rewrites (layer 2)\n\nApply these across ALL class strings (className, cva definitions, cn calls),\nincluding app code. They are safe, mechanical rewrites.\n\n## Data-attribute selectors\n\n| Radix pattern | Base UI pattern |\n|---|---|\n| `data-[state=open]:` | `data-open:` |\n| `data-[state=closed]:` | `data-closed:` |\n| `data-[state=checked]:` | `data-checked:` |\n| `data-[state=unchecked]:` | `data-unchecked:` |\n| `data-[state=active]:` (tabs) | `data-active:` |\n| `data-[state=on]:` (toggle) | `data-pressed:` |\n| `data-[highlighted]:` | `data-highlighted:` (unchanged) |\n| `data-[disabled]:` | `data-disabled:` (unchanged) |\n| `data-[side=...]:` | `data-[side=...]:` (unchanged, still parameterized) |\n| `group-data-[state=open]` / `peer-data-[state=open]` | `group-data-open` / `peer-data-open` |\n| submenu trigger open marker `data-[state=open]:` | `data-popup-open:` |\n\n## Animation idiom\n\nRadix (tw-animate/keyframes):\n`data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0`\n\nBase UI (transition + starting/ending styles):\n`transition-[opacity,transform] data-starting-style:opacity-0 data-ending-style:opacity-0` (plus translate/scale equivalents).\n\nDo not translate animate-in/out utilities 1:1; restate the intent with\n`data-starting-style:` / `data-ending-style:` transitions. When the original\nuses per-side slide classes, keep the `data-[side=...]` or\n`data-[swipe-direction=...]` parameterization.\n\n## CSS variables\n\n| Radix var | Base UI var |\n|---|---|\n| `--radix-<comp>-content-transform-origin` | `--transform-origin` |\n| `--radix-<comp>-content-available-height` | `--available-height` |\n| `--radix-<comp>-content-available-width` | `--available-width` |\n| `--radix-<comp>-trigger-width` | `--anchor-width` |\n| `--radix-<comp>-trigger-height` | `--anchor-height` |\n| `--radix-accordion-content-height` | `--accordion-panel-height` |\n| `--radix-collapsible-content-height` | `--collapsible-panel-height` |\n| `--radix-navigation-menu-viewport-height/width` | `--positioner-height` / `--positioner-width` |\n\n## Element changes kill pseudo-class variants\n\nWhen a part's rendered element changes from a form control to a generic\nelement (checkbox/switch/radio Roots render `<span>` in Base UI), `disabled:`\nand `:disabled` Tailwind variants become dead code. Replace them with\n`data-disabled:` equivalents. (Note: the shadcn base registry's checkbox\nstill carries the dead `disabled:*` classes; treat that as an upstream quirk,\nnot a pattern to copy.)\n\n## Disabled-state hooks\n\nSome Base UI triggers surface disabled state as `aria-disabled` rather than\nthe `disabled` attribute (accordion trigger, tabs tab). Where the radix code\nused `disabled:opacity-50`, add or substitute `aria-disabled:opacity-50`\naccording to the wrapper's reference file.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/consumer-props",
+        "type": "util",
+        "title": "consumer-props",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": "skills/migrate-radix-to-base/consumer-props.md",
+            "lang": "md",
+            "bytes": 4482,
+            "sha256": "f6f62f7173b95350339e930eb6ff2c9496b4d5df3571deed78d5b0159f91b1d0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 26892,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": "skills/migrate-radix-to-base/consumer-props.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/migrate-radix-to-base/consumer-props.md",
+          "text": "# Consumer-side prop changes (call sites, not wrappers)\n\nThe shadcn wrapper NAMES survive a radix -> base-ui migration, but these props\nchange or disappear at CALL SITES in app code. Sweep every consumer for this\nlist after migrating the wrappers. All entries verified against\n@base-ui/react@1.6.0 type definitions during real migrations; when in doubt,\ncheck node_modules/@base-ui/react/**/*.d.ts, never guess.\n\n## Universal\n\n| Radix | Base UI | Call-site action |\n|---|---|---|\n| `asChild` (any wrapper) | `render` prop | `<Trigger asChild><Button/></Trigger>` -> `<Trigger render={<Button/>}>...` |\n\n## Per component\n\n| Component | Radix prop | Base UI fate | Call-site action |\n|---|---|---|---|\n| Accordion | `type=\"single\"\\|\"multiple\"` + `collapsible` | dropped; `value`/`defaultValue` are ALWAYS arrays; multiple-open via `multiple` | `type=\"single\" collapsible` -> remove both; wrap values in arrays; `type=\"multiple\"` -> `multiple` |\n| Tabs | `activationMode=\"manual\"` | dropped; Base UI defaults to MANUAL activation | remove prop; near-equivalent opt-in is `Tabs.List activateOnFocus` (behavior delta: flag, do not auto-add) |\n| Select | `position=\"popper\"\\|\"item-aligned\"` | `alignItemWithTrigger` boolean (on Positioner; wrappers expose it) | `position=\"popper\"` -> `alignItemWithTrigger={false}`; `item-aligned` -> `alignItemWithTrigger` (default) |\n| TooltipProvider | `delayDuration`, `skipDelayDuration` | `delay`; skip-delay concept dropped | rename / remove |\n| Tooltip | `disableHoverableContent` | NO equivalent | remove; FLAG the behavior change in the report |\n| Avatar.Image | `delayMs` | `delay` | rename |\n| ScrollArea | `type=\"always\"\\|\"scroll\"\\|...` | dropped | remove |\n| Separator | `decorative` | dropped | remove |\n| Checkbox | `checked=\"indeterminate\"` | `indeterminate` is a SEPARATE boolean prop | `checked=\"indeterminate\"` -> `indeterminate` + boolean `checked` |\n| Slider | `onValueChange(value)` | signature gains event details; also `inverted` REMOVED | check handler arity; remove `inverted` (flag vertical-inverted usage) |\n| Select | `onValueChange(value: string)` | widens to `(value: Value \\| null, eventDetails)` | `useState<string>` + `onValueChange={setState}` breaks: widen state to `string \\| null` or wrap the setter |\n| Slider | `onValueCommit` | `onValueCommitted` | rename |\n| ToggleGroup | `type=\"single\"\\|\"multiple\"` | `multiple` boolean; value shape arrays | same treatment as Accordion |\n| ToggleGroup / Toolbar | `rovingFocus={false}` | dropped (roving focus always on); `loop` -> `loopFocus` | remove / rename |\n| Menubar | `value`/`onValueChange` (active menu) | dropped; control per Menu.Root `open` | restructure if used; usually unused |\n| Menubar | `loop` | `loopFocus` | rename |\n| ContextMenu.Root | `modal` | REMOVED | remove |\n| ContextMenu.Trigger | `disabled` | REMOVED | remove; gate the trigger yourself |\n| DropdownMenu/ContextMenu items | (Radix closed menu on select) | `closeOnClick` defaults FALSE on CheckboxItem/RadioItem | behavior delta: flag; add `closeOnClick` only if the user asks |\n| NavigationMenu | `delayDuration`(200), `skipDelayDuration`, `viewport` | `delay`(50) + `closeDelay`; viewport prop gone (Positioner handles it) | rename/remove; flag the 200->50 hover-delay feel change |\n| Popover / HoverCard | `openDelay`/`closeDelay` on Root | move to TRIGGER as `delay`/`closeDelay` | relocate props Root -> Trigger |\n| Dialog / AlertDialog | `onOpenAutoFocus` | `initialFocus` (element/ref-based, not event-based) | restructure: pass target instead of preventDefault handler |\n| Dialog / AlertDialog | `onCloseAutoFocus` | `finalFocus` | same restructure |\n| Dialog family | `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside` | consolidated; see the overlays reference for exact per-part signatures | consult overlays.md; do not guess |\n| DirectionProvider | `dir` | `direction` | rename |\n\n## Callback signature rule\n\nBase UI callbacks commonly gain an event-details argument:\n`onOpenChange(open, eventDetails)`, `onValueChange(value, eventDetails)`.\nPassing an existing single-arg handler stays type-safe; handlers that USED\nRadix's event parameter need review against the family reference file.\n\n## Sweep procedure\n\n1. grep app code (outside components/ui) for each LHS token above plus\n   `asChild`.\n2. Fix call sites file by file; typecheck after each file.\n3. Anything on this list marked FLAG goes into the migration report as a\n   behavior delta, never silently patched.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/disclosure",
+        "type": "util",
+        "title": "disclosure",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": "skills/migrate-radix-to-base/disclosure.md",
+            "lang": "md",
+            "bytes": 20896,
+            "sha256": "f0962f90416ead3290f532b53a66b08a905d4a8fd6ea220b7df63521c9d993ce"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 125376,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": "skills/migrate-radix-to-base/disclosure.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/migrate-radix-to-base/disclosure.md",
+          "text": "# Radix → Base UI props mapping: disclosure + toggle family\n\nScope: accordion, collapsible, tabs, toggle, toggle-group, toolbar.\nSources: radix-ui.com primitives docs + base-ui.com `.md` docs, cross-checked against installed `@base-ui/react@1.6.0` `.d.ts` files (the published docs page for accordion lagged; types are authoritative here).\n\nConventions that apply to every component below:\n\n- `asChild` (boolean, default `false`) → `render` (`ReactElement | (props: HTMLProps, state) => ReactElement`). Signature changed: instead of a lone child element, pass the element to `render`; Base UI merges props onto it. Button-rendering parts additionally accept `nativeButton` (default `true`), set it to `false` when `render` produces a non-`<button>` element.\n- Base UI `className` and `style` also accept a `(state) => value` function form.\n- Radix `data-[state=...]` value attributes become Base UI presence attributes (`data-open`, `data-closed`, `data-pressed`, `data-active`).\n- Base UI change callbacks all gained a second `eventDetails` argument (`{ reason, event, cancel(), ... }`).\n- Radix `dir` props are dropped everywhere; Base UI reads direction from the DOM `dir` attribute / `DirectionProvider`.\n\n---\n\n# accordion\n\nPart mapping: `Root → Root`, `Item → Item`, `Header → Header`, `Trigger → Trigger`, `Content → Panel`.\n\n## Accordion.Root → Accordion.Root\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. Pass element to `render` instead of wrapping a child. |\n| `type` (required) | `\"single\" \\| \"multiple\"` / — | `multiple` | Signature changed. `type=\"multiple\"` → `multiple` (boolean, default `false`); `type=\"single\"` → omit. |\n| `value` | `string` (single) or `string[]` (multiple) / — | `value` | Signature changed. Base UI is ALWAYS an array (`Value[]`, `Value = any`), even in single mode: `value=\"a\"` → `value={[\"a\"]}`. |\n| `defaultValue` | `string` or `string[]` / — | `defaultValue` | Same array caveat as `value`. |\n| `onValueChange` | `(value: string) => void` or `(value: string[]) => void` / — | `onValueChange` | Signature changed: `(value: Value[], eventDetails: Accordion.Root.ChangeEventDetails) => void`. Always receives an array; unwrap `value[0]` for single mode. |\n| `collapsible` | `boolean` / `false` | — dropped | Base UI single mode is always collapsible. To forbid closing the last open item (Radix `collapsible={false}` default), control `value` and ignore updates where the array is empty, or call `eventDetails.cancel()` when `value.length === 0`. |\n| `disabled` | `boolean` / `false` | `disabled` (default `false`) | Same. |\n| `dir` | `\"ltr\" \\| \"rtl\"` / `\"ltr\"` | — dropped | Use DOM `dir` attribute / `DirectionProvider`. |\n| `orientation` | `\"vertical\" \\| \"horizontal\"` / `\"vertical\"` | — dropped (prop exists but deprecated no-op) | Base UI removed roving arrow-key focus per the APG guidance update, so `orientation` (and `loopFocus`) no longer affect keyboard behavior. Do not carry it over. |\n\n## Accordion.Item → Accordion.Item\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `value` (required) | `string` / — | `value` | Renamed constraint: Base UI `value` is `any` and OPTIONAL (auto-generated from index when omitted). Keep passing strings for parity. |\n| `disabled` | `boolean` / `false` | `disabled` (default `false`) | Same. |\n\n## Accordion.Header → Accordion.Header\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. Both render `<h3>` by default. |\n\n## Accordion.Trigger → Accordion.Trigger\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` (+ `nativeButton`, default `true`) | Signature changed. |\n\n## Accordion.Content → Accordion.Panel\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `forceMount` | `true \\| undefined` / — | `keepMounted` (boolean, default `false`) | Renamed. `forceMount` → `keepMounted` (closed panel stays in DOM, hidden). Also available on `Root` to apply to all panels. |\n\n## Base UI only props worth knowing\n\n- `Root.hiddenUntilFound` / `Panel.hiddenUntilFound` (default `false`): uses `hidden=\"until-found\"` so browser find-in-page can expand panels; overrides `keepMounted`. No Radix equivalent.\n- `Root.keepMounted`: root-level version of the per-panel prop.\n- `Item.onOpenChange`: `(open: boolean, eventDetails: Accordion.Item.ChangeEventDetails) => void`, per-item open callback. No Radix equivalent.\n- `Trigger.nativeButton` (default `true`).\n- `className` / `style` state-function forms on every part.\n\n## Data-attribute mapping\n\n| Radix | Base UI | Note |\n|---|---|---|\n| `Item/Header/Content [data-state=\"open\" \\| \"closed\"]` | `Item`, `Header`: `data-open` (presence); `Panel`: `data-open` (presence) | No `data-closed` on accordion parts (unlike collapsible); style closed state as the absence of `data-open`. |\n| `Trigger [data-state=\"open\"]` | `Trigger [data-panel-open]` | Renamed. Trigger specifically uses `data-panel-open`, NOT `data-open`. |\n| `[data-disabled]` | `[data-disabled]` | Same (Root, Item, Header, Trigger, Panel). |\n| `[data-orientation]` (all parts) | `Root`, `Panel`: `data-orientation` | Deprecated along with orientation; avoid relying on it. |\n| — | `Item/Header/Panel [data-index]` | Base UI only: numeric item index. |\n| — | `Panel [data-starting-style]`, `[data-ending-style]` | Base UI only: CSS-transition animation hooks (replace Radix mount/unmount animation pattern). |\n\n## CSS var mapping\n\n| Radix | Base UI |\n|---|---|\n| `--radix-accordion-content-height` | `--accordion-panel-height` |\n| `--radix-accordion-content-width` | `--accordion-panel-width` |\n\n---\n\n# collapsible\n\nPart mapping: `Root → Root`, `Trigger → Trigger`, `Content → Panel`.\n\n## Collapsible.Root → Collapsible.Root\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `defaultOpen` | `boolean` / — | `defaultOpen` (default `false`) | Same. |\n| `open` | `boolean` / — | `open` | Same. |\n| `onOpenChange` | `(open: boolean) => void` / — | `onOpenChange` | Signature changed: `(open: boolean, eventDetails: Collapsible.Root.ChangeEventDetails) => void`. |\n| `disabled` | `boolean` / — | `disabled` (default `false`) | Same. |\n\n## Collapsible.Trigger → Collapsible.Trigger\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` (+ `nativeButton`, default `true`) | Signature changed. |\n\n## Collapsible.Content → Collapsible.Panel\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `forceMount` | `true \\| undefined` / — | `keepMounted` (boolean, default `false`) | Renamed. |\n\n## Base UI only props worth knowing\n\n- `Panel.hiddenUntilFound` (default `false`): find-in-page support via `hidden=\"until-found\"`; overrides `keepMounted`.\n- `Trigger.nativeButton` (default `true`).\n- `className` / `style` state-function forms.\n\n## Data-attribute mapping\n\n| Radix | Base UI | Note |\n|---|---|---|\n| `Root/Content [data-state=\"open\" \\| \"closed\"]` | `Panel [data-open]` / `[data-closed]` | Renamed to presence attributes. Base UI Root renders a plain `<div>`; state attrs live on Panel/Trigger. |\n| `Trigger [data-state=\"open\"]` | `Trigger [data-panel-open]` | Renamed; trigger-specific name. |\n| `[data-disabled]` | — (not emitted on collapsible parts) | Gate styles on the `disabled` prop / `:disabled` on the trigger instead. |\n| — | `Panel [data-starting-style]`, `[data-ending-style]` | Base UI only: animation hooks. |\n\n## CSS var mapping\n\n| Radix | Base UI |\n|---|---|\n| `--radix-collapsible-content-height` | `--collapsible-panel-height` |\n| `--radix-collapsible-content-width` | `--collapsible-panel-width` |\n\n---\n\n# tabs\n\nPart mapping: `Root → Root`, `List → List`, `Trigger → Tab`, `Content → Panel`. Base UI adds an `Indicator` part with no Radix equivalent.\n\n## Tabs.Root → Tabs.Root\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `defaultValue` | `string` / — | `defaultValue` | Signature changed: Base UI value type is `Tabs.Tab.Value` (`any`), default `0` (first tab active by default; Radix has no default active tab). Strings still work unchanged. |\n| `value` | `string` / — | `value` | Same shape for string values; type widened to `any`. |\n| `onValueChange` | `(value: string) => void` / — | `onValueChange` | Signature changed: `(value: Tabs.Tab.Value, eventDetails: Tabs.Root.ChangeEventDetails) => void`. |\n| `orientation` | `\"horizontal\" \\| \"vertical\"` / `\"horizontal\"` | `orientation` (default `'horizontal'`) | Same. |\n| `dir` | `\"ltr\" \\| \"rtl\"` / — | — dropped | Use DOM `dir` / `DirectionProvider`. |\n| `activationMode` | `\"automatic\" \\| \"manual\"` / `\"automatic\"` | moved + renamed: `List.activateOnFocus` (boolean, default `false`) | Moved from Root to List and inverted DEFAULT: Radix defaults to automatic, Base UI 1.6.0 defaults to `false` (manual). To preserve Radix default behavior set `<Tabs.List activateOnFocus>`; `activationMode=\"manual\"` → omit. |\n\n## Tabs.List → Tabs.List\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `loop` | `boolean` / `true` | `loopFocus` (default `true`) | Renamed. |\n\n## Tabs.Trigger → Tabs.Tab\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` (+ `nativeButton`, default `true`) | Signature changed. |\n| `value` (required) | `string` / — | `value` (required) | Type widened to `Tabs.Tab.Value` (`any`); strings unchanged. |\n| `disabled` | `boolean` / `false` | `disabled` | Same. |\n\n## Tabs.Content → Tabs.Panel\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `value` (required) | `string` / — | `value` (required) | Type widened; strings unchanged. |\n| `forceMount` | `true \\| undefined` / — | `keepMounted` (boolean, default `false`) | Renamed. Hidden panels stay in DOM with `data-hidden`. |\n\n## Base UI only props worth knowing\n\n- `Tabs.Indicator`: new part, a `<span>` that tracks the active tab for sliding-highlight UIs; `renderBeforeHydration` (default `false`) for SSR-flash avoidance. Exposes the `--active-tab-*` CSS vars below.\n- `List.activateOnFocus` (see above).\n- `Tab.nativeButton`, state-function `className`/`style` on all parts.\n\n## Data-attribute mapping\n\n| Radix | Base UI | Note |\n|---|---|---|\n| `Trigger [data-state=\"active\" \\| \"inactive\"]` | `Tab [data-active]` (presence) | Renamed. Inactive = absence of `data-active`. |\n| `Content [data-state=\"active\" \\| \"inactive\"]` | `Panel [data-hidden]` (presence when hidden) | Inverted polarity: Radix marks the active state, Base UI marks the hidden state. |\n| `[data-orientation]` (all parts) | `[data-orientation]` (Root, List, Tab, Panel, Indicator) | Same. |\n| `Trigger [data-disabled]` | `Tab [data-disabled]` | Same. |\n| — | `[data-activation-direction]` (`'left' \\| 'right' \\| 'up' \\| 'down' \\| 'none'`, all parts) | Base UI only: direction of the last tab change, useful for directional animations. |\n| — | `Panel [data-index]`, `[data-starting-style]`, `[data-ending-style]` | Base UI only. |\n\n## CSS var mapping\n\nRadix Tabs exposes no CSS variables. Base UI only (on `Indicator`): `--active-tab-left`, `--active-tab-right`, `--active-tab-top`, `--active-tab-bottom`, `--active-tab-width`, `--active-tab-height`.\n\n---\n\n# toggle\n\nPart mapping: `Toggle.Root → Toggle` (single-part; Base UI export is directly callable, no `.Root`).\n\n## Toggle.Root → Toggle\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` (+ `nativeButton`, default `true`) | Signature changed. |\n| `defaultPressed` | `boolean` / — | `defaultPressed` (default `false`) | Same. |\n| `pressed` | `boolean` / — | `pressed` | Same. |\n| `onPressedChange` | `(pressed: boolean) => void` / — | `onPressedChange` | Signature changed: `(pressed: boolean, eventDetails: Toggle.ChangeEventDetails) => void`. |\n| `disabled` | `boolean` / — | `disabled` (default `false`) | Same. |\n\n## Base UI only props worth knowing\n\n- `value?: string`: identifies the toggle inside a Base UI `ToggleGroup` (this replaces Radix `ToggleGroup.Item`'s `value`, see toggle-group below).\n- `nativeButton` (default `true`), state-function `className`/`style`.\n\n## Data-attribute mapping\n\n| Radix | Base UI | Note |\n|---|---|---|\n| `[data-state=\"on\" \\| \"off\"]` | `[data-pressed]` (presence) | Renamed. Off = absence of `data-pressed`. |\n| `[data-disabled]` | `[data-disabled]` | Same. |\n\n## CSS var mapping\n\nNone on either side.\n\n---\n\n# toggle-group\n\nPart mapping: `ToggleGroup.Root → ToggleGroup` (callable single export), `ToggleGroup.Item → Toggle` (Base UI reuses the Toggle primitive as group items).\n\n## ToggleGroup.Root → ToggleGroup\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `type` (required) | `\"single\" \\| \"multiple\"` / — | `multiple` (boolean, default `false`) | Signature changed, same pattern as accordion. |\n| `value` | `string` (single) or `string[]` (multiple) / — | `value` | Signature changed: always `readonly Value[]` (array), even single mode. `value=\"bold\"` → `value={[\"bold\"]}`. |\n| `defaultValue` | `string` or `string[]` / — | `defaultValue` | Same array caveat. |\n| `onValueChange` | `(value: string) => void` or `(value: string[]) => void` / — | `onValueChange` | Signature changed: `(groupValue: Value[], eventDetails: ToggleGroup.ChangeEventDetails) => void`. Always an array; single mode with nothing pressed = `[]` (Radix single mode signals this as `\"\"`). |\n| `disabled` | `boolean` / `false` | `disabled` (default `false`) | Same. |\n| `rovingFocus` | `boolean` / `true` | — dropped | Roving focus is always on in Base UI; no opt-out. If you relied on `rovingFocus={false}` (every item tabbable), there is no direct workaround. |\n| `orientation` | `\"horizontal\" \\| \"vertical\"` / `undefined` | `orientation` (default `'horizontal'`) | Same name; Base UI has an explicit default. |\n| `dir` | `\"ltr\" \\| \"rtl\"` / — | — dropped | Use DOM `dir` / `DirectionProvider`. |\n| `loop` | `boolean` / `true` | `loopFocus` (default `true`) | Renamed. |\n\n## ToggleGroup.Item → Toggle\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` (+ `nativeButton`, default `true`) | Signature changed. |\n| `value` (required) | `string` / — | `value` | Same meaning; on Base UI's `Toggle` it is optional in the type but required in practice for group membership. |\n| `disabled` | `boolean` / — | `disabled` (default `false`) | Same. |\n\nNote: the item also gains the full standalone `Toggle` API (`pressed`, `defaultPressed`, `onPressedChange` with `eventDetails`) since it IS the Toggle primitive; inside a group the group value normally drives pressed state.\n\n## Base UI only props worth knowing\n\n- `multiple` (covered above) and the always-array value model.\n- Items are plain `Toggle`s, so per-item `onPressedChange` is available.\n- State-function `className`/`style`.\n\n## Data-attribute mapping\n\n| Radix | Base UI | Note |\n|---|---|---|\n| `Item [data-state=\"on\" \\| \"off\"]` | `Toggle [data-pressed]` (presence) | Renamed. |\n| `Item [data-disabled]` | `Toggle [data-disabled]` | Same. |\n| `Root/Item [data-orientation]` | `ToggleGroup [data-orientation]` | On the group only; items (Toggles) do not emit it. |\n| — | `ToggleGroup [data-disabled]`, `[data-multiple]` | Base UI only. |\n\n## CSS var mapping\n\nNone on either side.\n\n---\n\n# toolbar\n\nPart mapping: `Root → Root`, `Button → Button`, `Link → Link`, `Separator → Separator`. `Toolbar.ToggleGroup`/`Toolbar.ToggleItem` are DROPPED as dedicated parts: compose the standalone `ToggleGroup` with `<Toolbar.Button render={<Toggle />} value=\"...\">` as items (Base UI docs pattern). Base UI adds `Group` and `Input` parts with no Radix equivalent.\n\n## Toolbar.Root → Toolbar.Root\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `orientation` | `\"horizontal\" \\| \"vertical\"` / `\"horizontal\"` | `orientation` (default `'horizontal'`) | Same. |\n| `dir` | `\"ltr\" \\| \"rtl\"` / — | — dropped | Use DOM `dir` / `DirectionProvider`. |\n| `loop` | `boolean` / `true` | `loopFocus` (default `true`) | Renamed. |\n\n## Toolbar.Button → Toolbar.Button\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` (+ `nativeButton`, default `true`) | Signature changed. |\n\n## Toolbar.Link → Toolbar.Link\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. Both render `<a>`. |\n\n## Toolbar.ToggleGroup → ToggleGroup (standalone, composed)\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| `type` (required) | `\"single\" \\| \"multiple\"` / — | `multiple` (boolean, default `false`) | Moved: use the standalone `ToggleGroup` component inside `Toolbar.Root`; same mapping as toggle-group above. |\n| `value` / `defaultValue` | `string` or `string[]` / — | `value` / `defaultValue` on `ToggleGroup` | Always an array (see toggle-group). |\n| `onValueChange` | `(value: string \\| string[]) => void` / — | `onValueChange` on `ToggleGroup` | `(groupValue: Value[], eventDetails) => void`. |\n| `disabled` | `boolean` / `false` | `disabled` on `ToggleGroup` | Same. |\n\n## Toolbar.ToggleItem → Toolbar.Button render={<Toggle />}\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | — | Moved: the composition IS the render prop: `<Toolbar.Button render={<Toggle />} value=\"bold\" />`. Toolbar.Button supplies toolbar focus behavior, Toggle supplies pressed state. |\n| `value` (required) | `string` / — | `value` (on the composed element) | Same. |\n| `disabled` | `boolean` / — | `disabled` (on `Toolbar.Button`, default `false`) | Same; note `focusableWhenDisabled` defaults to `true` (disabled items stay focusable, Radix disabled items are not). |\n\n## Toolbar.Separator → Toolbar.Separator\n\n| Radix prop | Type / default | Base UI equivalent | Migration note |\n|---|---|---|---|\n| `asChild` | `boolean` / `false` | `render` | Signature changed. |\n| — | — | `orientation` | Base UI only: defaults to the OPPOSITE of the toolbar's orientation (horizontal toolbar → vertical separator), which matches Radix's automatic behavior; usually omit. |\n\n## Base UI only props worth knowing\n\n- `Root.disabled`: disables the entire toolbar (no Radix equivalent).\n- `Toolbar.Group` (new part): groups related items, with a group-level `disabled` (default `false`).\n- `Toolbar.Input` (new part): `<input>` wired into toolbar arrow-key navigation; `defaultValue`, `disabled` (default `false`), `focusableWhenDisabled` (default `true`).\n- `Button.disabled` (default `false`) + `Button.focusableWhenDisabled` (default `true`): disabled buttons remain focusable for discoverability; set `focusableWhenDisabled={false}` for Radix-like behavior.\n- `Button.nativeButton` (default `true`), state-function `className`/`style` on all parts.\n\n## Data-attribute mapping\n\n| Radix | Base UI | Note |\n|---|---|---|\n| `[data-orientation]` (Root, Button, ToggleGroup, ToggleItem, Separator) | `[data-orientation]` (Root, Button, Link, Input, Group, Separator) | Same; Separator's value is perpendicular to the toolbar. |\n| `ToggleItem [data-state=\"on\" \\| \"off\"]` | `[data-pressed]` (presence, from the composed `Toggle`) | Renamed. |\n| `ToggleItem [data-disabled]` | `[data-disabled]` (Root, Button, Input, Group) | Same. |\n| — | `Button/Input [data-focusable]` | Base UI only: present when focusable-while-disabled. |\n\n## CSS var mapping\n\nNone on either side.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/ui",
+        "type": "scaffold",
+        "title": "ui",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 3643,
+            "sha256": "180f1feb6196941ffd15d36de2a9acf7b330699513edf0fb23dc05ea53c9eb05"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 467,
+            "sha256": "bb0869848a2063e405b141aa6fae8b10f132ac45036f613459e2d778b7609619"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "shadcn/ui",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 24660,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"ui\",\n  \"version\": \"0.0.1\",\n  \"private\": true,\n  \"license\": \"MIT\",\n  \"type\": \"module\",\n  \"author\": {\n    \"name\": \"shadcn\",\n    \"url\": \"https://twitter.com/shadcn\"\n  },\n  \"workspaces\": [\n    \"apps/*\",\n    \"packages/*\"\n  ],\n  \"scripts\": {\n    \"build\": \"turbo run build\",\n    \"build:packages\": \"turbo run build --filter=./packages/*\",\n    \"registry:build\": \"pnpm --filter=v4 registry:build && pnpm lint:fix && pnpm format:write -- --loglevel silent\",\n    \"registry:capture\": \"pnpm --filter=v4 registry:capture\",\n    \"registry:health\": \"turbo run registry:health --filter=v4\",\n    \"registry:health:prepare\": \"turbo run registry:health:prepare --filter=v4\",\n    \"registry:health:check\": \"turbo run registry:health:check --filter=v4\",\n    \"registry:health:publish\": \"turbo run registry:health:publish --filter=v4\",\n    \"explore:capture\": \"pnpm --filter=v4 explore:capture\",\n    \"dev\": \"turbo run dev\",\n    \"shadcn:dev\": \"turbo run dev --filter=shadcn...\",\n    \"shadcn\": \"pnpm --filter=shadcn start:dev\",\n    \"shadcn:prod\": \"pnpm --filter=shadcn start:prod\",\n    \"shadcn:build\": \"pnpm --filter=shadcn... build\",\n    \"shadcn:test\": \"pnpm --filter=shadcn... test\",\n    \"v4:dev\": \"pnpm --filter=v4 dev\",\n    \"v4:build\": \"pnpm --filter=v4 build\",\n    \"lint\": \"turbo run lint\",\n    \"lint:fix\": \"turbo run lint:fix\",\n    \"preview\": \"turbo run preview\",\n    \"typecheck\": \"turbo run typecheck\",\n    \"format:write\": \"turbo run format:write\",\n    \"format:check\": \"turbo run format:check\",\n    \"sync:templates\": \"./scripts/sync-templates.sh \\\"templates/*\\\"\",\n    \"check\": \"turbo lint typecheck format:check\",\n    \"release\": \"changeset version\",\n    \"pub:beta\": \"cd packages/shadcn && pnpm pub:beta\",\n    \"pub:rc\": \"cd packages/shadcn && pnpm pub:rc\",\n    \"pub:release\": \"cd packages/shadcn && pnpm pub:release\",\n    \"test:dev\": \"turbo run test --force --only\",\n    \"test\": \"pnpm --filter=v4 registry:build && start-server-and-test v4:dev http://localhost:4000 test:dev\",\n    \"validate:registries\": \"pnpm --filter=v4 validate:registries\",\n    \"test:apps\": \"pnpm --filter=v4 test:apps\"\n  },\n  \"packageManager\": \"pnpm@10.33.4\",\n  \"dependencies\": {\n    \"@babel/core\": \"^7.22.1\",\n    \"@changesets/changelog-github\": \"^1.0.1\",\n    \"@changesets/cli\": \"^2.31.1\",\n    \"@commitlint/cli\": \"^20.1.0\",\n    \"@commitlint/config-conventional\": \"^17.6.3\",\n    \"@ianvs/prettier-plugin-sort-imports\": \"^4.6.1\",\n    \"@manypkg/cli\": \"^0.20.0\",\n    \"@typescript-eslint/eslint-plugin\": \"^8.49.0\",\n    \"@typescript-eslint/parser\": \"^8.49.0\",\n    \"autoprefixer\": \"^10.4.14\",\n    \"chokidar\": \"^4.0.3\",\n    \"concurrently\": \"^8.0.1\",\n    \"cross-env\": \"^7.0.3\",\n    \"eslint\": \"^9.26.0\",\n    \"eslint-config-next\": \"^15.0.0\",\n    \"eslint-config-prettier\": \"^8.8.0\",\n    \"eslint-config-turbo\": \"^2.9.16\",\n    \"eslint-plugin-react\": \"^7.32.2\",\n    \"eslint-plugin-tailwindcss\": \"3.13.1\",\n    \"motion\": \"^12.12.1\",\n    \"prettier\": \"^3.4.2\",\n    \"pretty-quick\": \"^4.0.0\",\n    \"puppeteer\": \"^23.6.0\",\n    \"tailwindcss\": \"^3.4.18\",\n    \"tsx\": \"^4.1.4\",\n    \"turbo\": \"^2.9.18\",\n    \"vite\": \"^7.3.7\",\n    \"vite-tsconfig-paths\": \"^4.2.0\",\n    \"vitest\": \"^3.2.7\"\n  },\n  \"devDependencies\": {\n    \"@types/hast\": \"^3.0.4\",\n    \"@types/node\": \"^20.11.27\",\n    \"@types/react\": \"^18.2.65\",\n    \"@types/react-dom\": \"^18.2.22\",\n    \"prettier-plugin-tailwindcss\": \"^0.7.2\",\n    \"start-server-and-test\": \"^2.0.12\",\n    \"typescript\": \"^5.5.3\"\n  },\n  \"pnpm\": {\n    \"overrides\": {\n      \"@types/react\": \"19.2.2\",\n      \"@types/react-dom\": \"19.2.2\"\n    },\n    \"packageExtensions\": {\n      \"@hookform/resolvers\": {\n        \"peerDependencies\": {\n          \"zod\": \"^3.25 || ^4\"\n        }\n      }\n    }\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "# shadcn/ui\n\nA set of beautifully designed components that you can customize, extend, and build on. Start here then make it your own. Open Source. Open Code. **Use this to build your own component library**.\n\n![hero](apps/v4/public/opengraph-image.png)\n\n## Documentation\n\nVisit https://ui.shadcn.com/docs to view the documentation.\n\n## Contributing\n\nPlease read the [contributing guide](/CONTRIBUTING.md).\n\n## License\n\nLicensed under the [MIT license](./LICENSE.md).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/changeset",
+        "type": "util",
+        "title": ".changeset",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": ".changeset/README.md",
+            "lang": "md",
+            "bytes": 510,
+            "sha256": "bf33c79d7e0477dcad0e0b98c8d364db6fdb794d62ef68b6153d61e868b3bdf0"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Changesets",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3060,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": ".changeset"
+        }
+      },
+      "content": [
+        {
+          "path": ".changeset/README.md",
+          "text": "# Changesets\n\nHello and welcome! This folder has been automatically generated by `@changesets/cli`, a build tool that works\nwith multi-package repos, or single-package repos to help you version and publish your code. You can\nfind the full documentation for it [in our repository](https://github.com/changesets/changesets)\n\nWe have a quick list of common questions to get you started engaging with this project in\n[our documentation](https://github.com/changesets/changesets/blob/main/docs/common-questions.md)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.shadcn-ui/v4",
+        "type": "scaffold",
+        "title": "v4",
+        "description": "Composable, accessible components with thoughtful defaults. Build your own compo",
+        "version": "0.1.0",
+        "author": "dev.shadcn-ui",
+        "files": [
+          {
+            "path": "apps/v4/package.json",
+            "lang": "json",
+            "bytes": 5898,
+            "sha256": "ec967c97c0229cacd4088b566faa2f574d9c210b136877d634360f617c4b79be"
+          },
+          {
+            "path": "apps/v4/README.md",
+            "lang": "md",
+            "bytes": 100,
+            "sha256": "1c960ea5f49c8be6a8f6de78a3b965d7d0c15713f6cf605f04541b5d93528e10"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 35988,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "shadcn-ui",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "shadcn-ui/ui",
+          "ref": "main",
+          "path": "apps/v4"
+        }
+      },
+      "content": [
+        {
+          "path": "apps/v4/package.json",
+          "text": "{\n  \"name\": \"v4\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"pnpm icons:dev & next dev --turbopack --port 4000\",\n    \"build\": \"pnpm registry:build && next build\",\n    \"start\": \"next start --port 4000\",\n    \"preview\": \"pnpm registry:build && next build && next start --port 4000\",\n    \"lint\": \"eslint . --cache --cache-location .eslintcache\",\n    \"lint:fix\": \"eslint --fix . --cache --cache-location .eslintcache\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"format:write\": \"prettier --write \\\"**/*.{ts,tsx,mdx}\\\" --cache\",\n    \"format:check\": \"prettier --check \\\"**/*.{ts,tsx,mdx}\\\" --cache\",\n    \"icons:dev\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/build-icons.ts --watch\",\n    \"icons:build\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/build-icons.ts\",\n    \"registry:build\": \"pnpm --filter=@shadcn/react build && pnpm --filter=@shadcn/helpers build && pnpm --filter=shadcn... build && bun run ./scripts/build-registry.mts\",\n    \"registry:capture\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/capture-registry.mts\",\n    \"explore:capture\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/capture-explore.mts\",\n    \"registry:health\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/monitor-registries.mts\",\n    \"registry:health:prepare\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/monitor-registries.mts --phase prepare\",\n    \"registry:health:check\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/monitor-registries.mts --phase check\",\n    \"registry:health:publish\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/monitor-registries.mts --phase publish\",\n    \"validate:registries\": \"tsx --tsconfig ./tsconfig.scripts.json ./scripts/validate-registries.mts\",\n    \"test:apps\": \"bun run ./scripts/build-test-app.mts\",\n    \"postinstall\": \"fumadocs-mdx\"\n  },\n  \"dependencies\": {\n    \"@ai-sdk/anthropic\": \"4.0.0-canary.66\",\n    \"@ai-sdk/openai\": \"4.0.0-canary.73\",\n    \"@ai-sdk/react\": \"4.0.0-canary.162\",\n    \"@base-ui/react\": \"1.6.0\",\n    \"@dnd-kit/core\": \"^6.3.1\",\n    \"@dnd-kit/modifiers\": \"^9.0.0\",\n    \"@dnd-kit/sortable\": \"^10.0.0\",\n    \"@dnd-kit/utilities\": \"^3.2.2\",\n    \"@faker-js/faker\": \"^10.1.0\",\n    \"@formisch/react\": \"^0.4.4\",\n    \"@hookform/resolvers\": \"^3.10.0\",\n    \"@hugeicons/core-free-icons\": \"^1.2.1\",\n    \"@hugeicons/react\": \"^1.1.1\",\n    \"@internationalized/date\": \"^3.12.3\",\n    \"@paper-design/shaders-react\": \"^0.0.72\",\n    \"@phosphor-icons/react\": \"^2.1.10\",\n    \"@remixicon/react\": \"^4.7.0\",\n    \"@shadcn/helpers\": \"workspace:*\",\n    \"@shadcn/react\": \"workspace:*\",\n    \"@streamdown/code\": \"^1.1.1\",\n    \"@tabler/icons-react\": \"^3.31.0\",\n    \"@tailwindcss/postcss\": \"^4.3.0\",\n    \"@tanstack/ai\": \"0.40.0\",\n    \"@tanstack/ai-client\": \"0.20.0\",\n    \"@tanstack/ai-react\": \"0.16.4\",\n    \"@tanstack/react-form\": \"^1.20.0\",\n    \"@tanstack/react-table\": \"^9.0.0\",\n    \"@vercel/analytics\": \"^1.4.1\",\n    \"ai\": \"canary\",\n    \"change-case\": \"^5.4.4\",\n    \"chrono-node\": \"^2.8.2\",\n    \"class-variance-authority\": \"^0.7.1\",\n    \"cmdk\": \"^1.1.1\",\n    \"cn\": \"^0.2.2\",\n    \"date-fns\": \"^4.1.0\",\n    \"dedent\": \"^1.6.0\",\n    \"embla-carousel-autoplay\": \"8.5.2\",\n    \"embla-carousel-react\": \"8.5.2\",\n    \"front-matter\": \"^4.0.2\",\n    \"fumadocs-core\": \"16.10.5\",\n    \"fumadocs-docgen\": \"3.0.10\",\n    \"fumadocs-mdx\": \"15.0.12\",\n    \"fumadocs-ui\": \"16.10.5\",\n    \"input-otp\": \"^1.4.2\",\n    \"jotai\": \"^2.15.0\",\n    \"little-date\": \"^1.0.0\",\n    \"lodash\": \"^4.18.1\",\n    \"lru-cache\": \"^11.2.4\",\n    \"lucide-react\": \"0.474.0\",\n    \"motion\": \"^12.12.1\",\n    \"next\": \"16.4.5\",\n    \"next-themes\": \"0.4.6\",\n    \"nuqs\": \"^2.8.9\",\n    \"postcss\": \"^8.5.23\",\n    \"radix-ui\": \"^1.4.3\",\n    \"react\": \"19.2.3\",\n    \"react-aria-components\": \"1.20.0\",\n    \"react-day-picker\": \"^9.7.0\",\n    \"react-dom\": \"19.2.3\",\n    \"react-hook-form\": \"^7.62.0\",\n    \"react-qr-code\": \"^2.0.18\",\n    \"react-resizable-panels\": \"^4\",\n    \"react-textarea-autosize\": \"^8.5.9\",\n    \"recharts\": \"3.8.0\",\n    \"rehype-pretty-code\": \"^0.14.1\",\n    \"rimraf\": \"^6.0.1\",\n    \"server-only\": \"^0.0.1\",\n    \"shadcn\": \"4.23.0\",\n    \"shiki\": \"^3.23.0\",\n    \"sonner\": \"^2.0.0\",\n    \"streamdown\": \"^2.5.0\",\n    \"swr\": \"^2.3.6\",\n    \"ts-morph\": \"26.0.0\",\n    \"valibot\": \"^1.4.0\",\n    \"vaul\": \"1.1.2\",\n    \"zod\": \"^3.25.76\"\n  },\n  \"devDependencies\": {\n    \"@ianvs/prettier-plugin-sort-imports\": \"^4.4.1\",\n    \"@tailwindcss/postcss\": \"^4\",\n    \"@types/lodash\": \"^4.17.7\",\n    \"@types/mdx\": \"^2.0.13\",\n    \"@types/node\": \"^20\",\n    \"@types/react\": \"19.2.2\",\n    \"@types/react-dom\": \"19.2.2\",\n    \"@typescript-eslint/parser\": \"^8.31.0\",\n    \"@vercel/blob\": \"^2.8.0\",\n    \"agentation\": \"^2.2.1\",\n    \"baseline-browser-mapping\": \"^2.11.0\",\n    \"eslint\": \"^9\",\n    \"eslint-config-next\": \"16.0.0\",\n    \"prettier\": \"^3.4.2\",\n    \"prettier-plugin-tailwindcss\": \"^0.7.2\",\n    \"tailwindcss\": \"^4.3.0\",\n    \"tw-animate-css\": \"^1.4.0\",\n    \"typescript\": \"^5\",\n    \"typescript-eslint\": \"^8.46.2\",\n    \"undici\": \"^7.30.1\",\n    \"unist-builder\": \"3.0.0\",\n    \"unist-util-visit\": \"^4.1.2\",\n    \"vitest\": \"^3.2.7\"\n  },\n  \"prettier\": {\n    \"endOfLine\": \"lf\",\n    \"semi\": false,\n    \"singleQuote\": false,\n    \"tabWidth\": 2,\n    \"trailingComma\": \"es5\",\n    \"importOrder\": [\n      \"^(react/(.*)$)|^(react$)\",\n      \"^(next/(.*)$)|^(next$)\",\n      \"<THIRD_PARTY_MODULES>\",\n      \"\",\n      \"^types$\",\n      \"^@/types/(.*)$\",\n      \"^@/config/(.*)$\",\n      \"^@/lib/(.*)$\",\n      \"^@/hooks/(.*)$\",\n      \"^@/components/ui/(.*)$\",\n      \"^@/components/(.*)$\",\n      \"^@/registry/(.*)$\",\n      \"^@/styles/(.*)$\",\n      \"^@/app/(.*)$\",\n      \"^@/www/(.*)$\",\n      \"\",\n      \"^[./]\"\n    ],\n    \"importOrderParserPlugins\": [\n      \"typescript\",\n      \"jsx\",\n      \"decorators-legacy\"\n    ],\n    \"tailwindStylesheet\": \"./app/globals.css\",\n    \"tailwindFunctions\": [\n      \"cn\",\n      \"cva\"\n    ],\n    \"plugins\": [\n      \"@ianvs/prettier-plugin-sort-imports\",\n      \"prettier-plugin-tailwindcss\"\n    ]\n  }\n}\n"
+        },
+        {
+          "path": "apps/v4/README.md",
+          "text": "This is a wip registry for the `shadcn` canary version. It has React 19 and Tailwind v4 components.\n"
+        }
+      ]
+    }
+  ]
+}

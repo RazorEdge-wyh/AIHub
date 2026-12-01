@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/pipeline-db-backup",
+    "type": "pipeline",
+    "title": "数据库备份脚本",
+    "description": "导出+压缩+保留 N 份轮换：本地目录轮换，失败退出码非零",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "scripts/backup.sh",
+        "lang": "sh",
+        "bytes": 644,
+        "sha256": "1d19f4790b0580a6e9f2e1fff9c6e3c739ccc1da088ec8f1ab040f7add82bb80"
+      }
+    ],
+    "reusePoints": [
+      "小库定时备份照抄",
+      "N 份轮换防塞满"
+    ],
+    "tokenCost": {
+      "regenerate": 2600,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "备份",
+      "运维",
+      "流水线"
+    ]
+  },
+  "content": [
+    {
+      "path": "scripts/backup.sh",
+      "text": "# 做什么：精品种子包样例（ORD-018）\n# 依赖什么：零依赖\n# 怎么删：删除本文件即可，无副作用\n# 规范引用：schema/manifest.schema.json W-03\n#!/usr/bin/env bash\n# 用法：backup.sh <data_dir> <backup_dir> <keep_n>\nset -euo pipefail\nSRC=\"$1\"; DST=\"$2\"; KEEP=\"${3:-7}\"\n\nSTAMP=\"$(date +%Y%m%d-%H%M%S)\"\nTARGET=\"$DST/backup-$STAMP\"\nmkdir -p \"$TARGET\"\n\ntar -czf \"$TARGET/data.tar.gz\" -C \"$SRC\" . || { echo \"[fail] tar\"; exit 1; }\necho \"[ok] $TARGET\"\n\n# 轮换：只保留最近 KEEP 份\nls -1dt \"$DST\"/backup-* | tail -n +\"$((KEEP + 1))\" | while read -r old; do\n  rm -rf \"$old\"\n  echo \"[rotate] 删除 $old\"\ndone\n"
+    }
+  ]
+}

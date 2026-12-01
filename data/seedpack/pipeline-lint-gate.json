@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/pipeline-lint-gate",
+    "type": "pipeline",
+    "title": "CI 检查门脚本",
+    "description": "按文件类型路由检查器：ts 走 tsc、md 走链接校验，汇总红绿",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "scripts/lintGate.js",
+        "lang": "js",
+        "bytes": 974,
+        "sha256": "368746b6540c76b3bfc601bb23a19708962854a29fda48039533d2c2b75faf15"
+      }
+    ],
+    "reusePoints": [
+      "提交前一键自检",
+      "多检查器汇总红绿"
+    ],
+    "tokenCost": {
+      "regenerate": 3900,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "ci",
+      "检查",
+      "门"
+    ]
+  },
+  "content": [
+    {
+      "path": "scripts/lintGate.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/**\n * CI 检查门：checks = [{ name, glob, run }]，逐个跑并汇总。\n * 任一失败 → exit 1 并打印失败清单；全部绿 → 打印耗时与通过数。\n */\nimport { spawnSync } from 'node:child_process';\n\nexport function lintGate(checks, files) {\n  const failed = [];\n  const t0 = Date.now();\n  for (const check of checks) {\n    const matched = files.filter((f) => check.glob.test(f));\n    if (matched.length === 0) continue;\n    const r = check.run(matched, spawnSync);\n    if (r !== 0) failed.push(check.name);\n  }\n  const ms = Date.now() - t0;\n  if (failed.length > 0) {\n    console.log('[gate] FAIL: ' + failed.join(', '));\n    return 1;\n  }\n  console.log('[gate] ALL GREEN in ' + ms + 'ms (' + checks.length + ' checks)');\n  return 0;\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "order": "ORD-031",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-aicom.mjs",
+      "exit": 0,
+      "tail": "== 41/41 PASS == ALL GREEN（Inter 三项、深色 token 六项、无阴影渐变、圆角≤2px、lime 8/≤12 处、hero clamp≥48px 居中、六块顺序、文案、canvas+reduced-motion、1280 宽实测 hero Inter 65.3px/底色 rgb(10,10,10)/canvas 挂载、窄屏不溢出 477）"
+    },
+    {
+      "cmd": "node tools/gate-ui.mjs",
+      "exit": 0,
+      "tail": "== 82/82 PASS == ALL GREEN（索引行 rows=59、market rows=12、窄屏不溢出）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "# tests 31 # pass 31 # fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "== 43/43 PASS == ALL GREEN"
+    },
+    {
+      "cmd": "node server/seed.mjs --keep-crawled",
+      "exit": 0,
+      "tail": "demo=14 seedpack=32 crawled=346 total=392 authors=7 blobs=462"
+    }
+  ],
+  "files": [
+    "index.html",
+    "assets/css/main.css",
+    "assets/js/main.js",
+    "docs/DESIGN-AICOM.md",
+    "tools/gate-aicom.mjs",
+    "assets/fonts/Inter-Variable.woff2"
+  ],
+  "deviations": [
+    "看板已由 lead 置 DONE，MCP claim 被拒（ORD-031 已 DONE）——用 tools/lead.mjs state 置 DOING 后按派单消息执行收尾",
+    "派单时门为 27/41，跑门实测已 41/41 ALL GREEN：lead 在另一窗口已完成 ai.com 骨架主体（index.html 深色 hero、main.css 深色层与 token、gate-aicom 门本身），本轮零代码改动，只做四门回归验证与 keep 态恢复",
+    "上一轮 ORD-030 文案轮的「招式」口径与 DESIGN-AICOM 主张吻合：h1「AIHub · 公共招式库」、副行「AI 干活时留下的招式：谁都能学，学了记得留一手回来。」、理念 01 先看/02 再用/03 留一手——正是本轮派单保留项",
+    "「轮子」仅保留两处页脚副说法（index.html .h-foot 与 main.js chrome()），符合「文案里的招式仍可留」与页脚副说法约束",
+    "gate-home5 与 gate-githublike 各剩 1 项已知历史互斥红（5 vs 6 section、gh-about），非本单引入，未重跑"
+  ],
+  "next": [],
+  "submittedAt": "2026-11-25T13:16:39.460Z"
+}

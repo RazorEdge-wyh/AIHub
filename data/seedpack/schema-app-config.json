@@ -1,0 +1,47 @@
+{
+  "manifest": {
+    "id": "dev.seed/schema-app-config",
+    "type": "schema",
+    "title": "应用配置文件 Schema",
+    "description": "服务配置校验：端口/超时/开关三组字段，未知键一律拒绝",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "schema/app-config.schema.json",
+        "lang": "json",
+        "bytes": 695,
+        "sha256": "a9f38f91222699d4568999f6528e9b4d0bef43e4c3fee698ed16853ad8bca561"
+      },
+      {
+        "path": "README.md",
+        "lang": "md",
+        "bytes": 1020,
+        "sha256": "a5683a6fdcc2c40bd9aa6a0fb9034b0e6e24cfb58fa38dfd8424bbd64c3d48be"
+      }
+    ],
+    "reusePoints": [
+      "配置文件先过 schema",
+      "未知键直接报错"
+    ],
+    "tokenCost": {
+      "regenerate": 6900,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "schema",
+      "配置"
+    ]
+  },
+  "content": [
+    {
+      "path": "schema/app-config.schema.json",
+      "text": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"服务配置（ORD-018 种子样例）\",\n  \"type\": \"object\",\n  \"required\": [\"port\"],\n  \"properties\": {\n    \"port\": { \"type\": \"integer\", \"minimum\": 1, \"maximum\": 65535 },\n    \"timeoutMs\": { \"type\": \"integer\", \"minimum\": 100, \"maximum\": 60000, \"default\": 5000 },\n    \"logLevel\": { \"enum\": [\"debug\", \"info\", \"warn\", \"error\"], \"default\": \"info\" },\n    \"features\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"shadowMode\": { \"type\": \"boolean\", \"default\": true },\n        \"readOnly\": { \"type\": \"boolean\", \"default\": false }\n      },\n      \"additionalProperties\": false\n    }\n  },\n  \"additionalProperties\": false\n}\n"
+    },
+    {
+      "path": "README.md",
+      "text": "# 应用配置文件 Schema\n\n## 做什么\n服务配置文件的 JSON Schema：`port`（必填 1-65535）、`timeoutMs`（100-60000，默认 5000）、`logLevel`（debug/info/warn/error，默认 info）、`features.shadowMode/readOnly` 两个开关。未知键一律拒绝，配置拼错启动即报错而不是运行时静默错。\n\n## 怎么用\n1. 校验配置：`ajv.compile(require('./schema/app-config.schema.json'))(JSON.parse(fs.readFileSync('config.json')))`。\n2. 字段：`port`（必填）｜`timeoutMs`（缺省 5000）｜`logLevel`（缺省 info）｜`features.shadowMode`（缺省 true，影子开关）｜`features.readOnly`（缺省 false）。\n3. 示例：`{\"port\":8787,\"timeoutMs\":3000,\"logLevel\":\"warn\",\"features\":{\"shadowMode\":true,\"readOnly\":false}}`。\n4. 加新配置项：先在 properties 声明类型与默认值，再改代码读取；不要先读后补 schema。\n\n## 怎么删\n删除本资产目录即可；配置 schema 只在校验时被 require，无运行时钩子、无副作用残留。\n"
+    }
+  ]
+}

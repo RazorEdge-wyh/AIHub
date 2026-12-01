@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/scaffold-tiny-api",
+    "type": "scaffold",
+    "title": "极简 HTTP 服务脚手架",
+    "description": "node:http 起一个 JSON 服务：路由表 + 错误信封 + 优雅退出",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/server.js",
+        "lang": "js",
+        "bytes": 1596,
+        "sha256": "7dd06b187a0b1196dc42eaae553cf15e42aad2729f0bf1d98d69f9522c3999ac"
+      }
+    ],
+    "reusePoints": [
+      "内部小服务起壳",
+      "错误信封开箱即用"
+    ],
+    "tokenCost": {
+      "regenerate": 6400,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "http",
+      "服务",
+      "脚手架"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/server.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** 极简 JSON 服务：路由表 { 'GET /ping': handler }，错误统一信封 */\nimport http from 'node:http';\n\nconst routes = {\n  'GET /ping': () => ({ ok: true, pong: Date.now() }),\n  'GET /hello/:name': (params) => ({ ok: true, hello: params.name }),\n};\n\nfunction match(method, url) {\n  for (const [key, handler] of Object.entries(routes)) {\n    const [m, pattern] = key.split(' ');\n    if (m !== method) continue;\n    const pp = pattern.split('/');\n    const up = url.split('/');\n    if (pp.length !== up.length) continue;\n    const params = {};\n    const hit = pp.every((seg, i) => (seg.startsWith(':') ? (params[seg.slice(1)] = decodeURIComponent(up[i]), true) : seg === up[i]));\n    if (hit) return { handler, params };\n  }\n  return null;\n}\n\nconst server = http.createServer(async (req, res) => {\n  const hit = match(req.method, req.url.replace(/^\\//, '').split('?')[0]);\n  if (!hit) return void (res.statusCode = 404, res.end(JSON.stringify({ ok: false, code: 'E_NOT_FOUND' })));\n  try {\n    res.setHeader('content-type', 'application/json');\n    res.end(JSON.stringify(await hit.handler(hit.params)));\n  } catch (err) {\n    res.statusCode = 500;\n    res.end(JSON.stringify({ ok: false, code: 'E_INTERNAL', message: String(err && err.message) }));\n  }\n});\n\nserver.listen(Number(process.env.PORT || 8791));\nprocess.on('SIGINT', () => server.close(() => process.exit(0)));\n"
+    }
+  ]
+}

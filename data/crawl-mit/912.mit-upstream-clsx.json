@@ -1,0 +1,58 @@
+{
+  "repo": "lukeed/clsx",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.lukeed/clsx",
+        "type": "util",
+        "title": "clsx · 类名拼接工具",
+        "description": "作者 lukeed 的 clsx（MIT）：按条件合并组件类名，跳过假值，1KB 内的确定性实现。",
+        "version": "1.0.0",
+        "author": "dev.lukeed",
+        "files": [
+          {
+            "path": "src/index.js",
+            "lang": "js",
+            "bytes": 705,
+            "sha256": "a577c500f65ed167cea489dd39c149c36880f959fc6ca24e4e1cc545cb7a53e1"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "组件类名条件合并场景",
+          "React/Vue 样式切换直接复用",
+          "替换手写 join"
+        ],
+        "tokenCost": {
+          "regenerate": 4230,
+          "reuse": 88
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "clsx",
+          "js",
+          "mit-upstream"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "lukeed/clsx",
+          "ref": "master",
+          "path": "src/index.js",
+          "author": "lukeed",
+          "author_url": "https://github.com/lukeed",
+          "license_url": "https://github.com/lukeed/clsx/blob/master/LICENSE"
+        }
+      },
+      "content": [
+        {
+          "path": "src/index.js",
+          "text": "function toVal(mix) {\n\tvar k, y, str='';\n\n\tif (typeof mix === 'string' || typeof mix === 'number') {\n\t\tstr += mix;\n\t} else if (typeof mix === 'object') {\n\t\tif (Array.isArray(mix)) {\n\t\t\tvar len=mix.length;\n\t\t\tfor (k=0; k < len; k++) {\n\t\t\t\tif (mix[k]) {\n\t\t\t\t\tif (y = toVal(mix[k])) {\n\t\t\t\t\t\tstr && (str += ' ');\n\t\t\t\t\t\tstr += y;\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t} else {\n\t\t\tfor (y in mix) {\n\t\t\t\tif (mix[y]) {\n\t\t\t\t\tstr && (str += ' ');\n\t\t\t\t\tstr += y;\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\treturn str;\n}\n\nexport function clsx() {\n\tvar i=0, tmp, x, str='', len=arguments.length;\n\tfor (; i < len; i++) {\n\t\tif (tmp = arguments[i]) {\n\t\t\tif (x = toVal(tmp)) {\n\t\t\t\tstr && (str += ' ');\n\t\t\t\tstr += x\n\t\t\t}\n\t\t}\n\t}\n\treturn str;\n}\n\nexport default clsx;\n"
+        }
+      ]
+    }
+  ]
+}

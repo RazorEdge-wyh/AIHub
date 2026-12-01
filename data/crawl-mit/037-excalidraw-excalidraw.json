@@ -1,0 +1,263 @@
+{
+  "repo": "excalidraw/excalidraw",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.excalidraw/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "Virtual whiteboard for sketching hand-drawn like diagrams",
+        "version": "0.1.0",
+        "author": "dev.excalidraw",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 2191,
+            "sha256": "1a93e041546f379aa48c7dde5ee3a614ddc383b4079725ff10efd98913e2e5e5"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 13146,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "excalidraw",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "excalidraw/excalidraw",
+          "ref": "master",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# Guidelines\n\n- For new DOM/browser API usage, use `app.ownerDocument` and `app.ownerWindow` instead of globals; without `app`, derive them from the mounted node's `ownerDocument` and its `defaultView`.\n- When overriding properties of an existing type, prefer `Merge<Base, Overrides>` from `@excalidraw/common/utility-types` over `Omit<Base, keyof Overrides> & Overrides`.\n\n# Crowdin (translations)\n\nCrowdin is the source of truth for `packages/excalidraw/locales/*.json` (except `en.json`). The GitHub integration reads `en.json` from `master` (Crowdin branch `master`, hence `-b master` on every CLI command) and pushes translations to `l10n_master`; edits committed straight to locale files are overwritten on its next sync.\n\nWorkflow for changing translations:\n\n1. Check out `l10n_master` and pull. Older locale files would be imported as extra translations and can override translators' newer fixes.\n2. Edit the locale JSON files; keep `{{placeholders}}` and tags intact.\n3. Upload each edited language: `crowdin upload translations -b master -l <lang> --import-eq-suggestions --preserve-hierarchy`.\n   - `--preserve-hierarchy` is required: without it the CLI looks for `en.json` at the root of the Crowdin branch and fails (\"Source file … does not exist\"), even though `--dryrun` passes.\n   - `-l` takes one language (repeated flags keep only the last); without it, every language is uploaded.\n   - `--import-eq-suggestions` keeps translations identical to the English source (key names like `Ctrl`, `Tab`, product names); otherwise Crowdin skips them as untranslated.\n   - Uploads land as unapproved suggestions. A string with an approved translation keeps exporting the approved one, so changing an approved translation also needs an approval (Crowdin editor, or the API: add the translation, then `POST /approvals`).\n4. Sync back: `crowdin download -b master` in the same checkout. The output matches the integration's files byte for byte, so its next sync finds nothing to push.\n5. Check `git diff`: the edited files should match your edits exactly (a mismatch means Crowdin still exports another translation). Commit and push to `l10n_master`; CI recomputes `percentages.json`.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.excalidraw/claude",
+        "type": "util",
+        "title": "CLAUDE",
+        "description": "Virtual whiteboard for sketching hand-drawn like diagrams",
+        "version": "0.1.0",
+        "author": "dev.excalidraw",
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "lang": "md",
+            "bytes": 1295,
+            "sha256": "2b4fdfbcc0ae5c87254afac235b02cf580df04fd3e21bbd0cfb6050f95f19b3c"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 7770,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "excalidraw",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "excalidraw/excalidraw",
+          "ref": "master",
+          "path": "CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": "CLAUDE.md",
+          "text": "# CLAUDE.md\n\n## Project Structure\n\nExcalidraw is a **monorepo** with a clear separation between the core library and the application:\n\n- **`packages/excalidraw/`** - Main React component library published to npm as `@excalidraw/excalidraw`\n- **`excalidraw-app/`** - Full-featured web application (excalidraw.com) that uses the library\n- **`packages/`** - Core packages: `@excalidraw/common`, `@excalidraw/element`, `@excalidraw/math`, `@excalidraw/utils`\n- **`examples/`** - Integration examples (NextJS, browser script)\n\n## Development Workflow\n\n1. **Package Development**: Work in `packages/*` for editor features\n2. **App Development**: Work in `excalidraw-app/` for app-specific features\n3. **Testing**: Always run `yarn test:update` before committing\n4. **Type Safety**: Use `yarn test:typecheck` to verify TypeScript\n\n## Development Commands\n\n```bash\nyarn test:typecheck  # TypeScript type checking\nyarn test:update     # Run all tests (with snapshot updates)\nyarn fix             # Auto-fix formatting and linting issues\n```\n\n## Architecture Notes\n\n### Package System\n\n- Uses Yarn workspaces for monorepo management\n- Internal packages use path aliases (see `vitest.config.mts`)\n- Build system uses esbuild for packages, Vite for the app\n- TypeScript throughout with strict configuration\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.excalidraw/excalidraw",
+        "type": "scaffold",
+        "title": "excalidraw",
+        "description": "Virtual whiteboard for sketching hand-drawn like diagrams",
+        "version": "0.1.0",
+        "author": "dev.excalidraw",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 4368,
+            "sha256": "d910edc970f966a0b1793bfe93c078552ba610c886b197b03d0767dab0eb2ac5"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 7774,
+            "sha256": "011eea74cbbf38fd263ec93a221f379466c557dc7587acfe93797201193a7e7a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "or",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 72852,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "excalidraw",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "excalidraw/excalidraw",
+          "ref": "master",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"private\": true,\n  \"name\": \"excalidraw-monorepo\",\n  \"packageManager\": \"yarn@1.22.22\",\n  \"workspaces\": [\n    \"excalidraw-app\",\n    \"packages/*\",\n    \"examples/*\"\n  ],\n  \"devDependencies\": {\n    \"@babel/preset-env\": \"7.26.9\",\n    \"@excalidraw/eslint-config\": \"1.0.3\",\n    \"@excalidraw/prettier-config\": \"1.0.2\",\n    \"@types/chai\": \"4.3.0\",\n    \"@types/jest\": \"27.4.0\",\n    \"@types/lodash.throttle\": \"4.1.7\",\n    \"@types/react\": \"19.0.10\",\n    \"@types/react-dom\": \"19.0.4\",\n    \"@types/socket.io-client\": \"3.0.0\",\n    \"@vitejs/plugin-react\": \"3.1.0\",\n    \"@vitest/coverage-v8\": \"3.0.7\",\n    \"@vitest/ui\": \"2.0.5\",\n    \"chai\": \"4.3.6\",\n    \"dotenv\": \"16.0.1\",\n    \"eslint-config-prettier\": \"8.5.0\",\n    \"eslint-config-react-app\": \"7.0.1\",\n    \"eslint-plugin-import\": \"2.31.0\",\n    \"eslint-plugin-prettier\": \"3.3.1\",\n    \"http-server\": \"14.1.1\",\n    \"husky\": \"7.0.4\",\n    \"jsdom\": \"22.1.0\",\n    \"lint-staged\": \"12.3.7\",\n    \"pepjs\": \"0.5.3\",\n    \"playwright\": \"1.58.2\",\n    \"prettier\": \"2.6.2\",\n    \"rewire\": \"6.0.0\",\n    \"rimraf\": \"^5.0.0\",\n    \"typescript\": \"5.9.3\",\n    \"vite\": \"5.0.12\",\n    \"vite-plugin-checker\": \"0.7.2\",\n    \"vite-plugin-ejs\": \"1.7.0\",\n    \"vite-plugin-pwa\": \"0.21.1\",\n    \"vite-plugin-svgr\": \"4.2.0\",\n    \"vitest\": \"3.0.6\",\n    \"vitest-canvas-mock\": \"0.3.3\"\n  },\n  \"engines\": {\n    \"node\": \">=18.0.0\"\n  },\n  \"homepage\": \".\",\n  \"prettier\": \"@excalidraw/prettier-config\",\n  \"scripts\": {\n    \"build-node\": \"node ./scripts/build-node.js\",\n    \"build:app:docker\": \"yarn --cwd ./excalidraw-app build:app:docker\",\n    \"build:app\": \"yarn --cwd ./excalidraw-app build:app\",\n    \"build:common\": \"yarn --cwd ./packages/common build:esm\",\n    \"build:element\": \"yarn --cwd ./packages/element build:esm\",\n    \"build:excalidraw\": \"yarn --cwd ./packages/excalidraw build:esm\",\n    \"build:math\": \"yarn --cwd ./packages/math build:esm\",\n    \"build:fractional-indexing\": \"yarn --cwd ./packages/fractional-indexing build:esm\",\n    \"build:laser-pointer\": \"yarn --cwd ./packages/laser-pointer build:esm\",\n    \"build:packages\": \"yarn build:common && yarn build:fractional-indexing && yarn build:laser-pointer && yarn build:math && yarn build:element && yarn build:excalidraw\",\n    \"build:version\": \"yarn --cwd ./excalidraw-app build:version\",\n    \"stats:bundle\": \"yarn --cwd ./excalidraw-app cross-env VITE_APP_ENABLE_TRACKING=true vite build --config ../scripts/stats/vite.config.mts\",\n    \"stats:perf\": \"node ./scripts/stats/perf.mjs\",\n    \"stats:compare\": \"node ./scripts/stats/perf.mjs --compare\",\n    \"build\": \"yarn --cwd ./excalidraw-app build\",\n    \"build:preview\": \"yarn --cwd ./excalidraw-app build:preview\",\n    \"start\": \"yarn --cwd ./excalidraw-app start\",\n    \"start:production\": \"yarn --cwd ./excalidraw-app start:production\",\n    \"start:example\": \"yarn build:packages && yarn --cwd ./examples/with-script-in-browser start\",\n    \"test:all\": \"yarn test:typecheck && yarn test:code && yarn test:other && yarn test:app --watch=false\",\n    \"test:app\": \"vitest\",\n    \"test:code\": \"eslint --max-warnings=0 --ext .js,.ts,.tsx .\",\n    \"test:other\": \"yarn prettier --list-different\",\n    \"test:typecheck\": \"tsc\",\n    \"test:update\": \"yarn test:app --update --watch=false\",\n    \"test\": \"yarn test:app\",\n    \"test:coverage\": \"vitest --coverage\",\n    \"test:coverage:watch\": \"vitest --coverage --watch\",\n    \"test:ui\": \"yarn test --ui --coverage.enabled=true\",\n    \"fix:code\": \"yarn test:code --fix\",\n    \"fix:other\": \"yarn prettier --write\",\n    \"fix\": \"yarn fix:other && yarn fix:code\",\n    \"locales-coverage\": \"node scripts/build-locales-coverage.js\",\n    \"locales-coverage:description\": \"node scripts/locales-coverage-description.js\",\n    \"prepare\": \"husky install\",\n    \"prettier\": \"prettier \\\"**/*.{css,scss,json,md,html,yml}\\\" --ignore-path=.eslintignore\",\n    \"release\": \"node scripts/release.js\",\n    \"release:test\": \"node scripts/release.js --tag=test\",\n    \"release:next\": \"node scripts/release.js --tag=next\",\n    \"release:latest\": \"node scripts/release.js --tag=latest\",\n    \"rm:build\": \"rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist\",\n    \"rm:node_modules\": \"rimraf --glob node_modules excalidraw-app/node_modules packages/*/node_modules\",\n    \"clean-install\": \"yarn rm:node_modules && yarn install\"\n  },\n  \"resolutions\": {\n    \"strip-ansi\": \"6.0.1\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<a href=\"https://excalidraw.com/\" target=\"_blank\" rel=\"noopener\">\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" alt=\"Excalidraw\" srcset=\"https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github/excalidraw_github_cover_2_dark.png\" />\n    <img alt=\"Excalidraw\" src=\"https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github/excalidraw_github_cover_2.png\" />\n  </picture>\n</a>\n\n<h4 align=\"center\">\n  <a href=\"https://excalidraw.com\">Excalidraw Editor</a> |\n  <a href=\"https://plus.excalidraw.com/blog\">Blog</a> |\n  <a href=\"https://docs.excalidraw.com\">Documentation</a> |\n  <a href=\"https://plus.excalidraw.com\">Excalidraw+</a>\n</h4>\n\n<div align=\"center\">\n  <h2>\n    An open source virtual hand-drawn style whiteboard. </br>\n    Collaborative and end-to-end encrypted. </br>\n  <br />\n  </h2>\n</div>\n\n<br />\n<p align=\"center\">\n  <a href=\"https://github.com/excalidraw/excalidraw/blob/master/LICENSE\">\n    <img alt=\"Excalidraw is released under the MIT license.\" src=\"https://img.shields.io/badge/license-MIT-blue.svg\"  /></a>\n  <a href=\"https://www.npmjs.com/package/@excalidraw/excalidraw\">\n    <img alt=\"npm downloads/month\" src=\"https://img.shields.io/npm/dm/@excalidraw/excalidraw\"  /></a>\n  <a href=\"https://docs.excalidraw.com/docs/introduction/contributing\">\n    <img alt=\"PRs welcome!\" src=\"https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat\"  /></a>\n  <a href=\"https://discord.gg/UexuTaE\">\n    <img alt=\"Chat on Discord\" src=\"https://img.shields.io/discord/723672430744174682?color=738ad6&label=Chat%20on%20Discord&logo=discord&logoColor=ffffff&widget=false\"/></a>\n  <a href=\"https://deepwiki.com/excalidraw/excalidraw\">\n    <img alt=\"Ask DeepWiki\" src=\"https://deepwiki.com/badge.svg\" /></a>\n  <a href=\"https://twitter.com/excalidraw\">\n    <img alt=\"Follow Excalidraw on Twitter\" src=\"https://img.shields.io/twitter/follow/excalidraw.svg?label=follow+@excalidraw&style=social&logo=twitter\"/></a>\n</p>\n\n<div align=\"center\">\n  <figure>\n    <a href=\"https://excalidraw.com\" target=\"_blank\" rel=\"noopener\">\n      <img src=\"https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github%2Fproduct_showcase.png\" alt=\"Product showcase\" />\n    </a>\n    <figcaption>\n      <p align=\"center\">\n        Create beautiful hand-drawn like diagrams, wireframes, or whatever you like.\n      </p>\n    </figcaption>\n  </figure>\n</div>\n\n## Features\n\nThe Excalidraw editor (npm package) supports:\n\n- 💯&nbsp;Free & open-source.\n- 🎨&nbsp;Infinite, canvas-based whiteboard.\n- ✍️&nbsp;Hand-drawn like style.\n- 🌓&nbsp;Dark mode.\n- 🏗️&nbsp;Customizable.\n- 📷&nbsp;Image support.\n- 😀&nbsp;Shape libraries support.\n- 🌐&nbsp;Localization (i18n) support.\n- 🖼️&nbsp;Export to PNG, SVG & clipboard.\n- 💾&nbsp;Open format - export drawings as an `.excalidraw` json file.\n- ⚒️&nbsp;Wide range of tools - rectangle, circle, diamond, arrow, line, free-draw, eraser...\n- ➡️&nbsp;Arrow-binding & labeled arrows.\n- 🔙&nbsp;Undo / Redo.\n- 🔍&nbsp;Zoom and panning support.\n\n## Excalidraw.com\n\nThe app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase of what you can build with Excalidraw. Its [source code](https://github.com/excalidraw/excalidraw/tree/master/excalidraw-app) is part of this repository as well, and the app features:\n\n- 📡&nbsp;PWA support (works offline).\n- 🤼&nbsp;Real-time collaboration.\n- 🔒&nbsp;End-to-end encryption.\n- 💾&nbsp;Local-first support (autosaves to the browser).\n- 🔗&nbsp;Shareable links (export to a readonly link you can share with others).\n\nWe'll be adding these features as drop-in plugins for the npm package in the future.\n\n## Quick start\n\n**Note:** following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run the repository locally for development, please refer to our [Development Guide](https://docs.excalidraw.com/docs/introduction/development).\n\nUse `npm` or `yarn` to install the package.\n\n```bash\nnpm install react react-dom @excalidraw/excalidraw\n# or\nyarn add react react-dom @excalidraw/excalidraw\n```\n\nCheck out our [documentation](https://docs.excalidraw.com/docs/@excalidraw/excalidraw/installation) for more details!\n\n## Contributing\n\n- Missing something or found a bug? [Report here](https://github.com/excalidraw/excalidraw/issues).\n- Want to contribute? Check out our [contribution guide](https://docs.excalidraw.com/docs/introduction/contributing) or let us know on [Discord](https://discord.gg/UexuTaE).\n- Want to help with translations? See the [translation guide](https://docs.excalidraw.com/docs/introduction/contributing#translating).\n\n## Integrations\n\n- [VScode extension](https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor)\n- [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw)\n\n## Who's integrating Excalidraw\n\n[Google Cloud](https://googlecloudcheatsheet.withgoogle.com/architecture) • [Meta](https://meta.com/) • [CodeSandbox](https://codesandbox.io/) • [Obsidian Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin) • [Replit](https://replit.com/) • [Slite](https://slite.com/) • [Notion](https://notion.so/) • [HackerRank](https://www.hackerrank.com/) • and many others\n\n## Sponsors & support\n\nIf you like the project, you can become a sponsor at [Open Collective](https://opencollective.com/excalidraw) or use [Excalidraw+](https://plus.excalidraw.com/).\n\n## Thank you for supporting Excalidraw\n\n[<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/0/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/0/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/1/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/1/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/2/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/2/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/3/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/3/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/4/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/4/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/5/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/5/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/6/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/6/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/7/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/7/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/8/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/8/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/9/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/9/website) [<img src=\"https://opencollective.com/excalidraw/tiers/sponsors/10/avatar.svg?avatarHeight=120\"/>](https://opencollective.com/excalidraw/tiers/sponsors/10/website)\n\n<a href=\"https://opencollective.com/excalidraw#category-CONTRIBUTE\" target=\"_blank\"><img src=\"https://opencollective.com/excalidraw/tiers/backers.svg?avatarHeight=32\"/></a>\n\nLast but not least, we're thankful to these companies for offering their services for free:\n\n[![Vercel](./.github/assets/vercel.svg)](https://vercel.com) [![Sentry](./.github/assets/sentry.svg)](https://sentry.io) [![Crowdin](./.github/assets/crowdin.svg)](https://crowdin.com)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.excalidraw/dev-docs",
+        "type": "scaffold",
+        "title": "dev-docs",
+        "description": "Virtual whiteboard for sketching hand-drawn like diagrams",
+        "version": "0.1.0",
+        "author": "dev.excalidraw",
+        "files": [
+          {
+            "path": "dev-docs/package.json",
+            "lang": "json",
+            "bytes": 1313,
+            "sha256": "0728961eda46db6293beacad386265cb9e6c4cee281a6501eb833737e5d138bd"
+          },
+          {
+            "path": "dev-docs/README.md",
+            "lang": "md",
+            "bytes": 997,
+            "sha256": "e40b5a2f7a68665991729690199fee76a4baf086d2bd396f91ef9b6b5a0b8005"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Website",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 13860,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "excalidraw",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "excalidraw/excalidraw",
+          "ref": "master",
+          "path": "dev-docs"
+        }
+      },
+      "content": [
+        {
+          "path": "dev-docs/package.json",
+          "text": "{\n  \"name\": \"docs\",\n  \"version\": \"0.0.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"docusaurus\": \"docusaurus\",\n    \"start\": \"docusaurus start --port 3003\",\n    \"build\": \"docusaurus build\",\n    \"swizzle\": \"docusaurus swizzle\",\n    \"deploy\": \"docusaurus deploy\",\n    \"clear\": \"docusaurus clear\",\n    \"serve\": \"docusaurus serve\",\n    \"write-translations\": \"docusaurus write-translations\",\n    \"write-heading-ids\": \"docusaurus write-heading-ids\",\n    \"typecheck\": \"tsc\"\n  },\n  \"dependencies\": {\n    \"@docusaurus/core\": \"2.2.0\",\n    \"@docusaurus/preset-classic\": \"2.2.0\",\n    \"@docusaurus/theme-live-codeblock\": \"2.2.0\",\n    \"@excalidraw/excalidraw\": \"0.18.0\",\n    \"@mdx-js/react\": \"^1.6.22\",\n    \"clsx\": \"^1.2.1\",\n    \"docusaurus-plugin-sass\": \"0.2.3\",\n    \"prism-react-renderer\": \"^1.3.5\",\n    \"react\": \"18.2.0\",\n    \"react-dom\": \"18.2.0\",\n    \"sass\": \"1.57.1\"\n  },\n  \"devDependencies\": {\n    \"@docusaurus/module-type-aliases\": \"2.0.0-rc.1\",\n    \"@tsconfig/docusaurus\": \"^1.0.5\",\n    \"docusaurus2-dotenv\": \"1.4.0\",\n    \"typescript\": \"^4.7.4\"\n  },\n  \"browserslist\": {\n    \"production\": [\n      \">0.5%\",\n      \"not dead\",\n      \"not op_mini all\"\n    ],\n    \"development\": [\n      \"last 1 chrome version\",\n      \"last 1 firefox version\",\n      \"last 1 safari version\"\n    ]\n  },\n  \"engines\": {\n    \"node\": \">=16.14\"\n  }\n}\n"
+        },
+        {
+          "path": "dev-docs/README.md",
+          "text": "# Website\n\n> **The developer docs have moved to [plus.excalidraw.com/docs/sdk](https://plus.excalidraw.com/docs/sdk).** `vercel.json` redirects every docs.excalidraw.com page to its new location, so changes here are no longer published.\n\nThis website is built using [Docusaurus 2](https://docusaurus.io/), a modern static website generator.\n\n### Installation\n\n```\n$ yarn\n```\n\n### Local Development\n\n```\n$ yarn start\n```\n\nThis command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.\n\n### Build\n\n```\n$ yarn build\n```\n\nThis command generates static content into the `build` directory and can be served using any static contents hosting service.\n\n### Deployment\n\nUsing SSH:\n\n```\n$ USE_SSH=true yarn deploy\n```\n\nNot using SSH:\n\n```\n$ GIT_USER=<Your GitHub username> yarn deploy\n```\n\nIf you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.excalidraw/excalidraw-app",
+        "type": "scaffold",
+        "title": "excalidraw-app",
+        "description": "Virtual whiteboard for sketching hand-drawn like diagrams",
+        "version": "0.1.0",
+        "author": "dev.excalidraw",
+        "files": [
+          {
+            "path": "excalidraw-app/package.json",
+            "lang": "json",
+            "bytes": 1613,
+            "sha256": "8f205d668b7e09fb3c1878688d285c7ed51571434cd53caf27a556d2a5d4038b"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 9678,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "excalidraw",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "excalidraw/excalidraw",
+          "ref": "master",
+          "path": "excalidraw-app"
+        }
+      },
+      "content": [
+        {
+          "path": "excalidraw-app/package.json",
+          "text": "{\n  \"name\": \"excalidraw-app\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"homepage\": \".\",\n  \"browserslist\": {\n    \"production\": [\n      \">0.2%\",\n      \"not dead\",\n      \"not ie <= 11\",\n      \"not op_mini all\",\n      \"not safari < 12\",\n      \"not kaios <= 2.5\",\n      \"not edge < 79\",\n      \"not chrome < 70\",\n      \"not and_uc < 13\",\n      \"not samsung < 10\"\n    ],\n    \"development\": [\n      \"last 1 chrome version\",\n      \"last 1 firefox version\",\n      \"last 1 safari version\"\n    ]\n  },\n  \"engines\": {\n    \"node\": \">=18.0.0\"\n  },\n  \"dependencies\": {\n    \"@excalidraw/random-username\": \"1.0.0\",\n    \"@sentry/browser\": \"9.0.1\",\n    \"callsites\": \"4.2.0\",\n    \"firebase\": \"11.3.1\",\n    \"i18next-browser-languagedetector\": \"6.1.4\",\n    \"idb-keyval\": \"6.0.3\",\n    \"jotai\": \"2.11.0\",\n    \"react\": \"19.0.0\",\n    \"react-dom\": \"19.0.0\",\n    \"socket.io-client\": \"4.7.2\",\n    \"uqr\": \"0.1.2\",\n    \"vite-plugin-html\": \"3.2.2\"\n  },\n  \"prettier\": \"@excalidraw/prettier-config\",\n  \"scripts\": {\n    \"build-node\": \"node ./scripts/build-node.js\",\n    \"build:app:docker\": \"cross-env VITE_APP_DISABLE_SENTRY=true vite build\",\n    \"build:app\": \"cross-env VITE_APP_GIT_SHA=$VERCEL_GIT_COMMIT_SHA cross-env VITE_APP_ENABLE_TRACKING=true vite build\",\n    \"build:version\": \"node ../scripts/build-version.js\",\n    \"build\": \"yarn build:app && yarn build:version\",\n    \"start\": \"yarn && vite\",\n    \"start:production\": \"yarn build && yarn serve\",\n    \"serve\": \"npx http-server build -a localhost -p 5001 -o\",\n    \"build:preview\": \"yarn build && vite preview --port 5000\"\n  },\n  \"devDependencies\": {\n    \"vite-plugin-sitemap\": \"0.7.1\"\n  }\n}\n"
+        }
+      ]
+    }
+  ]
+}

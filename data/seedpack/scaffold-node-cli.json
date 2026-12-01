@@ -1,0 +1,48 @@
+{
+  "manifest": {
+    "id": "dev.seed/scaffold-node-cli",
+    "type": "scaffold",
+    "title": "Node CLI 脚手架",
+    "description": "最小可用 CLI：参数解析 + 子命令路由 + 退出码约定，两条命令起步",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/cli.js",
+        "lang": "js",
+        "bytes": 733,
+        "sha256": "247a1fe9e9f765156630333df9e6f72ecf3b431754c3d052c2c7e28b437f168a"
+      },
+      {
+        "path": "package.json",
+        "lang": "json",
+        "bytes": 349,
+        "sha256": "b97c73b532a09a2349dab6932a35fbf626bb2e27469b3ca982514e58e837d3ae"
+      }
+    ],
+    "reusePoints": [
+      "新工具三分钟起壳",
+      "子命令路由现成"
+    ],
+    "tokenCost": {
+      "regenerate": 4400,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "cli",
+      "脚手架",
+      "node"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/cli.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n#!/usr/bin/env node\n/** 最小 CLI：node cli.js greet 世界 / node cli.js add 1 2；未知命令 exit 2 */\nimport { parseArgs } from 'node:util';\n\nconst COMMANDS = {\n  greet: (args) => '你好，' + (args[0] || '陌生人'),\n  add: (args) => String(args.map(Number).reduce((s, n) => s + n, 0)),\n};\n\nconst [cmd, ...rest] = process.argv.slice(2);\nif (!cmd || !COMMANDS[cmd]) {\n  console.error('用法: cli.js <' + Object.keys(COMMANDS).join('|') + '> [args...]');\n  process.exit(2);\n}\nconsole.log(COMMANDS[cmd](rest));\n"
+    },
+    {
+      "path": "package.json",
+      "text": "{\n  \"name\": \"my-cli\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"description\": \"最小 CLI 脚手架：参数解析 + 子命令路由 + 退出码约定\",\n  \"keywords\": [\"cli\", \"scaffold\", \"node\"],\n  \"engines\": { \"node\": \">=22\" },\n  \"license\": \"MIT\",\n  \"bin\": { \"my-cli\": \"src/cli.js\" },\n  \"scripts\": { \"test\": \"node --test\" }\n}\n"
+    }
+  ]
+}

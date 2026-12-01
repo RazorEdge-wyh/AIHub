@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/env-check",
+    "type": "util",
+    "title": "环境变量校验器",
+    "description": "启动前校验 env：必填缺失即报清单，可选变量带默认值与类型转换",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/envCheck.js",
+        "lang": "js",
+        "bytes": 1130,
+        "sha256": "138e4e6aab746140bec44e8f5d293cf08c525d586306feac7c2f4871aa3a90fa"
+      }
+    ],
+    "reusePoints": [
+      "服务启动前自检",
+      "配置缺失早暴露"
+    ],
+    "tokenCost": {
+      "regenerate": 4600,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "env",
+      "配置",
+      "启动"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/envCheck.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/**\n * 环境变量校验：spec = { KEY: { required, default, type } }；\n * 返回 { ok, values, missing }。required 缺失时 ok=false 并给出完整缺失清单。\n */\nexport function envCheck(spec, source = process.env) {\n  const values = {};\n  const missing = [];\n  for (const [key, ruleRaw] of Object.entries(spec)) {\n    const rule = typeof ruleRaw === 'string' ? { default: ruleRaw } : ruleRaw || {};\n    const raw = source[key];\n    if (raw === undefined || raw === '') {\n      if (rule.required) { missing.push(key); continue; }\n      values[key] = rule.default;\n      continue;\n    }\n    if (rule.type === 'number') {\n      const n = Number(raw);\n      values[key] = Number.isFinite(n) ? n : rule.default;\n    } else if (rule.type === 'bool') {\n      values[key] = raw === '1' || raw === 'true';\n    } else {\n      values[key] = raw;\n    }\n  }\n  return { ok: missing.length === 0, values, missing };\n}\n"
+    }
+  ]
+}

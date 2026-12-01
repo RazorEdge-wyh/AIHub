@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/template-readme",
+    "type": "template",
+    "title": "项目 README 模板",
+    "description": "README 五段骨架：是什么/怎么装/怎么用/怎么删/边界，30 行内讲完",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "README-template.md",
+        "lang": "md",
+        "bytes": 544,
+        "sha256": "c501f04affa171ab60db47fcc3f883068e77c74f59a25fc48c8c68e1fe30be07"
+      }
+    ],
+    "reusePoints": [
+      "新仓库先铺骨架",
+      "五段式不写散文"
+    ],
+    "tokenCost": {
+      "regenerate": 2200,
+      "reuse": 300
+    },
+    "license": "CC-BY-4.0",
+    "tags": [
+      "readme",
+      "模板",
+      "文档"
+    ]
+  },
+  "content": [
+    {
+      "path": "README-template.md",
+      "text": "<!-- 做什么：精品种子包样例（ORD-018）\n     依赖什么：零依赖\n     怎么删：删除本文件即可，无副作用\n     规范引用：schema/manifest.schema.json W-03 -->\n# 项目名\n\n一句话：这是什么、给谁用、解决什么（≤40 字）。\n\n## 怎么装\n```bash\nnpm install <pkg>   # 或复制单文件，零依赖\n```\n\n## 怎么用\n```bash\n<最小可运行示例，能复制粘贴就跑>\n```\n\n## 边界\n- 不做什么（两条以内，防止误用）\n\n## 怎么删\n- 删除方式一句话，无残留钩子\n"
+    }
+  ]
+}

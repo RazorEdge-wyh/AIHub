@@ -1,0 +1,336 @@
+{
+  "repo": "ultraworkers/claw-code",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.ultraworkers/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — dev",
+        "version": "0.1.0",
+        "author": "dev.ultraworkers",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 6316,
+            "sha256": "1c8ceaff88f834c10d103a7e66ba1a75ec89dde0e73d900f039ee3ff733afdcf"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 37896,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ultraworkers",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ultraworkers/claw-code",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# PROJECT KNOWLEDGE BASE\n\n**Generated:** 2026-08-16\n**Commit:** b71afdd\n**Branch:** main\n\n## OVERVIEW\nClaw Code: public Rust implementation of the `claw` CLI agent harness (Claude-Code-style). Canonical code lives in `rust/`; the repo is an agent-managed exhibit (harnesses plan/execute/verify per README), not a hand-operated product. `src/` is a companion Python porting/parity workspace, not production code.\n\n## STRUCTURE\n```\nclaw-code/\n├── rust/      # canonical Cargo workspace: 11 crates, `claw` binary\n├── src/       # Python porting workspace + reference_data/ parity snapshots\n├── tests/     # Python unittest validation of src/ + scripts/ (stdlib unittest)\n├── docs/      # g0XX gate verification maps + topic docs\n├── scripts/   # fmt.sh, dogfood-build.sh, roadmap/board helpers\n├── assets/    # README images only\n└── install.sh, Containerfile, docker-compose.yml\n```\n\n## WHERE TO LOOK\n| Task | Location | Notes |\n|------|----------|-------|\n| CLI subcommands | rust/crates/rusty-claude-cli/src/main.rs | hand-rolled parser; CliAction enum ~L1162; dispatch in run() L995-1158 |\n| Sessions/permissions/MCP | rust/crates/runtime/src/ | 47 flat modules |\n| Provider clients | rust/crates/api/src/providers/ | anthropic.rs + openai_compat.rs |\n| Tool definitions | rust/crates/tools/src/lib.rs | 55-tool spec table L484-1348 |\n| Slash commands | rust/crates/commands/src/lib.rs | 120+ spec table L60-1047 |\n| Plugins/hooks | rust/crates/plugins/src/ | manifest = .claude-plugin/plugin.json |\n| Lean agent harness | rust/crates/claw-analog/src/lib.rs | lib+bin; tool loop over api+runtime |\n| RAG HTTP service | rust/crates/claw-rag-service/src/ | axum; SQLite + optional Qdrant |\n| Test mock server | rust/crates/mock-anthropic-service/ | SCENARIO_PREFIX scripted responses |\n| Python porting CLI | src/main.py | argparse: manifest, parity-audit, graphs |\n| Parity reference DB | src/reference_data/subsystems/ | 29 JSON snapshots of TS archive |\n\n## CODE MAP\n| Symbol | Type | Location | Refs | Role |\n|--------|------|----------|------|------|\n| Session | struct | runtime/src/session.rs:117 | 229 | session persistence/lifecycle |\n| ConfigLoader | struct | runtime/src/config.rs:409 | 83 | config schema/load |\n| PluginManager | struct | plugins/src/lib.rs | 48 | plugin install/registry |\n| PermissionEnforcer | struct | runtime/src/permission_enforcer.rs:27 | 35 | pre-dispatch permission gate |\n| ConversationRuntime | struct | runtime/src/conversation.rs:130 | 32 | conversation loop driver |\n| McpServerManager | struct | runtime/src/mcp_stdio.rs:488 | 30 | MCP JSON-RPC processes |\n| HookRunner | struct | runtime/src/hooks.rs:155 | 25 | shell hook execution |\n| CliAction | enum | rusty-claude-cli/src/main.rs:1162 | — | 25 subcommand variants |\n| mvp_tool_specs | fn | tools/src/lib.rs:484 | — | static 55-tool table |\n| SLASH_COMMAND_SPECS | const | commands/src/lib.rs:60 | — | 120+ slash commands |\n\n(Refs = rg count across rust/crates; rust-analyzer references timed out during mapping.)\n\n## CONVENTIONS\n- `unsafe_code = \"forbid\"` workspace-wide; every crate opts in via `[lints] workspace = true`; clippy all=warn, pedantic=allow\n- Edition 2021, resolver 2, publish=false; no rust-toolchain pin (CI floats stable); no rustfmt.toml/clippy.toml — stock defaults\n- Giant flat files by design (main.rs 19.8k, tools/lib.rs 10.9k, commands/lib.rs 7.2k): organization is positional — types → spec table → dispatch → handlers → tests at EOF\n- Dual output paths everywhere: `render_x` + `render_x_json`; JSON errors to **stdout**, text errors to **stderr**\n- Tests: inline `#[cfg(test)] mod tests` primary; integration tests spawn `CARGO_BIN_EXE_claw` subprocess against mock-anthropic-service; tempfile everywhere; env-mutating tests serialize via env_lock/test_env_lock\n- Comments carry issue numbers (#824, #146); gate tests named by roadmap gate (g004_conformance.rs)\n- Python side: stdlib only, `python -m unittest`; src/ mixes camelCase (QueryEngine.py) and snake_case filenames\n\n## ANTI-PATTERNS (THIS PROJECT)\n- NEVER `cargo install claw-code` — crates.io stub is deprecated and installs `claw-code-deprecated.exe`; build from source\n- Forbidden doc strings (CI-enforced by .github/scripts/check_doc_source_of_truth.py): old org links `github.com/Yeachan-Heo/claw-code`, `github.com/code-yeongyu/claw-code`, `discord.gg/6ztZB9jvWq`, `assets/clawd-hero.jpeg`\n- Deprecated config keys: `permissionMode` → `permissions.defaultMode`; `enabledPlugins` → `plugins.enabled`; env `RUSTY_CLAUDE_PERMISSION_MODE` is dead\n- Direct push to main is policy-blocked (`main_push_forbidden` approval scope)\n- Automation lanes must not merge/close remote PRs/issues (docs/anti-slop-triage.md)\n- `claw init` must not scaffold `dontAsk` permission mode (regression-pinned in output_format_contract.rs)\n- File-level `#![allow(dead_code)]` blocks (main.rs, session_control.rs) are tolerated legacy — do not extend the pattern\n\n## UNIQUE STYLES\n- Dogfood build: scripts/dogfood-build.sh injects GIT_SHA; `claw version` provenance must equal HEAD\n- Mock parity: rust/mock_parity_scenarios.json drives CLI subprocess vs MockAnthropicService\n- Dogfooding uses `CLAW_CONFIG_HOME=$(mktemp -d)` for config isolation\n- Env contracts: GIT_SHA (build), CLAW_CONFIG_HOME (config dir), OLLAMA_HOST (provider override), `*_API_KEY`/`*_BASE_URL` per provider\n\n## COMMANDS\n```bash\nscripts/fmt.sh --check                 # fmt check (apply: scripts/fmt.sh)\ncd rust && cargo clippy --workspace --all-targets -- -D warnings\ncd rust && cargo test --workspace\ncd rust && cargo build -p rusty-claude-cli   # binary: rust/target/debug/claw\npython -m unittest discover -s tests   # Python suite\npython .github/scripts/check_doc_source_of_truth.py && scripts/roadmap-check-ids.sh   # docs/roadmap CI\n```\n\n## NOTES\n- `claw` binary comes from crate `rusty-claude-cli` (package/bin name mismatch)\n- rust-ci.yml triggers only on rust/**, docs/**, listed meta file changes (path filters)\n- CI clippy job runs without `-D warnings` — weaker than the documented gate; known pre-existing failures recorded in docs/g002/g003 maps\n- `claw acp` is a status stub, not a real ACP server\n- rust/ has committed harness dotdirs (.clawd-agents/, .omc/, .sandbox-home/) — intentional\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ultraworkers/claude",
+        "type": "util",
+        "title": "CLAUDE",
+        "description": "An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — dev",
+        "version": "0.1.0",
+        "author": "dev.ultraworkers",
+        "files": [
+          {
+            "path": "CLAUDE.md",
+            "lang": "md",
+            "bytes": 1181,
+            "sha256": "645dd3580f94d75b4c942a85e213736e164b0f7cc85497654ca58737d97d65c8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 7086,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ultraworkers",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ultraworkers/claw-code",
+          "ref": "main",
+          "path": "CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": "CLAUDE.md",
+          "text": "# CLAUDE.md\n\nThis file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.\n\n## Detected stack\n- Languages: Rust.\n- Frameworks: none detected from the supported starter markers.\n\n## Verification\n- Run Rust verification from repo root: `scripts/fmt.sh --check`; for formatting use `scripts/fmt.sh`. Run Rust clippy/tests from `rust/`: `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`\n- `src/` and `tests/` are both present; update both surfaces together when behavior changes.\n\n## Repository shape\n- `rust/` contains the Rust workspace and active CLI/runtime implementation.\n- `src/` contains source files that should stay consistent with generated guidance and tests.\n- `tests/` contains validation surfaces that should be reviewed alongside code changes.\n\n## Working agreement\n- Prefer small, reviewable changes and keep generated bootstrap files aligned with actual repo workflows.\n- Keep shared defaults in `.claude.json`; reserve `.claude/settings.local.json` for machine-local overrides.\n- Do not overwrite existing `CLAUDE.md` content automatically; update it intentionally when repo workflows change.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ultraworkers/agents-2",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — dev",
+        "version": "0.1.0",
+        "author": "dev.ultraworkers",
+        "files": [
+          {
+            "path": "rust/AGENTS.md",
+            "lang": "md",
+            "bytes": 3569,
+            "sha256": "dc187446648a152a6faf991cee36c5528e72978c51029b9aa1a44db311c7866d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 21414,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ultraworkers",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ultraworkers/claw-code",
+          "ref": "main",
+          "path": "rust/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "rust/AGENTS.md",
+          "text": "# AGENTS.md — rust/ workspace\n\n## OVERVIEW\n\nVirtual Cargo workspace (resolver 2, edition 2021) housing 11 crates that compose the `claw` CLI and supporting services.\n\n## STRUCTURE\n\n| Crate | Kind | Purpose |\n|---|---|---|\n| `rusty-claude-cli` | bin (`claw`) | Main CLI binary. Package name ≠ binary name. |\n| `claw-analog` | lib+bin | Alternate entry point; depends on api + runtime only. |\n| `claw-rag-service` | bin | RAG service. Only crate with `[features]` (`qdrant-index`). |\n| `mock-anthropic-service` | lib+bin | Mock Anthropic Messages API. Prints `MOCK_ANTHROPIC_BASE_URL`. Dev-dep for CLI and analog tests. |\n| `runtime` | lib | Core: sessions, permissions, MCP, conversation loop. ~47 modules. |\n| `api` | lib | Provider clients: Anthropic, OpenAI-compat (xAI, OpenAI, DashScope, Ollama). |\n| `tools` | lib | 55-tool surface area. Depends on `commands` (not vice versa). |\n| `commands` | lib | 120+ slash commands. |\n| `plugins` | lib | Plugin manifest and lifecycle. |\n| `telemetry` | lib | Request identity + analytics sinks. |\n| `compat-harness` | lib | Extracts upstream TS claude-code manifest/commands/tools for parity comparison. |\n\nDependency direction: `rusty-claude-cli` → tools/commands/runtime/api/plugins. `tools` → `commands`.\n\n## WHERE TO LOOK\n\n- **Parity testing**: `mock_parity_scenarios.json` at workspace root, loaded via `CARGO_MANIFEST_DIR/../../mock_parity_scenarios.json`. Scripts in `scripts/` (`run_mock_parity_harness.sh`, `run_mock_parity_diff.py`).\n- **CI**: `.github/workflows/rust-ci.yml` (fmt, clippy, test, docs, Windows smoke) and `release.yml` (v* tag builds for linux-x64/macos-arm64/windows-x64).\n- **Committed test fixtures**: `.clawd-agents/`, `.omc/`, `.sandbox-home/` are checked-in harness dotdirs.\n- **Docs**: `PARITY.md`, `TUI-ENHANCEMENT-PLAN.md`, `README.md` alongside this file.\n\n## CONVENTIONS\n\nWorkspace lints (all crates opt in via `[lints] workspace = true`):\n- `unsafe_code` = **forbid**. No exceptions.\n- clippy `all` = warn, `pedantic` = allow. Explicitly allowed: `module_name_repetitions`, `missing_panics_doc`, `missing_errors_doc`.\n\nNo `rustfmt.toml` or `clippy.toml`. Stock defaults only.\n\nTUI rule: formatting fns take `&mut impl Write`, never stdout directly. Never mix raw ANSI escapes with crossterm.\n\nLibrary crates don't carry the `claw-` prefix. Binary crates do (except legacy `rusty-claude-cli`).\n\nWorkspace version is `0.1.4`, `publish = false`, MIT license.\n\nNo rust-toolchain file, no MSRV. CI pins `dtolnay/rust-toolchain@stable`.\n\n## ANTI-PATTERNS\n\n- Don't run `cargo fmt --manifest-path rust/Cargo.toml` from the repo root. Use `../scripts/fmt.sh` instead.\n- Don't add `unsafe` code. The lint is set to `forbid`, not `deny`. You can't `#[allow]` it.\n- Don't create dependencies from `commands` → `tools`. The arrow goes `tools` → `commands`.\n- Don't write TUI output directly to stdout or use raw ANSI escape sequences.\n- Don't add features to crates other than `claw-rag-service` without good reason; the workspace is feature-lean by design.\n\n## COMMANDS\n\nAll run from `rust/`:\n\n```sh\n# Format (check only)\n../scripts/fmt.sh --check\n\n# Format (apply)\n../scripts/fmt.sh\n\n# Lint (strict, matches what you should pass before pushing)\ncargo clippy --workspace --all-targets -- -D warnings\n\n# Test\ncargo test --workspace\n\n# Build specific binary\ncargo build -p rusty-claude-cli\ncargo build -p claw-analog\ncargo build -p claw-rag-service\ncargo build -p mock-anthropic-service\n```\n\nNote: CI clippy runs without `-D warnings`, so the local check above is stricter than the gate.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ultraworkers/claude-2",
+        "type": "util",
+        "title": "CLAUDE",
+        "description": "An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — dev",
+        "version": "0.1.0",
+        "author": "dev.ultraworkers",
+        "files": [
+          {
+            "path": "rust/CLAUDE.md",
+            "lang": "md",
+            "bytes": 1016,
+            "sha256": "3b5614d3f4f992b14f231de9804349fe9b7cd1126f774f0d94c9a4bb0d0334fb"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 6096,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ultraworkers",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ultraworkers/claw-code",
+          "ref": "main",
+          "path": "rust/CLAUDE.md"
+        }
+      },
+      "content": [
+        {
+          "path": "rust/CLAUDE.md",
+          "text": "# CLAUDE.md\n\nThis file provides guidance to Claw Code (clawcode.dev) when working with code in this repository.\n\n## Detected stack\n- Languages: Rust.\n- Frameworks: none detected from the supported starter markers.\n\n## Verification\n- From the repository root, run Rust formatting with `scripts/fmt.sh` (or `scripts/fmt.sh --check` for CI-style checks). From this `rust/` directory, the equivalent command is `../scripts/fmt.sh`. Root-level `cargo fmt --manifest-path rust/Cargo.toml` is not the supported formatting command.\n- From this `rust/` directory, run Rust verification with `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace`.\n\n## Working agreement\n- Prefer small, reviewable changes and keep generated bootstrap files aligned with actual repo workflows.\n- Keep shared defaults in `.claw.json`; reserve `.claw/settings.local.json` for machine-local overrides.\n- Do not overwrite existing `CLAUDE.md` content automatically; update it intentionally when repo workflows change.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ultraworkers/agents-3",
+        "type": "prompt",
+        "title": "AGENTS",
+        "description": "An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — dev",
+        "version": "0.1.0",
+        "author": "dev.ultraworkers",
+        "files": [
+          {
+            "path": "rust/crates/api/AGENTS.md",
+            "lang": "md",
+            "bytes": 3005,
+            "sha256": "0b040e83faa58b593b2a22068f1e22330bd2ee6c2286cb38740a80e54faedcd8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 18030,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "ultraworkers",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ultraworkers/claw-code",
+          "ref": "main",
+          "path": "rust/crates/api/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "rust/crates/api/AGENTS.md",
+          "text": "# AGENTS.md — api crate\n\n## OVERVIEW\n\nLLM provider client layer: dispatches Anthropic, xAI, OpenAI, DashScope, and Ollama behind two wire protocols (Anthropic Messages native, OpenAI Chat Completions compat).\n\n## WHERE TO LOOK\n\n| Module | What lives here |\n|---|---|\n| `client.rs` | `ProviderClient` enum (facade). `from_model(model)` resolves alias, picks `ProviderKind`, handles OLLAMA_HOST and DashScope qwen-prefix cases. `send_message`/`stream_message`. |\n| `providers/mod.rs` | `Provider` trait (generic, dead_code-allowed, not used for dispatch). `ProviderKind`, `resolve_model_alias`, `ProviderMetadata` (auth_env, base_url_env, default_base_url), `max_tokens_for_model[_with_override]`, capability/diagnostic reporting, `preflight_message_request` validation. |\n| `providers/anthropic.rs` | `AnthropicClient` (re-exported as `ApiClient` at crate root). Dual auth: API key env vs saved OAuth (`AuthSource`, `OAuthTokenSet`, token expiry checks). Base-url resolution. SSE `MessageStream`. Prompt-cache hooks. |\n| `providers/openai_compat.rs` | `OpenAiCompatClient` parameterized by `OpenAiCompatConfig` (presets: `xai()`, `openai()`, `dashscope()`, `OLLAMA_CONFIG`). Heavy translation layer: `build_chat_completion_request`, `translate_message`, `sanitize_tool_message_pairing`, `flatten_tool_result_content`. Model-quirk predicates (`is_reasoning_model`, etc.). Body-size estimation/guards. |\n| `types.rs` | Provider-agnostic wire types: `MessageRequest`, `InputMessage`, `ContentBlock`, `StreamEvent`, `Usage`, `ToolDefinition`, `ToolChoice`. |\n| `sse.rs` | `SseParser`, `parse_frame`. |\n| `http_client.rs` | reqwest builders, `ProxyConfig` from env proxy vars, `TimeoutConfig`. |\n| `error.rs` | `ApiError`. |\n| `prompt_cache.rs` | `PromptCache` + `Stats` (Anthropic-only). |\n| `lib.rs` | Curated `pub use` lists define the public surface. Also re-exports sibling telemetry crate items. |\n\n## CONVENTIONS\n\n- Module-private by default. `lib.rs` `pub use` lists are the sole public API surface.\n- `#[must_use]` on pure constructors.\n- Provider config follows an env-var pair pattern: `*_API_KEY` / `*_BASE_URL`, recorded in `ProviderMetadata`.\n- Leaf files carry targeted `#![allow(clippy::cast_possible_truncation)]` where needed.\n- Dispatch goes through the `ProviderClient` enum, not trait objects. The `Provider` trait exists but is dead-code-allowed.\n- Streams unify into `MessageStream` with `next_event()` yielding `StreamEvent`.\n\n## TESTS\n\n- Four integration test files under `tests/`:\n  - `client_integration` — core client behavior\n  - `openai_compat_integration` — OpenAI-compat translation paths\n  - `provider_client_integration` — `ProviderClient` dispatch\n  - `proxy_integration` — proxy config\n- Tests that touch env vars serialize through a shared `env_lock()` mutex. Don't skip this or you'll get flaky parallel failures.\n- `benches/request_building.rs` is the workspace's only Criterion bench. Targets hot translation functions. This file bulk-opts out of strict lints.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ultraworkers/agents-4",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — dev",
+        "version": "0.1.0",
+        "author": "dev.ultraworkers",
+        "files": [
+          {
+            "path": "rust/crates/commands/AGENTS.md",
+            "lang": "md",
+            "bytes": 3143,
+            "sha256": "befc94be73ad3345313743efa91021085c8da3cf7d58316250b026660b481558"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 18858,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ultraworkers",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ultraworkers/claw-code",
+          "ref": "main",
+          "path": "rust/crates/commands/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "rust/crates/commands/AGENTS.md",
+          "text": "# commands crate\n\n## OVERVIEW\n\nREPL slash-command surface: parsing, spec registry, help rendering, and a handful of in-crate handlers. Single flat `src/lib.rs` (~7k lines). Deps: `plugins`, `runtime`, `serde_json` only. Note: `tools` depends on `commands`, not the reverse.\n\n## lib.rs MAP\n\n| Lines | Landmark |\n|-------------|----------|\n| 16–58 | Registry types: `CommandManifestEntry`, `CommandSource` (Builtin / InternalOnly / FeatureGated), `CommandRegistry`, `SlashCommandSpec`, `SkillSlashDispatch` |\n| 60–1047 | `SLASH_COMMAND_SPECS` static table. 120+ entries (help, status, sandbox, compact, model, permissions, clear, cost, resume, config, mcp, memory, init, diff, version, bughunter, commit, pr, issue, ultraplan, teleport, debug-tool-call, export, session, plugin, agents, skills, doctor, plan, review, tasks, theme, vim, voice, chat, ...) |\n| 1048–1303 | `SlashCommand` enum (~65 variants + `Unknown(String)`), `SlashCommandParseError`, `SlashCommand::parse` (L1218) |\n| 1515–1899 | Per-command arg parsers: `parse_mcp_command`, `parse_plugin_command`, `parse_session_command`, etc. |\n| 1900–2108 | Help/suggestion rendering: `render_slash_command_help*`, `suggest_slash_commands` (Levenshtein), category grouping |\n| 2109–2682 | Result types + handlers: `handle_plugins_slash_command`, `handle_agents/mcp/skills_slash_command(_json)`, skill dispatch/resolve |\n| 3160–5293 | Reporting layer: paired text and `_json` renderers for plugins/agents/skills/mcp reports, skill install/uninstall/create-agent logic, frontmatter parsing, root discovery |\n| 5294 | `handle_slash_command(input, session, compaction)` top dispatch. Only Compact and Help execute here; all other variants return to the REPL caller |\n| 5403–7183 | `mod tests` (~1780 lines) |\n\n## ADDING A SLASH COMMAND\n\n1. **Spec.** Add a `SlashCommandSpec` entry to `SLASH_COMMAND_SPECS`. Set `resume_supported` honestly.\n2. **Enum + parse.** Add a variant to `SlashCommand`. Wire a match arm in `SlashCommand::parse`. If the command takes arguments, add a dedicated `parse_*_command` function in the arg-parser block.\n3. **Handler.** Decide where execution lives:\n   - In-crate (like Compact/Help): handle it inside `handle_slash_command`.\n   - Returned to caller: just return the parsed variant. The REPL layer executes it.\n4. **Help.** Make sure the spec's `summary` and `argument_hint` are set so help rendering and suggestion matching pick it up automatically.\n5. **Tests.** Cover parsing (valid input, bad input, edge cases) in the inline `mod tests`.\n\n## CONVENTIONS\n\n- **Dual renderers.** Every report surface has a text variant and a `_json` variant: `handle_x` / `handle_x_json`, `render_*` / `render_*_json`. Keep them in sync.\n- **Error style.** Handlers return `std::io::Result`. Parse failures use `SlashCommandParseError`.\n- **Manifest registries.** Pattern is `entries: Vec<_Entry>` backed by the static spec table.\n- **Dependency direction.** This crate knows nothing about `tools`. Don't import it.\n- **No execution here.** Almost all commands pass through as parsed data. Only Compact and Help run inside this crate. Respect that boundary.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.ultraworkers/asolaria-wire",
+        "type": "util",
+        "title": "asolaria-wire",
+        "description": "An agent-managed museum exhibit, built in Rust with Gajae-Code / LazyCodex — dev",
+        "version": "0.1.0",
+        "author": "dev.ultraworkers",
+        "files": [
+          {
+            "path": "examples/asolaria-wire/README.md",
+            "lang": "md",
+            "bytes": 8774,
+            "sha256": "6f1aed6963084c069cfe5326e87b67160a7f4e86d6d64425dda4d3bbe26de255"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Asolaria for claw-code — a com",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 52644,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "ultraworkers",
+          "Rust"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "ultraworkers/claw-code",
+          "ref": "main",
+          "path": "examples/asolaria-wire"
+        }
+      },
+      "content": [
+        {
+          "path": "examples/asolaria-wire/README.md",
+          "text": "# Asolaria for claw-code — a compact, tamper-evident wire format + addressing model for the agent event firehose\n\nA **self-contained, additive example** (no changes to claw-code core). It contributes one reproducible\nRust benchmark plus a design write-up, aimed at the part of claw-code that moves the most bytes:\n**clawhip** — the event router that watches git commits, tmux sessions, GitHub PRs and agent-lifecycle\nevents and pushes routing *out* of the agent context window so agents stay focused on implementation.\n\nThe technique is from **Asolaria**, a multi-agent fabric built and operated *with* a claw-code-style\nautonomous harness. We contribute the parts that are (a) genuinely useful to a no-human-intervention\nharness and (b) **reproducible on your machine** — and we explicitly tag the parts that are\narchitecture/vision, so nothing here backfires when an AI reviewer re-runs it.\n\n> **The bigger picture (tagged: vision/architecture, not a benchmark):** Asolaria's end goal is to make\n> *every device a surface* for one self-improving fabric — the device renders/addresses at ~0 local\n> token cost while the heavy reasoning is paged onto larger compute. You don't need to buy any of that\n> to use what's below; the wire format and 8-byte addressing stand on their own, measured.\n\n---\n\n## 1. The measured win (REPRODUCIBLE — re-run it)\n\nclawhip's event stream is high-rate and, today, JSON text. Re-encoding the same records as a\nfixed-width binary wire (`json=0`) and optionally folding a SHA-256 hash-chain over them gives, on\n**200,000** agent-lane-event records (measured; ratios are the reproducible part, ns vary by CPU):\n\n| Per record | JSON (text) | `json=0` binary | binary + SHA-256 chain |\n|---|---|---|---|\n| **Wire size** | 153.2 B | **33.0 B — 4.64× smaller** | **65.0 B — 2.36× smaller** |\n| **Encode** | ~307 ns | **~28 ns — ~11× faster** | binary + one hash |\n| **Decode** | ~468 ns (parse) | **~0.8 ns — decode ≈ free** | field read = pointer offset |\n| **Integrity** | none | none | **per-record tamper-evident** |\n\n- The lane is addressed by its **8-byte FNV-1a-64 handle**, so the lane string is never repeated;\n  fields are fixed-width little-endian, so decode is a pointer offset, not a parse.\n- The chain link is `link_n = SHA256(link_{n-1} ‖ record_n)`. It adds **exactly +32 B** → 65.0 B/rec,\n  and any insert / delete / reorder / single-bit edit breaks the fold from that record on; a one-pass\n  verify **localizes the first altered record** (the bundled bench demonstrates this).\n- **Honest nuance (not a compression claim):** `gzip` narrows the *raw-size* gap (crypto links are\n  high-entropy by design). The durable wins are **uncompressed wire size, decode speed, and\n  integrity** — the IPC / mmap / tail-replay path and a tamper-evident audit trail — not archival\n  compressibility.\n\nSee [§6 Reproduce](#6-reproduce).\n\n---\n\n## 2. The addressing capacity (LOGICAL / CANON — address *space*, not materialized things)\n\nAsolaria addresses subsystems with **BEHCS-1024**: a radix-1024 glyph tuple over a **60-dimension**\ncoordinate. One ~12-byte tuple names a whole subsystem (room / lane / agent) and rehydrates losslessly\nto its full ~6,184-byte descriptor *via the fabric store*.\n\n- **DERIVABLE (arithmetic):** the 12-byte wire handle alone is a **2⁹⁶ ≈ 7.9×10²⁸** namespace —\n  astronomically past any harness demand (a lifetime of events ≈ 10⁹–10¹²), so agents mint ids\n  independently with effectively zero collision risk and no coordinator.\n- **LOGICAL / CANON (do NOT re-run as a count):** the full 60-D space is `(1024⁶⁰)⁵⁰ ≈ 10⁹⁰³⁰` —\n  the address space the scheme can *name*, not a count of things that exist.\n- **Addressing, measured in-fabric (NOT reproduced by this example):** a ~12-byte glyph indexing its\n  ~6,184-byte descriptor is **520:1** — *addressing* (the tuple points into a store), **not** a codec\n  you can rehydrate from 12 bytes alone. We cite it; we do not claim the local bench reproduces it.\n\n> **Anti-overclaim:** 12 bytes do **not** enumerate 10⁹⁰³⁰ values (96 bits is ~10²⁸·⁹). The 10⁹⁰³⁰ is\n> the *scheme's* naming ceiling, not the wire handle's cardinality, and not a count of materialized\n> entities.\n\n---\n\n## 3. Per-component benefit to claw-code\n\nTags mark which lines are re-runnable here vs architecture.\n\n- **8-byte FNV-1a-64 content-handle** [8-byte width MEASURED; content-addressing architecture] — a tmux\n  session name / `owner/repo#1204` / worktree path (30–120+ B) collapses to one fixed 8-byte handle\n  agents pass instead of prose; \"did we already report this commit?\" is an 8-byte equality check.\n  *(FNV-1a-64 is a non-cryptographic dedup/address hash — tamper-evidence is the SHA-256 chain's job.)*\n- **json=0 binary wire** [MEASURED §1] — 4.64× smaller, decode≈free for clawhip's high-rate event log;\n  fixed width → O(1) seek / tail-follow / byte-range replay (record N at offset `N*width`).\n- **BEHCS event envelope** [size/speed MEASURED; ordering architecture] — each event carries\n  `lane(8B) + seq + lamport + hash`; a stable total order `(lamport, lane, seq)` makes replay\n  deterministic across racing agents; a dropped event shows as a seq gap, a double-delivery as a dup.\n- **60-D tuple addressing** [§2] — reference a whole subsystem by a tiny handle instead of inlining a\n  descriptor clawhip just evicted; sibling lanes share a coordinate prefix (route a lane-family by\n  prefix, not an id list).\n- **SHA-256 hash-chain** [MEASURED §1/§6] — a no-human-intervention harness gets a tamper-evident audit\n  trail for +32 B/rec; the chain breaks on any mutation and a one-pass recompute localizes the first\n  bad record.\n- **Stubbed rooms as RAM** [handle MEASURED; demand-paging architecture/vision] — a \"room\" (open files,\n  prior reasoning, sub-task ledger) lives as an out-of-context descriptor stub keyed by an 8-byte\n  handle; only the needed slice hydrates into context. Footprint scales with *active* agents, not\n  total. *(Paging against larger compute is the architecture model, not a deployed cluster.)*\n\n---\n\n## 4. Concrete shape on the wire\n\nOne BEHCS-enveloped clawhip event (65.0 B binary, chained):\n\n```\nlane    = 0xA3F1C2D4E5B60718   # 8-byte FNV-1a-64 handle for \"executor-7/git-watch\"\nseq     = 4271                 # per-lane monotonic: 4270->4272 = dropped; repeated 4271 = dup\nlamport = 98142                # deterministic cross-lane order, no wall clock\nrec     = <33 B fixed-width payload>          # vs 153.2 B as JSON\nlink    = SHA256(prev_link ‖ rec)             # 32 B; editing any past rec breaks every later link\n```\n\n---\n\n## 5. Where this comes from\n\nAsolaria (public Host-8 lane — the council modules + this technique live here):\n**https://github.com/JesseBrown1980/asolaria-federation-1024**\n\nA multi-agent system built/operated with a claw-code-style autonomous harness. This PR contributes only\nthe additive, reproducible slice.\n\n---\n\n## 6. Reproduce\n\n```bash\ncd examples/asolaria-wire\ncargo run --release\n```\n\nIt will, with no network or external services:\n1. Generate **200,000** synthetic agent-lane-event records (the clawhip lane-event shape).\n2. Encode each as JSON text and as the `json=0` fixed-width binary; report **B/record** and **ns/record**\n   → expect ~**153.2 / 33.0 B** and the **4.64× size / ~11× encode / decode≈free** figures.\n3. Account the SHA-256 chain (+32 B/rec) → **65.0 B/rec (2.36×)**.\n4. Run the **tamper test**: flip one bit in record #5, re-fold the chain, and confirm the verifier\n   reports **record #5** as the first broken link.\n\nAbsolute ns vary by CPU; the **ratios and the tamper-detection** are what to verify. Run `gzip` on the\ntwo wire forms yourself to confirm the honest nuance in §1.\n\n---\n\n## 7. Honesty self-check\n\n- **Reproducible (re-run them):** 153.2→33.0 B (4.64×), +32 B chain → 65.0 B (2.36×), ~11× encode,\n  decode≈free, and SHA-256 tamper-localization. (200k records; ratios are the portable part.)\n- **Derivable (arithmetic):** 2⁹⁶ ≈ 7.9×10²⁸ handle namespace.\n- **Logical / CANON (do NOT re-run as a count):** the 60-D BEHCS-1024 ceiling `(1024⁶⁰)⁵⁰ ≈ 10⁹⁰³⁰` —\n  address space, not entities. The 520:1 glyph↔descriptor figure is **addressing measured in-fabric**,\n  cited, **not** reproduced by this example.\n- **Architecture / vision (not benchmarked):** clawhip/MCP integration, Lamport ordering,\n  stubbed-rooms-as-RAM paging, every-device-as-surface. Presented as proposed mappings, not deployed\n  facts.\n- **Anti-marketing:** `gzip` closes the raw-size gap; the size win is uncompressed-wire + decode-speed +\n  integrity, never compressibility. FNV-1a-64 is non-cryptographic dedup, not security.\n"
+        }
+      ]
+    }
+  ]
+}

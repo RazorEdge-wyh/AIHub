@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/template-commit-msg",
+    "type": "template",
+    "title": "提交信息规范模板",
+    "description": "Conventional Commits 精简版：type(scope): 主题 + body 三行内讲清",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "docs/commit-msg-template.md",
+        "lang": "md",
+        "bytes": 745,
+        "sha256": "2ca0bdea8846ad3fd2d841bc846306ff0e7f18cccab95304d7a0b00247b8fb99"
+      }
+    ],
+    "reusePoints": [
+      "changelog 可自动生成",
+      "revert 有据可依"
+    ],
+    "tokenCost": {
+      "regenerate": 3000,
+      "reuse": 300
+    },
+    "license": "CC-BY-4.0",
+    "tags": [
+      "git",
+      "提交",
+      "模板"
+    ]
+  },
+  "content": [
+    {
+      "path": "docs/commit-msg-template.md",
+      "text": "<!-- 做什么：精品种子包样例（ORD-018）\n     依赖什么：零依赖\n     怎么删：删除本文件即可，无副作用\n     规范引用：schema/manifest.schema.json W-03 -->\n# 提交信息模板\n\n格式：`<type>(<scope>): <主题>`\n\n- type 七选一：feat / fix / docs / style / refactor / test / chore\n- scope：模块名（≤12 字符），如 api、menu、seed\n- 主题：动词开头，≤50 字符，句号不加\n\nbody（可选，≤3 行）：\n- 为什么改（一句话）\n- 怎么验证（命令或页面）\n- 风险（有无、多大）\n\n示例：\n```\nfeat(menu): 游标分页 next 语义\n\n翻页取全集不漏条（装箱裁页 offset 按展示数累计）。\n验证：node tools/gate-menu3.mjs → 19/19。\n```\n"
+    }
+  ]
+}

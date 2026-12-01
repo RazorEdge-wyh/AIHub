@@ -1,0 +1,54 @@
+{
+  "repo": "public-apis/public-apis",
+  "branch": "master",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.public-apis/scripts",
+        "type": "util",
+        "title": "scripts",
+        "description": "A collective list of free APIs",
+        "version": "0.1.0",
+        "author": "dev.public-apis",
+        "files": [
+          {
+            "path": "scripts/README.md",
+            "lang": "md",
+            "bytes": 1877,
+            "sha256": "864682f1962b40d22c2879b3b87ed716c917d21c80f0f8b85d627140a62b956a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Public APIs Scripts",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 11262,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "public-apis",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "public-apis/public-apis",
+          "ref": "master",
+          "path": "scripts"
+        }
+      },
+      "content": [
+        {
+          "path": "scripts/README.md",
+          "text": "# Public APIs Scripts\n\nThis directory contains all validation and testing scripts used by Public APIs.\n\n```bash\nscripts\n│   github_pull_request.sh  # used to validate changes of a pull request\n│   requirements.txt  # contains dependencies of validate package\n│\n├───tests  # contains all unit tests from the validate package\n│       test_validate_format.py\n│       test_validate_links.py\n│\n└───validate  # validate package\n        format.py\n        links.py\n```\n\n## Install dependencies\n\nYou must have [python](https://www.python.org/) installed to use these scripts.\n\nit is also necessary to install the validation package dependencies, use [pip package manager](https://pypi.org/project/pip/) for this:\n\n```bash\n$ python -m pip install -r scripts/requirements.txt\n```\n\n## Run validations\n\nTo run format validation on the `README.md` file, being in the root directory of public-apis, run:\n\n```bash\n$ python scripts/validate/format.py README.md\n```\n\nTo run link validation on the `README.md` file, being in the root directory of public-apis, run:\n\n```bash\n$ python scripts/validate/links.py README.md\n```\n\nAs there are many links to check, this process can take some time. If your goal is not to check if the links are working, you can only check for duplicate links. Run:\n\n```bash\n$ python scripts/validate/links.py README.md -odlc\n```\n\n*`-odlc` is an abbreviation of `--only_duplicate_links_checker`*\n\n## Running Tests\n\nTo run all tests it is necessary to change to the scripts directory:\n\n```bash\n$ cd scripts\n```\n\nthen run:\n\n```bash\n$ python -m unittest discover tests/ --verbose\n```\n\nTo run only the format tests, run:\n\n```bash\n$ python -m unittest discover tests/ --verbose --pattern \"test_validate_format.py\"\n```\n\nTo run only the links tests, run:\n\n```bash\n$ python -m unittest discover tests/ --verbose --pattern \"test_validate_links.py\"\n```\n"
+        }
+      ]
+    }
+  ]
+}

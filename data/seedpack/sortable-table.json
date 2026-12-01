@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/sortable-table",
+    "type": "component",
+    "title": "表格点击排序控件",
+    "description": "给 table 加表头点击排序：按列类型比较，升/降循环，保持行引用",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/sortableTable.js",
+        "lang": "js",
+        "bytes": 1476,
+        "sha256": "96bf488285f4066b8364db33ac503c420ae5a75a8a3c95b51f60d83643645c62"
+      }
+    ],
+    "reusePoints": [
+      "管理后台列表直接用",
+      "点击表头即排序"
+    ],
+    "tokenCost": {
+      "regenerate": 6000,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "表格",
+      "排序",
+      "ui"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/sortableTable.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/**\n * 表格排序控件：makeSortable(tableEl, { numeric: Set<colIndex> })。\n * 点击表头第 n 列 → 升序；再点 → 降序。tr 用 DOM 移动，行上挂的数据不丢。\n */\nexport function makeSortable(tableEl, { numeric = new Set() } = {}) {\n  const headRow = tableEl.tHead && tableEl.tHead.rows[0];\n  if (!headRow) return () => {};\n  const state = { col: -1, dir: 1 };\n  const onClick = (colIndex) => {\n    if (state.col === colIndex) state.dir = -state.dir;\n    else { state.col = colIndex; state.dir = 1; }\n    const body = tableEl.tBodies[0];\n    const rows = [...body.rows];\n    const isNum = numeric.has(colIndex);\n    rows.sort((ra, rb) => {\n      const a = ra.cells[colIndex].textContent.trim();\n      const b = rb.cells[colIndex].textContent.trim();\n      const cmp = isNum\n        ? Number(a) - Number(b)\n        : String(a).localeCompare(String(b), 'zh-Hans-CN');\n      return cmp * state.dir;\n    });\n    for (const tr of rows) body.appendChild(tr);\n  };\n  const cleanups = [...headRow.cells].map((cell, i) => {\n    cell.style.cursor = 'pointer';\n    const fn = () => onClick(i);\n    cell.addEventListener('click', fn);\n    return () => cell.removeEventListener('click', fn);\n  });\n  return () => cleanups.forEach((fn) => fn());\n}\n"
+    }
+  ]
+}

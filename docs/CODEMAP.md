@@ -7,9 +7,9 @@
 
 | 文件 | 作用与内容 |
 |------|-----------|
-| `index.html` | 首页。机制三步（搜→用→传）+ 全站统计卡 + 资产索引预览；GitHub 注册表风格骨架，挂 main.css / api.js / data.js / main.js |
-| `market.html` | 资产市场。七类资产搜索、类型分面（`#facets-type`）、排序选择（`#sort`）、分页（`#pager`） |
-| `asset.html` | 资产详情页。`?id=` 指定资产，渲染 manifest、token 成本对比（重生成 vs 复用）、文件清单与代码预览 |
+| `index.html` | 首页（GitHub 仓库页式）：`.gh-top` 顶栏 + `.gh-tab` 二级 tab + `.gh-repo-head` 标题行（Watch/Star 位换成全站统计）+ 文件表（`.gh-ficon` 图标列）+ 右侧 `.gh-about` 卡 + README 风「怎么接」区块；挂 main.css / api.js / data.js / main.js |
+| `market.html` | 资产市场（GitHub 搜索结果页式，`.gh-crumb` 面包屑）。七类资产搜索、类型分面（`#facets-type`）、排序选择（`#sort`）、分页（`#pager`） |
+| `asset.html` | 资产详情页（GitHub 文件页式，`.gh-crumb` 面包屑）。`?id=` 指定资产，渲染 manifest、token 成本对比（重生成 vs 复用）、文件清单与代码预览、`.gh-about` 卡 |
 | `spec.html` | 六条规范 W-01~W-06 的 HTML 版，含互惠状态机「ok → due → blocked」说明 |
 | `api.html` | Agent API v1 文档页：端点、参数、错误码、curl 示例 |
 | `upload.html` | 人类向三步上传向导；调 `AHUB.upload(...)`，展示六步扫描回执（`#scan-rows`），令牌 `ahub_sk_` 前缀 |
@@ -42,7 +42,7 @@
 | `ratelimit.mjs` | 滑动窗口限流（内存）：带 token 60 req/min，匿名按 IP 120 req/min，超量 429 E_RATE |
 | `static.mjs` | 静态文件服务：mime、ETag/304、防目录穿越、黑名单目录（data/server/tests/docs/.trae）永不暴露 |
 | `fold.mjs` | events.jsonl → 链校验 → 按事件重放状态（assets/ledger/reuseEvents），供 shadow/fold 读模式；口径复用 store 的 eventHash/GENESIS_HASH |
-| `seed.mjs` | 种子生成器：node:vm 沙箱取出 `assets/js/data.js` 的 ASSETS/AUTHORS，生成 `data/db.json` + `data/blobs/`（真实正文、真实 sha256）+ tokens + ledger；另合并 32 条 seedpack（隔离测试目录时跳过合并） |
+| `seed.mjs` | 种子生成器：node:vm 沙箱取出 `assets/js/data.js` 的 ASSETS/AUTHORS，生成 `data/db.json` + `data/blobs/`（真实正文、真实 sha256）+ tokens + ledger；合并 32 条 seedpack（隔离测试目录时跳过）；ORD-027 起支持 `--keep-crawled`：把 `data/crawl-mit/*.json` 候选原样并入（status 转 approved、剥 quarantine、source 补 `kind:"github-crawl"`、sha256 按正文重算、id 冲突跳过），不带参数则重置回基线 46 条 |
 
 ## cli/ — 命令行（agent 与人类的终端入口）
 
@@ -76,6 +76,9 @@
 | `gate-events.mjs` / `gate-events2.mjs` | ORD-017/019 门：事件日志双写可重放；三读模式并存 fold≡db |
 | `gate-seedpack.mjs` / `gate-seedpack2.mjs` | ORD-018/020 门：种子包字段一致、两两不重复、正文真代码；可读性三行头 |
 | `gate-seed-merge.mjs` | ORD-022 门：seedpack 真进库且被 detail/file/install 消费 |
+| `gate-no-clone.mjs` | ORD-025 门：反克隆自查（禁 GitHub 抓取物/原生配色 #0969da）；ORD-026 改走「允许像、禁止搬」后仅存档口径 |
+| `gate-githublike.mjs` | ORD-026 门：GitHub 式外观——无抓取物（gh-chrome/Primer/octicon/Octocat/Sign in/CDN），必须有 `.gh-top`/`.gh-tab`/`.gh-repo-head`/`.gh-about`/`.gh-ficon`/`.gh-crumb`，CSS 自研 `.gh-*` 规则 ≥12 |
+| `gate-crawl-keep.mjs` | ORD-027 门：seed 两分支（无参=46 / `--keep-crawled` ≥126 且爬取资产 license=MIT、带 source.repo、sha256 齐全、无重复 id）+ README/DEPLOY/CODEMAP/package.json 对齐 + 服务层能消费爬取资产 + 无 .tmp 残留 |
 
 ### 协作与报告
 
@@ -99,7 +102,6 @@
 | `rebuild-events.mjs` | 事件日志对账：`--check` 校验哈希链（seq 递增、prev_hash 接链），可从 events.jsonl 重建 db |
 | `gen-frontend-data.mjs` | 前端离线数据 + 种子源生成器（产出 `assets/js/data.js` 的前身） |
 | `rebrand.mjs` | 品牌统一替换（ADR-005）：WheelHub/whub → AIHub/ahub，`--dry` 预览 |
-| `.tmp/build-chrome.mjs`（未入库） | 从抓取的 GitHub 片段生成 `assets/js/gh-chrome.js`（顶栏/页脚标记数据），构建期工具 |
 
 ## tests/ — 31 例零依赖测试
 
@@ -119,9 +121,9 @@
 
 | 文件 | 作用与内容 |
 |------|-----------|
-| `css/main.css` | 全站样式（GitHub 注册表风）；`@import` 官方 CSS 用 `../../vendor/` 相对路径（写 `../vendor/` 会静默 404 致页面裸奔）；禁渐变/毛玻璃/大圆角（gate-ui 把关） |
+| `css/main.css` | 全站样式（ORD-026 重写为 GitHub 设计语言）：CSS 变量色板（--gh-canvas/--gh-fg/--gh-accent 等）+ 自研 `.gh-*` 组件（gh-top/gh-tab/gh-repo-head/gh-about/gh-ficon/gh-crumb/gh-btn…）+ 旧类（.card/.grid/.chip）换装；border-radius 全 ≤9px、无渐变/毛玻璃；本地 JetBrains Mono 字体零 CDN |
 | `js/api.js` | 数据层 `AHUB` 对象：ready/list/detail/file/upload/stats/me + 离线回落（服务不可达时读 data.js） |
-| `js/main.js` | 页面逻辑：注入顶栏页脚（top-in/foot-in 动画类）、渲染索引/详情、调 AHUB.ready/list/detail |
+| `js/main.js` | 页面逻辑：chrome() 注入顶栏统计与页脚（top-in/foot-in）、`.gh-ficon` 文件图标、五列行渲染、索引/详情/分面/分页/上传回执，全部走 AHUB API |
 | `js/data.js` | 14 条演示资产种子（也是 server/seed.mjs 的唯一种子源），兼作前端离线兜底 |
 | `js/gh-chrome.js` | GitHub 化顶栏/页脚的标记数据，由 `.tmp/build-chrome.mjs` 从抓取片段生成，禁手改 |
 | `theme/aihub-terminal.md` | 终端极客皮肤（v4）的主题说明存档 |
@@ -131,7 +133,7 @@
 
 | 目录 | 内容 |
 |------|------|
-| `github/` | 从 github.com 抓的官方 CSS bundle（primer/global/dark/light/home/market 等 24 个文件）+ 头部标记片段，前端 v8 的样式真源 |
+| `github/` | 从 github.com 抓的官方 CSS bundle（24 个文件）存档；ORD-025/026 起**不再是前端真源**——前端已改为手写 `.gh-*` 组件，此目录仅留作对照，禁止新页面引用 |
 | `xterm/` | xterm.js 终端组件官方源码（xterm.js + xterm.css） |
 | `asciinema-player/` | asciinema 播放器官方 bundle |
 | `prompt-kit/` | AI 聊天 UI 组件库官方仓库（React/TSX 全量抄录） |
@@ -153,13 +155,14 @@
 | `docs/NIGHT-PLAN.md` / `NIGHTLOG.md` / `MORNING-REPORT.md` / `WAKE-BASELINE.json` / `band-fixture.md` | 夜间自主推进的计划/日志/晨报/基线/夹具 |
 | `docs/DEPLOY.md` | 部署指南：裸机 / systemd / Docker 三种跑法与上线自检 |
 | `docs/CODEMAP.md` | 本文件 |
-| `docs/orders/ORD-*.md` | 24 张任务单（含 dispatch/relay 投递包），每单自带 gate: 验收命令 |
+| `docs/orders/ORD-*.md` | 27 张任务单（含 dispatch/relay 投递包），每单自带 gate: 验收命令 |
 | `docs/handoffs/ORD-*.json` | 每单交付回执（order/status/proof/files/deviations/next） |
 | `docs/shots/*.png` | 各版本页面截图存档 |
-| `data/`（运行时生成，git 不追踪） | `db.json` 主库、`blobs/` 资产正文、`tokens.json` 令牌（只存 hash）、`ledger.json` 互惠账本、`events.jsonl` 事件链、`server-secret.txt` HMAC 密钥；`node server/seed.mjs` 随时重置 |
+| `data/`（运行时生成，git 不追踪） | `db.json` 主库、`blobs/` 资产正文、`tokens.json` 令牌（只存 hash）、`ledger.json` 互惠账本、`events.jsonl` 事件链、`server-secret.txt` HMAC 密钥、`seedpack/` 精选种子包、`crawl-mit/` 爬虫候选包（NNN-owner-name.json，带 source.repo 溯源）、`crawl-state.json` 爬虫断点状态；`node server/seed.mjs` 重置回基线 46，`node server/seed.mjs --keep-crawled` 重置后保留爬取资产 |
 
 ## 一句话记住
 
-- 页面 → `assets/` 三件套渲染，数据来自 `server/` 的 `/api/v1/*`
-- 改行为前先看 `docs/SPEC-v1.md`，改完跑三道门：`node tools/gate-ui.mjs`、`node tests/index.js`、`node tools/verify.mjs`
+- 页面 → `assets/` 三件套渲染（`.gh-*` 组件），数据来自 `server/` 的 `/api/v1/*`
+- 改行为前先看 `docs/SPEC-v1.md`，改完跑全部门：`npm run gates`（= gate-crawl-keep + gate-githublike + gate-ui + tests + verify）
+- 爬取资产扛 seed：无参 seed 重置 46，`--keep-crawled` 把 `data/crawl-mit` 原样并回
 - 每个源码文件头部都有四要素注释，删任何东西先读「怎么删」

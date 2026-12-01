@@ -1,0 +1,53 @@
+{
+  "order": "ORD-029",
+  "status": "SUCCESS-WITH-CAVEATS",
+  "proof": [
+    {
+      "cmd": "node tools/gate-design.mjs",
+      "exit": 0,
+      "tail": "45/45 PASS · ALL GREEN（字体/token/无阴影渐变/圆角≤3px/accent 14处/6 section/提示词块 2275 字符/窄屏不溢出/Archivo 生效）"
+    },
+    {
+      "cmd": "node tools/gate-ui.mjs",
+      "exit": 0,
+      "tail": "82/82 PASS · ALL GREEN（index rows=59、窄屏 scroll=477 client=477）"
+    },
+    {
+      "cmd": "node tests/index.js",
+      "exit": 0,
+      "tail": "tests 31 · pass 31 · fail 0"
+    },
+    {
+      "cmd": "node tools/verify.mjs",
+      "exit": 0,
+      "tail": "43/43 PASS · ALL GREEN"
+    },
+    {
+      "cmd": "node tools/gate-home5.mjs",
+      "exit": 1,
+      "tail": "21/22 PASS · 仅红「首页正文恰好 5 个 section」（实际 6：与 gate-design 的 6-section 断言同正则同文件、数学互斥；按派单指令以 gate-design ALL GREEN 为准）"
+    },
+    {
+      "cmd": "node tools/gate-githublike.mjs",
+      "exit": 1,
+      "tail": "28/29 PASS · 仅红「首页是仓库页结构(gh-about)」（与 home5 禁 gh-about 互斥，ORD-028 起历史已知项，本单维持）"
+    }
+  ],
+  "files": [
+    "assets/css/main.css",
+    "index.html"
+  ],
+  "deviations": [
+    "gate-home5 与 gate-design 的 section 计数断言（5 vs 6）互斥：两门用同一正则 /<section…</section>/g 读同一 index.html，不可能同时全绿；按 lead 派单「做到 gate-design ALL GREEN」取 6 个平级 section（h-prompt 位于 h-start 与 h-rank 之间），home5 其余 21 项全 PASS，需 lead 后续开契约变更单统一口径",
+    "gate-githublike 首页 gh-about 结构项与 gate-home5「首页不再有 About 侧卡」互斥，为 ORD-025 起历史已知不兼容项，本单维持 28/29",
+    "main.js 未改（订单未列该文件）：新首页标题不再挂 .h-hero-title，BlurText 拆字自动跳过；上一单 ShinyText 会对 #h-saved-num 注入 inline 透明字形+逐帧渐变，已在 main.css 用 #h-saved-num 的 color/-webkit-text-fill-color/background-image 三条 !important 压回朱红实心（css 文件内无任何 gradient 字符串，gate-design/gate-ui 渐变禁项均绿）",
+    "提示词块与 docs/AGENT-PROMPT.md 代码块逐字同源：&lt;/&gt;/&amp; 仅为 HTML 合法展示转义，复制按钮取 textContent 即文档原文，未另写措辞",
+    "字体只用仓库内 assets/fonts/ 的 Archivo-Variable.woff2 与 MartianMono.woff2（OFL 自托管），零 CDN、零抓取；六页 HTML 未动，经 main.css 换装为 Ledger 配色（结构类名全保留，.gh-* 40 个 ≥12）",
+    "跑完六门后已执行 node server/seed.mjs --keep-crawled 恢复 keep 态：total=392（demo=14 seedpack=32 crawled=346），stats 已复核"
+  ],
+  "next": [
+    "建议 lead 开契约变更单统一 home5（5 section）与 design（6 section）口径，并裁决 githublike 首页 gh-about 项的取舍",
+    "如需六页正文文案也账本化（目前只换配色字体、文案未动），另开新单"
+  ],
+  "submittedAt": "2026-11-25T12:42:02.389Z"
+}

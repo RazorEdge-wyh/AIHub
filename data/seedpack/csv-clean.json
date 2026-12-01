@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/csv-clean",
+    "type": "util",
+    "title": "CSV 清洗管道",
+    "description": "CSV 文本转结构化行：去 BOM、裁空白、丢全空行、数值列自动转型",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/csvClean.js",
+        "lang": "js",
+        "bytes": 1095,
+        "sha256": "795e4b539517e314fac1cf860a9e6b43a5d4310b74980365190fc1d4c708b7a2"
+      }
+    ],
+    "reusePoints": [
+      "导出报表先洗一遍",
+      "脏 CSV 转对象数组"
+    ],
+    "tokenCost": {
+      "regenerate": 4400,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "csv",
+      "清洗",
+      "数据"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/csvClean.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** 把 CSV 文本洗成对象数组：去 BOM、裁空白、丢全空行、看起来是数字的列转 Number */\nexport function csvClean(text, { delimiter = ',', dropEmptyRows = true } = {}) {\n  const rows = String(text)\n    .replace(/^\\uFEFF/, '')\n    .split(/\\r?\\n/)\n    .map((line) => line.trim())\n    .filter((line) => line.length > 0);\n  if (rows.length === 0) return [];\n  const header = rows[0].split(delimiter).map((h) => h.trim());\n  const out = [];\n  for (const row of rows.slice(1)) {\n    const cells = row.split(delimiter).map((c) => c.trim());\n    const obj = {};\n    let filled = 0;\n    header.forEach((key, i) => {\n      const raw = cells[i] ?? '';\n      const isNumber = /^-?\\d+(\\.\\d+)?$/.test(raw);\n      obj[key] = isNumber ? Number(raw) : raw;\n      if (raw !== '') filled += 1;\n    });\n    if (!dropEmptyRows || filled > 0) out.push(obj);\n  }\n  return out;\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/template-adr",
+    "type": "template",
+    "title": "架构决策记录模板",
+    "description": "ADR 一页模板：背景/选项/决策/后果四段，决策可追溯可推翻",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "docs/adr-template.md",
+        "lang": "md",
+        "bytes": 712,
+        "sha256": "64acb44a9ac8300dfefe523b03f15edcc5f908c792ee9a4208c4e74d9cb38431"
+      }
+    ],
+    "reusePoints": [
+      "技术选型先写一页",
+      "决策为什么有据可查"
+    ],
+    "tokenCost": {
+      "regenerate": 2900,
+      "reuse": 300
+    },
+    "license": "CC-BY-4.0",
+    "tags": [
+      "adr",
+      "架构",
+      "模板"
+    ]
+  },
+  "content": [
+    {
+      "path": "docs/adr-template.md",
+      "text": "<!-- 做什么：精品种子包样例（ORD-018）\n     依赖什么：零依赖\n     怎么删：删除本文件即可，无副作用\n     规范引用：schema/manifest.schema.json W-03 -->\n# ADR-NNNN：一句话决策标题\n\n日期：YYYY-MM-DD ｜ 状态：提议 | 已接受 | 已推翻（被 ADR-XXXX）\n\n## 背景\n两到四句：遇到了什么约束/问题，为什么现在必须决策。\n\n## 选项\n- **选项 A**：一句话 + 主要代价\n- **选项 B**：一句话 + 主要代价\n\n## 决策\n选了谁，一句话理由（引用背景里的关键约束）。\n\n## 后果\n- 正面：得到什么\n- 负面：接受什么代价、放弃什么\n- 回头条件：出现什么信号时应该推翻本决策\n"
+    }
+  ]
+}

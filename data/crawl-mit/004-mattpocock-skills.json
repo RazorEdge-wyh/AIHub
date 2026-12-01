@@ -1,0 +1,243 @@
+{
+  "repo": "mattpocock/skills",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.mattpocock/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "Skills for Real Engineers. Straight from my .agents directory.",
+        "version": "0.1.0",
+        "author": "dev.mattpocock",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 9,
+            "sha256": "6ebdb617a8104a7756d0cf36578ab01103dc9f07e4dc6feb751296b9c402faf7"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mattpocock",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mattpocock/skills",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "CLAUDE.md"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mattpocock/readme",
+        "type": "util",
+        "title": "README",
+        "description": "Skills for Real Engineers. Straight from my .agents directory.",
+        "version": "0.1.0",
+        "author": "dev.mattpocock",
+        "files": [
+          {
+            "path": "skills/deprecated/README.md",
+            "lang": "md",
+            "bytes": 160,
+            "sha256": "8b2009e31b7353f318a4321901b1141377e4d395f092934bacde7e9c5b070e26"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Deprecated",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 960,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mattpocock",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mattpocock/skills",
+          "ref": "main",
+          "path": "skills/deprecated/README.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/deprecated/README.md",
+          "text": "# Deprecated\n\nSkills I no longer use. This bucket is currently empty: a retired skill is deleted, and the changeset that removes it names whatever replaced it.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mattpocock/phase-boundaries",
+        "type": "util",
+        "title": "PHASE-BOUNDARIES",
+        "description": "Skills for Real Engineers. Straight from my .agents directory.",
+        "version": "0.1.0",
+        "author": "dev.mattpocock",
+        "files": [
+          {
+            "path": "skills/engineering/ask-matt/PHASE-BOUNDARIES.md",
+            "lang": "md",
+            "bytes": 4249,
+            "sha256": "a8aa20158609ef39e2b308b6ba0660c91066838d07a867202e63a7744a88a3ed"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 25494,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mattpocock",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mattpocock/skills",
+          "ref": "main",
+          "path": "skills/engineering/ask-matt/PHASE-BOUNDARIES.md"
+        }
+      },
+      "content": [
+        {
+          "path": "skills/engineering/ask-matt/PHASE-BOUNDARIES.md",
+          "text": "# Phase boundaries\n\nA **phase** is a chunk of work inside a session: the grilling, the implementation, the QA. The definition is fuzzy on purpose: a phase ends when you think *\"ok, we're done with that\"*.\n\nThe **phase boundary** is the gap between two phases, and it is the only place this decision belongs. Mid-phase there is no decision to make: continue, or split the work that's left into subagents. Compacting mid-phase makes the agent lose the thread.\n\n## The five options\n\n| Option       | What it does                                                    |\n| ------------ | --------------------------------------------------------------- |\n| **Continue** | Stay in the session. No context switch at all.                    |\n| **`/clear`** | Empty the context window and start from nothing.                  |\n| **`/handoff`** | Write a portable markdown file and seed a session anywhere with it. |\n| **Subagent** | Send the task to its own context window and get a report back.     |\n| **`/compact`** | Compress this context and seed a fresh session with the summary.  |\n\n## The tree\n\nWork top to bottom at the boundary. The first **yes** wins.\n\n**1. Can you continue in this session?** Two things make the answer yes: the next phase needs this phase as a **primary source**, or you have enough [smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone) left (~150k tokens) for the next phase to fit. Grilling → implementation is the standard yes: the implementation wants the reasoning verbatim, not a summary of it. Continue costs nothing and loses nothing, so rule it out before anything else.\n\n**2. Is the context irrelevant to what comes next?** Is everything in this session (the exploration, the decisions, the dead ends) disposable? If so, **`/clear`**. It is the cheapest move on the board: it takes no time and hands back the whole window. `/clear` also isn't terminal: the old session stays resumable.\n\nThe cost of getting this wrong is one-way. Clear a *relevant* context and you lose the **why** behind what you built, and no amount of reading the diff back gets it returned.\n\n**3. Do you need to hand off?** `/handoff` is narrow. You need it only when you are:\n\n- swapping to a **new harness** (Claude → Codex),\n- moving to a **new directory** or repo,\n- sending the work to a **colleague**,\n- or forking a side task you found **mid-phase** without derailing what you're doing.\n\nThat list is the whole clause. What `/handoff` buys is **portability**: a file that travels. If nothing is travelling, you don't need it.\n\n**4. Can the task be done AFK?** Is it scoped tightly enough to run with you away from the keyboard, no steering? Then send it to a **subagent** and leave this session untouched. Automated review is the standard case: the agent reads the diff and reports, and you aren't needed while it does.\n\n**5. Otherwise, `/compact`.** Relevant context, same harness, same directory, and you need to stay in the loop: this is where the tree lands, and it lands here often. Pass it an instruction (`/compact we're going to QA this area`) so the summary keeps what the next phase needs.\n\n`/compact` is the **default, not the first reach**. It sits at the bottom because the four questions above it are all cheaper or more precise. The failure mode when people start here is a fresh session that is confidently wrong about a decision the summary flattened.\n\n## Primary and secondary sources\n\nEvery move except **Continue** turns a **primary source** into a **secondary source**: the session as it happened, replaced by a summary of it. The trade is always the same shape:\n\n| Source                            | Information | Noise | Room to move |\n| --------------------------------- | ----------- | ----- | ------------ |\n| Primary (Continue)                | Full        | Lots  | Little       |\n| Secondary (`/compact`, `/handoff`) | Lossy       | Less  | Lots         |\n\nThis is why question 1 comes first. You only pay the lossiness when staying costs more than it saves.\n\n## These are judgement calls\n\nThe questions are not objective: each has taste in it, and the same boundary can go two ways on two days. The value is in asking them **in order**, at the boundary rather than in the middle of the work.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mattpocock/skills",
+        "type": "scaffold",
+        "title": "skills",
+        "description": "Skills for Real Engineers. Straight from my .agents directory.",
+        "version": "0.1.0",
+        "author": "dev.mattpocock",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 682,
+            "sha256": "b11c6e189ce38687ebd6d0f7719d6e1d8c3350e2d8f0c935c32039ea5356d18b"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 4092,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "mattpocock",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mattpocock/skills",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"mattpocock-skills\",\n  \"version\": \"1.3.2\",\n  \"private\": true,\n  \"description\": \"Matt Pocock's agent skills for real engineering\",\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/mattpocock/skills\"\n  },\n  \"license\": \"MIT\",\n  \"scripts\": {\n    \"changeset\": \"changeset\",\n    \"version\": \"changeset version && node scripts/sync-plugin-version.mjs\",\n    \"check-plugin-version\": \"node scripts/sync-plugin-version.mjs --check\",\n    \"check-frontmatter\": \"node scripts/check-frontmatter.mjs\"\n  },\n  \"devDependencies\": {\n    \"@changesets/changelog-github\": \"^0.7.0\",\n    \"@changesets/cli\": \"^2.30.0\",\n    \"yaml\": \"^2.9.1\"\n  },\n  \"packageManager\": \"npm@10.9.4\"\n}\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mattpocock/changeset",
+        "type": "util",
+        "title": ".changeset",
+        "description": "Skills for Real Engineers. Straight from my .agents directory.",
+        "version": "0.1.0",
+        "author": "dev.mattpocock",
+        "files": [
+          {
+            "path": ".changeset/README.md",
+            "lang": "md",
+            "bytes": 512,
+            "sha256": "495bd4805f8362853bce99689c1cd75db8c475dfa38930619d2e197d7554db27"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Changesets",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3072,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mattpocock",
+          "Shell"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mattpocock/skills",
+          "ref": "main",
+          "path": ".changeset"
+        }
+      },
+      "content": [
+        {
+          "path": ".changeset/README.md",
+          "text": "# Changesets\n\nHello and welcome! This folder has been automatically generated by `@changesets/cli`, a build tool that works\nwith multi-package repos, or single-package repos to help you version and publish your code. You can\nfind the full documentation for it [in our repository](https://github.com/changesets/changesets).\n\nWe have a quick list of common questions to get you started engaging with this project in\n[our documentation](https://github.com/changesets/changesets/blob/main/docs/common-questions.md).\n"
+        }
+      ]
+    }
+  ]
+}

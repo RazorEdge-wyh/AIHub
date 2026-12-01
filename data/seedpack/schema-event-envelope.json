@@ -1,0 +1,47 @@
+{
+  "manifest": {
+    "id": "dev.seed/schema-event-envelope",
+    "type": "schema",
+    "title": "事件信封 Schema",
+    "description": "事件总线统一信封：seq/类型/负载/时间戳，配套哈希链字段",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "schema/event-envelope.schema.json",
+        "lang": "json",
+        "bytes": 650,
+        "sha256": "9d7e524a4640eaf7b0a335a56cd7da3ef2f4521b222c3aa45689c102815f64e8"
+      },
+      {
+        "path": "README.md",
+        "lang": "md",
+        "bytes": 1101,
+        "sha256": "c4d8189967d109396d0dc8ccbd862ccf9d1006f8a322b748fd545c39d121bab7"
+      }
+    ],
+    "reusePoints": [
+      "事件总线头一条就定",
+      "审计字段不缺角"
+    ],
+    "tokenCost": {
+      "regenerate": 7100,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "schema",
+      "事件"
+    ]
+  },
+  "content": [
+    {
+      "path": "schema/event-envelope.schema.json",
+      "text": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"事件信封（ORD-018 种子样例）\",\n  \"type\": \"object\",\n  \"required\": [\"seq\", \"t\", \"kind\", \"payload\", \"prev_hash\", \"hash\"],\n  \"properties\": {\n    \"seq\": { \"type\": \"integer\", \"minimum\": 1 },\n    \"t\": { \"type\": \"string\", \"format\": \"date-time\" },\n    \"kind\": { \"type\": \"string\", \"pattern\": \"^[a-z][a-z.]{2,40}$\" },\n    \"actor\": { \"type\": \"string\", \"maxLength\": 64 },\n    \"payload\": { \"type\": \"object\" },\n    \"prev_hash\": { \"type\": \"string\", \"pattern\": \"^[0-9a-f]{64}$\" },\n    \"hash\": { \"type\": \"string\", \"pattern\": \"^[0-9a-f]{64}$\" }\n  },\n  \"additionalProperties\": false\n}\n"
+    },
+    {
+      "path": "README.md",
+      "text": "# 事件信封 Schema\n\n## 做什么\n事件总线/事件日志统一信封的 JSON Schema：`seq`（严格递增整数）、`t`（ISO 时间）、`kind`（小写点分事件名，如 asset.upload）、`actor`、`payload`（任意对象），外加哈希链字段 `prev_hash`/`hash`（各 64 位十六进制），可做防篡改审计链。\n\n## 怎么用\n1. 校验每行事件：`ajv.compile(require('./schema/event-envelope.schema.json'))(JSON.parse(line))`。\n2. 字段：`seq`（≥1，链内严格递增）｜`t`（date-time）｜`kind`（正则 ^[a-z][a-z.]{2,40}$）｜`actor`（≤64 字）｜`payload`（object，业务后态）｜`prev_hash`（首行用 64 个 0）｜`hash`（= sha256(prev_hash + JSON.stringify({seq,t,kind,actor,payload}))，键序即口径）。\n3. 校验整条链：逐行断言 prev_hash == 上一行 hash，再重算 hash；断链即内容被篡改。\n4. 示例行见仓库 `data/events.jsonl`（genesis 起 22 行，可整条 curl 后本地复算）。\n\n## 怎么删\n删除本资产目录即可；schema 是纯校验用 JSON，事件文件与重放工具不受影响。\n"
+    }
+  ]
+}

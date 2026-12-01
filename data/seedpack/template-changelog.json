@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "id": "dev.seed/template-changelog",
+    "type": "template",
+    "title": "变更日志模板",
+    "description": "Keep-a-Changelog 精简版：Added/Changed/Fixed/Removed 四段+版本号规范",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "CHANGELOG-template.md",
+        "lang": "md",
+        "bytes": 723,
+        "sha256": "683ccdf260cbd3dc92a8106df62daf91e62f02ef57e034b08c870eb8cbfd502b"
+      }
+    ],
+    "reusePoints": [
+      "发版记录直接填空",
+      "用户视角写变更"
+    ],
+    "tokenCost": {
+      "regenerate": 2900,
+      "reuse": 300
+    },
+    "license": "CC-BY-4.0",
+    "tags": [
+      "changelog",
+      "模板"
+    ]
+  },
+  "content": [
+    {
+      "path": "CHANGELOG-template.md",
+      "text": "<!-- 做什么：精品种子包样例（ORD-018）\n     依赖什么：零依赖\n     怎么删：删除本文件即可，无副作用\n     规范引用：schema/manifest.schema.json W-03 -->\n# Changelog\n\n格式：SemVer（主.次.补丁）。每版本四段：Added / Changed / Fixed / Removed。\n只写**用户可感知**的变更；内部重构写到\"Changed\"仅当行为有变化。\n\n## [1.1.0] - YYYY-MM-DD\n### Added\n- 新能力一句话（谁受益）\n\n### Changed\n- 行为变化一句话（从 X 改为 Y，为什么）\n\n### Fixed\n- 修复一句话（复现条件 + 现在的行为）\n\n### Removed\n- 移除了什么（迁移指引一句话）\n\n## [Unreleased]\n### Added\n- （下个版本要发的，先进这里）\n"
+    }
+  ]
+}

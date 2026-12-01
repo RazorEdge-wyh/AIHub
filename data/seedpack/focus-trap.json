@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/focus-trap",
+    "type": "component",
+    "title": "弹层焦点圈",
+    "description": "Modal a11y：Tab 在弹层内循环、Esc 关闭、关闭后焦点归还触发元素",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/focusTrap.js",
+        "lang": "js",
+        "bytes": 1426,
+        "sha256": "31311dde6a0bc04c2bae544341d1237eb27ffee32cf36ac37f63984227b5e6a3"
+      }
+    ],
+    "reusePoints": [
+      "对话框无障碍标配",
+      "Tab 不逃出弹层"
+    ],
+    "tokenCost": {
+      "regenerate": 5800,
+      "reuse": 300
+    },
+    "license": "Apache-2.0",
+    "tags": [
+      "a11y",
+      "弹层",
+      "键盘"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/focusTrap.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/**\n * 弹层焦点圈：trapFocus(dialogEl, onClose)。\n * Tab/Shift+Tab 在弹层内循环；Esc 触发 onClose；返回 release() 关闭时归还焦点。\n */\nconst FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex=\"-1\"])';\n\nexport function trapFocus(dialogEl, onClose = () => {}) {\n  const previouslyFocused = document.activeElement;\n  const first = dialogEl.querySelector(FOCUSABLE);\n  if (first) first.focus();\n\n  const onKey = (e) => {\n    if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }\n    if (e.key !== 'Tab') return;\n    const items = [...dialogEl.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);\n    if (items.length === 0) { e.preventDefault(); return; }\n    const idx = items.indexOf(document.activeElement);\n    const nextIdx = e.shiftKey ? (idx <= 0 ? items.length - 1 : idx - 1) : (idx === items.length - 1 ? 0 : idx + 1);\n    e.preventDefault();\n    items[nextIdx].focus();\n  };\n  document.addEventListener('keydown', onKey, true);\n\n  return () => {\n    document.removeEventListener('keydown', onKey, true);\n    if (previouslyFocused && previouslyFocused.focus) previouslyFocused.focus();\n  };\n}\n"
+    }
+  ]
+}

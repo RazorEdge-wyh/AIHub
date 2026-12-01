@@ -1,0 +1,347 @@
+{
+  "repo": "github/spec-kit",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.github/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "💫 Toolkit to help you get started with SDD or any other process!",
+        "version": "0.1.0",
+        "author": "dev.github",
+        "files": [
+          {
+            "path": ".github/skills/add-community-extension/SKILL.md",
+            "lang": "md",
+            "bytes": 7239,
+            "sha256": "fb67437d5b9f9564b12b5a120ede1b148ec2c745ae55cf2471e0aa0ddc3531ea"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 43434,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "github",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "github/spec-kit",
+          "ref": "main",
+          "path": ".github/skills/add-community-extension/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/skills/add-community-extension/SKILL.md",
+          "text": "---\nname: add-community-extension\ndescription: 'Add a community extension to the Spec Kit catalog from a GitHub issue submission. USE FOR: processing extension submission issues, validating catalog entries, updating catalog.community.json and docs/community/extensions.md, creating PRs. DO NOT USE FOR: creating new extensions from scratch, or first-party extension work.'\nargument-hint: 'GitHub issue URL or number for the extension submission'\n---\n\n# Add Community Extension\n\nProcess an extension submission issue and add or update it in the community catalog.\n\n## When to Use\n\n- A new `[Extension]` submission issue is filed\n- An existing extension submits an update issue (new version, changed metadata)\n- You need to add or update a community extension in `extensions/catalog.community.json` and `docs/community/extensions.md`\n\n## Procedure\n\n### 1. Fetch the submission issue\n\nRead the GitHub issue to extract all metadata:\n- Extension ID, name, version, description, author\n- Repository URL, download URL, homepage, documentation, changelog\n- License, required spec-kit version, optional tool dependencies\n- Number of commands and hooks\n- Tags\n\n### 2. Validate against publishing rules\n\nCheck **all** of the following (per `docs/extensions/publishing.md`):\n\n| Check | How |\n|-------|-----|\n| Repository exists and is public | Fetch the repository URL |\n| `extension.yml` manifest present | Confirm in repo file listing |\n| README.md present | Confirm in repo file listing |\n| LICENSE file present | Confirm in repo file listing |\n| GitHub release exists matching version | Check releases on the repo page |\n| Download URL is accessible | Validate the submitted URL first: scheme must be `https`, host must be exactly `github.com`, it must not include username/password, query string, or fragment, and its path must match `archive/refs/tags/<tag>.zip` or `releases/download/<tag>/<asset>.zip`; also verify the release exists. Only then fetch the archive with redirects enabled. Validate each redirect and the final URL against an explicit safe-host policy (`github.com`, `codeload.github.com`, or `release-assets.githubusercontent.com`) and require HTTPS; allow the signed query string used by `release-assets.githubusercontent.com`. Require the final response to be HTTP 200. |\n| Extension ID is lowercase alphanumeric with hyphens only | Regex: `^[a-z][a-z0-9-]*$` |\n| Version follows semver | Format: `X.Y.Z` |\n| Submission checklists are all checked | Confirm in issue body |\n\n### 3. Determine if this is an add or update\n\nSearch `extensions/catalog.community.json` for the extension ID.\n\n- **Not found** → this is a **new addition**. Proceed to step 4.\n- **Found** → this is an **update**. Proceed to step 4 but replace the existing entry in-place instead of inserting.\n\n### 4. Add or update `extensions/catalog.community.json`\n\n**New extension:** Insert the entry in **alphabetical order** by extension ID.\n\n**Update:** Replace the existing entry in-place. Update only the fields that changed (typically `version`, `download_url`, `description`, `provides`, `requires`, `tags`, `updated_at`). Preserve `created_at` and `downloads`/`stars` from the existing entry.\n\nUse the existing entries as the format template. Entry format:\n\n```json\n{\n  \"<id>\": {\n    \"name\": \"<name>\",\n    \"id\": \"<id>\",\n    \"description\": \"<description>\",\n    \"author\": \"<author>\",\n    \"version\": \"<version>\",\n    \"download_url\": \"<download_url>\",\n    \"repository\": \"<repository>\",\n    \"homepage\": \"<homepage>\",\n    \"documentation\": \"<documentation>\",\n    \"changelog\": \"<changelog>\",\n    \"license\": \"<license>\",\n    \"category\": \"<category>\",\n    \"effect\": \"<effect>\",\n    \"requires\": {\n      \"speckit_version\": \"<speckit_version>\"\n    },\n    \"provides\": {\n      \"commands\": <N>,\n      \"hooks\": <N>\n    },\n    \"tags\": [\"<tag1>\", \"<tag2>\"],\n    \"verified\": false,\n    \"downloads\": 0,\n    \"stars\": 0,\n    \"created_at\": \"<today>T00:00:00Z\",\n    \"updated_at\": \"<today>T00:00:00Z\"\n  }\n}\n```\n\n**Category** — free-form string; common values: `docs`, `code`, `process`, `integration`, `visibility`\n**Effect** — one of: `read-only`, `read-write`\n\nIf the extension has optional tool dependencies, add a `\"tools\"` array inside `\"requires\"`:\n\n```json\n\"tools\": [{ \"name\": \"<tool>\", \"required\": false }]\n```\n\nAlso update the top-level `\"updated_at\"` timestamp in the catalog.\n\nAfter editing, **validate the JSON** by running:\n\n```bash\npython3 -c \"import json; json.load(open('extensions/catalog.community.json')); print('Valid JSON')\"\n```\n\n### 5. Add or update `docs/community/extensions.md` community extensions table\n\n**New extension:** Insert a new row into the `# Community Extensions` table in **alphabetical order** by extension name.\n\n**Update:** Find the existing row and update the description or other changed fields in-place.\n\nDetermine the category and effect from the extension's behavior:\n\n```\n| <Name> | <Description> | `<category>` | <Effect> | [<repo-name>](<repository-url>) |\n```\n\n**Category** — free-form; common values: `docs`, `code`, `process`, `integration`, `visibility`\n**Effect** — write canonical values `read-only` or `read-write` in `extension.yml` and `catalog.community.json`; use `Read-only`/`Read+Write` only for the docs table display\n\n### 6. Commit, push, and open PR\n\nUse `add-` for new extensions, `update-` for updates:\n\n```bash\n# New extension\ngit checkout -b add-<extension-id>-extension\n\n# Update\ngit checkout -b update-<extension-id>-extension\n```\n\n```bash\ngit add extensions/catalog.community.json docs/community/extensions.md\n\n# New extension\ngit commit -m \"Add <Name> extension to community catalog\n\nAdd <id> extension submitted by @<issue-author> to:\n- extensions/catalog.community.json (alphabetical order)\n- docs/community/extensions.md community extensions table\n\nCloses #<issue-number>\"\n\n# Update\ngit commit -m \"Update <Name> extension to v<version>\n\nUpdate <id> extension submitted by @<issue-author>:\n- extensions/catalog.community.json (version, download_url, etc.)\n- docs/community/extensions.md community extensions table\n\nCloses #<issue-number>\"\n\ngit push origin <branch-name>\n```\n\nThen create a PR to `upstream` (`github/spec-kit`) with:\n- **Title:** `Add <Name> extension to community catalog` (or `Update <Name> extension to v<version>`)\n- **Body:** Include validation summary, `Closes #<issue-number>`, and `cc @<issue-author>`\n- **Head:** `<fork-owner>:<branch-name>`\n- **Base:** `main`\n\n## Common Pitfalls\n\n- **Alphabetical order matters** — entries must be sorted by ID in the JSON and by name in the docs table.\n- **Don't forget the catalog `updated_at`** — the top-level timestamp in `catalog.community.json` must be refreshed.\n- **Validate JSON after editing** — a trailing comma or missing brace will break the catalog.\n- **Use `Closes` not `Fixes`** — `Closes #N` is the correct keyword for submission issues.\n- **Match the proposed entry but verify** — the issue may include a proposed JSON block, but always validate field values against the actual repository state.\n- **Preserve `created_at` on updates** — keep the original `created_at` value; only change `updated_at`.\n- **Preserve `downloads` and `stars` on updates** — these reflect usage metrics and must not be reset.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.github/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "💫 Toolkit to help you get started with SDD or any other process!",
+        "version": "0.1.0",
+        "author": "dev.github",
+        "files": [
+          {
+            "path": ".github/skills/code-review/SKILL.md",
+            "lang": "md",
+            "bytes": 1828,
+            "sha256": "542dd3f8c5581ca1b2bc18829f6179a64137fc047bdca09a6eba0082c9489e8a"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 10968,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "github",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "github/spec-kit",
+          "ref": "main",
+          "path": ".github/skills/code-review/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".github/skills/code-review/SKILL.md",
+          "text": "---\nname: code-review\ndescription: Reviews Spec Kit code changes for consistency with applicable design documents, positive and negative test coverage, regression evidence for bug fixes, and consistent repository terminology. Use when reviewing a diff or pull request. Do not use for implementing changes or posting GitHub review actions.\nargument-hint: 'Diff or pull request to review'\n---\n\n# Code Review\n\n1. Ensure each deterministic behavior change has test cases that verify what the code should do and what it should prevent.\n2. Ensure bug-fix pull requests affecting deterministic behavior include a regression test that demonstrates the bug was reproducible before the change and is fixed afterward; if the reviewer cannot run the comparison, use available evidence and state that limitation.\n3. Ensure wording changes use repository-consistent terms; exclude community-authored catalog content and its generated documentation from this check.\n4. Identify the affected domains and read the applicable documents in `design/` before evaluating architectural consistency. For CLI command changes, use `design/cli.md`; for agent integrations, use `design/integration.md`; for workflow step types, use `design/workflow-step.md`. Read other design documents when relevant, not every document for every PR.\n5. Check the changes against the applicable design requirements, including implementation boundaries, ownership, lifecycle, and delivery requirements. Reference the documents rather than duplicating their rules in this skill. Cite the document and section for each reported mismatch.\n6. Distinguish an unexplained design violation from an intentional design change. Evaluate the rationale and evidence for an intentional change; updating the design document alone does not establish that the implementation is justified.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.github/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "💫 Toolkit to help you get started with SDD or any other process!",
+        "version": "0.1.0",
+        "author": "dev.github",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 3747,
+            "sha256": "190597d5c47628e78c01565a528636b17f4643053a1a7e4cf61369f1add79151"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 22482,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "github",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "github/spec-kit",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# AGENTS.md\n\n## About Spec Kit and Specify\n\n**GitHub Spec Kit** is a comprehensive toolkit for implementing Spec-Driven Development (SDD) - a methodology that emphasizes creating clear specifications before implementation. The toolkit includes templates, scripts, and workflows that guide development teams through a structured approach to building software.\n\n**Specify CLI** is the command-line interface that bootstraps projects with the Spec Kit framework. It sets up the necessary directory structures, templates, and AI agent integrations to support the Spec-Driven Development workflow.\n\nThe toolkit supports multiple AI coding assistants, allowing teams to use their preferred tools while maintaining consistent project structure and development practices.\n\n## Adding or Updating CLI Commands\n\nBefore adding, updating, or reorganizing Specify CLI commands, read\n[Shared Command Application Architecture](design/shared.md) and\n[Specify CLI Command Architecture](design/cli.md). They define the shared\noperation boundary, command-module naming, private phases, nested command\ngroups, registration ownership, and mirrored tests.\n\n## Adding or Updating MCP Commands\n\nBefore adding or changing MCP tools for Specify commands, read\n[Shared Command Application Architecture](design/shared.md) and\n[Specify MCP Command Architecture](design/mcp.md). They define the shared\noperation boundary, typed contracts, explicit inventory, side-effect metadata,\nthe local stdio protocol boundary, and mirrored tests.\n\n## Adding or Updating Agent Integrations\n\nBefore adding or changing AI agent integrations, read\n[Agent Integration Design](design/integration.md). It covers\ndelivery routes, output formats, registration, and install/uninstall ownership.\n\n## Adding or Updating Workflow Steps\n\nBefore adding or changing workflow step types, read\n[Workflow Step Design](design/workflow-step.md). It covers registration,\nvalidation, execution, resume, and installed step packages.\n\n## Testing Executable Behavior\n\nBefore changing code or configuration that runs or controls execution without\nan LLM, read\n[Testing deterministic behavior](CONTRIBUTING.md#testing-deterministic-behavior).\nBehavioral changes need positive and negative coverage; bug fixes need\nbefore-and-after regression evidence.\n\n## PowerShell Compatibility\n\nAll PowerShell scripts in the repository and all generated PowerShell\nfunctionality MUST target Windows PowerShell 5.1, the version included with\nWindows. When adding or changing PowerShell code, use only syntax, cmdlets,\nparameters, and .NET APIs available in Windows PowerShell 5.1. Account for\nencoding and other runtime differences, preserve the required behavioral\nparity with Bash and Python implementations, and provide Windows PowerShell\n5.1 validation evidence for behavioral changes.\n\n## Branches and Agent Contributions\n\nWhen creating a branch, follow [Branch naming](CONTRIBUTING.md#branch-naming).\nBefore authoring commits, opening PRs, or posting review comments, read\n[Agent-authored Git and review activity](CONTRIBUTING.md#agent-authored-git-and-review-activity).\nAgent-authored commits and AI-generated PRs and comments each require their\nown disclosure; a PR-body disclosure alone does not cover later activity.\n\n## Other Contribution Guidance\n\nFor contribution or repository-workflow questions not covered above, or when\nthe applicable guidance is unclear, read [CONTRIBUTING.md](CONTRIBUTING.md)\nbefore acting.\n\n## Common Pitfalls\n\n- **Running tests against the wrong environment:** Run the suite inside this\n  worktree's own virtualenv (`uv sync --extra test` then\n  `.venv/bin/python -m pytest`). A bare `uv run pytest` can pick up an\n  editable install from another worktree and fail to import new subpackages.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.github/claude",
+        "type": "prompt",
+        "title": "claude",
+        "description": "💫 Toolkit to help you get started with SDD or any other process!",
+        "version": "0.1.0",
+        "author": "dev.github",
+        "files": [
+          {
+            "path": "docs/integrations/claude.md",
+            "lang": "md",
+            "bytes": 4227,
+            "sha256": "00e3f280a9962dddc8cf689d1c1ff0a279c2f0e128b34cf5cb055f903ea3a2d5"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 25362,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "github",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "github/spec-kit",
+          "ref": "main",
+          "path": "docs/integrations/claude.md"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/integrations/claude.md",
+          "text": "# Claude Code\n\nInstall [Claude Code](https://www.anthropic.com/claude-code) before setup.\nThe integration key is `claude`.\n\n## Multi-Install Safety\n\nThis integration is declared multi-install safe. See the\n[shared multi-install rules](cli.md#can-i-install-multiple-integrations-in-the-same-project).\n\n## Setup\n\n```bash\nspecify init my-project --integration claude\n```\n\nFor an existing Spec Kit project, use `specify integration install claude`.\nSee [integration management](cli.md) for activation, upgrades, and removal.\n\n## Installed Skills\n\nSkills are installed as `.claude/skills/speckit-<command>/SKILL.md`.\nInvoke them in Claude's chat, for example `/speckit-specify` or\n`/speckit-bug-assess` for the installed bug extension.\n\nSupported core skills receive inline `argument-hint` frontmatter, and extension\ncommands and preset command aliases retain any `argument-hint` declared in their\nsource command frontmatter.\n\n## User-Invocable-Only Skills\n\nBy default every Spec Kit skill installed for Claude Code is model-invocable, so\nits description is always in Claude's context and counts toward the\nskill-listing budget. In projects with many skills this can push other skills\nout of the listing. To make the core Spec Kit command skills user-invocable\nonly:\n\n```bash\nspecify init my-project --integration claude --integration-options=\"--no-model-invocation\"\n```\n\nThis writes `disable-model-invocation: true` into the core command skills.\nClaude can run them only when the user invokes `/speckit-<command>`, and their\ndescriptions stay out of its context.\n\n- Extension skills stay model-invocable, because mandatory extension hooks rely\n  on the model invoking them. If an extension's mandatory hook runs a core\n  command (its `command:` is a core `speckit.<command>`), leave this option off:\n  the model cannot run that hook while the core skill is user-invocable only.\n- The option is stored with the integration's other options and reapplied by\n  `specify integration upgrade claude`. Passing `--integration-options` to\n  `upgrade` replaces all stored options, so repeat any you want to keep (for\n  example `--integration-options=\"--events false --no-model-invocation\"`);\n  `--integration-options=\"\"` clears them. Re-running `specify init` likewise\n  stores only the options passed to it.\n- Core command skills that a preset overrides, or stops overriding, are reverted\n  to the default by commands that re-register preset skills without reinstalling\n  Claude: commands that install, remove or update presets (including `specify\n  bundle` commands that carry presets), `specify integration use claude`, and\n  `specify integration switch claude` when Claude is installed but not the\n  default. To reapply the option, run `specify integration upgrade claude\n  --force` while Claude is the default integration (`--force` is needed because\n  those commands modify installed skill files, and it overwrites local edits to\n  Spec Kit-managed files).\n\n## Runtime Events and Workflow Dispatch\n\nThe integration supports native events through `.claude/settings.json`.\nUse `--integration-options=\"--events false\"` to disable Spec Kit event handlers;\ncombine it with `--no-model-invocation` if both settings are wanted.\nSee [runtime events](cli.md#runtime-events).\n\nWorkflow steps use `claude -p <prompt>`, with `--model` when configured and\n`--output-format json` when structured output is requested. This adapter does\nnot add a permission-bypass flag itself.\n\n## Workflow Dispatch Settings\n\nCommand and prompt steps can set\n[`reasoning_effort`](../workflow-steps/types.md#reasoning-effort-and-context-size),\nwhich Claude Code dispatch passes as `--effort <value>`. Claude Code 2.1.318\naccepts `low`, `medium`, `high`, `xhigh`, and `max`. It ignores any other\nvalue with only a warning, so Spec Kit rejects other values before Claude Code\nstarts. To pass a level that a newer Claude Code release adds, set\n`SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS=\"--effort <value>\"` instead of\n`reasoning_effort`; the environment variable applies to every Claude Code\ninvocation, not just one step.\n\nSpec Kit does not map `context_size` for Claude Code, so a step that sets it\nfails. Choose a long-context model with the step's `model` field instead.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.github/spec-kit",
+        "type": "scaffold",
+        "title": "spec-kit",
+        "description": "💫 Toolkit to help you get started with SDD or any other process!",
+        "version": "0.1.0",
+        "author": "dev.github",
+        "files": [
+          {
+            "path": "pyproject.toml",
+            "lang": "txt",
+            "bytes": 3700,
+            "sha256": "ad356d85781abc341e674499b19e8056c9d85288be4ac8d9afa24334b416269e"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 14337,
+            "sha256": "076c7ae6d7f58798a0c063ad398356bf64f1ce1002202b5f215a83d893c6fa29"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 108222,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "github",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "github/spec-kit",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "pyproject.toml",
+          "text": "[project]\nname = \"specify-cli\"\nversion = \"1.4.5.dev0\"\ndescription = \"Specify CLI, part of GitHub Spec Kit. A tool to bootstrap your projects for Spec-Driven Development (SDD).\"\nreadme = \"README.md\"\nrequires-python = \">=3.11\"\ndependencies = [\n    \"typer>=0.24.0\",\n    \"click>=8.2.1\",\n    \"rich\",\n    \"readchar\",\n    \"pyyaml>=6.0\",\n    \"packaging>=23.0\",\n    \"pathspec>=0.12.0\",\n    \"json5>=0.13.0\",\n    \"mcp>=2.2.0,<3.0.0\",\n    \"pydantic>=2.13.0,<3.0.0\",\n    \"lark>=1.3.1,<2.0.0\",\n]\n\n[project.scripts]\nspecify = \"specify_cli:main\"\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[tool.hatch.build.targets.wheel]\npackages = [\"src/specify_cli\"]\n\n[tool.hatch.build.targets.wheel.force-include]\n# Bundle core assets so `specify init` works without network access (air-gapped / enterprise)\n# Page templates (exclude commands/ — bundled separately below to avoid duplication)\n\"templates/checklist-template.md\" = \"specify_cli/core_pack/templates/checklist-template.md\"\n\"templates/constitution-template.md\" = \"specify_cli/core_pack/templates/constitution-template.md\"\n\"templates/plan-template.md\" = \"specify_cli/core_pack/templates/plan-template.md\"\n\"templates/spec-template.md\" = \"specify_cli/core_pack/templates/spec-template.md\"\n\"templates/tasks-template.md\" = \"specify_cli/core_pack/templates/tasks-template.md\"\n\"templates/vscode-settings.json\" = \"specify_cli/core_pack/templates/vscode-settings.json\"\n# Command templates\n\"templates/commands\" = \"specify_cli/core_pack/commands\"\n\"scripts/bash\" = \"specify_cli/core_pack/scripts/bash\"\n\"scripts/powershell\" = \"specify_cli/core_pack/scripts/powershell\"\n\"scripts/python\" = \"specify_cli/core_pack/scripts/python\"\n# Bundled extensions (installable via `specify extension add <name>`)\n\"extensions/git\" = \"specify_cli/core_pack/extensions/git\"\n\"extensions/agent-context\" = \"specify_cli/core_pack/extensions/agent-context\"\n\"extensions/assess\" = \"specify_cli/core_pack/extensions/assess\"\n\"extensions/bug\" = \"specify_cli/core_pack/extensions/bug\"\n\"extensions/github\" = \"specify_cli/core_pack/extensions/github\"\n# Bundled workflows (`specify init` installs only `speckit`; `bugfix`/`assess` are opt-in via first-party bundles)\n\"workflows/speckit\" = \"specify_cli/core_pack/workflows/speckit\"\n\"workflows/bugfix\" = \"specify_cli/core_pack/workflows/bugfix\"\n\"workflows/assess\" = \"specify_cli/core_pack/workflows/assess\"\n# Bundled presets (installable via `specify preset add <name>` or `specify init --preset <name>`)\n\"presets/lean\" = \"specify_cli/core_pack/presets/lean\"\n\"presets/constitution-sync\" = \"specify_cli/core_pack/presets/constitution-sync\"\n# Bundle catalog snapshots (used for offline discovery)\n\"bundles/catalog.json\" = \"specify_cli/core_pack/bundles/catalog.json\"\n\"bundles/catalog.community.json\" = \"specify_cli/core_pack/bundles/catalog.community.json\"\n\n[project.optional-dependencies]\ntest = [\n    \"cryptography\",\n    \"pytest>=7.0\",\n    \"pytest-cov>=4.0\",\n    \"pytest-xdist>=3.0\",\n]\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\npython_files = [\"test_*.py\"]\npython_classes = [\"Test*\"]\npython_functions = [\"test_*\"]\naddopts = [\n    \"-v\",\n    \"--strict-markers\",\n    \"--tb=short\",\n]\n\n[tool.coverage.run]\nsource = [\"src\"]\nomit = [\"*/tests/*\", \"*/__pycache__/*\"]\n\n[tool.coverage.report]\nprecision = 2\nshow_missing = true\nskip_covered = false\n\n[tool.ruff.lint]\n# Lock in subprocess security posture: any reintroduction of shell=True\n# (or os.system / popen2) must be acknowledged with an explicit `# noqa`\n# pointing at the rule, making the deviation visible in review.\nextend-select = [\n    \"S602\",  # subprocess-popen-with-shell-equals-true\n    \"S604\",  # call-with-shell-equals-true\n    \"S605\",  # start-process-with-a-shell\n]\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<div align=\"center\">\n    <img src=\"https://raw.githubusercontent.com/github/spec-kit/main/media/logo_large.webp\" alt=\"Spec Kit Logo\" width=\"200\" height=\"200\"/>\n    <h1>🌱 Spec Kit</h1>\n    <h3><em>Build with a spec, fix a bug, or assess an idea — with your coding agent.</em></h3>\n</div>\n\n<p align=\"center\">\n    <a href=\"https://github.com/github/spec-kit/releases/latest\"><img src=\"https://img.shields.io/github/v/release/github/spec-kit\" alt=\"Latest Release\"/></a>\n    <a href=\"https://github.com/github/spec-kit/stargazers\"><img src=\"https://img.shields.io/github/stars/github/spec-kit?style=social\" alt=\"GitHub stars\"/></a>\n    <a href=\"https://github.com/github/spec-kit/blob/main/LICENSE\"><img src=\"https://img.shields.io/github/license/github/spec-kit\" alt=\"License\"/></a>\n    <a href=\"https://github.github.io/spec-kit/\"><img src=\"https://img.shields.io/badge/docs-GitHub_Pages-blue\" alt=\"Documentation\"/></a>\n</p>\n\n<p align=\"center\">\n    <strong>English</strong> ·\n    <a href=\"./README.zh-CN.md\">简体中文</a> ·\n    <a href=\"./README.ja.md\">日本語</a> ·\n    <a href=\"./README.ko.md\">한국어</a>\n</p>\n\nSpec Kit is an open source toolkit that gives AI coding agents structured\nprocesses, reusable templates, and documented outcomes. Start with a ready-made\nprocess, customize it, or bring your own.\n\n## Choose your process\n\n| What you need | Process | Outcome |\n| --- | --- | --- |\n| Build a feature or application | [Spec-Driven Development](#spec-driven-development) | A specification carried through planning, implementation, and convergence |\n| Diagnose and repair broken behavior | [Bug fixing](#bug-fixing) | An assessed cause, scoped fix, and recorded verification |\n| Decide whether an idea deserves investment | [Idea assessment](#idea-assessment) | An evidence-backed go, clarify, or stop decision |\n| Adopt or create a different process | [Your own process](#capabilities) | A process adapted or assembled from reusable primitives |\n\nThese are independent entry points, not mandatory phases. SDD ships in core;\nbug fixing and assessment are bundled extensions you install when needed, and\nthe primitives below let you adopt or create other processes.\n\n## Capabilities\n\nSpec Kit combines ready-to-use processes with composable mechanisms:\n\n| Capability | Spec Kit mechanism |\n| --- | --- |\n| Connect to or switch between coding agents | [Integration](https://github.github.io/spec-kit/integrations/index.html) |\n| Add a command, quality gate, or complete process | [Extension](https://github.github.io/spec-kit/extensions/overview.html) |\n| Connect a process to an external tool or service | [Extension](https://github.github.io/spec-kit/extensions/overview.html) |\n| React to coding-agent lifecycle events | [Extension runtime event](https://github.github.io/spec-kit/extensions/api.html#extension-runtime-events) |\n| Run extension commands before or after Spec Kit commands | [Extension hook](https://github.github.io/spec-kit/extensions/api.html#hook-configuration) |\n| Adapt templates, commands, terminology, or methodology | [Preset](https://github.github.io/spec-kit/presets/overview.html) |\n| Enforce organizational or regulatory standards | [Preset](https://github.github.io/spec-kit/presets/overview.html) |\n| Override a template for one project | [Project-local override](https://github.github.io/spec-kit/how-to/customization.html#project-local-overrides-and-resolution) |\n| Automate prompts, commands, gates, and shell tasks | [Workflow](https://github.github.io/spec-kit/workflows/overview.html) |\n| Modify an installed workflow without forking it | [Workflow overlay](https://github.github.io/spec-kit/workflows/overlays.html) |\n| Add reusable executable behavior to workflows | [Workflow step](https://github.github.io/spec-kit/workflow-steps/developing.html#custom-step-packages) |\n| Install a curated setup for a role or team | [Bundle](https://github.github.io/spec-kit/bundles/overview.html) |\n| Discover community components | [Catalog](https://github.github.io/spec-kit/overview/catalogs.html) |\n| Host a private catalog of approved components | [Catalog](https://github.github.io/spec-kit/overview/catalogs.html) |\n| Access private catalogs and component downloads | [Authentication](https://github.github.io/spec-kit/reference/authentication.html) |\n| Work offline or behind a firewall | [Local sources and self-hosted catalogs](https://github.github.io/spec-kit/install/air-gapped.html) |\n| Inspect which layer supplies a command, template, or script | [Artifact inventory](https://github.github.io/spec-kit/overview/artifacts.html) |\n\nSearch the active catalogs with commands such as `specify extension search`,\n`specify preset search`, `specify workflow search`, and `specify bundle search`.\nSpec Kit includes community catalogs, and organizations can add their own\ncurated sources. Catalog listings are not audits or endorsements, so review\ncommunity source code before installing or running it.\n\n<a id=\"-get-started\"></a>\n<a id=\"-prerequisites\"></a>\n\n## Get started\n\nYou need Python 3.11+, [uv](https://github.github.io/spec-kit/install/uv.html),\nand a supported AI coding agent on Linux, macOS, or Windows.\n\nRun these commands in your terminal to install Spec Kit and create a project.\nThis example uses GitHub Copilot.\n\n```bash\nuv tool install specify-cli\nspecify init my-project --integration copilot\ncd my-project\n```\n\n<a id=\"-supported-ai-coding-agent-integrations\"></a>\n\nAfter installing the Specify CLI and creating your project, launch your coding\nagent in the project directory, then choose a process below.\n\nFor other setups:\n\n- [Installation](https://github.github.io/spec-kit/installation.html) for pinned releases, other installers, CI, and troubleshooting.\n- [Existing projects](https://github.github.io/spec-kit/how-to/existing-projects.html) to start with code you already have.\n- [Other agents](https://github.github.io/spec-kit/integrations/index.html) for integration keys and [invocation syntax](https://github.github.io/spec-kit/integrations/cli.html#command-invocation).\n- [Upgrade](https://github.github.io/spec-kit/upgrade.html) to update an existing installation.\n\n<a id=\"-what-is-spec-driven-development\"></a>\n<a id=\"sdd-quickstart\"></a>\n\n## Spec-Driven Development\n\nDefine what to build and why, then turn the specification into a plan, tasks,\nand working code.\n\nThe minimal flow is shown below. Create a constitution once per project and\nrepeat the remaining steps for each feature. Run these skills in your agent's\nchat, not your terminal, one at a time, reviewing each result before continuing.\n\nThis example uses GitHub Copilot's default skills syntax. For another agent,\nuse its [equivalent invocation syntax](https://github.github.io/spec-kit/integrations/cli.html#command-invocation).\n\n```text\n/speckit-constitution Create principles focused on code quality, testing, and maintainability.\n/speckit-specify Build a photo organizer with albums grouped by date and a tile preview of each album.\n/speckit-plan Use Vite with vanilla JavaScript. Keep images local and store metadata in SQLite.\n/speckit-tasks\n/speckit-implement\n/speckit-converge\n```\n\nRepeat implement and converge until convergence reports `Converged`.\nFor clarification, checklists, and consistency analysis, see the SDD walkthrough.\n\n[SDD walkthrough](https://github.github.io/spec-kit/quickstart.html) ·\n[Command reference](https://github.github.io/spec-kit/reference/agentic-sdd.html)\n\n<a id=\"-bug-fixing-with-spec-kit\"></a>\n<a id=\"bug-fix-quickstart\"></a>\n\n## Bug fixing\n\nAssess the cause, fix the bug, and verify the original symptom is resolved.\nNo SDD feature workflow is required first.\n\nInstall the bug-fixing extension in your terminal, from the project directory:\n\n```bash\nspecify extension add bug\n```\n\nRun these skills in your agent's chat, not your terminal, one at a time,\nreviewing each result before continuing.\n\nThis example uses GitHub Copilot's default skills syntax. For another agent,\nuse its [equivalent invocation syntax](https://github.github.io/spec-kit/integrations/cli.html#command-invocation).\n\n```text\n/speckit-bug-assess \"Submitting an empty password crashes the login form.\" slug=login-crash\n/speckit-bug-fix slug=login-crash\n/speckit-bug-test slug=login-crash\n```\n\nReview the reports in `.specify/bugs/login-crash/`. The final verdict is\n`verified`, `partial`, or `failed`; only `verified` confirms a successful fix.\n\n[Bug-fixing walkthrough](https://github.github.io/spec-kit/guides/bugfix.html) ·\n[Command reference](https://github.github.io/spec-kit/reference/agentic-bugfix.html)\n\n<a id=\"-assessing-ideas-with-spec-kit\"></a>\n<a id=\"idea-assessment-quickstart\"></a>\n\n## Idea assessment\n\nGather evidence to decide whether an idea is worth pursuing.\nNo source code or SDD feature workflow is required.\n\nInstall the assessment extension in your terminal, from the project directory:\n\n```bash\nspecify extension add assess\n```\n\nRun these skills in your agent's chat, not your terminal, one at a time,\nreviewing each result before continuing.\n\nThis example uses GitHub Copilot's default skills syntax. For another agent,\nuse its [equivalent invocation syntax](https://github.github.io/spec-kit/integrations/cli.html#command-invocation).\n\n```text\n/speckit-assess-intake \"Let users work offline and sync when they reconnect.\" slug=offline-mode\n/speckit-assess-research slug=offline-mode\n/speckit-assess-define slug=offline-mode\n/speckit-assess-shape slug=offline-mode\n/speckit-assess-decide slug=offline-mode\n```\n\nReview the artifacts in `.specify/assessments/offline-mode/` and the final\ndecision: `go`, `needs-clarification`, or `kill`. Resolve unknowns by editing the\nexisting Markdown artifacts, directly or with your agent, rather than rerunning\nwhole stages. If you choose to build a software idea with a `go` decision,\nestablish a project constitution if needed, then pass the handoff summary from\n`decision.md` to `/speckit-specify`. Stopping with a documented reason is also a\nuseful outcome.\n\n[Assessment walkthrough](https://github.github.io/spec-kit/guides/assessment.html) ·\n[Command reference](https://github.github.io/spec-kit/reference/agentic-assessment.html)\n\n<a id=\"-making-spec-kit-your-own-extensions--presets\"></a>\n<a id=\"-bundles-role-based-setups\"></a>\n<a id=\"-community\"></a>\n\n## Customize or bring your own process\n\nCustomize Spec-Driven Development, bug fixing, or idea assessment to fit your\nteam's standards. Or bring your own process without adopting any of them.\nCombine the [capabilities above](#capabilities) to match your goal:\n\n- Adapt an existing process with a preset, such as requiring regulatory traceability in plans. Use a project-local override for a one-off template change.\n- Bring your own process by adding its commands through an extension and exposing them to your coding agent through an integration.\n- Automate commands and checks in a workflow. Use overlays to adapt an installed workflow without forking it, or add custom workflow steps when the built-in types are not enough.\n- Share a reusable setup by packaging its extensions, presets, workflows, and workflow steps in a bundle.\n\nStart with the smallest change that meets your needs; you do not have to replace\nthe whole process.\n\n[Customization guide](https://github.github.io/spec-kit/how-to/customization.html) ·\n[Community components and walkthroughs](https://github.github.io/spec-kit/community/overview.html)\n\n<a id=\"-specify-cli-reference\"></a>\n<a id=\"available-slash-commands\"></a>\n<a id=\"-learn-more\"></a>\n<a id=\"-core-philosophy\"></a>\n<a id=\"-development-phases\"></a>\n<a id=\"-experimental-goals\"></a>\n<a id=\"-does-spec-kit-use-spec-kit\"></a>\n\n## Documentation\n\n- [CLI reference](https://github.github.io/spec-kit/index.html#specify-cli) and [process commands](https://github.github.io/spec-kit/reference/agentic-sdd.html#command-overview)\n- [How-to guides](https://github.github.io/spec-kit/how-to/index.html) for applying Spec Kit to your project work\n- [SDD philosophy](https://github.github.io/spec-kit/how-to/sdd.html), [full methodology](./spec-driven.md), and [evolving existing specs](https://github.github.io/spec-kit/how-to/evolving-specs.html)\n- [Project history](https://github.github.io/spec-kit/overview/history.html)\n- [How Spec Kit uses Spec Kit](./CONTRIBUTING.md#does-spec-kit-use-spec-kit)\n\n## In the news\n\n- [Open Source Friday: Spec Kit Part 2](https://www.youtube.com/watch?v=8hHCpNVLhmI) (October 16, 2026) — Manfred Riem and Nicole Haugen discuss Spec Kit 1.0 and the expanded toolkit.\n- [Living Specs in SpecKit](https://www.alfredo-perez.dev/blog/2026-10-15-living-specs) (October 15, 2026) — Alfredo Perez explores maintaining capability-level specifications as a project evolves.\n- [Spec Kit Customization Series](https://jesseliberty.com/2026/10/08/4-solutions-to-spec-kit-issues/) (October 8–10, 2026) — Jesse Liberty walks through presets and extension authoring, including testing and publishing.\n- [From Spec-First to Enterprise-Ready: Extending GitHub Spec Kit](https://developer.microsoft.com/blog/from-spec-first-to-enterprise-ready-extending-github-spec-kit/) (October 7, 2026) — Apoorv Gupta explains enterprise customization through presets, extensions, bundles, workflows, and governed catalogs.\n- [Open Source Friday with Spec Kit](https://www.youtube.com/watch?v=2IArMAhkJcE) (May 8, 2026) — An introduction and SDD demonstration with Manfred Riem.\n\n## Star history\n\n<p align=\"center\">\n    <a href=\"https://www.star-history.com/#github/spec-kit&Date\">\n        <picture>\n            <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://api.star-history.com/svg?repos=github%2Fspec-kit&type=Date&theme=dark\"/>\n            <source media=\"(prefers-color-scheme: light)\" srcset=\"https://api.star-history.com/svg?repos=github%2Fspec-kit&type=Date\"/>\n            <img src=\"https://api.star-history.com/svg?repos=github%2Fspec-kit&type=Date\" alt=\"Spec Kit star history chart\"/>\n        </picture>\n    </a>\n</p>\n\n<p align=\"center\">\n    <em>Thanks to everyone who helps Spec Kit shine.</em>\n</p>\n\n<a id=\"-support\"></a>\n\n## Support and contributing\n\n[Report a bug or request a feature](https://github.com/github/spec-kit/issues/new) ·\n[Contributing guide](./CONTRIBUTING.md) · [Code of conduct](./CODE_OF_CONDUCT.md)\n\n<a id=\"-license\"></a>\n\nSpec Kit is [MIT licensed](./LICENSE).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.github/docs",
+        "type": "util",
+        "title": "docs",
+        "description": "💫 Toolkit to help you get started with SDD or any other process!",
+        "version": "0.1.0",
+        "author": "dev.github",
+        "files": [
+          {
+            "path": "docs/README.md",
+            "lang": "md",
+            "bytes": 7374,
+            "sha256": "1d8010ea5b0fdb94c4eaa0216fb483c9612f72d6376ad1382b733667ae3cafe5"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Documentation",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 44244,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "github",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "github/spec-kit",
+          "ref": "main",
+          "path": "docs"
+        }
+      },
+      "content": [
+        {
+          "path": "docs/README.md",
+          "text": "# Documentation\n\nThis folder contains the documentation source files for Spec Kit, built using [DocFX](https://dotnet.github.io/docfx/).\n\n## Building Locally\n\nTo build the documentation locally:\n\n1. Install DocFX:\n\n   ```bash\n   dotnet tool install -g docfx\n   ```\n\n2. Generate the community preset directory from the local catalog:\n\n   ```bash\n   python3 docs/generate_presets.py --fetch-stars\n   ```\n\n3. Build the documentation:\n\n   ```bash\n   cd docs\n   docfx docfx.json --serve\n   ```\n\n4. Open your browser to `http://localhost:8080` to view the documentation.\n\nRun the generator again after editing `presets/catalog.community.json`.\nIt creates the ignored `_generated/preset-directory.md` include and\n`community/presets/*.md` detail pages, removing pages for deleted entries.\nDo not edit these generated files. The directory uses only catalog metadata:\nbuilding it does not fetch or execute third-party preset content. With\n`--fetch-stars`, it reads star counts from the GitHub API once per repository.\nSet `GH_TOKEN` or `GITHUB_TOKEN` for authenticated API limits; the deployment\nworkflow uses its repository token. Counts reflect the last build,\nand shared repositories have the same count. Failed lookups produce warnings\nand show \"Stars unavailable\", never an invented zero. Omit `--fetch-stars`\nfor an offline build with unavailable counts. Its search, tag,\nand sort controls enhance a complete static listing, which remains readable\nwithout JavaScript.\n\n## Structure\n\nThe table of contents groups project background and shared CLI reference under\n**Overview**. **Getting Started** pairs each process walkthrough with its command\nreference. **How to** covers project practices, authentication, and local\ndevelopment of Spec Kit itself. Integrations, extensions, presets, workflows,\nworkflow steps, bundles, and community resources retain their own sections.\n\nOverview's supporting pages live under `overview/`, while `index.md` remains\nthe site homepage. Process command references and authentication remain under\n`reference/`, and the local development guide lives under `how-to/`.\n\n- `docfx.json` - DocFX configuration file\n- `index.md` - Main documentation homepage\n- `overview/history.md` - Project history and stewardship\n- `toc.yml` - Table of contents configuration\n- `overview/core.md` - Core CLI commands and shared project configuration\n- `overview/mcp.md` - Experimental local stdio MCP server\n- `overview/artifacts.md` - Artifact inventory and composition reference\n- `reference/authentication.md` - Authentication configuration guide and reference\n- `how-to/local-development.md` - Developing and checking Spec Kit locally\n- `installation.md` - Installation guide\n- `quickstart.md` - Spec-Driven Development walkthrough\n- `guides/agentic-sdlc.md` - How Spec Kit applies agentic and conventional SDLC practices to itself\n- `guides/bugfix.md` - Bug-fixing walkthrough\n- `guides/assessment.md` - Idea assessment walkthrough\n- `how-to/index.md` - How-to guide directory\n- `how-to/sdd.md` - Understanding Spec-Driven Development\n- `how-to/existing-projects.md` - Adopting Spec Kit in an existing project\n- `how-to/monorepo.md` - Working in a monorepo\n- `how-to/contract-driven-development.md` - Defining and evolving component contracts\n- `how-to/complex-features.md` - Implementing complex features in bounded runs\n- `how-to/spec-of-specs.md` - Breaking large features into smaller specifications\n- `how-to/persisting-specs.md` - Persisting specifications after delivery\n- `how-to/evolving-specs.md` - Evolving specifications for subsequent changes\n- `how-to/customization.md` - Adapting Spec Kit to your process\n- `overview/catalogs.md` - Catalog discovery, trust, private sources, and precedence\n- `extensions/overview.md` - Extension user guide\n- `extensions/cli.md` - Extension management CLI reference\n- `extensions/catalogs.md` - Extension catalog configuration, trust, and release schema\n- `extensions/developing.md` - Extension authoring guide\n- `extensions/api.md` - Extension manifest, API, hook, and runtime event contracts\n- `extensions/publishing.md` - Extension publishing and catalog submission guide\n- `presets/overview.md` - Preset user guide\n- `presets/cli.md` - Preset management CLI reference\n- `presets/developing.md` - Preset authoring and local testing guide\n- `presets/api.md` - Manifest, composition, and lifecycle reference\n- `presets/catalogs.md` - Preset catalog configuration, schemas, and trust\n- `presets/publishing.md` - Preset publishing and catalog submission guide\n- `workflows/overview.md` - Workflow user guide and run/review/resume walkthrough\n- `workflows/cli.md` - Workflow, overlay, and workflow catalog CLI reference\n- `workflows/developing.md` - Workflow authoring guide\n- `workflows/api.md` - YAML, execution, and persisted-state contracts\n- `workflows/expressions.md` - Expression language, runtime context, and shell safety\n- `workflows/overlays.md` - Workflow composition through overlays and slots\n- `workflows/catalogs.md` - Workflow catalogs, releases, and trust\n- `workflows/publishing.md` - Workflow publishing and catalog submission guide\n- `workflow-steps/overview.md` - Built-in and custom workflow step overview\n- `workflow-steps/cli.md` - Custom step and step catalog management CLI\n- `workflow-steps/developing.md` - Step package authoring and validation\n- `workflow-steps/api.md` - Python extension API, registry, and loader contracts\n- `workflow-steps/types.md` - Built-in step configuration and outputs\n- `workflow-steps/catalogs.md` - Step catalogs, releases, and trust\n- `workflow-steps/publishing.md` - Step release and submission guidance\n- `bundles/overview.md` - Bundle user guide and first-party setups\n- `bundles/cli.md` - Bundle management CLI reference\n- `bundles/developing.md` - Bundle authoring and installation testing guide\n- `bundles/api.md` - Manifest, reference expansion, and installed-record contracts\n- `bundles/catalogs.md` - Bundle catalogs, policies, and release history\n- `bundles/publishing.md` - Bundle publishing and catalog submission guide\n- `community/extensions.md` - Community extension listing\n- `community/integrations.md` - Community integration discovery and contribution\n- `community/workflows.md` - Community workflow listing and contribution\n- `community/workflow-steps.md` - Community step listing and submission contract\n- `integrations/index.md` - Integration directory and shared setup guidance\n- `integrations/cli.md` - Shared integration management CLI reference\n- `integrations/api.md` - Public Python adapter and file ownership contracts\n- `integrations/<key>.md` - Agent-specific setup, invocation, options, and limitations\n- `integrations/catalog.md` - Catalog schema and external adapter metadata\n- `integrations/contributing.md` - Integration and catalog contribution guide\n- `reference/agentic-*.md` - Detailed process command references\n- `_site/` - Generated documentation output (ignored by git)\n\n## Deployment\n\nDocumentation, community preset catalog, and docs workflow changes on the\nupstream `main` branch trigger the normal GitHub Pages deployment. Each build\ngenerates the preset directory and detail pages and refreshes repository star\ncounts before running DocFX. Manual runs use the same path; there is no separate\nweekly schedule. The workflow is defined in `.github/workflows/docs.yml` and\nruns only in the upstream repository.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.github/extensions",
+        "type": "util",
+        "title": "extensions",
+        "description": "💫 Toolkit to help you get started with SDD or any other process!",
+        "version": "0.1.0",
+        "author": "dev.github",
+        "files": [
+          {
+            "path": "extensions/README.md",
+            "lang": "md",
+            "bytes": 5971,
+            "sha256": "91f79d05a2222cffa78b371a328993bffb08a34c0dac916594be574b4a21371e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Spec Kit Extensions",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 35826,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "github",
+          "Python"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "github/spec-kit",
+          "ref": "main",
+          "path": "extensions"
+        }
+      },
+      "content": [
+        {
+          "path": "extensions/README.md",
+          "text": "# Spec Kit Extensions\n\nExtension system for [Spec Kit](https://github.com/github/spec-kit) - add new functionality without bloating the core framework.\n\n## Extension Catalogs\n\nSpec Kit provides two catalog files with different purposes:\n\n### Your Catalog (`catalog.json`)\n\n- **Purpose**: Default upstream catalog of extensions used by the Spec Kit CLI\n- **Default State**: Empty by design in the upstream project - you or your organization populate a fork/copy with extensions you trust\n- **Location (upstream)**: `extensions/catalog.json` in the GitHub-hosted spec-kit repo\n- **CLI Default**: The `specify extension` commands use the upstream catalog URL by default, unless overridden\n- **Org Catalog**: Point `SPECKIT_CATALOG_URL` at your organization's fork or hosted catalog JSON to use it instead of the upstream default\n- **Customization**: Copy entries from the community catalog into your org catalog, or add your own extensions directly\n\n**Example override:**\n```bash\n# Override the default upstream catalog with your organization's catalog\nexport SPECKIT_CATALOG_URL=\"https://your-org.com/spec-kit/catalog.json\"\nspecify extension search  # Now uses your organization's catalog instead of the upstream default\n```\n\n### Community Reference Catalog (`catalog.community.json`)\n\n> [!NOTE]\n> Community extensions are independently created and maintained by their respective authors. Maintainers only verify that catalog entries are complete and correctly formatted — they do **not review, audit, endorse, or support the extension code itself**. Review extension source code before installation and use at your own discretion.\n\n- **Purpose**: Browse available community-contributed extensions\n- **Status**: Active - contains extensions submitted by the community\n- **Location**: `extensions/catalog.community.json`\n- **Usage**: Reference catalog for discovering available extensions\n- **Submission**: Open to community contributions via [issue template](https://github.com/github/spec-kit/issues/new?template=extension_submission.yml)\n\n**How It Works:**\n\n## Making Extensions Available\n\nYou control which extensions your team can discover and install:\n\n### Option 1: Curated Catalog (Recommended for Organizations)\n\nPopulate your `catalog.json` with approved extensions:\n\n1. **Discover** extensions from various sources:\n   - Browse `catalog.community.json` for community extensions\n   - Find private/internal extensions in your organization's repos\n   - Discover extensions from trusted third parties\n2. **Review** extensions and choose which ones you want to make available\n3. **Add** those extension entries to your own `catalog.json`\n4. **Team members** can now discover and install them:\n   - `specify extension search` shows your curated catalog\n   - `specify extension add <name>` installs from your catalog\n\n**Benefits**: Full control over available extensions, team consistency, organizational approval workflow\n\n**Example**: Copy an entry from `catalog.community.json` to your `catalog.json`, then your team can discover and install it by name.\n\n### Option 2: Direct URLs (For Ad-hoc Use)\n\nSkip catalog curation - team members install directly using URLs:\n\n```bash\nspecify extension add <extension-name> --from https://github.com/org/spec-kit-ext/archive/refs/tags/v1.0.0.zip\n```\n\n**Benefits**: Quick for one-off testing or private extensions\n\n**Tradeoff**: Extensions installed this way won't appear in `specify extension search` for other team members unless you also add them to your `catalog.json`.\n\n## Available Community Extensions\n\n> [!NOTE]\n> Community extensions are independently created and maintained by their respective authors. Maintainers only verify that catalog entries are complete and correctly formatted — they do **not review, audit, endorse, or support the extension code itself**. The Community Extensions website is also a third-party resource. Review extension source code before installation and use at your own discretion.\n\n🔍 **Browse and search community extensions on the [Community Extensions website](https://speckit-community.github.io/extensions/).**\n\nSee the [Community Extensions](https://github.github.io/spec-kit/community/extensions.html) page for the full list of available community-contributed extensions.\n\nFor the raw catalog data, see [`catalog.community.json`](catalog.community.json).\n\n\n## Adding Your Extension\n\n### Submission Process\n\nTo add your extension to the community catalog:\n\n1. **Prepare your extension** following the [Extension Development Guide](https://github.github.io/spec-kit/extensions/developing.html)\n2. **Create a GitHub release** for your extension\n3. **File an issue** using the [Extension Submission](https://github.com/github/spec-kit/issues/new?template=extension_submission.yml) template with all required metadata\n4. **Wait for review** — a maintainer will review the submission, update the catalog, and close the issue\n\nSee the [Extension Publishing Guide](https://github.github.com/spec-kit/extensions/publishing.html) for detailed step-by-step instructions.\n\n### Submission Checklist\n\nBefore submitting, ensure:\n\n- ✅ Valid `extension.yml` manifest\n- ✅ Complete README with installation and usage instructions\n- ✅ LICENSE file included\n- ✅ GitHub release created with semantic version (e.g., v1.0.0)\n- ✅ Extension tested on a real project\n- ✅ All commands working as documented\n\n## Installing Extensions\nOnce extensions are available (either in your catalog or via direct URL), install them:\n\n```bash\n# From your curated catalog (by name)\nspecify extension search                  # See what's in your catalog\nspecify extension add <extension-name>    # Install by name\n\n# Direct from URL (bypasses catalog)\nspecify extension add <extension-name> --from https://github.com/<org>/<repo>/archive/refs/tags/<version>.zip\n\n# List installed extensions\nspecify extension list\n```\n\nFor more information, see the [Extension User Guide](../docs/extensions/overview.md).\n"
+        }
+      ]
+    }
+  ]
+}

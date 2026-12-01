@@ -1,0 +1,9 @@
+【lead 换方向，停 ORD-030】用户改主意：「算了，模仿 ai.com 这个网站做吧」。公地/招式那版视觉作废（文案里的“招式”仍可留）。
+做 ORD-031：按 ai.com 的骨架重做 —— 只学骨架，不搬资产。
+1) 读 docs/DESIGN-AICOM.md（ai.com 的真实骨架已扒进 vendor/refs/aicom：满屏深色 + 一句话 + 一个荧光绿按钮 + 一行页脚）
+2) 视频换成自绘 canvas 的 token 流（等宽小字缓慢下落，alpha≤0.06；prefers-reduced-motion 只画一帧）
+3) token：--c-void 10 10 10 / --c-panel 20 20 20 / --c-fg 255 255 255 / --c-dim 168 168 168 / --c-lime 102 255 0；荧光绿 ≤12 处
+4) 字体换成 Inter（assets/fonts/Inter-Variable.woff2，已备好），主张 clamp(34,5.2vw,68) 600 档、字距 -0.03em、行高 1.02；数字用 tabular-nums，别再用等宽
+5) 首页六块顺序不变：主张 → 理念(先看/再用/留一手) → 数字 → 接入 → 复制接入提示词 → 署名墙；页脚一行小链接
+6) 禁止：ai.com 的视频/图标/字体文件/文案、任何外部 CDN；无阴影渐变，圆角≤2px
+门：node tools/gate-aicom.mjs（现 27/41，红榜就是清单）。跑绿再交 handoff。

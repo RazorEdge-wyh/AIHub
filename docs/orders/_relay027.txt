@@ -1,0 +1,3 @@
+【lead 派单】ORD-026 继续做（GitHub 式 UI：手写 .gh-*、顶栏/tab 栏/仓库页/about 卡/面包屑，色值可抄、商标与抓取物不可搬）。做完立刻接 ORD-027：
+「昨晚工作整体重做，全部 GitHub 风格」——① 给 seed 加 --keep-crawled，让爬取的 MIT 资产扛得住跑门（现在每次 seed 都被冲掉）② 补录 data/crawl-mit 到 ≥126 条 ③ README 重写成 GitHub 仓库首屏：三条命令跑起来 / 目录树 / 六条规范一句话 / 怎么贡献 ④ CODEMAP、DEPLOY 与新 UI 和 --keep-crawled 对齐，写清 install.mjs 会改用户级 PATH 及卸载 ⑤ package.json 补 crawl 与 gates 脚本。
+门：node tools/gate-crawl-keep.mjs（现 13/23，红榜就是清单）。两单都跑绿再交 handoff，别只写"已完成"。

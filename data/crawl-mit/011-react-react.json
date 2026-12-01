@@ -1,0 +1,462 @@
+{
+  "repo": "react/react",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.react/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": ".claude/skills/extract-errors/SKILL.md",
+            "lang": "md",
+            "bytes": 285,
+            "sha256": "70d61d42e5b5806e1eeb0ef2380b2f3d4d87237e848128e7da35929f78813e5f"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1710,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": ".claude/skills/extract-errors/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/extract-errors/SKILL.md",
+          "text": "---\nname: extract-errors\ndescription: Use when adding new error messages to React, or seeing \"unknown error code\" warnings.\n---\n\n# Extract Error Codes\n\n## Instructions\n\n1. Run `yarn extract-errors`\n2. Report if any new errors need codes assigned\n3. Check if error codes are up to date\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": ".claude/skills/feature-flags/SKILL.md",
+            "lang": "md",
+            "bytes": 2618,
+            "sha256": "b82f8ab67ebed3a34d71cb9f4ed7a0f94ab6129d23c171443ba10fef3f92adc1"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 15708,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": ".claude/skills/feature-flags/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/feature-flags/SKILL.md",
+          "text": "---\nname: feature-flags\ndescription: Use when feature flag tests fail, flags need updating, understanding @gate pragmas, debugging channel-specific test failures, or adding new flags to React.\n---\n\n# React Feature Flags\n\n## Flag Files\n\n| File | Purpose |\n|------|---------|\n| `packages/shared/ReactFeatureFlags.js` | Default flags (canary), `__EXPERIMENTAL__` overrides |\n| `packages/shared/forks/ReactFeatureFlags.www.js` | www channel, `__VARIANT__` overrides |\n| `packages/shared/forks/ReactFeatureFlags.native-fb.js` | React Native, `__VARIANT__` overrides |\n| `packages/shared/forks/ReactFeatureFlags.test-renderer.js` | Test renderer |\n\n## Gating Tests\n\n### `@gate` pragma (test-level)\n\nUse when the feature is completely unavailable without the flag:\n\n```javascript\n// @gate enableViewTransition\nit('supports view transitions', () => {\n  // This test only runs when enableViewTransition is true\n  // and is SKIPPED (not failed) when false\n});\n```\n\n### `gate()` inline (assertion-level)\n\nUse when the feature exists but behavior differs based on flag:\n\n```javascript\nit('renders component', async () => {\n  await act(() => root.render(<App />));\n\n  if (gate(flags => flags.enableNewBehavior)) {\n    expect(container.textContent).toBe('new output');\n  } else {\n    expect(container.textContent).toBe('legacy output');\n  }\n});\n```\n\n## Adding a New Flag\n\n1. Add to `ReactFeatureFlags.js` with default value\n2. Add to each fork file (`*.www.js`, `*.native-fb.js`, etc.)\n3. If it should vary in www/RN, set to `__VARIANT__` in the fork file\n4. Gate tests with `@gate flagName` or inline `gate()`\n\n## Checking Flag States\n\nUse `/flags` to view states across channels. See the `flags` skill for full command options.\n\n## `__VARIANT__` Flags (GKs)\n\nFlags set to `__VARIANT__` simulate gatekeepers - tested twice (true and false):\n\n```bash\n/test www <pattern>              # __VARIANT__ = true\n/test www variant false <pattern> # __VARIANT__ = false\n```\n\n## Debugging Channel-Specific Failures\n\n1. Run `/flags --diff <channel1> <channel2>` to compare values\n2. Check `@gate` conditions - test may be gated to specific channels\n3. Run `/test <channel> <pattern>` to isolate the failure\n4. Verify flag exists in all fork files if newly added\n\n## Common Mistakes\n\n- **Forgetting both variants** - Always test `www` AND `www variant false` for `__VARIANT__` flags\n- **Using @gate for behavior differences** - Use inline `gate()` if both paths should run\n- **Missing fork files** - New flags must be added to ALL fork files, not just the main one\n- **Wrong gate syntax** - It's `gate(flags => flags.name)`, not `gate('name')`\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/skill-3",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": ".claude/skills/fix/SKILL.md",
+            "lang": "md",
+            "bytes": 495,
+            "sha256": "a2edb0e8fb758efe98df7a4bc2bab1d82e46b1b40a5ad9cd45b60f44730e7c32"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 2970,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": ".claude/skills/fix/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/fix/SKILL.md",
+          "text": "---\nname: fix\ndescription: Use when you have lint errors, formatting issues, or before committing code to ensure it passes CI.\n---\n\n# Fix Lint and Formatting\n\n## Instructions\n\n1. Run `yarn prettier` to fix formatting\n2. Run `yarn linc` to check for remaining lint issues\n3. Report any remaining manual fixes needed\n\n## Common Mistakes\n\n- **Running prettier on wrong files** - `yarn prettier` only formats changed files\n- **Ignoring linc errors** - These will fail CI, fix them before committing\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/skill-4",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": ".claude/skills/flags/SKILL.md",
+            "lang": "md",
+            "bytes": 1016,
+            "sha256": "8dfb38a708aff4cc90f633d048d9f1c556c5d4a8f15107ad60f0d8cf252dc30e"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 6096,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": ".claude/skills/flags/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/flags/SKILL.md",
+          "text": "---\nname: flags\ndescription: Use when you need to check feature flag states, compare channels, or debug why a feature behaves differently across release channels.\n---\n\n# Feature Flags\n\nArguments:\n- $ARGUMENTS: Optional flags\n\n## Options\n\n| Option | Purpose |\n|--------|---------|\n| (none) | Show all flags across all channels |\n| `--diff <ch1> <ch2>` | Compare flags between channels |\n| `--cleanup` | Show flags grouped by cleanup status |\n| `--csv` | Output in CSV format |\n\n## Channels\n\n- `www`, `www-modern` - Meta internal\n- `canary`, `next`, `experimental` - OSS channels\n- `rn`, `rn-fb`, `rn-next` - React Native\n\n## Legend\n\n✅ enabled, ❌ disabled, 🧪 `__VARIANT__`, 📊 profiling-only\n\n## Instructions\n\n1. Run `yarn flags $ARGUMENTS`\n2. Explain the output to the user\n3. For --diff, highlight meaningful differences\n\n## Common Mistakes\n\n- **Forgetting `__VARIANT__` flags** - These are tested both ways in www; check both variants\n- **Comparing wrong channels** - Use `--diff` to see exact differences\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/skill-5",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": ".claude/skills/flow/SKILL.md",
+            "lang": "md",
+            "bytes": 884,
+            "sha256": "4dcef83a65a5b702866f98922af5c56466e81e3e71809cf69c9292e182c2a685"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 5304,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": ".claude/skills/flow/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/flow/SKILL.md",
+          "text": "---\nname: flow\ndescription: Use when you need to run Flow type checking, or when seeing Flow type errors in React code.\n---\n\n# Flow Type Checking\n\nArguments:\n- $ARGUMENTS: Renderer to check (default: dom-node)\n\n## Renderers\n\n| Renderer | When to Use |\n|----------|-------------|\n| `dom-node` | Default, recommended for most changes |\n| `dom-browser` | Browser-specific DOM code |\n| `native` | React Native |\n| `fabric` | React Native Fabric |\n\n## Instructions\n\n1. Run `yarn flow $ARGUMENTS` (use `dom-node` if no argument)\n2. Report type errors with file locations\n3. For comprehensive checking (slow), use `yarn flow-ci`\n\n## Common Mistakes\n\n- **Running without a renderer** - Always specify or use default `dom-node`\n- **Ignoring suppressions** - Check if `$FlowFixMe` comments are masking real issues\n- **Missing type imports** - Ensure types are imported from the correct package\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/skill-6",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": ".claude/skills/test/SKILL.md",
+            "lang": "md",
+            "bytes": 2093,
+            "sha256": "0972cfbc6d46bfda0c3914772e1611066917a1d9e7c604eab17e7d5b19bfbbfb"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 12558,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": ".claude/skills/test/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude/skills/test/SKILL.md",
+          "text": "---\nname: test\ndescription: Use when you need to run tests for React core. Supports source, www, stable, and experimental channels.\n---\n\nRun tests for the React codebase.\n\nArguments:\n- $ARGUMENTS: Channel, flags, and test pattern\n\nUsage Examples:\n- `/test ReactFiberHooks` - Run with source channel (default)\n- `/test experimental ReactFiberHooks` - Run with experimental channel\n- `/test www ReactFiberHooks` - Run with www-modern channel\n- `/test www variant false ReactFiberHooks` - Test __VARIANT__=false\n- `/test stable ReactFiberHooks` - Run with stable channel\n- `/test classic ReactFiberHooks` - Run with www-classic channel\n- `/test watch ReactFiberHooks` - Run in watch mode (TDD)\n\nRelease Channels:\n- `(default)` - Source/canary channel, uses ReactFeatureFlags.js defaults\n- `experimental` - Source/experimental channel with __EXPERIMENTAL__ flags = true\n- `www` - www-modern channel with __VARIANT__ flags = true\n- `www variant false` - www channel with __VARIANT__ flags = false\n- `stable` - What ships to npm\n- `classic` - Legacy www-classic (rarely needed)\n\nInstructions:\n1. Parse channel from arguments (default: source)\n2. Map to yarn command:\n   - (default) → `yarn test --silent --no-watchman <pattern>`\n   - experimental → `yarn test -r=experimental --silent --no-watchman <pattern>`\n   - stable → `yarn test-stable --silent --no-watchman <pattern>`\n   - classic → `yarn test-classic --silent --no-watchman <pattern>`\n   - www → `yarn test-www --silent --no-watchman <pattern>`\n   - www variant false → `yarn test-www --variant=false --silent --no-watchman <pattern>`\n3. Report test results and any failures\n\nHard Rules:\n1. **Use --silent to see failures** - This limits the test output to only failures.\n2. **Use --no-watchman** - This is a common failure in sandboxing.\n\nCommon Mistakes:\n- **Running without a pattern** - Runs ALL tests, very slow. Always specify a pattern.\n- **Forgetting both www variants** - Test `www` AND `www variant false` for `__VARIANT__` flags.\n- **Test skipped unexpectedly** - Check for `@gate` pragma; see `feature-flags` skill.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/react",
+        "type": "scaffold",
+        "title": "react",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 8647,
+            "sha256": "c038ce1aff9bf2b4d149616a7b8c8c5e41af1252abd6833397f13becb66815d3"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 5296,
+            "sha256": "9b6ac13cb03c06ae5643376cebd8d0e6cbae7ec0dd30a5cdc443a93160c348eb"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "[React](https://react.dev/) &m",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 83658,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"private\": true,\n  \"workspaces\": [\n    \"packages/*\"\n  ],\n  \"devDependencies\": {\n    \"@babel/cli\": \"^7.10.5\",\n    \"@babel/code-frame\": \"^7.10.4\",\n    \"@babel/core\": \"^7.11.1\",\n    \"@babel/helper-define-map\": \"^7.18.6\",\n    \"@babel/helper-module-imports\": \"^7.10.4\",\n    \"@babel/parser\": \"^7.11.3\",\n    \"@babel/plugin-external-helpers\": \"^7.10.4\",\n    \"@babel/plugin-proposal-class-properties\": \"^7.10.4\",\n    \"@babel/plugin-proposal-object-rest-spread\": \"^7.11.0\",\n    \"@babel/plugin-syntax-dynamic-import\": \"^7.8.3\",\n    \"@babel/plugin-syntax-import-meta\": \"^7.10.4\",\n    \"@babel/plugin-syntax-jsx\": \"^7.23.3\",\n    \"@babel/plugin-syntax-typescript\": \"^7.14.5\",\n    \"@babel/plugin-transform-arrow-functions\": \"^7.10.4\",\n    \"@babel/plugin-transform-block-scoped-functions\": \"^7.10.4\",\n    \"@babel/plugin-transform-block-scoping\": \"^7.11.1\",\n    \"@babel/plugin-transform-class-properties\": \"^7.25.9\",\n    \"@babel/plugin-transform-classes\": \"^7.10.4\",\n    \"@babel/plugin-transform-destructuring\": \"^7.10.4\",\n    \"@babel/plugin-transform-for-of\": \"^7.10.4\",\n    \"@babel/plugin-transform-literals\": \"^7.10.4\",\n    \"@babel/plugin-transform-modules-commonjs\": \"^7.10.4\",\n    \"@babel/plugin-transform-object-super\": \"^7.10.4\",\n    \"@babel/plugin-transform-parameters\": \"^7.10.5\",\n    \"@babel/plugin-transform-private-methods\": \"^7.10.4\",\n    \"@babel/plugin-transform-react-jsx\": \"^7.23.4\",\n    \"@babel/plugin-transform-react-jsx-development\": \"^7.22.5\",\n    \"@babel/plugin-transform-react-jsx-source\": \"^7.10.5\",\n    \"@babel/plugin-transform-shorthand-properties\": \"^7.10.4\",\n    \"@babel/plugin-transform-spread\": \"^7.11.0\",\n    \"@babel/plugin-transform-template-literals\": \"^7.10.5\",\n    \"@babel/preset-env\": \"^7.26.9\",\n    \"@babel/preset-flow\": \"^7.10.4\",\n    \"@babel/preset-react\": \"^7.23.3\",\n    \"@babel/preset-typescript\": \"^7.26.0\",\n    \"@babel/traverse\": \"^7.11.0\",\n    \"@rollup/plugin-babel\": \"^6.0.3\",\n    \"@rollup/plugin-commonjs\": \"^24.0.1\",\n    \"@rollup/plugin-node-resolve\": \"^15.0.1\",\n    \"@rollup/plugin-replace\": \"^5.0.2\",\n    \"@rollup/plugin-typescript\": \"^12.1.2\",\n    \"@types/invariant\": \"^2.2.35\",\n    \"@typescript-eslint/eslint-plugin\": \"^6.21.0\",\n    \"@typescript-eslint/parser\": \"^6.21.0\",\n    \"art\": \"0.10.1\",\n    \"babel-jest\": \"^30.4.1\",\n    \"babel-plugin-syntax-hermes-parser\": \"^0.36.1\",\n    \"babel-plugin-syntax-trailing-function-commas\": \"^6.5.0\",\n    \"busboy\": \"^1.6.0\",\n    \"chalk\": \"^3.0.0\",\n    \"cli-table\": \"^0.3.1\",\n    \"coffee-script\": \"^1.12.7\",\n    \"confusing-browser-globals\": \"^1.0.9\",\n    \"core-js\": \"^3.6.4\",\n    \"create-react-class\": \"^15.6.3\",\n    \"error-stack-parser\": \"^2.0.6\",\n    \"eslint\": \"^7.7.0\",\n    \"eslint-config-prettier\": \"^6.9.0\",\n    \"eslint-plugin-babel\": \"^5.3.0\",\n    \"eslint-plugin-es\": \"^4.1.0\",\n    \"eslint-plugin-eslint-plugin\": \"^3.5.3\",\n    \"eslint-plugin-ft-flow\": \"^2.0.3\",\n    \"eslint-plugin-jest\": \"28.4.0\",\n    \"eslint-plugin-no-for-of-loops\": \"^1.0.0\",\n    \"eslint-plugin-no-function-declare-after-return\": \"^1.0.0\",\n    \"eslint-plugin-react\": \"^6.7.1\",\n    \"eslint-plugin-react-hooks-published\": \"npm:eslint-plugin-react-hooks@^5.2.0\",\n    \"eslint-plugin-react-internal\": \"link:./scripts/eslint-rules\",\n    \"fbjs-scripts\": \"^3.0.1\",\n    \"filesize\": \"^6.0.1\",\n    \"flow-bin\": \"^0.317.0\",\n    \"flow-remove-types\": \"^2.317.0\",\n    \"flow-typed\": \"^4.1.1\",\n    \"glob\": \"^7.1.6\",\n    \"glob-stream\": \"^6.1.0\",\n    \"google-closure-compiler\": \"^20230206.0.0\",\n    \"gzip-size\": \"^5.1.1\",\n    \"hermes-eslint\": \"^0.36.1\",\n    \"hermes-parser\": \"^0.36.1\",\n    \"jest\": \"^30.4.1\",\n    \"jest-cli\": \"^30.4.1\",\n    \"jest-diff\": \"^30.4.1\",\n    \"jest-environment-jsdom\": \"^30.4.1\",\n    \"jest-silent-reporter\": \"^0.6.0\",\n    \"jest-snapshot-serializer-raw\": \"^1.2.0\",\n    \"minimatch\": \"^3.0.4\",\n    \"minimist\": \"^1.2.3\",\n    \"mkdirp\": \"^0.5.1\",\n    \"ncp\": \"^2.0.0\",\n    \"prettier\": \"^3.3.3\",\n    \"prettier-plugin-hermes-parser\": \"^0.36.1\",\n    \"pretty-format\": \"^30.4.1\",\n    \"prop-types\": \"^15.6.2\",\n    \"random-seed\": \"^0.3.0\",\n    \"react-lifecycles-compat\": \"^3.0.4\",\n    \"rimraf\": \"^3.0.0\",\n    \"rollup\": \"^3.29.5\",\n    \"rollup-plugin-dts\": \"^6.1.1\",\n    \"rollup-plugin-prettier\": \"^4.1.1\",\n    \"rollup-plugin-strip-banner\": \"^3.0.0\",\n    \"semver\": \"^7.1.1\",\n    \"shelljs\": \"^0.8.5\",\n    \"signedsource\": \"^2.0.0\",\n    \"targz\": \"^1.0.1\",\n    \"through2\": \"^3.0.1\",\n    \"tmp\": \"^0.1.0\",\n    \"to-fast-properties\": \"^2.0.0\",\n    \"tsup\": \"^8.4.0\",\n    \"typescript\": \"^5.4.3\",\n    \"undici\": \"^5.28.4\",\n    \"web-streams-polyfill\": \"^3.1.1\",\n    \"yargs\": \"^15.3.1\"\n  },\n  \"jest\": {\n    \"testRegex\": \"/scripts/jest/dont-run-jest-directly\\\\.js$\"\n  },\n  \"scripts\": {\n    \"prebuild\": \"./scripts/react-compiler/link-compiler.sh\",\n    \"build\": \"node ./scripts/rollup/build-all-release-channels.js\",\n    \"build-for-devtools\": \"cross-env yarn build react/index,react/jsx,react/compiler-runtime,react-dom/index,react-dom/client,react-dom/unstable_testing,react-dom/test-utils,react-is,react-debug-tools,scheduler,react-test-renderer,react-refresh,react-art --type=NODE --release-channel=experimental\",\n    \"build-for-devtools-dev\": \"yarn build-for-devtools --type=NODE_DEV\",\n    \"build-for-devtools-prod\": \"yarn build-for-devtools --type=NODE_PROD\",\n    \"build-for-flight-dev\": \"cross-env RELEASE_CHANNEL=experimental node ./scripts/rollup/build.js react/index,react/jsx,react.react-server,react-dom/index,react-dom/client,react-dom/server,react-dom.react-server,react-dom-server.node,react-dom-server-legacy.node,scheduler,react-server-dom-webpack/,react-server-dom-unbundled/ --type=NODE_DEV,ESM_PROD,NODE_ES2015 && mv ./build/node_modules ./build/oss-experimental\",\n    \"build-for-flight-prod\": \"cross-env RELEASE_CHANNEL=experimental node ./scripts/rollup/build.js react/index,react/jsx,react.react-server,react-dom/index,react-dom/client,react-dom/server,react-dom.react-server,react-dom-server.node,react-dom-server-legacy.node,scheduler,react-server-dom-webpack/,react-server-dom-unbundled/ --type=NODE_PROD,ESM_PROD,NODE_ES2015 && mv ./build/node_modules ./build/oss-experimental\",\n    \"build-for-vt-dev\": \"cross-env RELEASE_CHANNEL=experimental node ./scripts/rollup/build.js react/index,react/jsx,react-dom/index,react-dom/client,react-dom/server,react-dom-server.node,react-dom-server-legacy.node,scheduler --type=NODE_DEV && mv ./build/node_modules ./build/oss-experimental\",\n    \"flow-typed-install\": \"yarn flow-typed install --skip --skipFlowRestart --ignore-deps=dev\",\n    \"linc\": \"node ./scripts/tasks/linc.js\",\n    \"lint\": \"node ./scripts/tasks/eslint.js\",\n    \"lint-build\": \"node ./scripts/rollup/validate/index.js\",\n    \"extract-errors\": \"node scripts/error-codes/extract-errors.js\",\n    \"postinstall\": \"node ./scripts/flow/createFlowConfigs.js\",\n    \"test\": \"node ./scripts/jest/jest-cli.js\",\n    \"test-stable\": \"node ./scripts/jest/jest-cli.js --release-channel=stable\",\n    \"test-www\": \"node ./scripts/jest/jest-cli.js --release-channel=www-modern\",\n    \"test-classic\": \"node ./scripts/jest/jest-cli.js --release-channel=www-classic\",\n    \"test-build-devtools\": \"node ./scripts/jest/jest-cli.js --build --project devtools --release-channel=experimental\",\n    \"test-dom-fixture\": \"cd fixtures/dom && yarn && yarn test\",\n    \"flow\": \"node ./scripts/tasks/flow.js\",\n    \"flow-ci\": \"node ./scripts/tasks/flow-ci.js\",\n    \"prettier\": \"node ./scripts/prettier/index.js write-changed\",\n    \"prettier-all\": \"node ./scripts/prettier/index.js write\",\n    \"prettier-check\": \"node ./scripts/prettier/index.js\",\n    \"version-check\": \"node ./scripts/tasks/version-check.js\",\n    \"publish-prereleases\": \"echo 'This command has been deprecated. Please refer to https://github.com/react/react/tree/main/scripts/release#trigger-an-automated-prerelease'\",\n    \"download-build\": \"node ./scripts/release/download-experimental-build.js\",\n    \"download-build-for-head\": \"node ./scripts/release/download-experimental-build.js --commit=$(git rev-parse HEAD)\",\n    \"download-build-in-codesandbox-ci\": \"yarn build --type=node react/index react.react-server react-dom/index react-dom/client react-dom/src/server react-dom/test-utils react-dom.react-server scheduler/index react/jsx-runtime react/jsx-dev-runtime react-server-dom-webpack\",\n    \"check-release-dependencies\": \"node ./scripts/release/check-release-dependencies\",\n    \"generate-inline-fizz-runtime\": \"node ./scripts/rollup/generate-inline-fizz-runtime.js\",\n    \"generate-changelog\": \"node ./scripts/tasks/generate-changelog/index.js\",\n    \"flags\": \"node ./scripts/flags/flags.js\"\n  },\n  \"resolutions\": {\n    \"**/isomorphic-fetch/node-fetch\": \"^2.6.7\",\n    \"**/sockjs/uuid\": \"^11.1.1\",\n    \"react-is\": \"npm:react-is\"\n  },\n  \"packageManager\": \"yarn@1.22.22\"\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "# [React](https://react.dev/) &middot; [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/react/react/blob/main/LICENSE) [![npm version](https://img.shields.io/npm/v/react.svg?style=flat)](https://www.npmjs.com/package/react) [![(Runtime) Build and Test](https://github.com/react/react/actions/workflows/runtime_build_and_test.yml/badge.svg)](https://github.com/react/react/actions/workflows/runtime_build_and_test.yml) [![(Compiler) TypeScript](https://github.com/react/react/actions/workflows/compiler_typescript.yml/badge.svg?branch=main)](https://github.com/react/react/actions/workflows/compiler_typescript.yml) [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://legacy.reactjs.org/docs/how-to-contribute.html#your-first-pull-request)\n\nReact is a JavaScript library for building user interfaces.\n\n* **Declarative:** React makes it painless to create interactive UIs. Design simple views for each state in your application, and React will efficiently update and render just the right components when your data changes. Declarative views make your code more predictable, simpler to understand, and easier to debug.\n* **Component-Based:** Build encapsulated components that manage their own state, then compose them to make complex UIs. Since component logic is written in JavaScript instead of templates, you can easily pass rich data through your app and keep the state out of the DOM.\n* **Learn Once, Write Anywhere:** We don't make assumptions about the rest of your technology stack, so you can develop new features in React without rewriting existing code. React can also render on the server using [Node](https://nodejs.org/en) and power mobile apps using [React Native](https://reactnative.dev/).\n\n[Learn how to use React in your project](https://react.dev/learn).\n\n## Installation\n\nReact has been designed for gradual adoption from the start, and **you can use as little or as much React as you need**:\n\n* Use [Quick Start](https://react.dev/learn) to get a taste of React.\n* [Add React to an Existing Project](https://react.dev/learn/add-react-to-an-existing-project) to use as little or as much React as you need.\n* [Create a New React App](https://react.dev/learn/start-a-new-react-project) if you're looking for a powerful JavaScript toolchain.\n\n## Documentation\n\nYou can find the React documentation [on the website](https://react.dev/).\n\nCheck out the [Getting Started](https://react.dev/learn) page for a quick overview.\n\nThe documentation is divided into several sections:\n\n* [Quick Start](https://react.dev/learn)\n* [Tutorial](https://react.dev/learn/tutorial-tic-tac-toe)\n* [Thinking in React](https://react.dev/learn/thinking-in-react)\n* [Installation](https://react.dev/learn/installation)\n* [Describing the UI](https://react.dev/learn/describing-the-ui)\n* [Adding Interactivity](https://react.dev/learn/adding-interactivity)\n* [Managing State](https://react.dev/learn/managing-state)\n* [Advanced Guides](https://react.dev/learn/escape-hatches)\n* [API Reference](https://react.dev/reference/react)\n* [Where to Get Support](https://react.dev/community)\n* [Contributing Guide](https://legacy.reactjs.org/docs/how-to-contribute.html)\n\nYou can improve it by sending pull requests to [this repository](https://github.com/reactjs/react.dev).\n\n## Examples\n\nWe have several examples [on the website](https://react.dev/). Here is the first one to get you started:\n\n```jsx\nimport { createRoot } from 'react-dom/client';\n\nfunction HelloMessage({ name }) {\n  return <div>Hello {name}</div>;\n}\n\nconst root = createRoot(document.getElementById('container'));\nroot.render(<HelloMessage name=\"Taylor\" />);\n```\n\nThis example will render \"Hello Taylor\" into a container on the page.\n\nYou'll notice that we used an HTML-like syntax; [we call it JSX](https://react.dev/learn#writing-markup-with-jsx). JSX is not required to use React, but it makes code more readable, and writing it feels like writing HTML.\n\n## Contributing\n\nThe main purpose of this repository is to continue evolving React core, making it faster and easier to use. Development of React happens in the open on GitHub, and we are grateful to the community for contributing bugfixes and improvements. Read below to learn how you can take part in improving React.\n\n### [Code of Conduct](https://code.fb.com/codeofconduct)\n\nFacebook has adopted a Code of Conduct that we expect project participants to adhere to. Please read [the full text](https://code.fb.com/codeofconduct) so that you can understand what actions will and will not be tolerated.\n\n### [Contributing Guide](https://legacy.reactjs.org/docs/how-to-contribute.html)\n\nRead our [contributing guide](https://legacy.reactjs.org/docs/how-to-contribute.html) to learn about our development process, how to propose bugfixes and improvements, and how to build and test your changes to React.\n\n### [Good First Issues](https://github.com/react/react/labels/good%20first%20issue)\n\nTo help you get your feet wet and get you familiar with our contribution process, we have a list of [good first issues](https://github.com/react/react/labels/good%20first%20issue) that contain bugs that have a relatively limited scope. This is a great place to get started.\n\n### License\n\nReact is [MIT licensed](./LICENSE).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/compiler",
+        "type": "scaffold",
+        "title": "compiler",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "compiler/package.json",
+            "lang": "json",
+            "bytes": 1500,
+            "sha256": "a201f24c799d50edcc4df6bea994afdbb3665c0bdde98da45d8f56b11826de65"
+          },
+          {
+            "path": "compiler/README.md",
+            "lang": "md",
+            "bytes": 644,
+            "sha256": "80ef072233a44a50523665a7831c52ff68e3e59e0a300541507fd6c8b3ce3231"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "React Compiler",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 12864,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": "compiler"
+        }
+      },
+      "content": [
+        {
+          "path": "compiler/package.json",
+          "text": "{\n  \"private\": true,\n  \"workspaces\": {\n    \"packages\": [\n      \"packages/*\"\n    ]\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/react/react.git\"\n  },\n  \"scripts\": {\n    \"copyright\": \"node scripts/copyright.js\",\n    \"hash\": \"scripts/hash.sh\",\n    \"start\": \"yarn workspace playground run start\",\n    \"next\": \"yarn workspace playground run dev\",\n    \"build\": \"yarn workspaces run build\",\n    \"dev\": \"cd apps/playground && yarn dev\",\n    \"test\": \"yarn workspaces run test\",\n    \"snap\": \"yarn workspace babel-plugin-react-compiler run snap\",\n    \"snap:build\": \"yarn workspace snap run build\",\n    \"npm:publish\": \"node scripts/release/publish\",\n    \"eslint-docs\": \"yarn workspace babel-plugin-react-compiler build && node scripts/build-eslint-docs.js\"\n  },\n  \"dependencies\": {\n    \"fs-extra\": \"^4.0.2\",\n    \"react-is\": \"0.0.0-experimental-4beb1fd8-20241118\"\n  },\n  \"devDependencies\": {\n    \"@babel/types\": \"^7.26.0\",\n    \"@tsconfig/strictest\": \"^2.0.5\",\n    \"concurrently\": \"^7.4.0\",\n    \"esbuild\": \"^0.25.0\",\n    \"folder-hash\": \"^4.0.4\",\n    \"npm-dts\": \"^1.3.13\",\n    \"object-assign\": \"^4.1.1\",\n    \"ora\": \"5.4.1\",\n    \"prettier\": \"^3.3.3\",\n    \"prettier-plugin-hermes-parser\": \"^0.26.0\",\n    \"prompt-promise\": \"^1.0.3\",\n    \"rimraf\": \"^6.0.1\",\n    \"to-fast-properties\": \"^2.0.0\",\n    \"tsup\": \"^8.4.0\",\n    \"typescript\": \"^5.4.3\",\n    \"wait-on\": \"^7.2.0\",\n    \"yargs\": \"^17.7.2\"\n  },\n  \"resolutions\": {\n    \"@babel/types\": \"7.26.3\"\n  },\n  \"packageManager\": \"yarn@1.22.22\"\n}\n"
+        },
+        {
+          "path": "compiler/README.md",
+          "text": "# React Compiler\n\nReact Compiler is a compiler that optimizes React applications, ensuring that only the minimal parts of components and hooks will re-render when state changes. The compiler also validates that components and hooks follow the Rules of React.\n\nMore information about the design and architecture of the compiler are covered in the [Design Goals](./docs/DESIGN_GOALS.md).\n\nMore information about developing the compiler itself is covered in the [Development Guide](./docs/DEVELOPMENT_GUIDE.md).\n\nInstructions for publishing the Rust compiler crates are covered in [Publishing Rust Compiler Crates](./docs/RUST_CRATE_RELEASES.md).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/art",
+        "type": "scaffold",
+        "title": "art",
+        "description": "The library for web and native user interfaces.",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "fixtures/art/package.json",
+            "lang": "json",
+            "bytes": 460,
+            "sha256": "309fec962c9334316af220f463784704f9b30b2ee18613a8493ff4fcc7a8bf90"
+          },
+          {
+            "path": "fixtures/art/README.md",
+            "lang": "md",
+            "bytes": 133,
+            "sha256": "dcf1d6e097ee2872ce895088a14c50f4e9f9fc45652cdcfc9ca2c728dd8e421b"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "VectorWidget example",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3558,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "react",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react",
+          "ref": "main",
+          "path": "fixtures/art"
+        }
+      },
+      "content": [
+        {
+          "path": "fixtures/art/package.json",
+          "text": "{\n  \"devDependencies\": {\n    \"@babel/core\": \"^7.10.5\",\n    \"@babel/plugin-proposal-class-properties\": \"^7.10.4\",\n    \"@babel/preset-env\": \"^7.10.4\",\n    \"@babel/preset-react\": \"^7.10.4\",\n    \"babel-loader\": \"^8.1.0\",\n    \"react\": \"^19.0.0\",\n    \"react-art\": \"^19.0.0\",\n    \"react-dom\": \"^19.0.0\",\n    \"webpack\": \"^1.14.0\"\n  },\n  \"scripts\": {\n    \"prebuild\": \"cp -r ../../build/oss-experimental/* ./node_modules/\",\n    \"build\": \"webpack app.js bundle.js\"\n  }\n}\n"
+        },
+        {
+          "path": "fixtures/art/README.md",
+          "text": "# VectorWidget example\n\nTo try this example, run:\n\n```\nyarn\nyarn build\n```\n\nin this directory, then open index.html in your browser.\n"
+        }
+      ]
+    }
+  ]
+}

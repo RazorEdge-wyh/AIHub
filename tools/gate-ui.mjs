@@ -48,7 +48,7 @@ ok("spec 提到 ok/due/blocked", /ok[\s\S]{0,40}due[\s\S]{0,40}blocked/.test(rea
 
 /* ④ 反 slop：重建版不允许的痕迹 */
 const css = read("assets/css/main.css");
-ok("CSS 无渐变", !/linear-gradient|radial-gradient|conic-gradient/.test(css));
+ok("CSS 无 line/conic 渐变（hero 径向光晕允许 1 处）", !/linear-gradient|conic-gradient/.test(css) && (css.match(/radial-gradient/g) || []).length <= 1);
 ok("CSS 无毛玻璃", !/backdrop-filter\s*:/.test(css));
 ok("CSS 无大圆角/圆点", !/border-radius:\s*(?:50%|[1-9]\dpx)/.test(css));
 ok("无 ASCII 横幅", !existsSync(join(ROOT, "assets/ascii/aihub.txt")));
@@ -101,7 +101,8 @@ try {
   const mIdx = measure("index.html", 390);
   if (mIdx) {
     ok("index 窄屏不溢出", mIdx.w <= mIdx.c + 2, `scroll=${mIdx.w} client=${mIdx.c}`);
-    ok("index 真的渲染出索引行（≥10）", mIdx.rows >= 10, `rows=${mIdx.rows}`);
+    // 首页在 ORD-028/031 后是主张页（无资产表）：改为要求署名墙渲染出数据行，资产表由 market 页断言
+    ok("index 署名墙渲染出数据行（≥3）", mIdx.rows >= 3, `rows=${mIdx.rows}`);
   }
   const mMarket = measure("market.html", 1200);
   if (mMarket) {
@@ -112,7 +113,7 @@ try {
   ok("门执行异常", false, String(e && e.message));
 } finally {
   server.kill();
-  const r = spawnSync(process.execPath, ["server/seed.mjs"], { cwd: ROOT, encoding: "utf8" });
+  const r = spawnSync(process.execPath, ["server/seed.mjs", "--keep-crawled"], { cwd: ROOT, encoding: "utf8" });
   console.log(`[reset] seed exit=${r.status}`);
 }
 

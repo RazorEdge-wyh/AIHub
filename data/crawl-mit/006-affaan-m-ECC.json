@@ -1,0 +1,430 @@
+{
+  "repo": "affaan-m/ECC",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.affaan-m/skill",
+        "type": "prompt",
+        "title": "SKILL",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": ".agents/skills/agent-introspection-debugging/SKILL.md",
+            "lang": "md",
+            "bytes": 5616,
+            "sha256": "5357d123cf8cee6dc2e901542a28a19d7ee9e939e34528d27987897318bcfbf6"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 prompt 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 33696,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "prompt",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": ".agents/skills/agent-introspection-debugging/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/agent-introspection-debugging/SKILL.md",
+          "text": "---\nname: agent-introspection-debugging\ndescription: Structured self-debugging workflow for AI agent failures using capture, diagnosis, contained recovery, and introspection reports. Use when an agent run fails and you need a reproducible diagnosis instead of a retry.\nlicense: MIT\n---\n\n# Agent Introspection Debugging\n\nUse this skill when an agent run is failing repeatedly, consuming tokens without progress, looping on the same tools, or drifting away from the intended task.\n\nThis is a workflow skill, not a hidden runtime. It teaches the agent to debug itself systematically before escalating to a human.\n\n## When to Activate\n\n- Maximum tool call / loop-limit failures\n- Repeated retries with no forward progress\n- Context growth or prompt drift that starts degrading output quality\n- File-system or environment state mismatch between expectation and reality\n- Tool failures that are likely recoverable with diagnosis and a smaller corrective action\n\n## Scope Boundaries\n\nActivate this skill for:\n- capturing failure state before retrying blindly\n- diagnosing common agent-specific failure patterns\n- applying contained recovery actions\n- producing a structured human-readable debug report\n\nDo not use this skill as the primary source for:\n- feature verification after code changes; use `verification-loop`\n- framework-specific debugging when a narrower ECC skill already exists\n- runtime promises the current harness cannot enforce automatically\n\n## Four-Phase Loop\n\n### Phase 1: Failure Capture\n\nBefore trying to recover, record the failure precisely.\n\nCapture:\n- error type, message, and stack trace when available\n- last meaningful tool call sequence\n- what the agent was trying to do\n- current context pressure: repeated prompts, oversized pasted logs, duplicated plans, or runaway notes\n- current environment assumptions: cwd, branch, relevant service state, expected files\n\nMinimum capture template:\n\n```markdown\n## Failure Capture\n- Session / task:\n- Goal in progress:\n- Error:\n- Last successful step:\n- Last failed tool / command:\n- Repeated pattern seen:\n- Environment assumptions to verify:\n```\n\n### Phase 2: Root-Cause Diagnosis\n\nMatch the failure to a known pattern before changing anything.\n\n| Pattern | Likely Cause | Check |\n| --- | --- | --- |\n| Maximum tool calls / repeated same command | loop or no-exit observer path | inspect the last N tool calls for repetition |\n| Context overflow / degraded reasoning | unbounded notes, repeated plans, oversized logs | inspect recent context for duplication and low-signal bulk |\n| `ECONNREFUSED` / timeout | service unavailable or wrong port | verify service health, URL, and port assumptions |\n| `429` / quota exhaustion | retry storm or missing backoff | count repeated calls and inspect retry spacing |\n| file missing after write / stale diff | race, wrong cwd, or branch drift | re-check path, cwd, git status, and actual file existence |\n| tests still failing after “fix” | wrong hypothesis | isolate the exact failing test and re-derive the bug |\n\nDiagnosis questions:\n- is this a logic failure, state failure, environment failure, or policy failure?\n- did the agent lose the real objective and start optimizing the wrong subtask?\n- is the failure deterministic or transient?\n- what is the smallest reversible action that would validate the diagnosis?\n\n### Phase 3: Contained Recovery\n\nRecover with the smallest action that changes the diagnosis surface.\n\nSafe recovery actions:\n- stop repeated retries and restate the hypothesis\n- trim low-signal context and keep only the active goal, blockers, and evidence\n- re-check the actual filesystem / branch / process state\n- narrow the task to one failing command, one file, or one test\n- switch from speculative reasoning to direct observation\n- escalate to a human when the failure is high-risk or externally blocked\n\nDo not claim unsupported auto-healing actions like “reset agent state” or “update harness config” unless you are actually doing them through real tools in the current environment.\n\nContained recovery checklist:\n\n```markdown\n## Recovery Action\n- Diagnosis chosen:\n- Smallest action taken:\n- Why this is safe:\n- What evidence would prove the fix worked:\n```\n\n### Phase 4: Introspection Report\n\nEnd with a report that makes the recovery legible to the next agent or human.\n\n```markdown\n## Agent Self-Debug Report\n- Session / task:\n- Failure:\n- Root cause:\n- Recovery action:\n- Result: success | partial | blocked\n- Token / time burn risk:\n- Follow-up needed:\n- Preventive change to encode later:\n```\n\n## Recovery Heuristics\n\nPrefer these interventions in order:\n\n1. Restate the real objective in one sentence.\n2. Verify the world state instead of trusting memory.\n3. Shrink the failing scope.\n4. Run one discriminating check.\n5. Only then retry.\n\nBad pattern:\n- retrying the same action three times with slightly different wording\n\nGood pattern:\n- capture failure\n- classify the pattern\n- run one direct check\n- change the plan only if the check supports it\n\n## Integration with ECC\n\n- Use `verification-loop` after recovery if code was changed.\n- Use `continuous-learning-v2` when the failure pattern is worth turning into an instinct or later skill.\n- Use `council` when the issue is not technical failure but decision ambiguity.\n- Use `workspace-surface-audit` if the failure came from conflicting local state or repo drift.\n\n## Output Standard\n\nWhen this skill is active, do not end with “I fixed it” alone.\n\nAlways provide:\n- the failure pattern\n- the root-cause hypothesis\n- the recovery action\n- the evidence that the situation is now better or still blocked\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.affaan-m/openai",
+        "type": "util",
+        "title": "openai",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": ".agents/skills/agent-introspection-debugging/agents/openai.yaml",
+            "lang": "yaml",
+            "bytes": 302,
+            "sha256": "80b2eefc3f4f003335804ce3146383464eac16a393d937cc91f7b3a8f7fbc069"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1812,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": ".agents/skills/agent-introspection-debugging/agents/openai.yaml"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/agent-introspection-debugging/agents/openai.yaml",
+          "text": "interface:\n  display_name: \"Agent Introspection Debugging\"\n  short_description: \"Structured self-debugging for AI agent failures\"\n  brand_color: \"#0EA5E9\"\n  default_prompt: \"Use $agent-introspection-debugging to diagnose and recover from an AI agent failure.\"\npolicy:\n  allow_implicit_invocation: true\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.affaan-m/skill-2",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": ".agents/skills/agent-sort/SKILL.md",
+            "lang": "md",
+            "bytes": 5911,
+            "sha256": "82325c9fb7a58d7eaeafc4eecaef4a1d9d6c14e2f4d52c61265dd9c78828ebc3"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 35466,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": ".agents/skills/agent-sort/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/agent-sort/SKILL.md",
+          "text": "---\nname: agent-sort\ndescription: Build an evidence-backed ECC install plan for a specific repo by sorting skills, commands, rules, hooks, and extras into DAILY vs LIBRARY buckets using parallel repo-aware review passes. Use when ECC should be trimmed to what a project actually needs instead of loading the full bundle.\nlicense: MIT\n---\n\n# Agent Sort\n\nUse this skill when a repo needs a project-specific ECC surface instead of the default full install.\n\nThe goal is not to guess what \"feels useful.\" The goal is to classify ECC components with evidence from the actual codebase.\n\n## When to Use\n\n- A project only needs a subset of ECC and full installs are too noisy\n- The repo stack is clear, but nobody wants to hand-curate skills one by one\n- A team wants a repeatable install decision backed by grep evidence instead of opinion\n- You need to separate always-loaded daily workflow surfaces from searchable library/reference surfaces\n- A repo has drifted into the wrong language, rule, or hook set and needs cleanup\n\n## Non-Negotiable Rules\n\n- Use the current repository as the source of truth, not generic preferences\n- Every DAILY decision must cite concrete repo evidence\n- LIBRARY does not mean \"delete\"; it means \"keep accessible without loading by default\"\n- Do not install hooks, rules, or scripts that the current repo cannot use\n- Prefer ECC-native surfaces; do not introduce a second install system\n\n## Outputs\n\nProduce these artifacts in order:\n\n1. DAILY inventory\n2. LIBRARY inventory\n3. install plan\n4. verification report\n5. optional `skill-library` router if the project wants one\n\n## Classification Model\n\nUse two buckets only:\n\n- `DAILY`\n  - should load every session for this repo\n  - strongly matched to the repo's language, framework, workflow, or operator surface\n- `LIBRARY`\n  - useful to retain, but not worth loading by default\n  - should remain reachable through search, router skill, or selective manual use\n\n## Evidence Sources\n\nUse repo-local evidence before making any classification:\n\n- file extensions\n- package managers and lockfiles\n- framework configs\n- CI and hook configs\n- build/test scripts\n- imports and dependency manifests\n- repo docs that explicitly describe the stack\n\nUseful commands include:\n\n```bash\nrg --files\nrg -n \"typescript|react|next|supabase|django|spring|flutter|swift\"\ncat package.json\ncat pyproject.toml\ncat Cargo.toml\ncat pubspec.yaml\ncat go.mod\n```\n\n## Parallel Review Passes\n\nIf parallel subagents are available, split the review into these passes:\n\n1. Agents\n   - classify `agents/*`\n2. Skills\n   - classify `skills/*`\n3. Commands\n   - classify `commands/*`\n4. Rules\n   - classify `rules/*`\n5. Hooks and scripts\n   - classify hook surfaces, MCP health checks, helper scripts, and OS compatibility\n6. Extras\n   - classify contexts, examples, MCP configs, templates, and guidance docs\n\nIf subagents are not available, run the same passes sequentially.\n\n## Core Workflow\n\n### 1. Read the repo\n\nEstablish the real stack before classifying anything:\n\n- languages in use\n- frameworks in use\n- primary package manager\n- test stack\n- lint/format stack\n- deployment/runtime surface\n- operator integrations already present\n\n### 2. Build the evidence table\n\nFor every candidate surface, record:\n\n- component path\n- component type\n- proposed bucket\n- repo evidence\n- short justification\n\nUse this format:\n\n```text\nskills/frontend-patterns | skill | DAILY | 84 .tsx files, next.config.ts present | core frontend stack\nskills/django-patterns   | skill | LIBRARY | no .py files, no pyproject.toml       | not active in this repo\nrules/typescript/*       | rules | DAILY | package.json + tsconfig.json            | active TS repo\nrules/python/*           | rules | LIBRARY | zero Python source files             | keep accessible only\n```\n\n### 3. Decide DAILY vs LIBRARY\n\nPromote to `DAILY` when:\n\n- the repo clearly uses the matching stack\n- the component is general enough to help every session\n- the repo already depends on the corresponding runtime or workflow\n\nDemote to `LIBRARY` when:\n\n- the component is off-stack\n- the repo might need it later, but not every day\n- it adds context overhead without immediate relevance\n\n### 4. Build the install plan\n\nTranslate the classification into action:\n\n- DAILY skills -> install or keep in `.claude/skills/`\n- DAILY commands -> keep as explicit shims only if still useful\n- DAILY rules -> install only matching language sets\n- DAILY hooks/scripts -> keep only compatible ones\n- LIBRARY surfaces -> keep accessible through search or `skill-library`\n\nIf the repo already uses selective installs, update that plan instead of creating another system.\n\n### 5. Create the optional library router\n\nIf the project wants a searchable library surface, create:\n\n- `.claude/skills/skill-library/SKILL.md`\n\nThat router should contain:\n\n- a short explanation of DAILY vs LIBRARY\n- grouped trigger keywords\n- where the library references live\n\nDo not duplicate every skill body inside the router.\n\n### 6. Verify the result\n\nAfter the plan is applied, verify:\n\n- every DAILY file exists where expected\n- stale language rules were not left active\n- incompatible hooks were not installed\n- the resulting install actually matches the repo stack\n\nReturn a compact report with:\n\n- DAILY count\n- LIBRARY count\n- removed stale surfaces\n- open questions\n\n## Handoffs\n\nIf the next step is interactive installation or repair, hand off to:\n\n- `configure-ecc`\n\nIf the next step is overlap cleanup or catalog review, hand off to:\n\n- `skill-stocktake`\n\nIf the next step is broader context trimming, hand off to:\n\n- `strategic-compact`\n\n## Output Format\n\nReturn the result in this order:\n\n```text\nSTACK\n- language/framework/runtime summary\n\nDAILY\n- always-loaded items with evidence\n\nLIBRARY\n- searchable/reference items with evidence\n\nINSTALL PLAN\n- what should be installed, removed, or routed\n\nVERIFICATION\n- checks run and remaining gaps\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.affaan-m/openai-2",
+        "type": "util",
+        "title": "openai",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": ".agents/skills/agent-sort/agents/openai.yaml",
+            "lang": "yaml",
+            "bytes": 249,
+            "sha256": "75cca9c8642a113b92eb62bd744362a3f7e6d6a4220d61904ddb784e0e1393d8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1494,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": ".agents/skills/agent-sort/agents/openai.yaml"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/agent-sort/agents/openai.yaml",
+          "text": "interface:\n  display_name: \"Agent Sort\"\n  short_description: \"Evidence-backed ECC install planning\"\n  brand_color: \"#0EA5E9\"\n  default_prompt: \"Use $agent-sort to build an evidence-backed ECC install plan.\"\npolicy:\n  allow_implicit_invocation: true\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.affaan-m/skill-3",
+        "type": "util",
+        "title": "SKILL",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": ".agents/skills/api-design/SKILL.md",
+            "lang": "md",
+            "bytes": 13216,
+            "sha256": "5568a8b1e2e9ea1cc1433535ba8fcf9c21309b996108887343150d4fc76992e6"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 79296,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": ".agents/skills/api-design/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/api-design/SKILL.md",
+          "text": "---\nname: api-design\ndescription: REST API design patterns including resource naming, status codes, pagination, filtering, error responses, versioning, and rate limiting for production APIs. Use when designing or reviewing REST endpoints, resource names, status codes, pagination, or versioning.\nlicense: MIT\n---\n\n# API Design Patterns\n\nConventions and best practices for designing consistent, developer-friendly REST APIs.\n\n## When to Activate\n\n- Designing new API endpoints\n- Reviewing existing API contracts\n- Adding pagination, filtering, or sorting\n- Implementing error handling for APIs\n- Planning API versioning strategy\n- Building public or partner-facing APIs\n\n## Resource Design\n\n### URL Structure\n\n```\n# Resources are nouns, plural, lowercase, kebab-case\nGET    /api/v1/users\nGET    /api/v1/users/:id\nPOST   /api/v1/users\nPUT    /api/v1/users/:id\nPATCH  /api/v1/users/:id\nDELETE /api/v1/users/:id\n\n# Sub-resources for relationships\nGET    /api/v1/users/:id/orders\nPOST   /api/v1/users/:id/orders\n\n# Actions that don't map to CRUD (use verbs sparingly)\nPOST   /api/v1/orders/:id/cancel\nPOST   /api/v1/auth/login\nPOST   /api/v1/auth/refresh\n```\n\n### Naming Rules\n\n```\n# GOOD\n/api/v1/team-members          # kebab-case for multi-word resources\n/api/v1/orders?status=active  # query params for filtering\n/api/v1/users/123/orders      # nested resources for ownership\n\n# BAD\n/api/v1/getUsers              # verb in URL\n/api/v1/user                  # singular (use plural)\n/api/v1/team_members          # snake_case in URLs\n/api/v1/users/123/getOrders   # verb in nested resource\n```\n\n## HTTP Methods and Status Codes\n\n### Method Semantics\n\n| Method | Idempotent | Safe | Use For |\n|--------|-----------|------|---------|\n| GET | Yes | Yes | Retrieve resources |\n| POST | No | No | Create resources, trigger actions |\n| PUT | Yes | No | Full replacement of a resource |\n| PATCH | No* | No | Partial update of a resource |\n| DELETE | Yes | No | Remove a resource |\n\n*PATCH can be made idempotent with proper implementation\n\n### Status Code Reference\n\n```\n# Success\n200 OK                    — GET, PUT, PATCH (with response body)\n201 Created               — POST (include Location header)\n204 No Content            — DELETE, PUT (no response body)\n\n# Client Errors\n400 Bad Request           — Validation failure, malformed JSON\n401 Unauthorized          — Missing or invalid authentication\n403 Forbidden             — Authenticated but not authorized\n404 Not Found             — Resource doesn't exist\n409 Conflict              — Duplicate entry, state conflict\n422 Unprocessable Entity  — Semantically invalid (valid JSON, bad data)\n429 Too Many Requests     — Rate limit exceeded\n\n# Server Errors\n500 Internal Server Error — Unexpected failure (never expose details)\n502 Bad Gateway           — Upstream service failed\n503 Service Unavailable   — Temporary overload, include Retry-After\n```\n\n### Common Mistakes\n\n```\n# BAD: 200 for everything\n{ \"status\": 200, \"success\": false, \"error\": \"Not found\" }\n\n# GOOD: Use HTTP status codes semantically\nHTTP/1.1 404 Not Found\n{ \"error\": { \"code\": \"not_found\", \"message\": \"User not found\" } }\n\n# BAD: 500 for validation errors\n# GOOD: 400 or 422 with field-level details\n\n# BAD: 200 for created resources\n# GOOD: 201 with Location header\nHTTP/1.1 201 Created\nLocation: /api/v1/users/abc-123\n```\n\n## Response Format\n\n### Success Response\n\n```json\n{\n  \"data\": {\n    \"id\": \"abc-123\",\n    \"email\": \"alice@example.com\",\n    \"name\": \"Alice\",\n    \"created_at\": \"2025-01-15T10:30:00Z\"\n  }\n}\n```\n\n### Collection Response (with Pagination)\n\n```json\n{\n  \"data\": [\n    { \"id\": \"abc-123\", \"name\": \"Alice\" },\n    { \"id\": \"def-456\", \"name\": \"Bob\" }\n  ],\n  \"meta\": {\n    \"total\": 142,\n    \"page\": 1,\n    \"per_page\": 20,\n    \"total_pages\": 8\n  },\n  \"links\": {\n    \"self\": \"/api/v1/users?page=1&per_page=20\",\n    \"next\": \"/api/v1/users?page=2&per_page=20\",\n    \"last\": \"/api/v1/users?page=8&per_page=20\"\n  }\n}\n```\n\n### Error Response\n\n```json\n{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"Request validation failed\",\n    \"details\": [\n      {\n        \"field\": \"email\",\n        \"message\": \"Must be a valid email address\",\n        \"code\": \"invalid_format\"\n      },\n      {\n        \"field\": \"age\",\n        \"message\": \"Must be between 0 and 150\",\n        \"code\": \"out_of_range\"\n      }\n    ]\n  }\n}\n```\n\n### Response Envelope Variants\n\n```typescript\n// Option A: Envelope with data wrapper (recommended for public APIs)\ninterface ApiResponse<T> {\n  data: T;\n  meta?: PaginationMeta;\n  links?: PaginationLinks;\n}\n\ninterface ApiError {\n  error: {\n    code: string;\n    message: string;\n    details?: FieldError[];\n  };\n}\n\n// Option B: Flat response (simpler, common for internal APIs)\n// Success: just return the resource directly\n// Error: return error object\n// Distinguish by HTTP status code\n```\n\n## Pagination\n\n### Offset-Based (Simple)\n\n```\nGET /api/v1/users?page=2&per_page=20\n\n# Implementation\nSELECT * FROM users\nORDER BY created_at DESC\nLIMIT 20 OFFSET 20;\n```\n\n**Pros:** Easy to implement, supports \"jump to page N\"\n**Cons:** Slow on large offsets (OFFSET 100000), inconsistent with concurrent inserts\n\n### Cursor-Based (Scalable)\n\n```\nGET /api/v1/users?cursor=eyJpZCI6MTIzfQ&limit=20\n\n# Implementation\nSELECT * FROM users\nWHERE id > :cursor_id\nORDER BY id ASC\nLIMIT 21;  -- fetch one extra to determine has_next\n```\n\n```json\n{\n  \"data\": [...],\n  \"meta\": {\n    \"has_next\": true,\n    \"next_cursor\": \"eyJpZCI6MTQzfQ\"\n  }\n}\n```\n\n**Pros:** Consistent performance regardless of position, stable with concurrent inserts\n**Cons:** Cannot jump to arbitrary page, cursor is opaque\n\n### When to Use Which\n\n| Use Case | Pagination Type |\n|----------|----------------|\n| Admin dashboards, small datasets (<10K) | Offset |\n| Infinite scroll, feeds, large datasets | Cursor |\n| Public APIs | Cursor (default) with offset (optional) |\n| Search results | Offset (users expect page numbers) |\n\n## Filtering, Sorting, and Search\n\n### Filtering\n\n```\n# Simple equality\nGET /api/v1/orders?status=active&customer_id=abc-123\n\n# Comparison operators (use bracket notation)\nGET /api/v1/products?price[gte]=10&price[lte]=100\nGET /api/v1/orders?created_at[after]=2025-01-01\n\n# Multiple values (comma-separated)\nGET /api/v1/products?category=electronics,clothing\n\n# Nested fields (dot notation)\nGET /api/v1/orders?customer.country=US\n```\n\n### Sorting\n\n```\n# Single field (prefix - for descending)\nGET /api/v1/products?sort=-created_at\n\n# Multiple fields (comma-separated)\nGET /api/v1/products?sort=-featured,price,-created_at\n```\n\n### Full-Text Search\n\n```\n# Search query parameter\nGET /api/v1/products?q=wireless+headphones\n\n# Field-specific search\nGET /api/v1/users?email=alice\n```\n\n### Sparse Fieldsets\n\n```\n# Return only specified fields (reduces payload)\nGET /api/v1/users?fields=id,name,email\nGET /api/v1/orders?fields=id,total,status&include=customer.name\n```\n\n## Authentication and Authorization\n\n### Token-Based Auth\n\n```\n# Bearer token in Authorization header\nGET /api/v1/users\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIs...\n\n# API key (for server-to-server)\nGET /api/v1/data\nX-API-Key: sk_live_abc123\n```\n\n### Authorization Patterns\n\n```typescript\n// Resource-level: check ownership\napp.get(\"/api/v1/orders/:id\", async (req, res) => {\n  const order = await Order.findById(req.params.id);\n  if (!order) return res.status(404).json({ error: { code: \"not_found\" } });\n  if (order.userId !== req.user.id) return res.status(403).json({ error: { code: \"forbidden\" } });\n  return res.json({ data: order });\n});\n\n// Role-based: check permissions\napp.delete(\"/api/v1/users/:id\", requireRole(\"admin\"), async (req, res) => {\n  await User.delete(req.params.id);\n  return res.status(204).send();\n});\n```\n\n## Rate Limiting\n\n### Headers\n\n```\nHTTP/1.1 200 OK\nX-RateLimit-Limit: 100\nX-RateLimit-Remaining: 95\nX-RateLimit-Reset: 1640000000\n\n# When exceeded\nHTTP/1.1 429 Too Many Requests\nRetry-After: 60\n{\n  \"error\": {\n    \"code\": \"rate_limit_exceeded\",\n    \"message\": \"Rate limit exceeded. Try again in 60 seconds.\"\n  }\n}\n```\n\n### Rate Limit Tiers\n\n| Tier | Limit | Window | Use Case |\n|------|-------|--------|----------|\n| Anonymous | 30/min | Per IP | Public endpoints |\n| Authenticated | 100/min | Per user | Standard API access |\n| Premium | 1000/min | Per API key | Paid API plans |\n| Internal | 10000/min | Per service | Service-to-service |\n\n## Versioning\n\n### URL Path Versioning (Recommended)\n\n```\n/api/v1/users\n/api/v2/users\n```\n\n**Pros:** Explicit, easy to route, cacheable\n**Cons:** URL changes between versions\n\n### Header Versioning\n\n```\nGET /api/users\nAccept: application/vnd.myapp.v2+json\n```\n\n**Pros:** Clean URLs\n**Cons:** Harder to test, easy to forget\n\n### Versioning Strategy\n\n```\n1. Start with /api/v1/ — don't version until you need to\n2. Maintain at most 2 active versions (current + previous)\n3. Deprecation timeline:\n   - Announce deprecation (6 months notice for public APIs)\n   - Add Sunset header: Sunset: Sat, 01 Jan 2026 00:00:00 GMT\n   - Return 410 Gone after sunset date\n4. Non-breaking changes don't need a new version:\n   - Adding new fields to responses\n   - Adding new optional query parameters\n   - Adding new endpoints\n5. Breaking changes require a new version:\n   - Removing or renaming fields\n   - Changing field types\n   - Changing URL structure\n   - Changing authentication method\n```\n\n## Implementation Patterns\n\n### TypeScript (Next.js API Route)\n\n```typescript\nimport { z } from \"zod\";\nimport { NextRequest, NextResponse } from \"next/server\";\n\nconst createUserSchema = z.object({\n  email: z.string().email(),\n  name: z.string().min(1).max(100),\n});\n\nexport async function POST(req: NextRequest) {\n  const body = await req.json();\n  const parsed = createUserSchema.safeParse(body);\n\n  if (!parsed.success) {\n    return NextResponse.json({\n      error: {\n        code: \"validation_error\",\n        message: \"Request validation failed\",\n        details: parsed.error.issues.map(i => ({\n          field: i.path.join(\".\"),\n          message: i.message,\n          code: i.code,\n        })),\n      },\n    }, { status: 422 });\n  }\n\n  const user = await createUser(parsed.data);\n\n  return NextResponse.json(\n    { data: user },\n    {\n      status: 201,\n      headers: { Location: `/api/v1/users/${user.id}` },\n    },\n  );\n}\n```\n\n### Python (Django REST Framework)\n\n```python\nfrom rest_framework import serializers, viewsets, status\nfrom rest_framework.response import Response\n\nclass CreateUserSerializer(serializers.Serializer):\n    email = serializers.EmailField()\n    name = serializers.CharField(max_length=100)\n\nclass UserSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = User\n        fields = [\"id\", \"email\", \"name\", \"created_at\"]\n\nclass UserViewSet(viewsets.ModelViewSet):\n    serializer_class = UserSerializer\n    permission_classes = [IsAuthenticated]\n\n    def get_serializer_class(self):\n        if self.action == \"create\":\n            return CreateUserSerializer\n        return UserSerializer\n\n    def create(self, request):\n        serializer = CreateUserSerializer(data=request.data)\n        serializer.is_valid(raise_exception=True)\n        user = UserService.create(**serializer.validated_data)\n        return Response(\n            {\"data\": UserSerializer(user).data},\n            status=status.HTTP_201_CREATED,\n            headers={\"Location\": f\"/api/v1/users/{user.id}\"},\n        )\n```\n\n### Go (net/http)\n\n```go\nfunc (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {\n    var req CreateUserRequest\n    if err := json.NewDecoder(r.Body).Decode(&req); err != nil {\n        writeError(w, http.StatusBadRequest, \"invalid_json\", \"Invalid request body\")\n        return\n    }\n\n    if err := req.Validate(); err != nil {\n        writeError(w, http.StatusUnprocessableEntity, \"validation_error\", err.Error())\n        return\n    }\n\n    user, err := h.service.Create(r.Context(), req)\n    if err != nil {\n        switch {\n        case errors.Is(err, domain.ErrEmailTaken):\n            writeError(w, http.StatusConflict, \"email_taken\", \"Email already registered\")\n        default:\n            writeError(w, http.StatusInternalServerError, \"internal_error\", \"Internal error\")\n        }\n        return\n    }\n\n    w.Header().Set(\"Location\", fmt.Sprintf(\"/api/v1/users/%s\", user.ID))\n    writeJSON(w, http.StatusCreated, map[string]any{\"data\": user})\n}\n```\n\n## API Design Checklist\n\nBefore shipping a new endpoint:\n\n- [ ] Resource URL follows naming conventions (plural, kebab-case, no verbs)\n- [ ] Correct HTTP method used (GET for reads, POST for creates, etc.)\n- [ ] Appropriate status codes returned (not 200 for everything)\n- [ ] Input validated with schema (Zod, Pydantic, Bean Validation)\n- [ ] Error responses follow standard format with codes and messages\n- [ ] Pagination implemented for list endpoints (cursor or offset)\n- [ ] Authentication required (or explicitly marked as public)\n- [ ] Authorization checked (user can only access their own resources)\n- [ ] Rate limiting configured\n- [ ] Response does not leak internal details (stack traces, SQL errors)\n- [ ] Consistent naming with existing endpoints (camelCase vs snake_case)\n- [ ] Documented (OpenAPI/Swagger spec updated)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.affaan-m/openai-3",
+        "type": "util",
+        "title": "openai",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": ".agents/skills/api-design/agents/openai.yaml",
+            "lang": "yaml",
+            "bytes": 265,
+            "sha256": "46c8bc7b5ccea34cc3ba4f90e36c36c0ad6e8109084ee77911a54bf3d6da1ac5"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1590,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": ".agents/skills/api-design/agents/openai.yaml"
+        }
+      },
+      "content": [
+        {
+          "path": ".agents/skills/api-design/agents/openai.yaml",
+          "text": "interface:\n  display_name: \"API Design\"\n  short_description: \"REST API design patterns and best practices\"\n  brand_color: \"#F97316\"\n  default_prompt: \"Use $api-design to design production REST API resources and responses.\"\npolicy:\n  allow_implicit_invocation: true\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.affaan-m/ecc",
+        "type": "scaffold",
+        "title": "ECC",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": "pyproject.toml",
+            "lang": "txt",
+            "bytes": 2035,
+            "sha256": "02a1af9b3c8f98a06eb4e7d50bb6456faeb1170f046bd4fda65a09a69cf85a36"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 12210,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "pyproject.toml",
+          "text": "[project]\nname = \"llm-abstraction\"\nversion = \"0.1.0\"\ndescription = \"Provider-agnostic LLM abstraction layer\"\nreadme = \"README.md\"\nrequires-python = \">=3.11\"\nlicense = {text = \"MIT\"}\nauthors = [\n    {name = \"Affaan Mustafa\", email = \"affaan@example.com\"}\n]\nkeywords = [\"llm\", \"openai\", \"anthropic\", \"ollama\", \"ai\"]\nclassifiers = [\n    \"Development Status :: 3 - Alpha\",\n    \"Intended Audience :: Developers\",\n    \"License :: OSI Approved :: MIT License\",\n    \"Programming Language :: Python :: 3\",\n    \"Programming Language :: Python :: 3.11\",\n    \"Programming Language :: Python :: 3.12\",\n]\n\ndependencies = [\n    \"anthropic>=0.120.2\",\n    \"openai>=2.34.0\",\n]\n\n[project.optional-dependencies]\ndev = [\n    \"httpx>=0.28.1\",\n    \"httpx2>=2.16.0\",\n    \"pytest>=9.1.1\",\n    \"pytest-asyncio>=1.4.0\",\n    \"pytest-cov>=7.1.0\",\n    \"pytest-mock>=3.15.1\",\n    \"ruff>=0.16.1\",\n    \"mypy>=2.3.0\",\n    \"pyyaml>=6.0.3\",\n]\n\n[project.urls]\nHomepage = \"https://github.com/affaan-m/ECC\"\nRepository = \"https://github.com/affaan-m/ECC\"\n\n[project.scripts]\nllm-select = \"llm.cli.selector:main\"\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[tool.hatch.build.targets.wheel]\npackages = [\"src/llm\"]\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\nasyncio_mode = \"auto\"\nfilterwarnings = [\"ignore::DeprecationWarning\"]\n\n[tool.coverage.run]\nsource = [\"src/llm\"]\nbranch = true\n\n[tool.coverage.report]\nexclude_lines = [\n    \"pragma: no cover\",\n    \"if TYPE_CHECKING:\",\n    \"raise NotImplementedError\",\n]\n\n[tool.ruff]\nsrc = [\"src\"]\ntarget-version = \"py311\"\n\n[tool.ruff.lint]\nselect = [\"E\", \"F\", \"I\", \"N\", \"W\", \"UP\"]\n# E501: line length is handled by the formatter, not enforced here.\n# UP042: the (str, Enum) mixin is intentional — enum members must compare\n#        and serialize as plain strings across providers. StrEnum changes\n#        str() semantics, so the explicit mixin is kept deliberately.\nignore = [\"E501\", \"UP042\"]\n\n[tool.mypy]\npython_version = \"3.11\"\nmypy_path = \"src\"\nwarn_return_any = true\nwarn_unused_ignores = true\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.affaan-m/adal",
+        "type": "util",
+        "title": ".adal",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": ".adal/README.md",
+            "lang": "md",
+            "bytes": 628,
+            "sha256": "3239a58ed38a0489aabe2135cc1e9ba0279aa31a0abdb28843f9eed020b295ee"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "ECC for AdaL CLI",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 3768,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": ".adal"
+        }
+      },
+      "content": [
+        {
+          "path": ".adal/README.md",
+          "text": "# ECC for AdaL CLI\n\nThis directory contains the ECC configuration for the AdaL CLI harness.\n\n## What is installed\n\n- `rules/` — shared coding rules and guidelines\n- `skills/` — reusable skills\n- `commands/` — slash commands\n- `AGENTS.md` — agent instructions\n\n## Manual install\n\n```bash\nbash ./install.sh --target adal --profile minimal\n```\n\n## Notes\n\n- The `adal` target installs into the project-level `./.adal/` directory.\n- AdaL's own config (`~/.adal/settings.json`, MCP servers, plugins) is **not** touched by ECC install.\n- Use `npx ecc-universal doctor --target adal` to check install health.\n- use an installed\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.affaan-m/claude-plugin",
+        "type": "util",
+        "title": ".claude-plugin",
+        "description": "The agent harness performance optimization system. Skills, instincts, memory, se",
+        "version": "0.1.0",
+        "author": "dev.affaan-m",
+        "files": [
+          {
+            "path": ".claude-plugin/README.md",
+            "lang": "md",
+            "bytes": 1872,
+            "sha256": "7b97d88640ca5f32facdb8ce00f2b5a62a7a00148ab2f91c8cbfaa919318cd27"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 11232,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "affaan-m",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "affaan-m/ECC",
+          "ref": "main",
+          "path": ".claude-plugin"
+        }
+      },
+      "content": [
+        {
+          "path": ".claude-plugin/README.md",
+          "text": "### Plugin Manifest Gotchas\n\nIf you plan to edit `.claude-plugin/plugin.json`, be aware that the Claude plugin validator enforces several **undocumented but strict constraints** that can cause installs to fail with vague errors (for example, `agents: Invalid input`). In particular, component fields must be arrays, `agents` is not a supported manifest field and must not be included in plugin.json, and a `version` field is required for reliable validation and installation.\n\nThese constraints are not obvious from public examples and have caused repeated installation failures in the past. They are documented in detail in `.claude-plugin/PLUGIN_SCHEMA_NOTES.md`, which should be reviewed before making any changes to the plugin manifest.\n\n### Custom Endpoints and Gateways\n\nECC does not override Claude Code transport settings. If Claude Code is configured to run through an official LLM gateway or a compatible custom endpoint, the plugin continues to work because hooks, skills, and any retained legacy command shims execute locally after the CLI starts successfully.\n\nUse Claude Code's own environment/configuration for transport selection, for example:\n\n```bash\nexport ANTHROPIC_BASE_URL=https://your-gateway.example.com\nexport ANTHROPIC_AUTH_TOKEN=your-token\nclaude\n```\n\nRun or self-host any open-source model behind that endpoint. Itô is ECC's preferred compute sponsor: [open the Itô dashboard to sign in and rent or manage GPUs](https://compute.itomarkets.com). Any GPU provider works. That sponsorship link is passive: it does not invoke an RFQ, reserve capacity, change Claude Code transport settings, provision compute, or configure serving. Separately, the opt-in `ecc ito find` bridge invokes the explicitly configured canonical Itô CLI and submits a live authenticated RFQ; it does not reserve capacity. Managed inference through Itô is not live yet.\n"
+        }
+      ]
+    }
+  ]
+}

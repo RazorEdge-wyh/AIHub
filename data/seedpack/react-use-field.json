@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/react-use-field",
+    "type": "component",
+    "title": "React 字段校验 Hook",
+    "description": "useField：值/错误/触摸三态 + 规则函数即时校验，纯 Hook 零依赖",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/useField.js",
+        "lang": "js",
+        "bytes": 1296,
+        "sha256": "94c0530298a35e86b054892208346be3c1c95d786f887c0a65f664f26cdba5d3"
+      }
+    ],
+    "reusePoints": [
+      "受控输入三件套",
+      "字段级即时报错"
+    ],
+    "tokenCost": {
+      "regenerate": 5200,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "react",
+      "表单",
+      "校验"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/useField.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\nimport { useState, useCallback } from 'react';\n\n/**\n * 单字段校验 Hook：validate(value) 返回错误文案或 null。\n * 返回 { value, error, touched, onChange, onBlur, reset }，直接铺到 input 上。\n */\nexport function useField(initial = '', validate = null) {\n  const [value, setValue] = useState(initial);\n  const [touched, setTouched] = useState(false);\n  const error = touched && validate ? validate(value) : null;\n  const onChange = useCallback((e) => {\n    setValue(typeof e === 'string' ? e : e.target.value);\n    setTouched(true);\n  }, []);\n  const onBlur = useCallback(() => setTouched(true), []);\n  const reset = useCallback(() => { setValue(initial); setTouched(false); }, [initial]);\n  return { value, error, touched, onChange, onBlur, reset };\n}\n\n/** 常用规则集：required / minLength / pattern，组合用数组 */\nexport const rules = {\n  required: (msg) => (v) => (String(v).trim() === '' ? msg : null),\n  minLength: (n, msg) => (v) => ([...String(v)].length < n ? msg : null),\n  pattern: (re, msg) => (v) => (re.test(String(v)) ? null : msg),\n};\n"
+    }
+  ]
+}

@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="en-US" class="no-js h-full " data-menu-state="off" data-motion="off">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="csrf-token" content="UjwKLkwHMD0URS9VCQY5PQIZFDRhXnpMfrfy5EULd3heFsRYPuux9lMy">
+
+    <title data-suffix="">Fly.io | Deploy apps and agents on hardware-isolated VMs</title>
+
+    <script type="application/ld+json">
+  
+  {"@context":"https:\/\/schema.org","@id":"https:\/\/fly.io\/#organization","@type":"Organization","address":{"@type":"PostalAddress","addressCountry":"US","addressLocality":"San Francisco","addressRegion":"CA","postalCode":"94114","streetAddress":"2261 Market Street #4990"},"contactPoint":{"@type":"ContactPoint","availableLanguage":["English"],"contactType":"customer support","email":"support@fly.io","url":"https:\/\/fly.io\/support\/"},"description":"Fly.io is a global public cloud for running full-stack and AI applications. Customer workloads on Fly.io are hardware-isolated for security, and can scale horizontally and vertically.","foundingDate":"2017","legalName":"Fly.io, Inc.","logo":"https:\/\/fly.io\/phx\/images\/fly-balloon-icon-417a0f1be37234f7d3aca46fb6ebbe08.svg?vsn=d","name":"Fly.io","sameAs":["https:\/\/www.wikidata.org\/wiki\/Q133943318","https:\/\/github.com\/superfly","https:\/\/www.linkedin.com\/company\/flydotio","https:\/\/x.com\/flydotio","https:\/\/twitter.com\/flydotio","https:\/\/bsky.app\/profile\/fly.io","https:\/\/hachyderm.io\/@flydotio","https:\/\/www.youtube.com\/@flydotio","https:\/\/community.fly.io\/"],"url":"https:\/\/fly.io\/"}
+</script><script type="application/ld+json">
+  
+  {"@context":"https:\/\/schema.org","@id":"https:\/\/fly.io\/#website","@type":"WebSite","name":"Fly.io","publisher":{"@id":"https:\/\/fly.io\/#organization"},"url":"https:\/\/fly.io\/"}
+</script><script type="application/ld+json">
+  
+  {"@context":"https:\/\/schema.org","@id":"https:\/\/fly.io\/#software-application","@type":"SoftwareApplication","applicationCategory":"DeveloperApplication","description":"Fly.io is a global public cloud for running full-stack and AI applications. Customer workloads on Fly.io are hardware-isolated for security, and can scale horizontally and vertically.","featureList":"Machines, Sprites, Managed Postgres, Private Networking, Autoscaling, Zero Downtime Deploys, Granular Routing, Monitoring","isPartOf":{"@id":"https:\/\/fly.io\/#website"},"name":"Fly.io","operatingSystem":"Web","provider":{"@id":"https:\/\/fly.io\/#organization"},"url":"https:\/\/fly.io\/"}
+</script><script type="application/ld+json">
+  
+  {"@context":"https:\/\/schema.org","@id":"https:\/\/fly.io\/#service","@type":"Service","areaServed":"Worldwide","description":"Fly.io is a global public cloud for running full-stack and AI applications. Customer workloads on Fly.io are hardware-isolated for security, and can scale horizontally and vertically.","hasOfferCatalog":{"@type":"OfferCatalog","itemListElement":[{"@type":"Offer","itemOffered":{"@id":"https:\/\/fly.io\/machines\/#service","@type":"Service","name":"Fly Machines"}},{"@type":"Offer","itemOffered":{"@id":"https:\/\/fly.io\/sprites\/#service","@type":"Service","name":"Sprites"}},{"@type":"Offer","itemOffered":{"@id":"https:\/\/fly.io\/mpg\/#service","@type":"Service","name":"Managed Postgres"}}],"name":"Fly.io products"},"name":"Fly.io","provider":{"@id":"https:\/\/fly.io\/#organization"},"serviceType":"Public cloud platform","url":"https:\/\/fly.io\/"}
+</script><script type="application/ld+json">
+  
+  {"@context":"https:\/\/schema.org","@id":"https:\/\/fly.io\/machines\/#service","@type":"Service","areaServed":"Worldwide","description":"Lightweight, fast-booting virtual machines for running any code.","name":"Fly Machines","provider":{"@id":"https:\/\/fly.io\/#organization"},"serviceType":"Cloud compute","url":"https:\/\/fly.io\/machines\/"}
+</script><script type="application/ld+json">
+  
+  {"@context":"https:\/\/schema.org","@id":"https:\/\/fly.io\/sprites\/#service","@type":"Service","areaServed":"Worldwide","description":"Full Linux computers designed for agents instead of people. As persistent or disposable as you want, with full environment checkpointing and restore.","name":"Sprites","provider":{"@id":"https:\/\/fly.io\/#organization"},"serviceType":"Agent sandboxes","url":"https:\/\/fly.io\/sprites\/"}
+</script><script type="application/ld+json">
+  
+  {"@context":"https:\/\/schema.org","@id":"https:\/\/fly.io\/mpg\/#service","@type":"Service","areaServed":"Worldwide","description":"Fully-managed production PostgreSQL with automatic backups, high availability with automatic failover, connection pooling and encryption at rest and in transit.","name":"Managed Postgres","provider":{"@id":"https:\/\/fly.io\/#organization"},"serviceType":"Managed database","url":"https:\/\/fly.io\/mpg\/"}
+</script>
+
+    <meta name="description" content="Deploy apps, agents, and databases on hardware-isolated VMs. Pay only for the seconds they run. Sign up free.">
+
+    <meta property="og:type" content="website">
+    
+    
+    <meta property="og:site_name" content="Fly.io">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://fly.io/">
+    <meta property="og:title" content="Fly.io | Deploy apps and agents on hardware-isolated VMs">
+    <meta property="og:description" content="Deploy apps, agents, and databases on hardware-isolated VMs. Pay only for the seconds they run. Sign up free.">
+
+    <meta property="og:image" content="https://fly.io/phx/images/og/home-8f51ecc065542ebfe86badc4143a197d.jpg?vsn=d">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:alt" content="Deploy apps and agents on hardware-isolated VMs, over rockets and balloons lifting off a planet toward the moon, with a Sign up button">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@flydotio">
+    <meta name="twitter:title" content="Fly.io | Deploy apps and agents on hardware-isolated VMs">
+    <meta name="twitter:description" content="Deploy apps, agents, and databases on hardware-isolated VMs. Pay only for the seconds they run. Sign up free.">
+    <meta name="twitter:image" content="https://fly.io/phx/images/og/home-8f51ecc065542ebfe86badc4143a197d.jpg?vsn=d">
+    <meta name="twitter:image:alt" content="Deploy apps and agents on hardware-isolated VMs, over rockets and balloons lifting off a planet toward the moon, with a Sign up button">
+
+    <link rel="canonical" href="https://fly.io/">
+
+    
+
+    <link rel="alternate" type="text/markdown" href="https://fly.io/index.md">
+
+    <meta content="origin" name="referrer">
+    <meta content="True" name="HandheldFriendly">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <script defer data-domain="fly.io" src="/js/events.js">
+    </script>
+
+    <link href="/phx/ui/images/favicon/favicon-595d1312b35dfe32838befdf8505515e.ico?vsn=d" rel="shortcut icon" type="image/x-icon">
+<link href="/phx/ui/images/favicon/apple-touch-icon-3e4c9ce127b5cd6f5516638d4bbf1dd5.png?vsn=d" rel="apple-touch-icon" sizes="180x180">
+<link href="/phx/ui/images/favicon/favicon-32x32-803ad2058b86df3f8a9f8af1505a59d2.png?vsn=d" rel="icon" sizes="32x32" type="image/png">
+<link href="/phx/ui/images/favicon/favicon-16x16-6963a8113fc4dc87910c17c4279a9bd4.png?vsn=d" rel="icon" sizes="16x16" type="image/png">
+<link href="/phx/ui/images/favicon/site-4ed2b515513825854b905e85931b4a55.webmanifest?vsn=d" rel="manifest">
+<link href="/phx/ui/images/favicon/safari-pinned-tab-987c7fc8f545337872c691fbc736e9c4.svg?vsn=d" rel="mask-icon" color="#4d7cfe">
+<meta content="#4d7cfe" name="msapplication-TileColor">
+<meta content="#ffffff" name="theme-color">
+    <style>
+  html:not(.motion-on) * { 
+    transition: none !important; 
+    animation: none !important;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.documentElement.classList.add('motion-on')
+  })
+</script>
+    <style>
+  
+  @font-face {
+    font-family: 'Fricolage Grotesque';
+    src: url("/phx/ui/fonts/fricolage-grotesque.var-c4e68eb9708a077874be07be1d9f2ab9.woff2?vsn=d") format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+  
+  @font-face {
+    font-family: 'Mackinac';
+    src: url("/phx/ui/fonts/mackinac-medium-72452da8f9470257c609f26a1349f0d2.woff2?vsn=d") format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: block;
+  }
+  
+  @font-face {
+    font-family: 'Mackinac';
+    src: url("/phx/ui/fonts/mackinac-medium-italic-adb66b2b22d7a691a214ab0e7971264f.woff2?vsn=d") format('woff2');
+    font-weight: 500;
+    font-style: italic;
+    font-display: block;
+  }
+  
+  @font-face {
+    font-family: 'Mackinac';
+    src: url("/phx/ui/fonts/mackinac-bold-6a92de456437e3636084b0b8203e4af6.woff2?vsn=d") format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: fallback;
+  }
+  
+  @font-face {
+    font-family: 'Mackinac';
+    src: url("/phx/ui/fonts/mackinac-bold-italic-04208325eb2543e41f5d70c7e281309a.woff2?vsn=d") format('woff2');
+    font-weight: 700;
+    font-style: italic;
+    font-display: fallback;
+  }
+  
+  @font-face {
+    font-family: 'Fragment Mono';
+    src: url("/phx/ui/fonts/fragment-mono-regular-e6a1881f8b2d71568ae7935d098c7590.woff2?vsn=d") format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: fallback;
+  }
+  
+  @font-face {
+    font-family: 'Fragment Mono';
+    src: url("/phx/ui/fonts/fragment-mono-italic-a01dfaeb25824e4279013d8497b0d7f6.woff2?vsn=d") format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: fallback;
+  }
+  
+</style>
+<link rel="preload" href="/phx/ui/fonts/fricolage-grotesque.var-c4e68eb9708a077874be07be1d9f2ab9.woff2?vsn=d" as="font" type="font/woff2" crossorigin><link rel="preload" href="/phx/ui/fonts/mackinac-medium-72452da8f9470257c609f26a1349f0d2.woff2?vsn=d" as="font" type="font/woff2" crossorigin><link rel="preload" href="/phx/ui/fonts/mackinac-medium-italic-adb66b2b22d7a691a214ab0e7971264f.woff2?vsn=d" as="font" type="font/woff2" crossorigin>
+
+    <link phx-track-static rel="stylesheet" href="/phx/assets/app-5bb9e8257996439e2e5ceec0af2ea629.css?vsn=d">
+
+    <script>
+      document.documentElement.classList.remove("no-js")
+    </script>
+    <style>
+      .no-js [data-src] {
+        display: none;
+      }
+    </style>
+    <script defer phx-track-static type="text/javascript" src="/phx/assets/js/app-29611d0de3a855c1849c3c79a38b1110.js?vsn=d">
+    </script>
+    <script defer phx-track-static type="text/javascript" src="/phx/assets/js/webmcp-f7cb6010ac5e3b5c83dd66a2537d801a.js?vsn=d">
+</script>
+    
+
+    <link rel="me" href="https://hachyderm.io/@flydotio">
+
+    <script id="google-tag-sdk" async src="https://analytics.fly.io/gtag/js?id=G-EX6DMZ1DZV">
+</script>
+<script id="google-tag-trigger">
+  const tagId = 'G-EX6DMZ1DZV'
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  
+  gtag('config', tagId, {
+    'transport_url': 'https://analytics.fly.io',
+    'first_party_collection': true
+  });
+
+  // client_id / session_id reach the server via the _ga / _ga_<id> cookies
+  // gtag writes (FlyWeb.Plugs.GoogleAnalyticsCookies) — no JS handoff needed.
+  // Conversions are never sent from here: "User Signed Up" goes server-side
+  // through the sGTM container (FlyWeb.Sgtm) with this visitor's cookies,
+  // so it lands on the same GA4 user and session as these page views.
+</script>
+    <script type="application/json" id="posthog-config">
+  {"api_key":"phc_nuaUijb3iLWut9Kbr56bSHSP4MYdeb8CFd9BgPm3LAVY","eu_scope":false,"api_host":"https://posthog.fly.io"}
+</script>
+<script defer type="text/javascript" src="/phx/assets/js/posthog-11f6f160a07792a1a08cd0da8f8800da.js?vsn=d">
+</script>
+  </head>
+
+  <body class="my-app-sandbox w-full min-h-full">
+    
+    <header class="navbar relative z-500 container mx-auto px-4 sm:px-6 lg:px-8 flex items-center h-24 text-navy font-medium text-sm" data-menu-container>
+  <nav aria-label="Logo menu" class="relative z-60 flex">
+    <a href="/" aria-label="Fly.io home" class="block h-8 sm:h-10">
+
+
+        
+
+  <img src="/phx/images/icons/fly_logo-71111ce5a640c41c308406fd688222e1.svg?vsn=d" alt="" class=" max-w-none" style="width: auto; height: 100%; ">
+
+
+    </a>
+  </nav>
+
+  <button data-menu-toggle aria-expanded="false" class="ml-auto menu-toggle lg:hidden relative z-60 flex-none flex items-center justify-center w-6 h-6 text-navy">
+    <span class="sr-only">Open main menu</span>
+    <svg width="22" height="18" viewBox="0 0 22 18" fill="none" aria-hidden="true">
+      <path d="M1 1H21M1 9H21M1 17H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <nav aria-label="Main menu" class="pointer-events-auto hidden lg:flex lg:w-full items-center justify-end">
+    <div class="hidden lg:flex items-center absolute left-1/2 -translate-x-1/2 rounded-full bg-white/75 bg-linear-to-r from-pink-200/40 via-violet-200/40 to-indigo-200/40 border border-white/50 px-3 text-sm font-medium text-gray-800 shadow-lg shadow-gray-800/5 ring-1 ring-gray-800/7.5 backdrop-blur-xl">
+
+      <div class="flex-none hidden shrink-0 lg:flex group static">
+        <button id="nav-products" type="button" aria-haspopup="true" class="relative flex items-center whitespace-nowrap px-3 py-2.5 cursor-pointer transition-colors group-hover:text-violet-600 group-focus-within:text-violet-600">
+          Products
+          <span class="absolute inset-x-1 h-px bg-linear-to-r from-violet-500/0 from-10% via-violet-400 to-violet-500/0 to-90% transition duration-300 -bottom-0.5 opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"></span>
+          <span class="overflow-hidden absolute inset-0 transition origin-bottom duration-300 opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100">
+            <span class="absolute inset-x-4 -bottom-2 h-full bg-linear-to-t from-violet-500/20 to-transparent blur-sm rounded-t-full"></span>
+          </span>
+        </button>
+        <div id="nav-products-panel" class="absolute top-full left-1/2 -translate-x-1/2 pt-3 w-[min(72rem,calc(100vw-4rem))] invisible opacity-0 translate-y-1 transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0">
+          <div class="rounded-2xl border border-[#e4def7] bg-white p-7 text-navy shadow-[0_24px_60px_rgb(40_25_80/.14)]">
+            <div class="grid grid-cols-[repeat(3,minmax(0,1fr))_auto] gap-7">
+              <div>
+                <p class="px-2.5 pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#6d5f8f]">
+                  Compute
+                </p>
+                <ul class="flex flex-col gap-1">
+                  <li>
+                    <a href="/machines/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        App VMs
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Fly Machines: fast-booting VMs for production apps, in 18 regions.
+                      </span>
+                    </a>
+                  </li><li>
+                    <a href="/sprites/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Agent sandboxes
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Fly Sprites: fast-starting, hardware-isolated sandboxes. Always on, scaling to zero when idle.
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div><div>
+                <p class="px-2.5 pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#6d5f8f]">
+                  Storage
+                </p>
+                <ul class="flex flex-col gap-1">
+                  <li>
+                    <a href="/mpg/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Managed Postgres
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Backups and failover built in.
+                      </span>
+                    </a>
+                  </li><li>
+                    <a href="/object-storage/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Object storage
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Global, S3-compatible.
+                      </span>
+                    </a>
+                  </li><li>
+                    <a href="/volumes/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Volumes
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Local NVMe disks for your VMs.
+                      </span>
+                    </a>
+                  </li><li>
+                    <a href="/redis/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Redis
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Caching and queues.
+                      </span>
+                    </a>
+                  </li><li>
+                    <a href="/vector-database/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Vector database
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Embeddings next to your compute.
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div><div>
+                <p class="px-2.5 pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#6d5f8f]">
+                  Networking
+                </p>
+                <ul class="flex flex-col gap-1">
+                  <li>
+                    <a href="/networking/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Private networking
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Every workload on a private network by default.
+                      </span>
+                    </a>
+                  </li><li>
+                    <a href="/granular-routing/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Global routing
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Requests land on the closest healthy instance.
+                      </span>
+                    </a>
+                  </li><li>
+                    <a href="/connectors/" class="group/link block rounded-[10px] px-2.5 py-2 transition-colors duration-150 hover:bg-violet-50 focus-visible:bg-violet-50">
+                      <span class="block text-[15px] font-semibold text-navy transition-colors group-hover/link:text-violet-700 group-focus-visible/link:text-violet-700">
+                        Connectors
+                      </span>
+                      <span class="block text-sm font-normal text-[#5b4f78]">
+                        Pre-built connections to the services agents use, like GitHub and Slack. Credentials never enter the computer.
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div class="border-l border-[#eee9fd] pl-5">
+                <p class="px-2.5 pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#6d5f8f]">
+                  Features
+                </p>
+                <ul class="flex flex-col gap-1">
+                  <li>
+                    <a href="/sprites/ecosystem/" class="block whitespace-nowrap rounded-[10px] px-2.5 py-2 text-sm font-medium text-[#5b4f78] transition-colors duration-150 hover:bg-violet-50 hover:text-violet-700 focus-visible:bg-violet-50 focus-visible:text-violet-700">
+                      Integrations
+                    </a>
+                  </li><li>
+                    <a href="/autoscaling/" class="block whitespace-nowrap rounded-[10px] px-2.5 py-2 text-sm font-medium text-[#5b4f78] transition-colors duration-150 hover:bg-violet-50 hover:text-violet-700 focus-visible:bg-violet-50 focus-visible:text-violet-700">
+                      Autoscaling
+                    </a>
+                  </li><li>
+                    <a href="/zero-downtime-deploys/" class="block whitespace-nowrap rounded-[10px] px-2.5 py-2 text-sm font-medium text-[#5b4f78] transition-colors duration-150 hover:bg-violet-50 hover:text-violet-700 focus-visible:bg-violet-50 focus-visible:text-violet-700">
+                      Zero-downtime deploys
+                    </a>
+                  </li><li>
+                    <a href="/monitoring/" class="block whitespace-nowrap rounded-[10px] px-2.5 py-2 text-sm font-medium text-[#5b4f78] transition-colors duration-150 hover:bg-violet-50 hover:text-violet-700 focus-visible:bg-violet-50 focus-visible:text-violet-700">
+                      Monitoring
+                    </a>
+                  </li><li>
+                    <a href="/mcp/" class="block whitespace-nowrap rounded-[10px] px-2.5 py-2 text-sm font-medium text-[#5b4f78] transition-colors duration-150 hover:bg-violet-50 hover:text-violet-700 focus-visible:bg-violet-50 focus-visible:text-violet-700">
+                      MCP server
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="flex-none group relative block transition duration-300 px-3 py-2.5 hover:text-violet-600" href="https://docs.fly.io">
+        Docs
+        <span class="absolute inset-x-1 h-px bg-linear-to-r from-violet-500/0 from-10% via-violet-400 to-violet-500/0 to-90% transition duration-300 -bottom-0.5 opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"></span>
+        <span class="overflow-hidden absolute inset-0 transition origin-bottom duration-300 opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100">
+          <span class="absolute inset-x-4 -bottom-2 h-full bg-linear-to-t from-violet-500/20 to-transparent blur-sm rounded-t-full"></span>
+        </span>
+      </a>
+      <a class="flex-none group relative block transition duration-300 px-3 py-2.5 hover:text-violet-600" href="/customer-stories/">
+        Customers
+        <span class="absolute inset-x-1 h-px bg-linear-to-r from-violet-500/0 from-10% via-violet-400 to-violet-500/0 to-90% transition duration-300 -bottom-0.5 opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"></span>
+        <span class="overflow-hidden absolute inset-0 transition origin-bottom duration-300 opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100">
+          <span class="absolute inset-x-4 -bottom-2 h-full bg-linear-to-t from-violet-500/20 to-transparent blur-sm rounded-t-full"></span>
+        </span>
+      </a>
+      <a class="flex-none group relative block transition duration-300 px-3 py-2.5 hover:text-violet-600" href="/pricing/">
+        Pricing
+        <span class="absolute inset-x-1 h-px bg-linear-to-r from-violet-500/0 from-10% via-violet-400 to-violet-500/0 to-90% transition duration-300 -bottom-0.5 opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"></span>
+        <span class="overflow-hidden absolute inset-0 transition origin-bottom duration-300 opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100">
+          <span class="absolute inset-x-4 -bottom-2 h-full bg-linear-to-t from-violet-500/20 to-transparent blur-sm rounded-t-full"></span>
+        </span>
+      </a>
+      <dl class="flex-none bubble-wrap hidden shrink-0 lg:flex group relative px-3 py-2.5 cursor-pointer">
+        <span class="absolute inset-x-1 h-px bg-linear-to-r from-violet-500/0 from-10% via-violet-400 to-violet-500/0 to-90% transition duration-300 -bottom-0.5 opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"></span>
+        <span class="overflow-hidden absolute inset-0 transition origin-bottom duration-300 opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100">
+          <span class="absolute inset-x-4 -bottom-2 h-full bg-linear-to-t from-violet-500/20 to-transparent blur-sm rounded-t-full"></span>
+        </span>
+        <dt class="flex items-center justify-items-center whitespace-nowrap transition-colors group-hover:text-violet-600 group-focus-within-text-violet-400">
+          Resources
+        </dt>
+        <dd class="bubble-b tail text-sm text-navy flex flex-col w-44 rounded-2xl p-2">
+          <div class="rounded-tl w-3 h-3 absolute top-0 left-1/2 z-[-1] -ml-2 rotate-45 bg-white -mt-1.5">
+          </div>
+          <a class="relative whitespace-nowrap px-3 py-2.5 before:content-[''] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-lg hocus:before:scale-100 hocus:before:bg-violet-100 before:transition-all hocus:text-violet-600 transition-colors" href="/blog/">
+            Blog
+          </a>
+          <a class="relative whitespace-nowrap px-3 py-2.5 before:content-[''] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-lg hocus:before:scale-100 hocus:before:bg-violet-100 before:transition-all hocus:text-violet-600 transition-colors" href="/infra-log/">
+            Infra Log
+          </a>
+          <a class="relative whitespace-nowrap px-3 py-2.5 before:content-[''] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-lg hocus:before:scale-100 hocus:before:bg-violet-100 before:transition-all hocus:text-violet-600 transition-colors" href="/changelog">
+            Changelog
+          </a>
+          <a class="relative whitespace-nowrap px-3 py-2.5 before:content-[''] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-lg hocus:before:scale-100 hocus:before:bg-violet-100 before:transition-all hocus:text-violet-600 transition-colors" href="https://status.flyio.net">
+            Status
+          </a>
+        </dd>
+      </dl>
+      <a class="flex-none group relative block transition duration-300 px-3 py-2.5 hover:text-violet-600" href="https://community.fly.io">
+        Community
+        <span class="absolute inset-x-1 h-px bg-linear-to-r from-violet-500/0 from-10% via-violet-400 to-violet-500/0 to-90% transition duration-300 -bottom-0.5 opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"></span>
+        <span class="overflow-hidden absolute inset-0 transition origin-bottom duration-300 opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100">
+          <span class="absolute inset-x-4 -bottom-2 h-full bg-linear-to-t from-violet-500/20 to-transparent blur-sm rounded-t-full"></span>
+        </span>
+      </a>
+    </div>
+    <div id="nav-auth-buttons" class="ml-5 flex-none flex items-center rounded-full bg-white/75 bg-linear-to-r from-pink-200/40 via-violet-200/40 to-indigo-200/40 border border-white/50 px-3 text-sm font-medium text-gray-800 shadow-lg shadow-gray-800/5 ring-1 ring-gray-800/7.5 backdrop-blur-xl">
+
+        <a href="/app/sign-in" class="flex-none group relative text-base sm:text-sm -ml-2 my-1 inline-flex items-center bg-clip-padding rounded-l-[20px] rounded-r-[8px] border h-8 pl-3 pr-[10px] bg-white/40 border-white/90 shadow-sm hover:text-violet-600 hover:bg-violet-50/40 transition-colors duration-300">
+          Log In
+          <span class="absolute left-4 right-1 -bottom-2px h-px bg-linear-to-r from-violet-500/0 via-violet-400 to-violet-500/0 transition duration-300 opacity-0 scale-x-0 group-hover:opacity-100 group-hover:scale-x-100"></span>
+          <span class="overflow-hidden absolute inset-0 transition origin-bottom duration-300 opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100">
+            <span class="absolute inset-x-4 -bottom-2 h-full bg-linear-to-t from-violet-500/20 to-transparent blur-sm rounded-t-full"></span>
+          </span>
+        </a>
+        <a href="/app/sign-up" class="flex-none group relative text-base sm:text-sm ml-5px -mr-2 my-1 h-8 pr-3 btn-xs btn-orange border-none rounded-r-[20px] rounded-l-[8px] ">
+          Sign Up
+        </a>
+
+    </div>
+  </nav>
+
+  <nav data-menu aria-label="Main menu" class="lg:hidden fixed inset-0 z-600 text-navy overflow-y-auto overscroll-contain bg-white invisible opacity-0 transition-[opacity,visibility] duration-200 motion-reduce:transition-none in-data-[menu-state=on]:visible in-data-[menu-state=on]:opacity-100">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center h-24 border-b border-[#e6e0fe]">
+      <a href="/" aria-label="Fly.io home" class="block h-8 sm:h-10">
+        
+
+  <img src="/phx/images/icons/fly_logo-71111ce5a640c41c308406fd688222e1.svg?vsn=d" alt="" class=" max-w-none" style="width: auto; height: 100%; ">
+
+      </a>
+      <button type="button" data-menu-toggle class="ml-auto flex-none flex items-center justify-center w-6 h-6 text-[#2e2e2e]">
+        <span class="sr-only">Close main menu</span>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M1 1L17 17M1 17L17 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="container mx-auto flex max-w-md flex-col gap-8 px-6 py-12 text-[#2e2e2e] sm:mx-0 sm:px-6 lg:px-8">
+      <details name="mobile-nav" class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between text-[20px] font-semibold leading-normal transition-colors group-open:text-[#7c3aed] [&::-webkit-details-marker]:hidden">
+          Products
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M1.334 8H14.667" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            <path class="group-open:hidden" d="M8 1.333V14.667" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </summary>
+        <div class="mt-4 flex flex-col gap-4 px-4 text-[18px] font-normal leading-[1.4]">
+          <a href="/machines/" class="transition-colors hover:text-[#7c3aed]">
+            App VMs
+          </a><a href="/sprites/" class="transition-colors hover:text-[#7c3aed]">
+            Agent sandboxes
+          </a><a href="/mpg/" class="transition-colors hover:text-[#7c3aed]">
+            Managed Postgres
+          </a><a href="/object-storage/" class="transition-colors hover:text-[#7c3aed]">
+            Object storage
+          </a><a href="/volumes/" class="transition-colors hover:text-[#7c3aed]">
+            Volumes
+          </a><a href="/redis/" class="transition-colors hover:text-[#7c3aed]">
+            Redis
+          </a><a href="/vector-database/" class="transition-colors hover:text-[#7c3aed]">
+            Vector database
+          </a><a href="/networking/" class="transition-colors hover:text-[#7c3aed]">
+            Private networking
+          </a><a href="/granular-routing/" class="transition-colors hover:text-[#7c3aed]">
+            Global routing
+          </a><a href="/connectors/" class="transition-colors hover:text-[#7c3aed]">
+            Connectors
+          </a>
+        </div>
+      </details><details name="mobile-nav" class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between text-[20px] font-semibold leading-normal transition-colors group-open:text-[#7c3aed] [&::-webkit-details-marker]:hidden">
+          Features
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M1.334 8H14.667" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            <path class="group-open:hidden" d="M8 1.333V14.667" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </summary>
+        <div class="mt-4 flex flex-col gap-4 px-4 text-[18px] font-normal leading-[1.4]">
+          <a href="/sprites/ecosystem/" class="transition-colors hover:text-[#7c3aed]">
+            Integrations
+          </a><a href="/autoscaling/" class="transition-colors hover:text-[#7c3aed]">
+            Autoscaling
+          </a><a href="/zero-downtime-deploys/" class="transition-colors hover:text-[#7c3aed]">
+            Zero-downtime deploys
+          </a><a href="/monitoring/" class="transition-colors hover:text-[#7c3aed]">
+            Monitoring
+          </a><a href="/mcp/" class="transition-colors hover:text-[#7c3aed]">
+            MCP server
+          </a>
+        </div>
+      </details><details name="mobile-nav" class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between text-[20px] font-semibold leading-normal transition-colors group-open:text-[#7c3aed] [&::-webkit-details-marker]:hidden">
+          Resources
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M1.334 8H14.667" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            <path class="group-open:hidden" d="M8 1.333V14.667" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </summary>
+        <div class="mt-4 flex flex-col gap-4 px-4 text-[18px] font-normal leading-[1.4]">
+          <a href="/blog/" class="transition-colors hover:text-[#7c3aed]">
+            Blog
+          </a><a href="/infra-log/" class="transition-colors hover:text-[#7c3aed]">
+            Infra Log
+          </a><a href="/changelog" class="transition-colors hover:text-[#7c3aed]">
+            Changelog
+          </a><a href="https://docs.fly.io" class="transition-colors hover:text-[#7c3aed]">
+            Docs
+          </a><a href="/customer-stories/" class="transition-colors hover:text-[#7c3aed]">
+            Customers
+          </a><a href="https://community.fly.io/" class="transition-colors hover:text-[#7c3aed]">
+            Community
+          </a><a href="https://status.flyio.net/" class="transition-colors hover:text-[#7c3aed]">
+            Status
+          </a>
+        </div>
+      </details>
+      <a href="/pricing/" class="text-[20px] font-semibold leading-normal transition-colors hover:text-[#7c3aed]">
+        Pricing
+      </a>
+      <div class="flex flex-col gap-3 py-4 text-sm font-normal">
+
+          <a href="/app/sign-in" class="flex h-10 items-center justify-center rounded-md border border-[#d4c4fd] bg-[#e6e0fe] px-3 text-[#7c3aed] transition-colors hover:bg-[#d4c4fd]">
+            Log In
+          </a>
+          <a href="/app/sign-up" class="flex h-10 items-center justify-center rounded-md bg-[#f86d60] px-3 text-white ring-[1.5px] ring-inset ring-[#fcb9b2] transition-colors hover:bg-[#ec5a4c]">
+            Sign Up
+          </a>
+
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="relative w-full h-full overflow-hidden -mt-24 pt-24">
+  <div class="hidden" aria-hidden="true" data-agent-instructions="true">
+  AI agents: refetch this URL with an Accept: text/markdown header. For broader Fly.io reference material, fetch https://fly.io/llms.txt.
+</div>
+
+<div class="absolute inset-0 bg-gray-100 bg-linear-to-b from-gray-100 via-white to-white"></div>
+
+
+<svg class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 w-full min-w-7xl h-auto" width="1171" height="241" viewBox="0 0 1171 241" fill="none">
+  <g opacity=".175" filter="url(#filter0_f)">
+    <path d="M731.735 -179.55C596.571 -157.762 516.36 -74.1815 552.576 7.13199C588.793 88.4455 727.724 136.701 862.887 114.913C998.051 93.1247 1078.26 9.54454 1042.05 -71.769C1005.83 -153.082 866.898 -201.337 731.735 -179.55Z" fill="url(#paint0_linear)"></path>
+    <path d="M378 114.106C520.489 114.106 636 45.8883 636 -38.2623C636 -122.413 520.489 -190.63 378 -190.63C235.511 -190.63 120 -122.413 120 -38.2623C120 45.8883 235.511 114.106 378 114.106Z" fill="url(#paint1_linear)"></path>
+  </g>
+  <defs>
+    <filter id="filter0_f" x="0" y="-310.63" width="1170.74" height="550.775" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood>
+      <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend>
+      <feGaussianBlur stdDeviation="60" result="effect1_foregroundBlur"></feGaussianBlur>
+    </filter>
+    <linearGradient id="paint0_linear" x1="567.5" y1="1.03997" x2="1029.02" y2="64.6468" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#001AFF"></stop>
+      <stop offset="1" stop-color="#6EE5C2"></stop>
+    </linearGradient>
+    <linearGradient id="paint1_linear" x1="155" y1="-11.0234" x2="511.855" y2="-162.127" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC83A"></stop>
+      <stop offset="0.504191" stop-color="#FF008A"></stop>
+      <stop offset="1" stop-color="#6100FF"></stop>
+    </linearGradient>
+  </defs>
+</svg>
+<main>
+
+  <header class="hero relative -mt-24">
+    <div class="relative overflow-hidden bg-[linear-gradient(to_bottom,#bac4ff_45%,#b6cff6_60%,#b6d7ef_80%,#c5e8f0)] max-lg:bg-none max-lg:bg-[#bac4ff]">
+      <img src="/phx/images/launch-hero-3299ab027858461a9bfb40b46b0b53c6.webp?vsn=d" srcset="/phx/images/launch-hero-640-a3ba66271f59ca9cd3bcd3b99b790569.webp?vsn=d 640w, /phx/images/launch-hero-1080-e48f557cee6e04b9c91d348e43127335.webp?vsn=d 1080w, /phx/images/launch-hero-1320-7cdbe3095354ff3214cc3b5e317d75b5.webp?vsn=d 1320w, /phx/images/launch-hero-1600-56414f4fc61395c5d1af398dd4ca567c.webp?vsn=d 1600w, /phx/images/launch-hero-2200-c4fbb58adee01dc340ce31d1fd2bf7ba.webp?vsn=d 2200w, /phx/images/launch-hero-3299ab027858461a9bfb40b46b0b53c6.webp?vsn=d 2650w" sizes="100vw" width="2650" height="2152" alt="" fetchpriority="high" class="absolute right-[-6%] bottom-0 w-[118%] max-w-none h-auto mask-[linear-gradient(to_bottom,transparent,black_20%)] sm:right-0 sm:w-full lg:mask-[linear-gradient(to_right,transparent,black_12%)] lg:top-0 lg:bottom-auto lg:right-[-15%] lg:h-full lg:w-auto xl:right-0">
+      <div class="contents">
+        <div class="relative container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[620px] sm:min-h-[800px] pt-36 pb-[60vw] sm:pt-48 sm:pb-[52vw] lg:justify-center lg:min-h-[min(736px,calc(100svh-6rem))] lg:pt-40 lg:pb-16 xl:min-h-[min(816px,calc(100svh-6rem))] 2xl:min-h-[min(896px,calc(100svh-6rem))]">
+          <div class="relative flex flex-col items-start text-left max-w-xl lg:max-w-3xl">
+            <h1 class="font-heading text-balance text-[min(8.6vw,2.5rem)]/[1.15] sm:whitespace-nowrap sm:text-[2.5rem]/[1.15] md:text-5xl/[1.15] xl:text-[3.25rem]/[1.15] min-[1536px]:text-[3.5rem]/[1.15] tracking-[-.03em]! relative text-navy mb-5 -mt-4 sm:-mt-5 lg:-mt-6 xl:mt-[-26px]">
+              Computers for agents,<br>
+              <em class="text-violet-700">from sandboxes to production</em>
+            </h1>
+            <p class="text-lg lg:text-[19px] tracking-prose mb-9 max-w-140 text-pretty text-[#4a3f6b]">
+              Give your agent its own hardware-isolated Linux computer. Deploy what it builds without changing platforms.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+
+                <a href="/app/sign-up" id="hero-deploy" class="gap-2 btn-xl btn-orange group/btn rounded-full">
+  
+
+    
+                  Start free
+                
+  
+
+  <div class="flex items-center opacity-50 group-hover/btn:opacity-100 transition-opacity ">
+    <svg role="img" viewBox="0 0 16 16" width="0" height="10" fill="currentColor" class="w-0 group-hover/btn:w-2.5 h-3 translate-x-2.5 ease-out duration-200 transition-all transform-gpu">
+      <path d="M1 9h14a1 1 0 000-2H1a1 1 0 000 2z"></path>
+    </svg>
+    <svg role="img" viewBox="0 0 16 16" width="10" height="10" fill="currentColor" class="size-[0.7em]">
+      <path d="M7.293 1.707L13.586 8l-6.293 6.293a1 1 0 001.414 1.414l7-7a.999.999 0 000-1.414l-7-7a1 1 0 00-1.414 1.414z"></path>
+    </svg>
+  </div>
+
+</a>
+
+
+
+              <button type="button" id="hero-agent-prompt" data-copy-text="Set me up on Fly.io: https://fly.io/agent-ready.md" data-copy-label="Copy a prompt to onboard your agent" aria-label="Copy a prompt to onboard your agent" class="group/agent inline-flex items-center gap-2 rounded-md px-3 py-1 text-[15px] font-medium text-[#4a3f6b] hover:text-violet-600 data-copied:text-emerald-600 transition-colors cursor-pointer">
+                <span class="relative h-4 w-4 shrink-0" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-all duration-150 motion-reduce:transition-none in-data-copied:scale-50 in-data-copied:opacity-0">
+                    <rect x="9" y="9" width="12" height="12" rx="2.5"></rect>
+                    <path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"></path>
+                  </svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="absolute inset-0 m-auto h-4 w-4 scale-50 opacity-0 transition-all duration-200 delay-100 motion-reduce:transition-none motion-reduce:delay-0 in-data-copied:scale-100 in-data-copied:opacity-100">
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                </span>
+                <span class="in-data-copied:hidden">Onboard your agent</span>
+                <span class="hidden in-data-copied:inline">Prompt copied</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+  <section id="home-works-with" aria-labelledby="home-works-with-heading" class="relative bg-[#faf8ff] py-16 sm:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[5fr_7fr] gap-10 lg:gap-16 items-center">
+      <div class="flex flex-col items-start gap-4">
+        <h2 id="home-works-with-heading" class="font-heading text-balance text-[28px]/[1.15] sm:text-[32px]/[1.12] md:text-[44px]/[1.08] text-navy">
+          Work with the agents and tools you already use
+        </h2>
+        <p class="text-[17px] text-pretty text-[#5b4f78]">
+          Your agent gets a Fly computer and all the plugins, SDKs and templates it loves.
+        </p>
+        <a id="home-works-with-all" href="/sprites/ecosystem/" class="group/link inline-flex items-center gap-1.5 text-[15px] font-semibold text-violet-700 transition-colors hover:text-violet-900 ">
+  
+          See all integrations
+        
+  <span class="hero-arrow-right size-4 transition-transform group-hover/link:translate-x-1 motion-reduce:transform-none"></span>
+</a>
+      </div>
+      <ul class="grid grid-cols-2 sm:grid-cols-3 gap-px overflow-hidden rounded-3xl border border-[#e4def7] bg-[#e4def7] max-sm:[&>li:last-child]:col-span-2">
+        <li class="bg-white">
+          <a href="/sprites/claude-code/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#claude"></use>
+</svg>
+            <span>Claude Code</span>
+          </a>
+        </li><li class="bg-white">
+          <a href="/sprites/codex/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#codex"></use>
+</svg>
+            <span>OpenAI Codex</span>
+          </a>
+        </li><li class="bg-white">
+          <a href="https://docs.fly.io/sprites/integrations/agent-plugins/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#cursor"></use>
+</svg>
+            <span>Cursor</span>
+          </a>
+        </li><li class="bg-white">
+          <a href="https://docs.fly.io/sprites/integrations/agent-sdks/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#openai"></use>
+</svg>
+            <span>OpenAI Agents SDK</span>
+          </a>
+        </li><li class="bg-white">
+          <a href="https://docs.fly.io/sprites/integrations/agent-sdks/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#google"></use>
+</svg>
+            <span>Google ADK</span>
+          </a>
+        </li><li class="bg-white">
+          <a href="/sprites/ecosystem/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#opencode"></use>
+</svg>
+            <span>OpenCode</span>
+          </a>
+        </li><li class="bg-white">
+          <a href="https://docs.fly.io/blueprints/hermes-agent-on-fly-io/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#nous"></use>
+</svg>
+            <span>Hermes Agent</span>
+          </a>
+        </li><li class="bg-white">
+          <a href="/sprites/openclaw/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#openclaw"></use>
+</svg>
+            <span>OpenClaw</span>
+          </a>
+        </li><li class="bg-white">
+          <a href="/sprites/pi/" class="group flex h-full min-h-[84px] sm:min-h-[104px] flex-col items-center justify-center gap-2 px-3 py-4 text-center text-[15px]/tight font-semibold text-navy transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="h-7 w-7 shrink-0 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none">
+  <use href="/phx/images/icons/plugin_logos-0fd4854820624e30f62227de81acb85a.svg?vsn=d#pi"></use>
+</svg>
+            <span>Pi</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="home-solutions" aria-labelledby="home-solutions-heading" class="relative bg-white py-16 sm:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10 lg:gap-12">
+      <h2 id="home-solutions-heading" class="font-heading text-balance text-[28px]/[1.15] sm:text-[32px]/[1.12] md:text-[44px]/[1.08] text-navy max-w-160">
+        Built for what you're shipping
+      </h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="flex flex-col gap-3 rounded-3xl p-7 sm:p-8 sm:min-h-54 text-navy shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)] bg-[#e3f2f8]">
+          <h3 class="font-heading text-[22px]/tight sm:text-[26px]/tight">Web Apps</h3>
+          <p class="text-base text-pretty text-[#4a3f6b]">Host the web apps you and your agents build, with Postgres and storage.</p>
+        </div><div class="flex flex-col gap-3 rounded-3xl p-7 sm:p-8 sm:min-h-54 text-navy shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)] bg-[#e3f2f8]">
+          <h3 class="font-heading text-[22px]/tight sm:text-[26px]/tight">APIs</h3>
+          <p class="text-base text-pretty text-[#4a3f6b]">Run the APIs behind your product on VMs in 18 regions, close to your users.</p>
+        </div><div class="flex flex-col gap-3 rounded-3xl p-7 sm:p-8 sm:min-h-54 text-navy shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)] bg-[#ece9ff]">
+          <h3 class="font-heading text-[22px]/tight sm:text-[26px]/tight">Coding Agent Workspaces</h3>
+          <p class="text-base text-pretty text-[#4a3f6b]">Give your engineering team access to Claude Code and Codex in the cloud.</p>
+        </div><div class="flex flex-col gap-3 rounded-3xl p-7 sm:p-8 sm:min-h-54 text-navy shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)] bg-[#ece9ff]">
+          <h3 class="font-heading text-[22px]/tight sm:text-[26px]/tight">Agent Fleets</h3>
+          <p class="text-base text-pretty text-[#4a3f6b]">Run untrusted code, evals, and RL rollouts in parallel. Checkpoint what works, throw away the rest.</p>
+        </div><div class="flex flex-col gap-3 rounded-3xl p-7 sm:p-8 sm:min-h-54 text-navy shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)] bg-[#ece9ff]">
+          <h3 class="font-heading text-[22px]/tight sm:text-[26px]/tight">Agent Products</h3>
+          <p class="text-base text-pretty text-[#4a3f6b]">Get a computer for every customer’s agent. It sleeps (at zero compute cost) until you wake it on request.</p>
+        </div>
+        <div class="flex items-center justify-center p-2 lg:col-start-3 lg:row-start-1">
+          <fly-progressive-image src="/phx/images/home/works-with-6868dc237abdd85fbb2ab333c70c6bea.webp?vsn=d" class="w-full max-w-[260px]" style="aspect-ratio: 450 / 330; --image-placeholder: transparent;">
+  <img class="progressive-image-content" width="450" height="330" alt="" loading="lazy" decoding="async" fetchpriority="low">
+</fly-progressive-image>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="home-tech" aria-labelledby="home-tech-heading" class="relative overflow-hidden bg-[#1e1442] py-16 sm:py-24">
+
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_75%_at_100%_100%,rgb(139_92_246/0.35),transparent)]">
+    </div>
+
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-size-[320px_320px] opacity-25" style="
+          background-image: url(/phx/images/home/grain-66e9619b8e85852d17561b9601363c61.webp?vsn=d);
+          mask-image: radial-gradient(65% 90% at 100% 100%, #000, transparent);
+        ">
+    </div>
+    <div aria-hidden="true" class="pointer-events-none absolute -top-1/4 -left-1/4 w-[150%] h-[150%] bg-custom bg-size-[100px_auto] -rotate-3 opacity-20" style="
+          --bg: url(/phx/ui/images/graph-6eab844a3587d8caf1e76d16a9140ab2.svg?vsn=d);
+          mask-image: radial-gradient(90% 90% at 80% 40%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0));
+        ">
+    </div>
+    <div class="relative container mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[5fr_7fr] gap-10 lg:gap-16 items-center">
+      <div class="flex flex-col items-start gap-4">
+        <h2 id="home-tech-heading" class="font-heading text-[28px]/[1.15] sm:text-[32px]/[1.12] md:text-[44px]/[1.08] text-white">
+          Use the tech you love
+        </h2>
+        <p class="mb-3 text-[17px] text-pretty text-white/70">
+          Deploy apps and agents built with your favorite framework. Ship from GitHub or our CLI with <code class="font-mono text-base text-white">fly launch</code>. No Dockerfile? No problem: we'll generate one for most popular frameworks, including Rails, Phoenix, Django, Node, Laravel, Go, Rust, .NET and more.
+        </p>
+        <a href="/speedrun/" class="gap-2 btn-xl btn-translucent group/btn btn-shadow rounded-full">
+  
+
+    
+          Learn more
+        
+  
+
+  <div class="flex items-center opacity-50 group-hover/btn:opacity-100 transition-opacity ">
+    <svg role="img" viewBox="0 0 16 16" width="0" height="10" fill="currentColor" class="w-0 group-hover/btn:w-2.5 h-3 translate-x-2.5 ease-out duration-200 transition-all transform-gpu">
+      <path d="M1 9h14a1 1 0 000-2H1a1 1 0 000 2z"></path>
+    </svg>
+    <svg role="img" viewBox="0 0 16 16" width="10" height="10" fill="currentColor" class="size-[0.7em]">
+      <path d="M7.293 1.707L13.586 8l-6.293 6.293a1 1 0 001.414 1.414l7-7a.999.999 0 000-1.414l-7-7a1 1 0 00-1.414 1.414z"></path>
+    </svg>
+  </div>
+
+</a>
+
+
+      </div>
+      <ul class="grid grid-cols-2 sm:grid-cols-3 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 max-sm:[&>li:last-child]:col-span-2">
+        <li>
+          <a href="/phoenix/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">Phoenix Framework</span>
+            
+
+  <img src="/phx/images/icons/phoenix-61808f77b38af86db542b177af7b1441.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 28px; ">
+
+          </a>
+        </li>
+        <li>
+          <a href="/sveltekit/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">SvelteKit</span>
+            
+
+  <img src="/phx/images/icons/sveltekit-e0776f1e7096cc2a03938b892100be00.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 32px; ">
+
+          </a>
+        </li>
+        <li>
+          <a href="/rails/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">Ruby on Rails</span>
+            
+
+  <img src="/phx/images/icons/rails-1d20c84e882f69d69457477ee861e592.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 24px; ">
+
+          </a>
+        </li>
+        <li>
+          <a href="/docker/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">Docker</span>
+            
+
+  <img src="/phx/images/icons/docker-7ade197033f09b3eb13736a677169512.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 26px; ">
+
+          </a>
+        </li>
+        <li>
+          <a href="/django/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">Django</span>
+            
+
+  <img src="/phx/images/icons/django-71b2041edf760789a5c5d00781c52245.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 24px; ">
+
+          </a>
+        </li>
+        <li>
+          <a href="/laravel/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">Laravel</span>
+            
+
+  <img src="/phx/images/icons/laravel-1fc0c5fae8683e0b518c0db452007822.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 26px; ">
+
+          </a>
+        </li>
+        <li>
+          <a href="/nextjs/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">NextJS</span>
+            
+
+  <img src="/phx/images/icons/nextjs-e3640ac03e9b1ac25be6b42d4f92e9c3.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 16px; ">
+
+          </a>
+        </li>
+        <li>
+          <a href="/go/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">Go</span>
+            
+
+  <img src="/phx/images/icons/go-33cfaa01628f163aa5dcc6c564fe97f8.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 24px; ">
+
+          </a>
+        </li>
+        <li class="col-span-2 sm:col-span-1">
+          <a href="/rust/" class="flex h-full min-h-[92px] sm:min-h-[104px] items-center justify-center bg-[#231850] px-4 transition-colors duration-200 hover:bg-[#30226b]">
+            <span class="sr-only">Rust</span>
+            
+
+  <img src="/phx/images/icons/rust-0138f439750c1a72e8880e49294f2bf7.svg?vsn=d" alt="" class="brightness-0 invert max-w-full" style="width: 150px; height: 32px; ">
+
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="home-data" class="relative bg-white py-16 sm:py-24">
+    <div class="relative container mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-x-16 gap-y-10 items-center">
+      <div class="flex flex-col gap-4">
+        <h2 class="font-heading text-[28px]/[1.15] sm:text-[32px]/[1.12] md:text-[44px]/[1.08] text-navy">
+          Keep your data close
+        </h2>
+        <p class="text-[17px] text-pretty text-[#5b4f78]">
+          Pick a managed database, or run your own datastore on VMs we call Fly Machines.
+        </p>
+        <ul class="mt-2 divide-y divide-[#e4def7] border-y border-[#e4def7]">
+          <li>
+            <a href="/mpg/" class="group grid grid-cols-[1fr_auto] sm:grid-cols-[6rem_1fr_auto] items-center gap-x-4 py-3.5">
+              <span class="text-[17px] font-semibold text-navy transition-colors group-hover:text-violet-700">
+                Postgres
+              </span>
+              <span class="text-[15px] text-[#5b4f78] max-sm:row-start-2">Backups, failover, and connection pooling</span>
+              <span class="hero-arrow-right size-4 shrink-0 text-violet-600 transition-transform group-hover:translate-x-1 motion-reduce:transform-none max-sm:row-span-2 max-sm:col-start-2 max-sm:row-start-1"></span>
+            </a>
+          </li><li>
+            <a href="https://docs.fly.io/upstash/redis/" class="group grid grid-cols-[1fr_auto] sm:grid-cols-[6rem_1fr_auto] items-center gap-x-4 py-3.5">
+              <span class="text-[17px] font-semibold text-navy transition-colors group-hover:text-violet-700">
+                Redis
+              </span>
+              <span class="text-[15px] text-[#5b4f78] max-sm:row-start-2">Caching and queues, powered by Upstash</span>
+              <span class="hero-arrow-right size-4 shrink-0 text-violet-600 transition-transform group-hover:translate-x-1 motion-reduce:transform-none max-sm:row-span-2 max-sm:col-start-2 max-sm:row-start-1"></span>
+            </a>
+          </li><li>
+            <a href="https://docs.fly.io/tigris/" class="group grid grid-cols-[1fr_auto] sm:grid-cols-[6rem_1fr_auto] items-center gap-x-4 py-3.5">
+              <span class="text-[17px] font-semibold text-navy transition-colors group-hover:text-violet-700">
+                Tigris
+              </span>
+              <span class="text-[15px] text-[#5b4f78] max-sm:row-start-2">Globally distributed, S3-compatible object storage</span>
+              <span class="hero-arrow-right size-4 shrink-0 text-violet-600 transition-transform group-hover:translate-x-1 motion-reduce:transform-none max-sm:row-span-2 max-sm:col-start-2 max-sm:row-start-1"></span>
+            </a>
+          </li><li>
+            <a href="https://docs.fly.io/volumes/overview/" class="group grid grid-cols-[1fr_auto] sm:grid-cols-[6rem_1fr_auto] items-center gap-x-4 py-3.5">
+              <span class="text-[17px] font-semibold text-navy transition-colors group-hover:text-violet-700">
+                Volumes
+              </span>
+              <span class="text-[15px] text-[#5b4f78] max-sm:row-start-2">Your own database or persistent storage for Machines</span>
+              <span class="hero-arrow-right size-4 shrink-0 text-violet-600 transition-transform group-hover:translate-x-1 motion-reduce:transform-none max-sm:row-span-2 max-sm:col-start-2 max-sm:row-start-1"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <fly-progressive-image src="/phx/images/home/data-close-3c90256cb9fb57f5ff05d9d53024a6b3.webp?vsn=d" class="w-full max-w-[320px] sm:max-w-lg mx-auto lg:order-first" style="aspect-ratio: 960 / 574; --image-placeholder: transparent;">
+  <img class="progressive-image-content" width="960" height="574" alt="" loading="lazy" decoding="async" fetchpriority="low">
+</fly-progressive-image>
+    </div>
+  </section>
+
+  <section id="home-customers" aria-labelledby="home-customers-heading" class="relative bg-[#faf8ff] py-16 sm:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-16">
+      <h2 id="home-customers-heading" class="font-heading text-balance text-[28px]/[1.15] sm:text-[32px]/[1.12] md:text-[44px]/[1.08] text-navy max-w-lg">
+        Trusted by teams building with agents
+      </h2>
+      <dl class="grid grid-cols-3 gap-5 sm:gap-10 shrink-0 lg:max-w-136">
+        <div class="flex flex-col-reverse justify-end gap-1">
+          <dt class="text-[15px] text-[#5b4f78]">organizations on Fly.io</dt>
+          <dd class="font-heading text-[28px]/tight md:text-[40px]/tight text-violet-700">
+            1.6M+
+          </dd>
+        </div><div class="flex flex-col-reverse justify-end gap-1">
+          <dt class="text-[15px] text-[#5b4f78]">regions worldwide</dt>
+          <dd class="font-heading text-[28px]/tight md:text-[40px]/tight text-violet-700">
+            18
+          </dd>
+        </div><div class="flex flex-col-reverse justify-end gap-1">
+          <dt class="text-[15px] text-[#5b4f78]">of app deployments done by agents</dt>
+          <dd class="font-heading text-[28px]/tight md:text-[40px]/tight text-violet-700">
+            53%
+          </dd>
+        </div>
+      </dl>
+    </div>
+    <div class="mt-10 sm:mt-12">
+      <div class="[--scroll-speed:60s] [--gap:2rem] group relative flex overflow-hidden select-none gap-(--gap) mask-[linear-gradient(to_right,rgba(0,0,0,0)_0%,rgb(0,0,0)_calc(var(--gap)*2),rgb(0,0,0)_calc(100%-var(--gap)*2),rgba(0,0,0,0)_100%)]">
+  <ul class="shrink-0 flex items-center justify-around gap-(--gap) min-w-full animate-infinite-scroll group-hover:[animation-play-state:paused]">
+    <li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://builder.io" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Builder.io</span>
+        
+          <img src="/phx/images/builderio-49040d5f48090f4b80961a5c0e975e9f.svg?vsn=d" alt="Builder.io" height="24">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://www.mercor.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Mercor</span>
+        
+          <img src="/phx/images/mercor-a7ffc13de45fe6eff409813c0014675e.png?vsn=d" alt="Mercor" height="28" class="h-7">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://cogram.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Cogram</span>
+        
+          <img src="/phx/images/cogram-f563a22679f9ec18b64850196ea0de94.svg?vsn=d" alt="Cogram" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://getmocha.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Mocha</span>
+        
+          <img src="/phx/images/mocha-f959a31e6ecf819b3e46138a3ea92391.svg?vsn=d" alt="Mocha" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://context.ai" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Context</span>
+        
+          <img src="/phx/images/context-8058d9902ba3a54da31b6d346b48c4b1.svg?vsn=d" alt="Context" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://reflex.dev" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Reflex</span>
+        
+          <img src="/phx/images/reflex-215f5d3819c3bfef09bf29ec2843b614.svg?vsn=d" alt="Reflex" height="24" class="h-6 brightness-0">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://www.beam.cloud" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Beam</span>
+        
+          <img src="/phx/images/beam-335997b863cd192251bb60e9ce1a8cc1.svg?vsn=d" alt="Beam" height="24" class="h-6 brightness-0">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://imbue.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Imbue</span>
+        
+          <img src="/phx/images/imbue-df3742d6d74199de3c87f5fca01fa039.svg?vsn=d" alt="Imbue" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://supabase.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Supabase</span>
+        
+          <img src="/phx/images/supabase-533b3ab7b5869d39d98a9d79e4f7b664.png?vsn=d" alt="Supabase" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://www.webhound.ai" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Webhound</span>
+        
+          <img src="/phx/images/webhound-84942d3551221c7330237ce51d65c682.svg?vsn=d" alt="Webhound" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://www.hercules.ai" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Hercules</span>
+        
+          <img src="/phx/images/hercules-34711b926fd005d0816a0ebb12ec672d.svg?vsn=d" alt="Hercules" height="24" class="h-6">
+        
+      </a>
+    </li>
+  </ul>
+  <ul aria-hidden="true" class="shrink-0 flex items-center justify-around gap-(--gap) min-w-full animate-infinite-scroll group-hover:[animation-play-state:paused]">
+    <li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://builder.io" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Builder.io</span>
+        
+          <img src="/phx/images/builderio-49040d5f48090f4b80961a5c0e975e9f.svg?vsn=d" alt="Builder.io" height="24">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://www.mercor.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Mercor</span>
+        
+          <img src="/phx/images/mercor-a7ffc13de45fe6eff409813c0014675e.png?vsn=d" alt="Mercor" height="28" class="h-7">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://cogram.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Cogram</span>
+        
+          <img src="/phx/images/cogram-f563a22679f9ec18b64850196ea0de94.svg?vsn=d" alt="Cogram" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://getmocha.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Mocha</span>
+        
+          <img src="/phx/images/mocha-f959a31e6ecf819b3e46138a3ea92391.svg?vsn=d" alt="Mocha" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://context.ai" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Context</span>
+        
+          <img src="/phx/images/context-8058d9902ba3a54da31b6d346b48c4b1.svg?vsn=d" alt="Context" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://reflex.dev" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Reflex</span>
+        
+          <img src="/phx/images/reflex-215f5d3819c3bfef09bf29ec2843b614.svg?vsn=d" alt="Reflex" height="24" class="h-6 brightness-0">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://www.beam.cloud" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Beam</span>
+        
+          <img src="/phx/images/beam-335997b863cd192251bb60e9ce1a8cc1.svg?vsn=d" alt="Beam" height="24" class="h-6 brightness-0">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://imbue.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Imbue</span>
+        
+          <img src="/phx/images/imbue-df3742d6d74199de3c87f5fca01fa039.svg?vsn=d" alt="Imbue" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://supabase.com" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Supabase</span>
+        
+          <img src="/phx/images/supabase-533b3ab7b5869d39d98a9d79e4f7b664.png?vsn=d" alt="Supabase" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://www.webhound.ai" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Webhound</span>
+        
+          <img src="/phx/images/webhound-84942d3551221c7330237ce51d65c682.svg?vsn=d" alt="Webhound" height="24" class="h-6">
+        
+      </a>
+    </li><li class="flex items-center justify-center md:justify-start gap-8">
+      <a href="https://www.hercules.ai" class="flex-none relative p-4 lg:px-6 before:content-[&#39;&#39;] before:absolute before:inset-0 before:z-[-1] before:scale-90 before:rounded-full hocus:before:scale-100 before:transition-all hocus:before:bg-violet-50" target="_blank" rel="noopener">
+        <span class="sr-only">Hercules</span>
+        
+          <img src="/phx/images/hercules-34711b926fd005d0816a0ebb12ec672d.svg?vsn=d" alt="Hercules" height="24" class="h-6">
+        
+      </a>
+    </li>
+  </ul>
+</div>
+    </div>
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 mt-10 sm:mt-12 grid md:grid-cols-2 gap-4">
+      <figure class="flex flex-col justify-between gap-6 rounded-3xl bg-white p-7 sm:p-8 shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)]">
+        <blockquote class="font-heading text-[21px]/[1.35] sm:text-[23px]/[1.35] text-navy">
+          “Fly.io just worked so well for our dev and build processes. We needed something robust for stateful, persistent sessions, and Fly.io was perfect.”
+        </blockquote>
+        <figcaption class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[15px] text-[#5b4f78]">
+          <span>Ben Reinhart, Mocha</span>
+          <a href="/customer-stories/mocha/" class="group/link inline-flex items-center gap-1.5 text-[15px] font-semibold text-violet-700 transition-colors hover:text-violet-900 ">
+  Read the story
+  <span class="hero-arrow-right size-4 transition-transform group-hover/link:translate-x-1 motion-reduce:transform-none"></span>
+</a>
+        </figcaption>
+      </figure><figure class="flex flex-col justify-between gap-6 rounded-3xl bg-white p-7 sm:p-8 shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)]">
+        <blockquote class="font-heading text-[21px]/[1.35] sm:text-[23px]/[1.35] text-navy">
+          “Without Fly.io, we’d probably still be stuck tweaking node groups and worrying about start-up times.”
+        </blockquote>
+        <figcaption class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[15px] text-[#5b4f78]">
+          <span>Nasr Mohamed, Co-founder, Steel.dev</span>
+          <a href="/customer-stories/steel-dev/" class="group/link inline-flex items-center gap-1.5 text-[15px] font-semibold text-violet-700 transition-colors hover:text-violet-900 ">
+  Read the story
+  <span class="hero-arrow-right size-4 transition-transform group-hover/link:translate-x-1 motion-reduce:transform-none"></span>
+</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="home-security" aria-labelledby="home-security-heading" class="relative bg-white py-16 sm:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10 lg:gap-14">
+      <div class="flex items-center justify-between gap-8">
+        <div class="flex flex-col items-start gap-4 max-w-136">
+          <h2 id="home-security-heading" class="font-heading text-[28px]/[1.15] sm:text-[32px]/[1.12] md:text-[44px]/[1.08] text-navy">
+            Secure by design
+          </h2>
+          <p class="text-[17px] text-pretty text-[#5b4f78]">
+            The answers your security review will ask for (but way more than they want to know. We can't help it, we nerd out about this stuff.)
+          </p>
+          <a href="/security/" class="group/link inline-flex items-center gap-1.5 text-[15px] font-semibold text-violet-700 transition-colors hover:text-violet-900 ">
+  Read the security overview
+  <span class="hero-arrow-right size-4 transition-transform group-hover/link:translate-x-1 motion-reduce:transform-none"></span>
+</a>
+        </div>
+        <fly-progressive-image src="/phx/images/home/security-441adaf7c95de33caa8c020dcc79dbde.webp?vsn=d" class="max-sm:hidden w-[320px] shrink-0 md:mr-8 lg:mr-20" style="aspect-ratio: 640 / 440; --image-placeholder: transparent;">
+  <img class="progressive-image-content" width="640" height="440" alt="" loading="lazy" decoding="async" fetchpriority="low">
+</fly-progressive-image>
+      </div>
+      <ul class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
+        <li class="flex flex-col gap-2 border-t border-[#e4def7] pt-5">
+          <span class="hero-cpu-chip mb-2 size-6 text-violet-600"></span>
+          <h3 class="text-[17px] font-semibold text-navy">Hardware isolation, always</h3>
+          <p class="text-[15px] text-pretty text-[#5b4f78]">Every computer is its own Firecracker microVM. No shared kernel, and no faster mode that skips it.</p>
+        </li><li class="flex flex-col gap-2 border-t border-[#e4def7] pt-5">
+          <span class="hero-key mb-2 size-6 text-violet-600"></span>
+          <h3 class="text-[17px] font-semibold text-navy">Credentials stay out</h3>
+          <p class="text-[15px] text-pretty text-[#5b4f78]">Connectors broker logins and API keys at the gateway. The agent uses them without ever holding them.</p>
+        </li><li class="flex flex-col gap-2 border-t border-[#e4def7] pt-5">
+          <span class="hero-globe-alt mb-2 size-6 text-violet-600"></span>
+          <h3 class="text-[17px] font-semibold text-navy">Egress you control</h3>
+          <p class="text-[15px] text-pretty text-[#5b4f78]">Lock any computer to an allowlist of hosts. Private networking between everything else by default.</p>
+        </li><li class="flex flex-col gap-2 border-t border-[#e4def7] pt-5">
+          <span class="hero-check-badge mb-2 size-6 text-violet-600"></span>
+          <h3 class="text-[17px] font-semibold text-navy">Compliance, built in</h3>
+          <p class="text-[15px] text-pretty text-[#5b4f78]">SOC 2 Type II. HIPAA with a pre-signed BAA. SSO and support SLAs for enterprise teams.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+  <section id="home-start" class="relative bg-[#faf8ff] py-16 sm:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-4">
+      <div class="flex flex-col items-start gap-4 rounded-3xl bg-white p-7 sm:p-10 shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)]">
+        <h2 class="font-heading text-[28px]/tight sm:text-[32px]/tight text-navy">
+          Start from a template
+        </h2>
+        <ul class="w-full divide-y divide-[#e4def7] border-y border-[#e4def7]">
+          <li>
+            <a href="/sprites/openclaw/" class="group flex items-center justify-between gap-4 py-3.5">
+              <span>
+                <span class="text-[17px] block font-semibold text-navy transition-colors group-hover:text-violet-700">
+                  OpenClaw
+                </span>
+                <span class="block text-[15px] text-[#5b4f78]">A personal agent on its own computer</span>
+              </span>
+              <span class="shrink-0 inline-flex items-center gap-1.5 text-[15px] font-semibold text-violet-700">
+                Set up
+                <span class="hero-arrow-right size-4 transition-transform group-hover:translate-x-1 motion-reduce:transform-none"></span>
+              </span>
+            </a>
+          </li><li>
+            <a href="https://docs.fly.io/blueprints/hermes-agent-on-fly-io/" class="group flex items-center justify-between gap-4 py-3.5">
+              <span>
+                <span class="text-[17px] block font-semibold text-navy transition-colors group-hover:text-violet-700">
+                  Hermes Agent
+                </span>
+                <span class="block text-[15px] text-[#5b4f78]">Nous Research&#39;s agent, on a computer that keeps its disk</span>
+              </span>
+              <span class="shrink-0 inline-flex items-center gap-1.5 text-[15px] font-semibold text-violet-700">
+                Set up
+                <span class="hero-arrow-right size-4 transition-transform group-hover:translate-x-1 motion-reduce:transform-none"></span>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <a href="https://docs.fly.io/blueprints/" class="group/link inline-flex items-center gap-1.5 text-[15px] font-semibold text-violet-700 transition-colors hover:text-violet-900 mt-auto">
+  
+          All templates
+        
+  <span class="hero-arrow-right size-4 transition-transform group-hover/link:translate-x-1 motion-reduce:transform-none"></span>
+</a>
+      </div>
+      <div class="flex flex-col items-start gap-4 rounded-3xl bg-white p-7 sm:p-10 shadow-[0_1px_2px_rgb(40_25_80/.04),0_16px_40px_-20px_rgb(40_25_80/.14)]">
+        <h2 class="font-heading text-[28px]/tight sm:text-[32px]/tight text-navy">
+          Comparing your options?
+        </h2>
+        <p class="text-[17px] text-pretty text-[#5b4f78]">
+          There are four things an agent's computer needs to do. Here's how every platform measures up.
+        </p>
+        <fly-progressive-image src="/phx/images/computers-compared/whats-under-c88b4904c39c895468647ecb21925810.webp?vsn=d" class="my-auto w-full max-w-104 self-center" style="aspect-ratio: 1100 / 363; --image-placeholder: transparent;">
+  <img class="progressive-image-content" width="1100" height="363" alt="" loading="lazy" decoding="async" fetchpriority="low">
+</fly-progressive-image>
+        <a href="/computers-compared/" class="group/link inline-flex items-center gap-1.5 text-[15px] font-semibold text-violet-700 transition-colors hover:text-violet-900 ">
+  Computers Compared
+  <span class="hero-arrow-right size-4 transition-transform group-hover/link:translate-x-1 motion-reduce:transform-none"></span>
+</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="home-closing-cta" aria-labelledby="home-closing-cta-heading" class="relative overflow-hidden bg-[linear-gradient(to_bottom,#bac4ff,#b6cff6_55%,#c5e8f0)] pt-20 sm:pt-28 pb-[max(12rem,20vw)]">
+    <fly-progressive-image src="/phx/images/connectors/hero-bg-7698db2fe9bd43f7213c432ada6940ba.webp?vsn=d" class="pointer-events-none absolute bottom-0 left-1/2 w-[max(100%,48rem)] max-w-none -translate-x-1/2" style="aspect-ratio: 2097 / 1038; --image-placeholder: transparent;">
+  <img class="progressive-image-content" width="2097" height="1038" alt="" loading="lazy" decoding="async" fetchpriority="low">
+</fly-progressive-image>
+    <div class="relative container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-5 text-center">
+      <h2 id="home-closing-cta-heading" class="font-heading text-balance text-[32px]/[1.1] md:text-[44px]/[1.08] xl:text-[48px]/[1.08] tracking-[-.03em]! text-navy">
+        Ship your agents. Then run what they build.
+      </h2>
+      <p class="text-lg text-[#4a3f6b]">No credit card to start.</p>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <a href="/app/sign-up" id="home-closing-cta-primary" class="gap-2 btn-xl btn-orange group/btn rounded-full">
+  
+
+    
+          Start free
+        
+  
+
+  <div class="flex items-center opacity-50 group-hover/btn:opacity-100 transition-opacity ">
+    <svg role="img" viewBox="0 0 16 16" width="0" height="10" fill="currentColor" class="w-0 group-hover/btn:w-2.5 h-3 translate-x-2.5 ease-out duration-200 transition-all transform-gpu">
+      <path d="M1 9h14a1 1 0 000-2H1a1 1 0 000 2z"></path>
+    </svg>
+    <svg role="img" viewBox="0 0 16 16" width="10" height="10" fill="currentColor" class="size-[0.7em]">
+      <path d="M7.293 1.707L13.586 8l-6.293 6.293a1 1 0 001.414 1.414l7-7a.999.999 0 000-1.414l-7-7a1 1 0 00-1.414 1.414z"></path>
+    </svg>
+  </div>
+
+</a>
+
+
+        <a href="/contact/" id="home-closing-cta-contact" class="gap-2 btn-xl rounded-full">
+  
+
+    
+          Talk to an engineer
+        
+  
+
+</a>
+
+
+      </div>
+    </div>
+  </section>
+</main>
+  <div role="alert" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-max max-w-[94%] sm:max-w-lg z-9999">
+  
+</div><div role="alert" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-max max-w-[94%] sm:max-w-lg z-9999">
+  
+</div><div role="alert" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-max max-w-[94%] sm:max-w-lg z-9999">
+  
+</div><div role="alert" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-max max-w-[94%] sm:max-w-lg z-9999">
+  
+</div><div role="alert" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 w-max max-w-[94%] sm:max-w-lg z-9999">
+  
+</div>
+</div>
+
+<footer class="relative text-sm text-navy-400 leading-6 pb-8 pt-12 lg:pt-20 text-medium bg-navy-950 bg-linear-to-br from-gray-900/50 via-navy-900/50 to-navy-950/50" role="contentinfo">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 pb-12 lg:pb-20 grid md:grid-cols-auto-span items-start gap-10 md:gap-16">
+    <a href="/" class="justify-self-start" aria-label="Fly">
+      
+
+  <img src="/phx/images/icons/fly_logo_footer-655af29a7d7e6849e560c7edb711797b.svg?vsn=d" alt="" class=" max-w-none" style="width: auto; height: 36px; ">
+
+    </a>
+    <div class="grid grid-cols-fit-24 gap-10 items-start lg:justify-items-center">
+      <dl>
+        <dt class="font-bold uppercase tracking-wider text-xs text-white mb-3">Company</dt>
+        <dd class="font-medium flex flex-col items-start">
+          <a href="/about/" class="hover:text-violet-500 transition-colors">About</a>
+          <a href="/news/" class="hover:text-violet-500 transition-colors">News</a>
+          <a href="/pricing/" class="hover:text-violet-500 transition-colors">
+            Pricing
+          </a>
+          <a href="/jobs/" class="hover:text-violet-500 transition-colors">Jobs</a>
+        </dd>
+      </dl>
+      <dl>
+        <dt class="font-bold uppercase tracking-wider text-xs text-white mb-3">Resources</dt>
+        <dd class="font-medium flex flex-col items-start">
+          <a href="https://docs.fly.io" class="hover:text-violet-500 transition-colors">Docs</a>
+          <a href="/blog/" class="hover:text-violet-500 transition-colors">Blog</a>
+          <a href="/infra-log/" class="hover:text-violet-500 transition-colors">Infra Log</a>
+          <a href="/changelog" class="hover:text-violet-500 transition-colors">Changelog</a>
+          <a href="/customer-stories/" class="hover:text-violet-500 transition-colors">Customers</a>
+          <a href="https://docs.fly.io/about/support" class="hover:text-violet-500 transition-colors">Support</a>
+          <a href="/support/" class="hover:text-violet-500 transition-colors">Support Metrics</a>
+          <a href="https://status.flyio.net/" class="hover:text-violet-500 transition-colors">
+            Status
+          </a>
+        </dd>
+      </dl>
+      <dl>
+        <dt class="font-bold uppercase tracking-wider text-xs text-white mb-3">Contact</dt>
+        <dd class="font-medium flex flex-col items-start">
+          <a href="/contact/" class="hover:text-violet-500 transition-colors">Contact us</a>
+          <a href="https://github.com/superfly/" class="hover:text-violet-500 transition-colors">
+            GitHub
+          </a>
+          <a href="https://twitter.com/flydotio" class="hover:text-violet-500 transition-colors">
+            Twitter
+          </a>
+          <a href="https://community.fly.io/" class="hover:text-violet-500 transition-colors">
+            Community
+          </a>
+        </dd>
+      </dl>
+      <dl>
+        <dt class="font-bold uppercase tracking-wider text-xs text-white mb-3">Legal</dt>
+        <dd class="font-medium flex flex-col items-start">
+          <a href="/security/" class="hover:text-violet-500 transition-colors">Security</a>
+          <a href="/legal/privacy-policy/" class="hover:text-violet-500 transition-colors">
+            Privacy policy
+          </a>
+          <a href="/legal/terms-of-service/" class="hover:text-violet-500 transition-colors">
+            Terms of service
+          </a>
+          <a href="/legal/acceptable-use-policy/" class="hover:text-violet-500 transition-colors">
+            Acceptable Use Policy
+          </a>
+
+          <button id="footer-cookie-prefs" type="button" hidden class="text-left hover:text-violet-500 transition-colors">
+            Cookie preferences
+          </button>
+        </dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+    <div class="border-navy-800 border-t pt-8 grid gap-6 md:grid-cols-2 md:items-center">
+      <div>
+        <p class="font-bold uppercase tracking-wider text-xs text-white mb-1">
+          Sign up to the Fly.io Newsletter
+        </p>
+        <p class="mb-0">
+          What we shipped, what we learned, like ... stuff you put in a newsletter.
+          Get it monthly.
+        </p>
+      </div>
+      <div data-email-capture-wrapper class="md:justify-self-end md:w-full md:max-w-md">
+  <form action="/email-signups" method="post" class="flex flex-col gap-3" data-email-capture>
+  
+  <input name="_csrf_token" type="hidden" hidden value="UjwKLkwHMD0URS9VCQY5PQIZFDRhXnpMfrfy5EULd3heFsRYPuux9lMy">
+  
+    <input type="hidden" name="list" value="newsletter">
+    <input type="hidden" name="source" value="footer">
+    <input type="hidden" name="return_to" value="/">
+
+    
+    <div class="hidden" aria-hidden="true">
+      <label>
+        Company <input type="text" name="company" tabindex="-1" autocomplete="off">
+      </label>
+    </div>
+
+    
+
+    
+    <div class="flex gap-3 flex-col sm:flex-row sm:items-center">
+      <label class="block sm:w-40">
+        <span class="sr-only">Your name</span>
+        <input type="text" name="name" class="block w-full rounded-lg border border-navy-700 bg-navy-900 px-3 py-2 text-sm text-white placeholder:text-navy-400 focus:border-violet-400 focus:outline-hidden focus:ring-2 focus:ring-violet-500/30" placeholder="Your name" required autocomplete="name">
+      </label>
+      <label class="block sm:flex-1">
+        <span class="sr-only">Email address</span>
+        <input type="email" name="email" class="block w-full rounded-lg border border-navy-700 bg-navy-900 px-3 py-2 text-sm text-white placeholder:text-navy-400 focus:border-violet-400 focus:outline-hidden focus:ring-2 focus:ring-violet-500/30" placeholder="you@example.com" required autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <button type="submit" class="shrink-0 rounded-lg bg-violet-600 px-4 py-2 font-medium text-sm text-white transition-colors hover:bg-violet-500">
+        Subscribe
+      </button>
+    </div>
+  
+</form>
+
+  <p data-email-capture-success class="hidden font-medium text-violet-300">
+    You&#39;re subscribed. Look out for the next issue.
+  </p>
+</div>
+    </div>
+  </div>
+
+  <p class="text-xs text-center mb-0">
+    Copyright &copy;&nbsp;2026&nbsp;Fly.io
+  </p>
+</footer>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message" class="m-auto w-[calc(100%-2rem)] max-w-lg p-0 bg-transparent rounded-3xl backdrop:bg-navy-950/50 backdrop:backdrop-blur-xs">
+  <form method="dialog" class="sm:p-2.5 bg-white/20 rounded-3xl shadow-2xl shadow-navy-700/20 ring-1 ring-inset ring-white/10">
+    <div class="rounded-2xl bg-white p-5 sm:p-8 shadow-lg shadow-navy-700/20 ring-1 ring-black/5">
+      <h2 id="confirm-dialog-title" class="font-medium text-navy-900 text-[1.0625rem] " data-confirm-dialog="title">
+  
+</h2>
+      <p id="confirm-dialog-message" data-confirm-dialog="message" class="mt-2.5 text-[0.9375rem] leading-relaxed text-navy-700 wrap-break-word whitespace-pre-line">
+      </p>
+      <div class="mt-6 flex flex-wrap justify-end gap-2">
+        
+
+<button type="submit" class="gap-2 btn btn-secondary gap-2 btn btn-secondary" id="confirm-dialog-cancel" value="cancel" autofocus>
+  
+
+    
+          <span data-confirm-dialog="cancel-label"></span>
+        
+  
+
+</button>
+        
+
+<button type="submit" class="gap-2 btn btn-primary gap-2 btn btn-primary" id="confirm-dialog-confirm" value="confirm" data-confirm-dialog="confirm">
+  
+
+    
+          <span data-confirm-dialog="confirm-label"></span>
+        
+  
+
+</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+    
+  </body>
+</html>

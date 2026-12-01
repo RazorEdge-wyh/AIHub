@@ -1,0 +1,160 @@
+{
+  "repo": "mrdoob/three.js",
+  "branch": "dev",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.mrdoob/three-js",
+        "type": "scaffold",
+        "title": "three.js",
+        "description": "JavaScript 3D Library.",
+        "version": "0.1.0",
+        "author": "dev.mrdoob",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 3818,
+            "sha256": "87f2c99a8718e5fdd6f5e51427fde52c6075f2f698ddf8f7b4e162882df93940"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 2969,
+            "sha256": "d553d824625a07d7690de93af6f8daf13d6aaed42700929d7ce4e725fa5ef10d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "three.js",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 40722,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "mrdoob",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mrdoob/three.js",
+          "ref": "dev",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"three\",\n  \"version\": \"0.187.0\",\n  \"description\": \"JavaScript 3D library\",\n  \"type\": \"module\",\n  \"main\": \"./build/three.cjs\",\n  \"module\": \"./build/three.module.js\",\n  \"exports\": {\n    \".\": {\n      \"import\": \"./build/three.module.js\",\n      \"require\": \"./build/three.cjs\"\n    },\n    \"./examples/fonts/*\": \"./examples/fonts/*\",\n    \"./examples/jsm/*\": \"./examples/jsm/*\",\n    \"./addons\": \"./examples/jsm/Addons.js\",\n    \"./addons/*\": \"./examples/jsm/*\",\n    \"./src/*\": \"./src/*\",\n    \"./webgpu\": \"./build/three.webgpu.js\",\n    \"./tsl\": \"./build/three.tsl.js\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/mrdoob/three.js\"\n  },\n  \"sideEffects\": [\n    \"./src/nodes/**/*\"\n  ],\n  \"files\": [\n    \"build\",\n    \"examples/jsm\",\n    \"LICENSE\",\n    \"package.json\",\n    \"README.md\",\n    \"src\"\n  ],\n  \"directories\": {\n    \"doc\": \"docs\",\n    \"example\": \"examples\",\n    \"test\": \"test\"\n  },\n  \"browserslist\": [\n    \"> 1%, not dead, not ie 11, not op_mini all\"\n  ],\n  \"scripts\": {\n    \"start\": \"npm run dev\",\n    \"test\": \"npm run lint && npm run test-unit && npm run test-unit-addons\",\n    \"build\": \"rollup -c utils/build/rollup.config.js\",\n    \"build-docs\": \"jsdoc -c utils/docs/jsdoc.config.json && npm run build-llms\",\n    \"build-llms\": \"node utils/llms/build.js\",\n    \"dev\": \"node utils/build/dev.js && node utils/server.js -p 8080\",\n    \"preview\": \"node utils/build/preview.js\",\n    \"lint-core\": \"eslint src\",\n    \"lint-addons\": \"eslint examples/jsm\",\n    \"lint-examples\": \"eslint examples\",\n    \"lint-editor\": \"eslint editor\",\n    \"lint-manual\": \"eslint manual\",\n    \"lint-test\": \"eslint test\",\n    \"lint-utils\": \"eslint utils\",\n    \"lint-tsl\": \"eslint tsl\",\n    \"lint\": \"npm run lint-core\",\n    \"lint-fix\": \"npm run lint-core -- --fix && npm run lint-addons -- --fix && npm run lint-examples -- --fix && npm run lint-editor -- --fix && npm run lint-manual -- --fix && npm run lint-test -- --fix && npm run lint-utils -- --fix && npm run lint-tsl -- --fix\",\n    \"test-unit\": \"node test/unit/puppeteer.unit.js --testPage=UnitTests.html --mode=headless\",\n    \"benchmark-node-material-instance\": \"node test/benchmarks/node-material-instance.js\",\n    \"test-unit-headful\": \"node test/unit/puppeteer.unit.js --testPage=UnitTests.html --mode=headful\",\n    \"test-unit-addons\": \"node test/unit/puppeteer.unit.js --testPage=UnitTestsAddons.html --mode=headless\",\n    \"test-unit-addons-headful\": \"node test/unit/puppeteer.unit.js --testPage=UnitTestsAddons.html --mode=headful\",\n    \"test-e2e\": \"node test/e2e/puppeteer.js\",\n    \"test-e2e-cov\": \"node test/e2e/check-coverage.js\",\n    \"test-e2e-webgpu\": \"node test/e2e/puppeteer.js --webgpu\",\n    \"test-treeshake\": \"rollup -c test/rollup.treeshake.config.js\",\n    \"make-screenshot\": \"node test/e2e/puppeteer.js --make\",\n    \"make-tsl-reference\": \"node test/unit/tsl/make.js\"\n  },\n  \"keywords\": [\n    \"three\",\n    \"three.js\",\n    \"javascript\",\n    \"3d\",\n    \"virtual-reality\",\n    \"augmented-reality\",\n    \"webgl\",\n    \"webgl2\",\n    \"webaudio\",\n    \"webgpu\",\n    \"webxr\",\n    \"canvas\",\n    \"svg\",\n    \"html5\"\n  ],\n  \"author\": \"mrdoob\",\n  \"license\": \"MIT\",\n  \"bugs\": {\n    \"url\": \"https://github.com/mrdoob/three.js/issues\"\n  },\n  \"homepage\": \"https://threejs.org/\",\n  \"devDependencies\": {\n    \"@eslint/js\": \"^9.0.0\",\n    \"@rollup/plugin-node-resolve\": \"^16.0.0\",\n    \"@rollup/plugin-terser\": \"^1.0.0\",\n    \"eslint\": \"^10.8.0\",\n    \"eslint-config-mdcs\": \"^5.0.0\",\n    \"eslint-plugin-compat\": \"^7.0.0\",\n    \"eslint-plugin-html\": \"^8.1.3\",\n    \"eslint-plugin-jsdoc\": \"^65.0.0\",\n    \"globals\": \"^17.0.0\",\n    \"jpeg-js\": \"^0.4.4\",\n    \"jsdoc\": \"^4.0.5\",\n    \"magic-string\": \"^1.0.0\",\n    \"pngjs\": \"^7.0.0\",\n    \"puppeteer\": \"^25.0.0\",\n    \"rollup\": \"^4.6.0\",\n    \"turndown\": \"^7.2.2\"\n  },\n  \"allowScripts\": {\n    \"puppeteer\": true,\n    \"fsevents\": true\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "# three.js\n\n[![NPM Package][npm]][npm-url]\n[![Build Size][build-size]][build-size-url]\n[![NPM Downloads][npm-downloads]][npmtrends-url]\n[![jsDelivr Downloads][jsdelivr-downloads]][jsdelivr-url]\n[![Discord][discord]][discord-url]\n\n#### JavaScript 3D library\n\nThe aim of the project is to create an easy-to-use, lightweight, cross-browser, general-purpose 3D library. The current builds only include WebGL and WebGPU renderers but SVG and CSS3D renderers are also available as addons.\n\n[Examples](https://threejs.org/examples/) &mdash;\n[Docs](https://threejs.org/docs/) &mdash;\n[Manual](https://threejs.org/manual/) &mdash;\n[Wiki](https://github.com/mrdoob/three.js/wiki) &mdash;\n[Migrating](https://github.com/mrdoob/three.js/wiki/Migration-Guide) &mdash;\n[Questions](https://stackoverflow.com/questions/tagged/three.js) &mdash;\n[Forum](https://discourse.threejs.org/) &mdash;\n[Discord](https://discord.gg/56GBJwAnUS)\n\n### Usage\n\nThis code creates a scene, a camera, and a geometric cube, and it adds the cube to the scene. It then creates a `WebGL` renderer for the scene and camera, and it adds that viewport to the `document.body` element. Finally, it animates the cube within the scene for the camera.\n\n```javascript\nimport * as THREE from 'three';\n\nconst width = window.innerWidth, height = window.innerHeight;\n\n// init\n\nconst camera = new THREE.PerspectiveCamera( 70, width / height, 0.01, 10 );\ncamera.position.z = 1;\n\nconst scene = new THREE.Scene();\n\nconst geometry = new THREE.BoxGeometry( 0.2, 0.2, 0.2 );\nconst material = new THREE.MeshNormalMaterial();\n\nconst mesh = new THREE.Mesh( geometry, material );\nscene.add( mesh );\n\nconst renderer = new THREE.WebGLRenderer( { antialias: true } );\nrenderer.setSize( width, height );\nrenderer.setAnimationLoop( animate );\ndocument.body.appendChild( renderer.domElement );\n\n// animation\n\nfunction animate( time ) {\n\n\tmesh.rotation.x = time / 2000;\n\tmesh.rotation.y = time / 1000;\n\n\trenderer.render( scene, camera );\n\n}\n```\n\nIf everything goes well, you should see [this](https://jsfiddle.net/w43x5Lgh/).\n\n### Cloning this repository\n\nCloning the repo with all its history results in a ~2 GB download. If you don't need the whole history you can use the `depth` parameter to significantly reduce download size.\n\n```sh\ngit clone --depth=1 https://github.com/mrdoob/three.js.git\n```\n\n### Change log\n\n[Releases](https://github.com/mrdoob/three.js/releases)\n\n\n[npm]: https://img.shields.io/npm/v/three\n[npm-url]: https://www.npmjs.com/package/three\n[build-size]: https://badgen.net/bundlephobia/minzip/three\n[build-size-url]: https://bundlephobia.com/result?p=three\n[npm-downloads]: https://img.shields.io/npm/dw/three\n[npmtrends-url]: https://www.npmtrends.com/three\n[jsdelivr-downloads]: https://data.jsdelivr.com/v1/package/npm/three/badge?style=rounded\n[jsdelivr-url]: https://www.jsdelivr.com/package/npm/three\n[discord]: https://img.shields.io/discord/685241246557667386\n[discord-url]: https://discord.gg/56GBJwAnUS\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mrdoob/devtools",
+        "type": "schema",
+        "title": "devtools",
+        "description": "JavaScript 3D Library.",
+        "version": "0.1.0",
+        "author": "dev.mrdoob",
+        "files": [
+          {
+            "path": "devtools/README.md",
+            "lang": "md",
+            "bytes": 5915,
+            "sha256": "7a7e153b552b8ea37037105f88a7ebf4627cfb9d83e3c6b15c3860d6d8fb11e8"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Three.js DevTools",
+          "按 schema 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 35490,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "schema",
+          "mrdoob",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mrdoob/three.js",
+          "ref": "dev",
+          "path": "devtools"
+        }
+      },
+      "content": [
+        {
+          "path": "devtools/README.md",
+          "text": "# Three.js DevTools\n\nA Chrome DevTools extension for inspecting three.js applications: the scene graph, the objects in it and the renderers drawing it.\n\n## Installation\n\n1. Open `chrome://extensions/` and enable \"Developer mode\".\n2. Click \"Load unpacked\" and select this `devtools` directory.\n3. Open DevTools on a page that uses three.js and select the \"Three.js\" tab.\n\nThe toolbar icon shows the three.js revision found on the page. Clicking it scrolls the page to the first canvas.\n\n## Features\n\n- **Scenes**: a collapsible tree of every scene and its objects, with geometry and material types for meshes, and object and light counts per scene.\n- **Objects**: click an object to expand it: a drawing of its geometry in its material's color, its position, rotation and scale, and a dropdown of properties for its geometry and each material. Expanded objects get a white box around them over the page, and hovering any other object draws its box in yellow.\n- **Lights**: an expanded light lists the properties of its type (color, intensity, distance, angle...) and, when it casts shadows, its shadow settings and shadow camera bounds. Instead of a box, a light is drawn as its position and the way it shines: the direction to its target, the cone of a spot light, the reach of a point light, the rectangle of an area light, the volume and probes of a probe grid and the frustum of a directional shadow (one per cascade for a sun).\n- **Renderers**: properties, render stats and memory usage of every `WebGLRenderer` and `WebGPURenderer`, with a button to scroll to its canvas.\n\n## How it works\n\nthree.js has built-in support for the extension: when `window.__THREE_DEVTOOLS__` exists, it dispatches a `register` event with its revision and an `observe` event for the objects it creates, of which the bridge picks the renderers and scenes.\n\n### Files\n\n- `manifest.json`: injects the page scripts into every frame at `document_start`.\n- `bridge.js`: runs in the page's main world. Creates `window.__THREE_DEVTOOLS__`, collects data from the observed renderers and scenes, and answers the panel's requests.\n- `highlight.js`: runs alongside the bridge. Draws a box around the expanded and hovered objects, or the shape of a light, in an overlay above the page, projected through the camera and viewport the scene is shown with (one per sub camera of an ArrayCamera) and clipped at its near plane.\n- `preview.js`: runs alongside the bridge. Draws an expanded object into a 2D canvas: its triangles flat shaded in its material's color and painted back to front, or its lines or points. Nothing is rendered by three.js, so the page's renderer, materials and lights are left alone.\n- `content-script.js`: runs in the isolated world. Relays messages between the bridge and the background script.\n- `background.js`: service worker. Routes messages between the panel and the content script of the inspected tab, and manages the toolbar badge.\n- `devtools.js`: creates the \"Three.js\" panel.\n- `panel/`: the panel UI. Keeps the state received from the bridge and renders it.\n- `constants.js`: the message names, shared by every script except `content-script.js` (see Development).\n\n### Message flow\n\n```\nthree.js ──dispatchEvent──▶ bridge.js ──postMessage──▶ content-script.js ──runtime.sendMessage──▶ background.js ──port──▶ panel.js\n                            bridge.js ◀──postMessage── content-script.js ◀──tabs.sendMessage──── background.js ◀──port── panel.js\n```\n\nThe panel opens a port to the background script and identifies the inspected tab (`init`); the background script forwards its requests to that tab's content script. The background script is a service worker, which Chrome stops and restarts, closing the port: the panel connects again with its next request.\n\nEvents from the page: `register`, `renderer`, `scene`, `scene-removed`, `object-details`. Requests from the panel: `request-state`, `request-object-details`, `scroll-to-canvas`, `highlight-object`, `unhighlight-object`, `select-objects` (the expanded objects, cleared by the background script when the panel closes).\n\n### Views\n\nThe highlight needs the renderer, camera and viewport a scene is shown with, which the bridge records in `scene.onAfterRender`. A scene is drawn many times a frame (shadow maps, reflections, post processing), so only a pass to the canvas, or to a texture shaped like it, counts, and since passes are seen as they finish, one rendered from inside another is followed by the pass it served. A pass to the canvas also records its viewport.\n\n### State\n\nThe panel requests the state when it opens and then once a second, along with the details of the expanded objects. While there is nothing to show it says whether three.js was found, so the bridge repeats the revision three.js registered with on every request (versions before r106 do not register). Drawing a preview takes the page time for large geometries, so it is only asked for when a row is expanded and when its geometry or material changes. On each request the bridge resends every renderer (their stats change every frame), and a scene only when its object count changed. Scenes have no `dispose()`, so a scene that stays empty for several requests is removed from the panel, and brought back if it gains children again.\n\nThe background script tags every message with the frame it came from and reports navigations, so the panel drops the renderers and scenes of a navigated frame (all of them for a top-level navigation).\n\n## Development\n\n1. Edit the files in this directory.\n2. Reload the extension in `chrome://extensions/`.\n3. Close and reopen DevTools on the inspected page.\n\n`bridge.js` and `content-script.js` run in different worlds of the same page and can't share a file: Chrome injects each file only once per frame, so `content-script.js` keeps its own copy of the message id.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.mrdoob/fonts",
+        "type": "util",
+        "title": "fonts",
+        "description": "JavaScript 3D Library.",
+        "version": "0.1.0",
+        "author": "dev.mrdoob",
+        "files": [
+          {
+            "path": "examples/fonts/README.md",
+            "lang": "md",
+            "bytes": 334,
+            "sha256": "502a6cab7895e6132f0a6946c6979933d3959b1d769de04b85682b30626b4340"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Source and License",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 2004,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "mrdoob",
+          "JavaScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "mrdoob/three.js",
+          "ref": "dev",
+          "path": "examples/fonts"
+        }
+      },
+      "content": [
+        {
+          "path": "examples/fonts/README.md",
+          "text": "## MgOpen typefaces\n\n# Source and License\n\nhttps://web.archive.org/web/20050528114140/https://ellak.gr/fonts/mgopen/index.en\n\n# Usage\n\nUse Facetype.js to generate typeface.json fonts: https://gero3.github.io/facetype.js/\n\nCollection of Google fonts as typeface data for usage with three.js: https://github.com/components-ai/typefaces\n"
+        }
+      ]
+    }
+  ]
+}

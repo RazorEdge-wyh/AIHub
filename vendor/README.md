@@ -33,6 +33,13 @@
 
 > GitHub 的页面标记与样式版权归 GitHub, Inc.，此处按「本地学习/对照实现」用途自托管；对外部署前需替换为自有皮肤（后续差异化阶段）。
 
+## 第四批：网页动画库（丝滑升级轮使用，**运行时**本地资源）
+
+| 目录 / 文件 | 来源 | 许可 | 体积 | 用途 |
+|------|------|------|------|------|
+| `anime/anime.esm.min.js` | [juliangarnier/anime](https://github.com/juliangarnier/anime) v4.5.0 ESM min（75k★） | MIT | 118KB | **运行时**：滚动入场引擎（`animate(el, { opacity:[0,1], translateY:[18,0], ease:"outExpo" })`），`assets/js/main.js` 经动态 `import()` 接管 `.h-block` 入场；加载失败回落 CSS 过渡 |
+| `anime/LICENSE.md` | 同上 | MIT | 1KB | 版权头保留 |
+
 ## 纪律
 
 1. **只读**：不修改 `vendor/**` 的第三方内容；需要改造就在 `assets/` 里另写。

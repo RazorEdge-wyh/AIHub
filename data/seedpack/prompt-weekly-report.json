@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "id": "dev.seed/prompt-weekly-report",
+    "type": "prompt",
+    "title": "周报生成提示词",
+    "description": "把一周提交记录/待办压成一页周报：本周做了、下周做、风险三段",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "prompts/weekly-report.md",
+        "lang": "md",
+        "bytes": 740,
+        "sha256": "2c6989377bd5db84c3203e8e124f257ca66278fb7fc2e3c401dc6e7eba613348"
+      }
+    ],
+    "reusePoints": [
+      "周一晨会前生成",
+      "流水账压成三段"
+    ],
+    "tokenCost": {
+      "regenerate": 3000,
+      "reuse": 300
+    },
+    "license": "CC-BY-4.0",
+    "tags": [
+      "周报",
+      "提示词"
+    ]
+  },
+  "content": [
+    {
+      "path": "prompts/weekly-report.md",
+      "text": "<!-- 做什么：精品种子包样例（ORD-018）\n     依赖什么：零依赖\n     怎么删：删除本文件即可，无副作用\n     规范引用：schema/manifest.schema.json W-03 -->\n# 周报生成提示词 v1\n\n输入：本周的 commit 列表 / 任务看板导出 / 会议纪要。输出一页周报，三段固定：\n\n## 本周完成\n- 每条一行：做了什么 + 结果量（条数、百分比、字节），不写过程。\n\n## 下周计划\n- 最多 5 条，按优先级排序，每条可验证（有完成判据）。\n\n## 风险与需要的支持\n- 只写会延期的事 + 需要谁做什么；没有就写\"无\"。\n\n规则：不发明没发生的事；量词从输入里取，取不到就删掉量词；总长 ≤300 字。\n"
+    }
+  ]
+}

@@ -6,6 +6,10 @@
     "start": "node server/index.mjs",
     "dev": "node server/index.mjs",
     "seed": "node server/seed.mjs",
-    "test": "node tests/index.js"
+    "seed:keep": "node server/seed.mjs --keep-crawled",
+    "demo": "node tools/demo.mjs",
+    "test": "node tests/index.js",
+    "crawl": "node tools/crawl-mit.mjs",
+    "gates": "node tools/gate-crawl-keep.mjs && node tools/gate-githublike.mjs && node tools/gate-ui.mjs && node tests/index.js && node tools/verify.mjs"
   }
 }

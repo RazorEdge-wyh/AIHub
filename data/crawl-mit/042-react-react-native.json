@@ -1,0 +1,264 @@
+{
+  "repo": "react/react-native",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.react/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "A framework for building native applications using React",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 7100,
+            "sha256": "8258349f7c500d1dd521e1aa5fa9b1c0938b35204d25d21941f1a56adcd0751f"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 42600,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react-native",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "# React Native\n\nA framework for building native applications using React.\n\n## Repo structure\n\nReact Native is a monorepo: the `react-native` package, the packages published alongside it, and the apps and tooling used to develop them.\n\n| Path | Contents |\n| --- | --- |\n| `packages/react-native/Libraries` | JavaScript source (Flow) — the legacy location, with code gradually moving to `src/private` |\n| `packages/react-native/src/private` | JavaScript source (Flow) |\n| `packages/react-native/ReactCommon` | Shared C++ — Fabric renderer, TurboModules, JSI, Yoga, `jsinspector-modern` |\n| `packages/react-native/ReactAndroid` | Android runtime (Kotlin, Java, JNI) |\n| `packages/react-native/{React,ReactApple}` | Apple runtime (Objective-C++, Swift) |\n| `packages/rn-tester` | RNTester — test app showcasing each core component and API, plus a `Playground` scratch surface |\n| `packages/*` | Other published packages — Metro config, Codegen, ESLint config, dev-middleware, React Native DevTools frontend |\n| `private/*` | Unpublished — the `helloworld` sample app, the `react-native-fantom` test runner |\n| `scripts/*` | Repository tooling — build, test, release, and CI scripts |\n\nArchitecture notes live in `__docs__` directories beside the code they describe, indexed by [`__docs__/README.md`](__docs__/README.md). Treat them as reference for the subsystem you are working in, not as required reading.\n\n## Environment\n\n- Yarn v1, pinned via `packageManager`. Run commands from the repository root.\n- JavaScript work — lint, type checks, Jest, Metro — needs only Node and Yarn, on any platform.\n- Native builds need a platform toolchain: Xcode with CocoaPods or Swift Package Manager for iOS (macOS only), and the Android SDK and NDK with Gradle for Android. See [Building from source](https://reactnative.dev/contributing/how-to-build-from-source).\n\n## Common commands\n\n| Command | Purpose |\n| --- | --- |\n| `yarn test <path>` | Jest tests, found in `__tests__` directories and named `*-test.js` |\n| `yarn fantom <path>` | [Fantom](private/react-native-fantom/__docs__/README.md) integration tests, named `*-itest.js` — builds a native tester on first run |\n| `yarn lint` | ESLint (`--max-warnings 0`) |\n| `yarn flow-check` | Flow |\n| `yarn format` | Format JavaScript/TypeScript, C/C++/Objective-C/protobuf, Kotlin, Java, Python, and Swift sources |\n| `yarn format-check` | Check all repository formatting without changing files |\n| `yarn format-<language>` | Format one language: `javascript`, `cpp`, `kotlin`, `java`, `python`, or `swift` |\n| `yarn format-check-<language>` | Check one language without changing files |\n\nJavaScript CI is the `lint`, `test_js`, and `build_js_types` jobs in [`.github/workflows/test-all.yml`](.github/workflows/test-all.yml); Fantom and the native platforms have their own jobs.\n\nBefore adding or extending a JavaScript test, read [Fantom or Jest?](private/react-native-fantom/__docs__/README.md#fantom-or-jest) to choose the test runner.\n\nThe formatting command uses pinned npm packages for Kotlin and Java and installs pinned Ruff through Python. To format every language, install a JDK with Java 17 or newer, Python 3 with pip, and a Swift 6.3 or newer toolchain in addition to Node and Yarn. Each language wrapper checks its own requirements and prints installation guidance when something is missing; `yarn format` then skips that language and continues formatting the others. Swift formatting accepts either `swift-format` or `swift format` from the installed toolchain.\n\n## Gotchas\n\n- `yarn install` dirties the working tree: a `preinstall` hook (`scripts/try-set-hermes-compiler-prebuilt.js`) resolves the `hermes-compiler` placeholder in `packages/react-native/package.json` (`0.0.0` → a real version) and touches `yarn.lock`. Expected — do not commit it.\n- Metro cannot bundle until codegen is built once — `yarn --cwd packages/react-native-codegen build`. Without it, bundling fails with `Cannot find module '@react-native/codegen/lib/parsers/flow/parser'`. Every other package runs from source — `yarn build` is not needed for development (see [`scripts/build/README.md`](scripts/build/README.md)).\n\n## Verification: Running RNTester\n\nNeeded only for changes that have to be seen running, such as user interface behavior.\n\n`yarn start` serves [RNTester](packages/rn-tester/README.md) over Metro at `http://localhost:8081`; `yarn android` builds and installs it on Android. Check the bundler with `curl \"http://localhost:8081/js/RNTesterApp.bundle?platform=ios&dev=true\"`.\n\n## Generated code\n\nNever hand-edit generated output — change the source and regenerate. CI validates the committed snapshots.\n\n- Native modules and components are declared by JavaScript specs (`Native*.js`, `*NativeComponent.js`); their native counterparts are generated at build time.\n- Feature flags are declared in `packages/react-native/scripts/featureflags/ReactNativeFeatureFlags.config.js`; `yarn featureflags` regenerates the JavaScript, Java, and C++ accessors.\n- JavaScript sources are typed with Flow, and the public API is exported from `packages/react-native/index.js`. TypeScript types are generated from those sources, and `packages/react-native/ReactNativeApi.d.ts` is a committed snapshot of that API — run `yarn build-types` to regenerate both whenever the public API changes, then `yarn test-generated-typescript` to type-check the result.\n- The public native API is snapshotted as well: C++ under `scripts/cxx-api` (`yarn cxx-api-build`), and Android in `packages/react-native/ReactAndroid/api/ReactAndroid.api`.\n- `CHANGELOG.md` is compiled at release time from pull request descriptions.\n\n## Flow types for npm packages\n\n`node_modules` is a `[declarations]` path in `.flowconfig`: Flow reads a package's own Flow types when it ships them (`metro` does), and otherwise the import is untyped, which `@flow strict` and `strict-local` files reject with `untyped-import`. A package used from Flow source for the first time needs a libdef in `flow-typed/npm/`, which overrides anything in `node_modules`:\n\n- Name it `<package>_v<major>.x.x.js` for the major in `package.json`, under `@<scope>/` for a scoped package.\n- Copy the shape of a neighbor: the license header, `@flow strict`, and `declare module '<package>' { … }` with `declare module.exports` or `declare export`. Declare only the surface the repo calls, typed as the package documents it, never `any`.\n- Check with `yarn flow-check`, and drop the libdef with the last use of the package.\n\n## Contributing guidelines\n\n- Keep each change focused — no unrelated refactors, formatting, or dependency updates.\n- Complete the pull request template — the motivation and the user-visible effect, and a [changelog entry](https://reactnative.dev/contributing/changelogs-in-pull-requests) with its category and type tags.\n- In the test plan, give the exact commands you ran and their results, plus screenshots or a video for user-interface changes. Say which checks you could not run.\n\nThe full process is on [reactnative.dev](https://reactnative.dev/contributing/overview).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/agents-2",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "A framework for building native applications using React",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "packages/react-native-compatibility-check/AGENTS.md",
+            "lang": "md",
+            "bytes": 7380,
+            "sha256": "a728609db748718134cd13d2990efce101653d18bf0414a2eac41cea97b2fa49"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 44280,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react-native",
+          "ref": "main",
+          "path": "packages/react-native-compatibility-check/AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "packages/react-native-compatibility-check/AGENTS.md",
+          "text": "# AGENTS.md\n\nThis file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.\n\n## Overview\n\nThis package is a **type checker for React Native's JS/Native boundary**. It detects backwards-incompatible changes between JavaScript and Native code to prevent crashes, particularly useful for:\n- Local development (detecting when native rebuild is needed)\n- Over-the-air (OTA) updates\n- Server Components with React Native\n\nThe tool operates on JSON schema files generated by `@react-native/codegen`, making it agnostic to TypeScript/Flow.\n\n## Architecture: Three-Stage Pipeline\n\nThe compatibility check flows through three distinct stages:\n\n```\nSchema (new) ──┐\n               ├──▶ TypeDiffing ──▶ VersionDiffing ──▶ ErrorFormatting ──▶ Output\nSchema (old) ──┘\n```\n\n### Stage 1: TypeDiffing (`TypeDiffing.js`)\n**Pure type comparison** - Compares two type annotations and returns all structural differences.\n- Reports ALL differences between types (added/removed properties, union changes, etc.)\n- Returns `ComparisonResult` with status: `matching`, `skipped`, `properties`, `members`, `unionMembers`, `functionChange`, `positionalTypeChange`, `nullableChange`, or `error`\n- **Must remain pure** - no React Native-specific logic belongs here\n\n### Stage 2: VersionDiffing (`VersionDiffing.js`)\n**Semantic safety analysis** - Interprets TypeDiffing results in the context of React Native's boundary.\n- Determines if changes are safe based on **data flow direction**:\n  - `toNative`: Data flows from JS to Native (method parameters, component props)\n  - `fromNative`: Data flows from Native to JS (return values, getConstants)\n  - `both`: Bidirectional flow\n- Encodes compatibility rules:\n  - Adding to a union sent TO native = **UNSAFE** (native won't expect it)\n  - Removing from a union received FROM native = **UNSAFE** (JS won't handle it)\n  - Adding optional properties = **SAFE**\n  - Making required properties optional when sending TO native = **UNSAFE**\n\n### Stage 3: ErrorFormatting (`ErrorFormatting.js`)\n**Human-readable output** - Converts deep error objects into formatted strings.\n- **Must remain pure** - no business logic\n\n### Supporting Files\n\n- **`ComparisonResult.js`**: Type definitions for all comparison result shapes\n- **`DiffResults.js`**: Type definitions for schema diff results, error codes, and summary types\n- **`SortTypeAnnotations.js`**: Sorting utilities for comparing type annotations in a stable order\n- **`convertPropToBasicTypes.js`**: Converts Component prop types to standard type annotations for comparison\n- **`index.js`**: Public API - exports `compareSchemas()` returning a `CompatCheckResult`\n\n## Key Type Definitions\n\n```javascript\n// Main comparison statuses\ntype ComparisonResult =\n  | {status: 'matching'}           // Types are identical\n  | {status: 'skipped'}            // No old type to compare\n  | {status: 'properties', ...}    // Object property changes\n  | {status: 'members', ...}       // Enum member changes\n  | {status: 'unionMembers', ...}  // Union member changes\n  | {status: 'functionChange', ...}// Function signature changes\n  | {status: 'error', ...}         // Incompatible type change\n\n// Summary statuses\ntype DiffSummary = {\n  status: 'ok' | 'patchable' | 'incompatible',\n  incompatibilityReport: {...}\n}\n```\n\n## Commands\n\nRun tests from the react-native-compatibility-check directory:\n```bash\ncd packages/react-native-compatibility-check\n\n# Run all tests\nyarn test\n\n# Run a specific test file\nyarn test src/__tests__/TypeDiffing-test.js\n\n# Run tests matching a pattern\nyarn test --testNamePattern=\"compareTypes on unions\"\n```\n\n**Meta employees**: Use `js1 test SUBPATH` instead (e.g., `js1 test react-native-compatibility-check`).\n\n## Testing Patterns\n\n### Test Fixtures\nTests use Flow files in `__tests__/__fixtures__/` parsed by `@react-native/codegen`:\n- **Native Modules**: `native-module-*/NativeModule.js.flow`\n- **Native Components**: `native-component-*/NativeComponent.js.flow`\n\nThe `getTestSchema()` utility parses these fixtures into schema objects.\n\n### Test Structure\n- **TypeDiffing-test.js**: Tests pure type comparison logic\n- **VersionDiffing-test.js**: Tests safety analysis with boundary direction\n- **ErrorFormatting-test.js**: Tests error message generation (uses snapshots)\n\n### Adding Test Cases\n1. Create a new fixture directory under `__tests__/__fixtures__/`\n2. Add a `.js.flow` file defining a Native Module or Component\n3. Load it in tests using `getTestSchema(__dirname, '__fixtures__', 'fixture-name', 'FileName.js.flow')`\n\n## Design Principles\n\n### Separation of Concerns\n- **TypeDiffing**: Pure type comparison. Should work for ANY JavaScript types.\n- **VersionDiffing**: React Native boundary semantics. Only place for RN-specific logic.\n- **ErrorFormatting**: Presentation only. No business logic.\n\n### Module-scope Type Registries\n`TypeDiffing.js` uses module-scope variables (`_newerTypesReg`, `_olderTypesReg`, `_newerEnumMap`, `_olderEnumMap`) to avoid threading lookups through all recursive calls. This is acceptable because the logic is serial.\n\n### Structural Type Comparison\nTypes are compared structurally, not nominally. Two different type aliases with identical structure are considered matching.\n\n## Compatibility Rules Reference\n\n### Data Flowing TO Native (parameters, props)\n| Change | Safe? |\n|--------|-------|\n| Add optional property | ✅ |\n| Add required property | ❌ |\n| Remove property | ✅ |\n| Make property optional | ❌ |\n| Add union member | ❌ |\n| Remove union member | ✅ |\n| Add enum member | ❌ |\n| Remove enum member | ✅ |\n\n### Data Flowing FROM Native (return values, constants)\n| Change | Safe? |\n|--------|-------|\n| Add optional property | ✅ |\n| Add required property | ❌ |\n| Remove property | ✅ |\n| Make property required | ❌ |\n| Add union member | ✅ |\n| Remove union member | ❌ |\n| Add enum member | ✅ |\n| Remove enum member | ❌ |\n\n## Common Gotchas\n\n1. **Component Commands**: Adding/removing commands is intentionally allowed even though it could cause OTA issues, because there's no feature detection mechanism for commands.\n\n2. **Union ordering**: Unions are sorted before comparison, so `'a' | 'b'` equals `'b' | 'a'`.\n\n3. **Nullable vs Optional**: These are distinct concepts:\n   - Optional: Property may be absent (`prop?: T`)\n   - Nullable: Value may be null/undefined (`prop: ?T`)\n\n4. **Type Aliases**: Resolved during comparison. Different alias names with identical structure are treated as matching.\n\n5. **Component Props with Defaults**: `WithDefault` types are stripped during comparison - only the underlying type matters for compatibility.\n\n6. **Int32EnumTypeAnnotation**: Currently converted to `AnyTypeAnnotation` because the tool lacks support for number literal unions.\n\n## Adding New Type Support\n\n1. Add the type case to `compareTypeAnnotation()` in `TypeDiffing.js`\n2. Add sorting logic in `SortTypeAnnotations.js` (`compareTypeAnnotationForSorting`)\n3. Add formatting in `ErrorFormatting.js` (`formatTypeAnnotation`)\n4. Add test fixtures and tests covering the new type\n5. If it affects safety analysis, update `VersionDiffing.js` checks\n\n## Code Style\n\n- All source files use `@flow strict-local` or `@flow strict`\n- All source files require `@format` pragma for Prettier\n- Tests use `@noflow` or `@flow` (not strict)\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/react-native",
+        "type": "scaffold",
+        "title": "react-native",
+        "description": "A framework for building native applications using React",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 6252,
+            "sha256": "2cebae8d1bd803ace0003d86b1d7dab1bbd7c9c0b4f94c53894b1997758b0611"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 6204,
+            "sha256": "cd1286873f4079182c25b5a0b37560ad780c4c0706d78b91ea2afa64f8bcfd76"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "React Native",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 74736,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "react",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react-native",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"@react-native/monorepo\",\n  \"private\": true,\n  \"version\": \"1000.0.0\",\n  \"license\": \"MIT\",\n  \"packageManager\": \"yarn@1.22.22\",\n  \"scripts\": {\n    \"android\": \"yarn --cwd packages/rn-tester android\",\n    \"build-android\": \"./gradlew :packages:react-native:ReactAndroid:build\",\n    \"build\": \"node ./scripts/build/build.js\",\n    \"build-types\": \"node ./scripts/js-api/build-types\",\n    \"clean\": \"node ./scripts/build/clean.js\",\n    \"cxx-api-build\": \"python -m scripts.cxx-api.parser\",\n    \"cxx-api-validate\": \"python -m scripts.cxx-api.parser --validate\",\n    \"flow-check\": \"flow full-check\",\n    \"flow\": \"flow\",\n    \"format-check\": \"yarn format-check-javascript && yarn format-check-cpp && yarn format-check-kotlin && yarn format-check-java && yarn format-check-python && yarn format-check-swift\",\n    \"format-check-cpp\": \"node ./scripts/clang-format.js --check\",\n    \"format-check-java\": \"node ./scripts/format-java.js --check\",\n    \"format-check-javascript\": \"prettier --check \\\"./**/*.{cjs,cts,flow,js,jsx,md,mjs,mts,ts,tsx,yaml,yml}\\\"\",\n    \"format-check-kotlin\": \"node ./scripts/format-kotlin.js --check\",\n    \"format-check-python\": \"node ./scripts/format-python.js --check\",\n    \"format-check-swift\": \"node ./scripts/format-swift.js --check\",\n    \"format\": \"yarn format-javascript && yarn format-cpp && yarn format-kotlin && yarn format-java && yarn format-python && yarn format-swift\",\n    \"format-cpp\": \"node ./scripts/clang-format.js\",\n    \"format-java\": \"node ./scripts/format-java.js\",\n    \"format-javascript\": \"prettier --write \\\"./**/*.{cjs,cts,flow,js,jsx,md,mjs,mts,ts,tsx,yaml,yml}\\\"\",\n    \"format-kotlin\": \"node ./scripts/format-kotlin.js\",\n    \"format-python\": \"node ./scripts/format-python.js\",\n    \"format-swift\": \"node ./scripts/format-swift.js\",\n    \"featureflags\": \"yarn --cwd packages/react-native featureflags\",\n    \"js-api-diff\": \"node ./scripts/js-api/diff-api-snapshot\",\n    \"lint-markdown\": \"markdownlint-cli2 2>&1\",\n    \"lint\": \"eslint --max-warnings 0 .\",\n    \"preinstall\": \"node ./scripts/try-set-hermes-compiler-prebuilt.js\",\n    \"shellcheck\": \"./.github/workflow-scripts/analyze_scripts.sh\",\n    \"start\": \"yarn --cwd packages/rn-tester start\",\n    \"set-version\": \"node ./scripts/releases/set-version.js\",\n    \"test-android\": \"./gradlew :packages:react-native:ReactAndroid:test\",\n    \"test-ci\": \"jest --maxWorkers=2 --ci --reporters=\\\"default\\\" --reporters=\\\"jest-junit\\\"\",\n    \"test-release-local-clean\": \"node ./scripts/release-testing/test-release-local-clean.js\",\n    \"test-release-local\": \"node ./scripts/release-testing/test-release-local.js\",\n    \"test-ios\": \"./scripts/objc-test.sh test\",\n    \"test-typescript-legacy\": \"tsc -p packages/react-native/__typetests__/tsconfig.legacy.json\",\n    \"test-generated-typescript\": \"tsc -p packages/react-native/__typetests__/tsconfig.json\",\n    \"test\": \"jest\",\n    \"fantom\": \"./scripts/fantom.sh\",\n    \"fantom-cli\": \"./scripts/fantom-cli.sh\",\n    \"trigger-react-native-release\": \"node ./scripts/releases-local/trigger-react-native-release.js\",\n    \"update-lock\": \"npx yarn-deduplicate\"\n  },\n  \"workspaces\": [\n    \"packages/*\",\n    \"packages/react-native-test-library/*\",\n    \"private/*\",\n    \"!private/helloworld\"\n  ],\n  \"devDependencies\": {\n    \"@babel/core\": \"^7.25.2\",\n    \"@babel/eslint-parser\": \"^7.25.1\",\n    \"@babel/generator\": \"^7.29.1\",\n    \"@babel/plugin-syntax-typescript\": \"^7.25.4\",\n    \"@babel/plugin-transform-regenerator\": \"^7.24.7\",\n    \"@babel/preset-env\": \"^7.25.3\",\n    \"@babel/preset-flow\": \"^7.24.7\",\n    \"@electron/packager\": \"^20.0.0\",\n    \"@expo-google-fonts/noto-color-emoji\": \"0.4.7\",\n    \"@expo/spawn-async\": \"^1.7.2\",\n    \"@jest/create-cache-key-function\": \"^29.7.0\",\n    \"@jest/test-sequencer\": \"^29.7.0\",\n    \"@microsoft/api-extractor\": \"^7.52.2\",\n    \"@octokit/rest\": \"^22.0.0\",\n    \"@react-native/metro-babel-transformer\": \"0.87.0-main\",\n    \"@react-native/metro-config\": \"0.87.0-main\",\n    \"@tsconfig/node22\": \"22.0.2\",\n    \"@types/react\": \"^19.3.0\",\n    \"@typescript-eslint/parser\": \"^8.59.2\",\n    \"ansi-regex\": \"^5.0.0\",\n    \"ansi-styles\": \"^4.2.1\",\n    \"babel-plugin-minify-dead-code-elimination\": \"^0.5.2\",\n    \"babel-plugin-transform-define\": \"^2.1.4\",\n    \"babel-plugin-transform-flow-enums\": \"^0.0.2\",\n    \"connect\": \"^3.6.5\",\n    \"debug\": \"^4.4.0\",\n    \"deep-equal\": \"1.1.1\",\n    \"dejavu-fonts-ttf\": \"2.37.3\",\n    \"eslint\": \"^8.57.0\",\n    \"eslint-config-prettier\": \"^8.5.0\",\n    \"eslint-plugin-babel\": \"^5.3.1\",\n    \"eslint-plugin-eslint-comments\": \"^3.2.0\",\n    \"eslint-plugin-ft-flow\": \"^2.0.1\",\n    \"eslint-plugin-import\": \"^2.32.0\",\n    \"eslint-plugin-jest\": \"^29.0.1\",\n    \"eslint-plugin-jsx-a11y\": \"^6.6.0\",\n    \"eslint-plugin-react\": \"^7.37.5\",\n    \"eslint-plugin-react-native\": \"^5.0.0\",\n    \"eslint-plugin-redundant-undefined\": \"^0.4.0\",\n    \"eslint-plugin-relay\": \"^1.8.3\",\n    \"fb-dotslash\": \"0.5.8\",\n    \"flow-api-translator\": \"0.340.0\",\n    \"flow-bin\": \"^0.342.0\",\n    \"flow-eslint\": \"0.340.0\",\n    \"flow-parser\": \"0.340.0\",\n    \"flow-transform\": \"0.340.0\",\n    \"google-java-format\": \"1.4.0\",\n    \"ini\": \"^5.0.0\",\n    \"inquirer\": \"^7.1.0\",\n    \"jest\": \"^29.7.0\",\n    \"jest-config\": \"^29.7.0\",\n    \"jest-diff\": \"^29.7.0\",\n    \"jest-junit\": \"^16.0.0\",\n    \"jest-snapshot\": \"^29.7.0\",\n    \"jsonc-parser\": \"2.2.1\",\n    \"ktfmt\": \"0.59.0\",\n    \"markdownlint-cli2\": \"^0.23.3\",\n    \"markdownlint-rule-relative-links\": \"^5.1.4\",\n    \"memfs\": \"^4.38.2\",\n    \"metro-babel-register\": \"^0.88.0\",\n    \"metro-transform-plugins\": \"^0.88.0\",\n    \"micromatch\": \"^4.0.4\",\n    \"node-fetch\": \"^2.2.0\",\n    \"nullthrows\": \"^1.1.1\",\n    \"pixelmatch\": \"5.3.0\",\n    \"pngjs\": \"7.0.0\",\n    \"prettier\": \"3.10.0\",\n    \"react\": \"19.3.0\",\n    \"react-test-renderer\": \"19.3.0\",\n    \"rimraf\": \"^3.0.2\",\n    \"shelljs\": \"^0.8.5\",\n    \"signedsource\": \"^2.0.0\",\n    \"supports-color\": \"^7.1.0\",\n    \"temp-dir\": \"^2.0.0\",\n    \"tinybench\": \"^6.2.3\",\n    \"tinyglobby\": \"^0.2.15\",\n    \"typescript\": \"^6.0.3\",\n    \"ws\": \"^7.5.10\"\n  },\n  \"resolutions\": {\n    \"react-is\": \"19.3.0\",\n    \"on-headers\": \"1.1.0\",\n    \"compression\": \"1.8.1\",\n    \"@microsoft/api-extractor/minimatch\": \"3.1.4\",\n    \"lodash\": \"4.18.1\",\n    \"@xmldom/xmldom\": \"^0.8.13\",\n    \"fast-xml-parser\": \"^4.5.6\",\n    \"yaml\": \"^2.8.3\",\n    \"fast-uri\": \"^3.1.6\",\n    \"shell-quote\": \"1.9.0\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<p align=\"center\">\n   <picture>\n      <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://reactnative.dev/react-native-dark.svg\">\n      <source media=\"(prefers-color-scheme: light)\" srcset=\"https://reactnative.dev/react-native-light.svg\">\n      <img alt=\"React Native logo\" src=\"https://reactnative.dev/react-native-light.svg\" height=\"80\">\n    </picture>\n</p>\n\n<p align=\"center\">\n  <strong>Learn once, write anywhere:</strong><br>\n  Create native apps for Android, iOS, and more using React\n</p>\n\n<p align=\"center\">\n  <a href=\"./LICENSE\"><img src=\"https://img.shields.io/badge/license-MIT-blue.svg\" alt=\"React Native is released under the MIT license\" /></a>\n  <a href=\"https://www.npmjs.com/package/react-native\"><img src=\"https://img.shields.io/npm/v/react-native.svg?color=blue\" alt=\"Current npm package version\" /></a>\n  <a href=\"https://www.npmjs.com/package/react-native\"><img src=\"https://img.shields.io/npm/dm/react-native.svg\" alt=\"Monthly npm downloads\" /></a>\n  <a href=\"https://twitter.com/intent/follow?screen_name=reactnative\"><img src=\"https://img.shields.io/badge/Follow_@reactnative-black?logo=x&logoColor=white\" alt=\"Follow @reactnative on X\" /></a>\n</p>\n\n<h4 align=\"center\">\n  <a href=\"https://reactnative.dev/docs/environment-setup\">Getting Started</a>\n  <span> · </span>\n  <a href=\"https://reactnative.dev/docs/tutorial\">Learn the Basics</a>\n  <span> · </span>\n  <a href=\"https://reactnative.dev/showcase\">Showcase</a>\n  <span> · </span>\n  <a href=\"https://reactnative.dev/docs/contributing\">Contribute</a>\n  <span> · </span>\n  <a href=\"https://reactnative.dev/help\">Community</a>\n  <span> · </span>\n  <a href=\"./.github/SUPPORT.md\">Support</a>\n</h4>\n\n# React Native\n\nReact Native lets you build native apps using [React](https://react.dev/). Written\nin JavaScript, rendered with native code.\n\n- **Native UI.** React Native primitives render to native platform UI, meaning your app\n  uses the same native platform APIs other apps do. Gestures, text scaling, and\n  accessibility behave the way users expect on each OS.\n- **React, everywhere.** Declarative UI, components, hooks, and Suspense, reused\n  across Android, iOS, and [other platforms](https://reactnative.dev/docs/out-of-tree-platforms).\n- **Developer Velocity.** See local changes in seconds. Changes to JavaScript code are applied with Fast Refresh, without rebuilding the native app.\n- **Extend it yourself.** Native Modules let you call platform code directly from JavaScript, synchronously and type-safe — or reach for [thousands of existing libraries](https://reactnative.directory/).\n\nReact Native is developed and supported by many companies and individual core contributors. Find out more on the [React Foundation website](https://react.foundation/).\n\n## Building your first React Native app\n\nFollow the [Getting Started guide](https://reactnative.dev/docs/environment-setup) for a new app, or [Integration with Existing Apps](https://reactnative.dev/docs/integration-with-existing-apps) to adopt React Native incrementally.\n\n### Using a Framework\n\nWe believe that the best way to experience React Native is through a Framework, a toolbox with all the necessary APIs to let you build production ready apps. [Expo](https://docs.expo.dev/get-started/set-up-your-environment/) is a production-grade React Native Framework, with file-based routing, a standard library of native modules, and much more.\n\nTo create a new Expo project, run the following in your terminal:\n\n    npx create-expo-app@latest\n\nThen follow the rest of [Expo's getting started guide](https://docs.expo.dev/get-started/set-up-your-environment/) to start building.\n\n### Without a Framework\n\nYou can also use React Native without a Framework, however we've found that most developers benefit from one — navigation, native dependencies, and platform tooling are problems the ecosystem has already solved. If a Framework doesn't suit your app, follow [Getting Started Without a Framework](https://reactnative.dev/docs/getting-started-without-a-framework).\n\n## Documentation\n\nThe full documentation for React Native can be found on our [website](https://reactnative.dev/docs/getting-started).\n\n- [Introduction](https://reactnative.dev/docs/getting-started)\n- [Getting Started](https://reactnative.dev/docs/environment-setup)\n- [Learn the Basics](https://reactnative.dev/docs/tutorial)\n- [Components and APIs](https://reactnative.dev/docs/components-and-apis)\n- [UI & Interaction](https://reactnative.dev/docs/style)\n- [Native Modules](https://reactnative.dev/docs/native-platform)\n- [Debugging](https://reactnative.dev/docs/debugging)\n- [Upgrading](https://reactnative.dev/docs/upgrading)\n- [Architecture](https://reactnative.dev/architecture/overview)\n\nThe source for the React Native docs and website is hosted on a separate repository, [**react/react-native-website**](https://github.com/react/react-native-website).\n\n## Contributing\n\nThe main purpose of this repository is to continue evolving React Native core. We want to make contributing to this project as easy and transparent as possible, and we are grateful to the community for contributing bug fixes and improvements. Read below to learn how you can take part in improving React Native.\n\n### [Code of Conduct](https://code.fb.com/codeofconduct/)\n\nMeta has adopted a Code of Conduct that we expect project participants to adhere to.\nPlease read the [full text](https://code.fb.com/codeofconduct/) so that you can understand what actions will and will not be tolerated.\n\n### [Contributing Guide](https://reactnative.dev/docs/contributing)\n\nRead our [**Contributing Guide**](https://reactnative.dev/docs/contributing) to learn about our development process, how to propose bugfixes and improvements, and how to build and test your changes to React Native.\n\n### Discussions\n\nLarger discussions and proposals are discussed in [**react-native-community/discussions-and-proposals**](https://github.com/react-native-community/discussions-and-proposals).\n\nReact Native releases are discussed in [**reactwg/react-native-releases**](https://github.com/reactwg/react-native-releases/discussions).\n\n## License\n\nReact Native is MIT licensed, as found in the [LICENSE](./LICENSE) file.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/docs",
+        "type": "util",
+        "title": "__docs__",
+        "description": "A framework for building native applications using React",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "__docs__/README.md",
+            "lang": "md",
+            "bytes": 4152,
+            "sha256": "2d4d302b528f957883bbf95bcb990ee35fe96395ec62b1db84956208c06115a3"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "React Native Technical Documen",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 24912,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "react",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react-native",
+          "ref": "main",
+          "path": "__docs__"
+        }
+      },
+      "content": [
+        {
+          "path": "__docs__/README.md",
+          "text": "# React Native Technical Documentation\n\nThe React Native technical documentation describes how React Native works\ninternally, the subsystems it is composed of, how they work and how they\ninteract with each other.\n\nThe intended audience is people who want to learn about the internals of React\nNative and contribute to it. **End users of React Native are meant to use the\n[public website](https://reactnative.dev) instead** (its code can be found\n[here](https://github.com/facebook/react-native-website)).\n\nFor details on how we approach technical documentation in this repository, see\n[GUIDELINES.md](./GUIDELINES.md).\n\n## 🚀 Usage\n\nThis repository is not meant to be consumed directly by end users. Instead, it\ncreates several packages that are published to the NPM registry for direct\nconsumption by end users and frameworks.\n\nThis repository uses a monorepo approach, and public packages can be found in\nthe [`packages`](../packages/) directory (the ones that do not contain\n`\"private\": true` in their `package.json` file).\n\nThe most important package is the\n[`react-native`](https://www.npmjs.com/package/react-native) package, located in\n[`packages/react-native`](../packages/react-native), which contains the public\nJavaScript API.\n\nThis repository provides the Android and iOS versions of React Native. Versions\nfor other platforms are maintained in their own repositories.\n\n## 📐 Design\n\nTODO: Explain the different components of React Native at a high level.\n\n## 🔗 Relationship with other systems\n\n### Part of this\n\n- Runtime\n  - Cross-platform\n    - [Feature Flags](../packages/react-native/src/private/featureflags/__docs__/README.md)\n    - Host / Instance / Bridgeless\n    - UI / Fabric\n      - Events\n      - Shadow Tree Lifecycle\n        - [Runtime Shadow Node Reference Update](../packages/react-native/ReactCommon/react/renderer/core/__docs__/RSNRU.md)\n        - [passChildrenWhenCloningPersistedNodes](../packages/react-native/ReactCommon/react/renderer/core/__docs__/passChildrenWhenCloning.md)\n      - Layout\n      - Mounting\n      - [Animation Backend](../packages/react-native/ReactCommon/react/renderer/animationbackend/__docs__/AnimationBackend.md)\n      - [Native Animated](../packages/react-native/ReactCommon/react/renderer/animated/__docs__/NativeAnimated.md)\n    - Native Modules / TurboModules\n    - JS Runtime\n      - [Event Loop](../packages/react-native/ReactCommon/react/renderer/runtimescheduler/__docs__/README.md)\n      - Globals and environment setup\n      - Error handling\n    - Developer Tools\n      - React Native DevTools\n        - Infrastructure\n          - [Inspector proxy protocol](../packages/dev-middleware/src/inspector-proxy/__docs__/README.md)\n      - LogBox\n    - Misc\n      - Web APIs\n        - DOM Traversal & Layout APIs\n        - [IntersectionObserver](../packages/react-native/src/private/webapis/intersectionobserver/__docs__/README.md)\n        - [MutationObserver](../packages/react-native/src/private/webapis/mutationobserver/__docs__/README.md)\n        - Performance & PerformanceObserver\n        - Timers\n  - Platform-specific\n    - Host Platform Interface\n  - Android\n    - UI\n      - [Events](../packages/react-native/ReactAndroid/src/main/java/com/facebook/react/fabric/events/__docs__/README.md)\n      - Mounting\n  - iOS\n    - UI\n      - Events\n      - Mounting\n    - [Bundler Connection](../packages/react-native/React/DevSupport/__docs__/README.md)\n- Build system\n  - Android\n  - iOS\n    - [SwiftPM](../packages/react-native/scripts/spm/__docs__/README.md)\n  - C++\n  - JavaScript\n    - Metro\n- Testing\n  - Android\n  - iOS\n  - C++\n  - JavaScript\n    - Flow\n    - TypeScript\n    - Jest\n    - ESLint\n  - Integration / E2E\n    - [Fantom](../private/react-native-fantom/__docs__/README.md)\n\n### Used by this\n\nThis repository has many different types of dependencies: build systems,\nexternal packages to be used during development, external packages used at\nruntime, etc.\n\n### Uses this\n\nThe main use cases for this repository are:\n\n1. Developing React Native itself.\n2. Testing and releasing React Native.\n3. Synchronizing forks like `react-native-windows` and `react-native-macos`.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.react/asset-utils",
+        "type": "scaffold",
+        "title": "asset-utils",
+        "description": "A framework for building native applications using React",
+        "version": "0.1.0",
+        "author": "dev.react",
+        "files": [
+          {
+            "path": "packages/asset-utils/package.json",
+            "lang": "json",
+            "bytes": 778,
+            "sha256": "8b82d5540f925db7b80803a3b773d5c71423890b8fe83bb06400c39a7b49249a"
+          },
+          {
+            "path": "packages/asset-utils/README.md",
+            "lang": "md",
+            "bytes": 1016,
+            "sha256": "d75637661f2492134604e925f541987f7f492210fdfc6500c84f091b39df46e1"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "@react-native/asset-utils",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 10764,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "react",
+          "C++"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "react/react-native",
+          "ref": "main",
+          "path": "packages/asset-utils"
+        }
+      },
+      "content": [
+        {
+          "path": "packages/asset-utils/package.json",
+          "text": "{\n  \"name\": \"@react-native/asset-utils\",\n  \"version\": \"0.87.0-main\",\n  \"description\": \"Asset path utilities for React Native.\",\n  \"license\": \"MIT\",\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"git+https://github.com/react/react-native.git\",\n    \"directory\": \"packages/asset-utils\"\n  },\n  \"homepage\": \"https://github.com/react/react-native/tree/HEAD/packages/asset-utils#readme\",\n  \"keywords\": [\n    \"react-native\"\n  ],\n  \"bugs\": \"https://github.com/react/react-native/issues\",\n  \"engines\": {\n    \"node\": \"^22.13.0 || ^24.3.0 || >= 26.0.0\"\n  },\n  \"exports\": {\n    \".\": \"./src/index.js\",\n    \"./package.json\": \"./package.json\"\n  },\n  \"files\": [\n    \"src\",\n    \"README.md\",\n    \"!**/__docs__/**\",\n    \"!**/__fixtures__/**\",\n    \"!**/__mocks__/**\",\n    \"!**/__tests__/**\"\n  ]\n}\n"
+        },
+        {
+          "path": "packages/asset-utils/README.md",
+          "text": "# @react-native/asset-utils\n\n[![npm]](https://www.npmjs.com/package/@react-native/asset-utils) [![npm downloads]](https://www.npmjs.com/package/@react-native/asset-utils)\n\n[npm]: https://img.shields.io/npm/v/@react-native/asset-utils.svg?color=blue\n[npm downloads]: https://img.shields.io/npm/dm/@react-native/asset-utils.svg\n\nAndroid resource-path helpers used when copying React Native assets into `drawable-*` / `raw` folders. Consumed by bundling and build tooling; most apps never import this directly.\n\n## API\n\n```js\nimport {\n  getAndroidResourceFolderName,\n  getAndroidResourceIdentifier,\n} from '@react-native/asset-utils';\n```\n\n| Export | Signature | Notes |\n|---|---|---|\n| `getAndroidResourceFolderName` | `(asset: PackagerAsset, scale: number) => string` | e.g. `drawable-xhdpi`; non-drawable types resolve to `raw` |\n| `getAndroidResourceIdentifier` | `(asset: PackagerAsset) => string` | Sanitised resource name |\n| `drawableFileTypes` | `Set<string>` | Asset types that map to a `drawable-*` folder |\n"
+        }
+      ]
+    }
+  ]
+}

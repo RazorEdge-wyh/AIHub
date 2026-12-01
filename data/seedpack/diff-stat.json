@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "id": "dev.seed/diff-stat",
+    "type": "util",
+    "title": "diff 统计摘要",
+    "description": "unified diff 文本算变更摘要：新增/删除行数、涉及文件清单",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/diffStat.js",
+        "lang": "js",
+        "bytes": 896,
+        "sha256": "9382ff251380022aebc4067d6b9186519e485df67524673f649fac6289b0435c"
+      }
+    ],
+    "reusePoints": [
+      "评审前先看量级",
+      "变更摘要一屏读完"
+    ],
+    "tokenCost": {
+      "regenerate": 3600,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "diff",
+      "统计"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/diffStat.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** 解析 unified diff 文本 → { files: [{path, added, removed}], totalAdded, totalRemoved } */\nexport function diffStat(diffText) {\n  const files = [];\n  let cur = null;\n  let totalAdded = 0;\n  let totalRemoved = 0;\n  for (const line of String(diffText).split(/\\r?\\n/)) {\n    if (line.startsWith('+++ b/')) {\n      cur = { path: line.slice(6), added: 0, removed: 0 };\n      files.push(cur);\n    } else if (cur && line.startsWith('+') && !line.startsWith('+++')) {\n      cur.added += 1; totalAdded += 1;\n    } else if (cur && line.startsWith('-') && !line.startsWith('---')) {\n      cur.removed += 1; totalRemoved += 1;\n    }\n  }\n  return { files, totalAdded, totalRemoved };\n}\n"
+    }
+  ]
+}

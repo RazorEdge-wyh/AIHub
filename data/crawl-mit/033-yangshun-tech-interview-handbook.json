@@ -1,0 +1,216 @@
+{
+  "repo": "yangshun/tech-interview-handbook",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.yangshun/agents",
+        "type": "util",
+        "title": "AGENTS",
+        "description": "Curated coding interview preparation materials for busy software engineers",
+        "version": "0.1.0",
+        "author": "dev.yangshun",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "lang": "md",
+            "bytes": 4153,
+            "sha256": "8b036385699109927cb2501b88b47d540ad2bf447497f230d04bedd04a032ab2"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 24918,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "yangshun",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "yangshun/tech-interview-handbook",
+          "ref": "main",
+          "path": "AGENTS.md"
+        }
+      },
+      "content": [
+        {
+          "path": "AGENTS.md",
+          "text": "<!--VITE PLUS START-->\n\n# Using Vite+, the Unified Toolchain for the Web\n\nThis project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, but it invokes Vite through `vp dev` and `vp build`.\n\n## Vite+ Workflow\n\n`vp` is a global binary that handles the full development lifecycle. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.\n\n### Start\n\n- create - Create a new project from a template\n- migrate - Migrate an existing project to Vite+\n- config - Configure hooks and agent integration\n- staged - Run linters on staged files\n- install (`i`) - Install dependencies\n- env - Manage Node.js versions\n\n### Develop\n\n- dev - Run the development server\n- check - Run format, lint, and TypeScript type checks\n- lint - Lint code\n- fmt - Format code\n- test - Run tests\n\n### Execute\n\n- run - Run monorepo tasks\n- exec - Execute a command from local `node_modules/.bin`\n- dlx - Execute a package binary without installing it as a dependency\n- cache - Manage the task cache\n\n### Build\n\n- build - Build for production\n- pack - Build libraries\n- preview - Preview production build\n\n### Manage Dependencies\n\nVite+ automatically detects and wraps the underlying package manager such as pnpm, npm, or Yarn through the `packageManager` field in `package.json` or package manager-specific lockfiles.\n\n- add - Add packages to dependencies\n- remove (`rm`, `un`, `uninstall`) - Remove packages from dependencies\n- update (`up`) - Update packages to latest versions\n- dedupe - Deduplicate dependencies\n- outdated - Check for outdated packages\n- list (`ls`) - List installed packages\n- why (`explain`) - Show why a package is installed\n- info (`view`, `show`) - View package information from the registry\n- link (`ln`) / unlink - Manage local package links\n- pm - Forward a command to the package manager\n\n### Maintain\n\n- upgrade - Update `vp` itself to the latest version\n\nThese commands map to their corresponding tools. For example, `vp dev --port 3000` runs Vite's dev server and works the same as Vite. `vp test` runs JavaScript tests through the bundled Vitest. The version of all tools can be checked using `vp --version`. This is useful when researching documentation, features, and bugs.\n\n## Common Pitfalls\n\n- **Using the package manager directly:** Do not use pnpm, npm, or Yarn directly. Vite+ can handle all package manager operations.\n- **Always use Vite commands to run tools:** Don't attempt to run `vp vitest` or `vp oxlint`. They do not exist. Use `vp test` and `vp lint` instead.\n- **Running scripts:** Vite+ built-in commands (`vp dev`, `vp build`, `vp test`, etc.) always run the Vite+ built-in tool, not any `package.json` script of the same name. To run a custom script that shares a name with a built-in command, use `vp run <script>`. For example, if you have a custom `dev` script that runs multiple services concurrently, run it with `vp run dev`, not `vp dev` (which always starts Vite's dev server).\n- **Do not install Vitest, Oxlint, Oxfmt, or tsdown directly:** Vite+ wraps these tools. They must not be installed directly. You cannot upgrade these tools by installing their latest versions. Always use Vite+ commands.\n- **Use Vite+ wrappers for one-off binaries:** Use `vp dlx` instead of package-manager-specific `dlx`/`npx` commands.\n- **Import JavaScript modules from `vite-plus`:** Instead of importing from `vite` or `vitest`, all modules should be imported from the project's `vite-plus` dependency. For example, `import { defineConfig } from 'vite-plus';` or `import { expect, test, vi } from 'vite-plus/test';`. You must not install `vitest` to import test utilities.\n- **Type-Aware Linting:** There is no need to install `oxlint-tsgolint`, `vp lint --type-aware` works out of the box.\n\n## Review Checklist for Agents\n\n- [ ] Run `vp install` after pulling remote changes and before getting started.\n- [ ] Run `vp check` and `vp test` to validate changes.\n<!--VITE PLUS END-->\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.yangshun/tech-interview-handbook",
+        "type": "scaffold",
+        "title": "tech-interview-handbook",
+        "description": "Curated coding interview preparation materials for busy software engineers",
+        "version": "0.1.0",
+        "author": "dev.yangshun",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 698,
+            "sha256": "26e66890735b1c86df7fe99c7b257e32cad9676a7821c044b364e1002c170a9c"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 10615,
+            "sha256": "31b808a2c614995c40005621825f395c8fe822018bc2944194077e2d84db792d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 67878,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "yangshun",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "yangshun/tech-interview-handbook",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"tech-interview-handbook\",\n  \"repository\": \"git@github.com:yangshun/tech-interview-handbook.git\",\n  \"author\": \"Yangshun Tay <tay.yang.shun@gmail.com>\",\n  \"license\": \"MIT\",\n  \"private\": true,\n  \"workspaces\": [\n    \"packages/*\",\n    \"apps/*\"\n  ],\n  \"scripts\": {\n    \"build\": \"vp run --cache -r build\",\n    \"ci\": \"vp check && vp test && vp run --cache -r build\",\n    \"clean\": \"vp cache clean\",\n    \"dev:portal\": \"vp run --filter @tih/portal... dev\",\n    \"dev\": \"vp run --filter @tih/website... dev\",\n    \"prepare\": \"vp config\"\n  },\n  \"devDependencies\": {\n    \"vite-plus\": \"catalog:\"\n  },\n  \"engines\": {\n    \"node\": \"25.8.1\",\n    \"pnpm\": \"10.32.1\"\n  },\n  \"packageManager\": \"pnpm@10.32.1\"\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<h1 align=\"center\">Tech Interview Handbook</h1>\n\n<div align=\"center\">\n  <a href=\"https://www.techinterviewhandbook.org/\">\n    <img src=\"assets/logo.svg\" alt=\"Tech Interview Handbook\" width=\"400\" />\n  </a>\n  <br />\n  <h3>\n    <a href=\"https://www.techinterviewhandbook.org/\">Read on the website</a>\n  </h3>\n  <p>\n    Join/follow us on <a href=\"https://discord.com/invite/usMqNaPczq\" target=\"_blank\">Discord</a> | <a href=\"https://twitter.com/techinterviewhb\" target=\"_blank\">𝕏 (Twitter)</a> | <a href=\"https://t.me/techinterviewhandbook\" target=\"_blank\">Telegram</a> |  <a href=\"https://facebook.com/techinterviewhandbook\" target=\"_blank\">Facebook</a>\n  </p>\n</div>\n\n---\n\n<a href=\"https://www.techinterviewhandbook.org/software-engineering-interview-guide/\" target=\"_blank\">\n  <img src=\"assets/start-reading-button.jpg\" alt=\"Start Reading Tech Interview Handbook\" />\n</a>\n\n## What is this?\n\nNot everyone has the time to do a few hundred LeetCode questions. Here are _free and curated_ technical interview preparation materials for busy engineers, brought to you by me, the author of [Blind 75](https://www.teamblind.com/post/New-Year-Gift---Curated-List-of-Top-75-LeetCode-Questions-to-Save-Your-Time-OaM1orEU). Over 1,000,000 people have benefitted from this handbook!\n\nBesides the usual algorithm questions, other **awesome** stuff includes:\n\n- [Best practice questions](https://www.techinterviewhandbook.org/coding-interview-study-plan/) for coding interviews\n- [Grind 75](https://www.techinterviewhandbook.org/grind75/) - the next evolution of Blind 75, bigger and better\n- [How to prepare](https://www.techinterviewhandbook.org/coding-interview-prep/) for coding interviews\n- [Coding interview best practices](https://www.techinterviewhandbook.org/coding-interview-cheatsheet/) - Straight-to-the-point Do's and Don'ts\n- [Algorithm cheatsheets and tips](https://www.techinterviewhandbook.org/algorithms/study-cheatsheet/) categorized by topic\n- [Step-by-step Software Engineer resume guide](https://www.techinterviewhandbook.org/resume/) to prepare a FAANG-ready resume\n- [Behavioral questions](https://www.techinterviewhandbook.org/behavioral-interview-questions/) asked by the top tech companies\n- [Front end interview preparation](https://www.frontendinterviewhandbook.com)\n\nHelp from you in contributing content would be very much appreciated!\n\n## Why would you read this?\n\nThis repository has **practical** content that covers all phases of a technical interview, from applying for a job to passing the interviews to offer negotiation. Technically competent candidates might still find the non-technical content helpful.\n\nThe information in this repository is condensed. Ultimately, the key to succeeding in technical interviews is consistent practice and I don't want to bore you with too many words. I tell you the minimum you need to know on how to go about navigating the interview process, you go and practice and land your dream job.\n\n## Who is this for?\n\nAnybody who wants to land a job at a tech company but is new to technical interviews, seasoned engineers who have not been on the other side of the interviewing table in a while and want to get back into the game, or anyone who wants to be better at technical interviewing.\n\n---\n\n<div align=\"center\">\n  <h3>💡 Stop grinding mindlessly! Study coding question patterns efficiently with\n    <a href=\"https://www.designgurus.io/course/grokking-the-coding-interview?aff=kJSIoU\">Grokking the Coding Interview</a> by Design Gurus 💡\n  </h3>\n</div>\n\n---\n\n## How is this repository different?\n\nThere are many awesome books like \"Cracking the Coding Interview\" and interview-related repositories out there on GitHub, what makes this repository different? The difference is that many existing interview repositories contain mainly links to external resources whereas this repository contains top-quality curated content directly for your consumption.\n\nAlso, existing resources focus mainly on algorithm questions and lack coverage for more domain-specific and non-technical questions. This handbook aims to cover content beyond the typical algorithmic coding questions. 😎\n\n## Looking for interview courses?\n\n### [AlgoMonster](https://shareasale.com/r.cfm?b=1873647&u=3114753&m=114505&urllink=&afftrack=)\n\nAlgoMonster aims to help you ace the technical interview **in the shortest time possible**. By Google engineers, AlgoMonster uses a data-driven approach to teach you the most useful key question patterns and has contents to help you quickly revise basic data structures and algorithms. Best of all, AlgoMonster is not subscription-based - pay a one-time fee and get **lifetime access**. [**Join today for a 70% discount →**](https://shareasale.com/r.cfm?b=1873647&u=3114753&m=114505&urllink=&afftrack=)\n\n### [Grokking the Coding Interview: Patterns for Coding Questions](https://www.designgurus.io/course/grokking-the-coding-interview?aff=kJSIoU)\n\nThis course by Design Gurus expands upon the questions on the recommended practice questions but approaches the practicing from a questions pattern perspective, which is an approach I also agree with for learning and have personally used to get better at coding interviews. The course allows you to practice selected questions in Java, Python, C++, JavaScript and also provides sample solutions in those languages. **Learn and understand patterns, not memorize answers!** [**Get lifetime access today →**](https://www.designgurus.io/course/grokking-the-coding-interview?aff=kJSIoU)\n\n## Looking for Front End content?\n\nFront-end-related content has been moved to a separate website - [Front End Interview Handbook](https://frontendinterviewhandbook.com).\n\n## Looking for System Design content?\n\nWe're still working on System Design content. In the meanwhile, check out [ByteByteGo's System Design Interview course](https://bytebytego.com?fpr=techinterviewhandbook) or Design Gurus' [Grokking the System Design Interview course](https://www.designgurus.io/course/grokking-the-system-design-interview?aff=kJSIoU), which in our opinion are among the most useful resources for getting started on system design interviews preparation.\n\n## Contents\n\nA [Docusaurus](https://github.com/facebook/docusaurus) website has been created to provide a better reading experience. Check out the website [here](https://www.techinterviewhandbook.org)!\n\n---\n\n<div align=\"center\">\n  <h3>💡 Stop the grind and study with a plan! Developed by Google engineers, <a href=\"https://shareasale.com/r.cfm?b=1873647&u=3114753&m=114505&urllink=&afftrack=\">AlgoMonster</a> is the fastest way to get a software engineering job. <a href=\"https://shareasale.com/r.cfm?b=1873647&u=3114753&m=114505&urllink=&afftrack=\">Join today for a 70% discount!</a> 💡</h3>\n</div>\n\n---\n\n## Related\n\nIf you are interested in how data structures are implemented, check out [Lago](https://github.com/yangshun/lago), a Data Structures and Algorithms library for JavaScript. It is pretty much still WIP but I intend to make it into a library that can be used in production and also a reference resource for revising Data Structures and Algorithms.\n\n## Contributing\n\nThere are no formal contributing guidelines at the moment as things are still in flux and we might find a better approach to structure content as we go along. You are welcome to contribute whatever you think will be helpful to fellow engineers. If you would like to contribute content for different domains, feel free to create an issue or submit a pull request and we can discuss further.\n\n### Contributors\n\nThis project exists thanks to all the people who contributed. [[Contribute](CONTRIBUTING.md)]. <a href=\"https://github.com/yangshun/tech-interview-handbook/graphs/contributors\"><img src=\"https://opencollective.com/tech-interview-handbook/contributors.svg?width=890&button=false\"></a>\n\n### Backers\n\nThank you to all our backers! 🙏 [[Become a backer](https://opencollective.com/tech-interview-handbook#backer)]\n\n<a href=\"https://opencollective.com/tech-interview-handbook#backers\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/backers.svg?width=890\"></a>\n\n<a href=\"https://www.buymeacoffee.com/yangshun\" target=\"_blank\"><img src=\"https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png\" alt=\"Buy Me A Coffee\" style=\"height: auto !important; width: auto !important;\"></a>\n\n### Sponsors\n\nSupport this project by becoming a sponsor. Your logo/profile picture will show up here with a link to your website. [[Become a sponsor](https://opencollective.com/tech-interview-handbook#sponsor)]\n\n<a href=\"https://opencollective.com/tech-interview-handbook/sponsor/0/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/0/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/1/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/1/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/2/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/2/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/3/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/3/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/4/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/4/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/5/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/5/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/6/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/6/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/7/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/7/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/8/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/8/avatar.svg\"></a> <a href=\"https://opencollective.com/tech-interview-handbook/sponsor/9/website\" target=\"_blank\"><img src=\"https://opencollective.com/tech-interview-handbook/sponsor/9/avatar.svg\"></a>\n\n## Disclaimer\n\nI am providing code in the repository to you under an open source license. Because this is my personal repository, the license you receive to my code is from me and not my employer (Meta).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.yangshun/algorithms",
+        "type": "util",
+        "title": "algorithms",
+        "description": "Curated coding interview preparation materials for busy software engineers",
+        "version": "0.1.0",
+        "author": "dev.yangshun",
+        "files": [
+          {
+            "path": "algorithms/README.md",
+            "lang": "md",
+            "bytes": 161,
+            "sha256": "c5e93f4450213249fe55070da1166399fe77228d7843e37dd96c0a75403c0a4d"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Algorithms",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 966,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "yangshun",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "yangshun/tech-interview-handbook",
+          "ref": "main",
+          "path": "algorithms"
+        }
+      },
+      "content": [
+        {
+          "path": "algorithms/README.md",
+          "text": "# Algorithms\n\nThe contents have been moved to the [website](https://www.techinterviewhandbook.org/algorithms/study-cheatsheet).\n\n<!-- TODO: Remove in future -->\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.yangshun/portal",
+        "type": "scaffold",
+        "title": "portal",
+        "description": "Curated coding interview preparation materials for busy software engineers",
+        "version": "0.1.0",
+        "author": "dev.yangshun",
+        "files": [
+          {
+            "path": "apps/portal/package.json",
+            "lang": "json",
+            "bytes": 1976,
+            "sha256": "0077658f820b474e29f7653d8be6e14d5e3894aacdb7d842e18396dbd89c10ae"
+          },
+          {
+            "path": "apps/portal/README.md",
+            "lang": "md",
+            "bytes": 2748,
+            "sha256": "3abe1b30af6c75c32669bf8c6df1d065b0f4198e9b0b82623d68ec0d7668d085"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "Create T3 App",
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 28344,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "yangshun",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "yangshun/tech-interview-handbook",
+          "ref": "main",
+          "path": "apps/portal"
+        }
+      },
+      "content": [
+        {
+          "path": "apps/portal/package.json",
+          "text": "{\n  \"name\": \"@tih/portal\",\n  \"version\": \"0.0.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"next dev\",\n    \"build\": \"next build\",\n    \"start\": \"next start\",\n    \"lint\": \"vp lint next.config.mjs src\",\n    \"tsc\": \"tsc\",\n    \"postinstall\": \"prisma generate\",\n    \"seed\": \"ts-node prisma/seed.ts\",\n    \"seed-salaries\": \"ts-node prisma/seed-salaries.ts\",\n    \"seed-analysis\": \"ts-node prisma/seed-analysis.ts\",\n    \"seed-questions\": \"ts-node prisma/seed-questions.ts\",\n    \"seed-companies\": \"ts-node prisma/seed-companies.ts\"\n  },\n  \"dependencies\": {\n    \"@headlessui/react\": \"^1.7.3\",\n    \"@heroicons/react\": \"2.0.11\",\n    \"@next-auth/prisma-adapter\": \"^1.0.4\",\n    \"@popperjs/core\": \"^2.11.6\",\n    \"@prisma/client\": \"^4.4.0\",\n    \"@supabase/supabase-js\": \"^1.35.7\",\n    \"@trpc/client\": \"^9.27.2\",\n    \"@trpc/next\": \"^9.27.2\",\n    \"@trpc/react\": \"^9.27.2\",\n    \"@trpc/server\": \"^9.27.2\",\n    \"axios\": \"^1.1.2\",\n    \"clsx\": \"^1.2.1\",\n    \"cross-fetch\": \"^3.1.5\",\n    \"date-fns\": \"^2.29.3\",\n    \"formidable\": \"^2.0.1\",\n    \"next\": \"14.2.4\",\n    \"next-auth\": \"~4.10.3\",\n    \"node-fetch\": \"^3.2.10\",\n    \"react\": \"18.2.0\",\n    \"react-dom\": \"18.2.0\",\n    \"react-dropzone\": \"^14.2.3\",\n    \"react-hook-form\": \"^7.36.1\",\n    \"react-pdf\": \"^5.7.2\",\n    \"react-popper\": \"^2.3.0\",\n    \"react-popper-tooltip\": \"^4.4.2\",\n    \"react-query\": \"^3.39.2\",\n    \"read-excel-file\": \"^5.5.3\",\n    \"superjson\": \"^1.10.0\",\n    \"unique-names-generator\": \"^4.7.1\",\n    \"xlsx\": \"^0.18.5\",\n    \"zod\": \"^3.18.0\"\n  },\n  \"devDependencies\": {\n    \"@tih/tailwind-config\": \"workspace:0.0.0\",\n    \"@tih/tsconfig\": \"workspace:0.0.0\",\n    \"@types/formidable\": \"^2.0.5\",\n    \"@types/node\": \"^18.0.0\",\n    \"@types/react\": \"18.0.28\",\n    \"@types/react-dom\": \"18.0.11\",\n    \"@types/react-pdf\": \"^5.7.2\",\n    \"autoprefixer\": \"^10.4.12\",\n    \"csv\": \"^6.2.2\",\n    \"postcss\": \"^8.4.16\",\n    \"prisma\": \"^4.4.0\",\n    \"ts-node\": \"^10.9.1\",\n    \"typescript\": \"4.8.3\"\n  },\n  \"ct3aMetadata\": {\n    \"initVersion\": \"5.13.1\"\n  }\n}\n"
+        },
+        {
+          "path": "apps/portal/README.md",
+          "text": "# Create T3 App\n\nThis is an app bootstrapped according to the [init.tips](https://init.tips) stack, also known as the T3-Stack.\n\n## Why are there `.js` files in here?\n\nAs per [T3-Axiom #3](https://github.com/t3-oss/create-t3-app/tree/next#3-typesafety-isnt-optional), we take typesafety as a first class citizen. Unfortunately, not all frameworks and plugins support TypeScript which means some of the configuration files have to be `.js` files.\n\nWe try to emphasize that these files are javascript for a reason, by explicitly declaring its type (`cjs` or `mjs`) depending on what's supported by the library it is used by. Also, all the `js` files in this project are still typechecked using a `@ts-check` comment at the top.\n\n## What's next? How do I make an app with this?\n\nWe try to keep this project as simple as possible, so you can start with the most basic configuration and then move on to more advanced configuration.\n\nIf you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.\n\n- [Next-Auth.js](https://next-auth.js.org)\n- [Prisma](https://prisma.io)\n- [TailwindCSS](https://tailwindcss.com)\n- [tRPC](https://trpc.io) (using @next version? [see v10 docs here](https://trpc.io/docs/v10/))\n\nAlso checkout these awesome tutorials on `create-t3-app`.\n\n- [Build a Blog With the T3 Stack - tRPC, TypeScript, Next.js, Prisma & Zod](https://www.youtube.com/watch?v=syEWlxVFUrY)\n- [Build a Live Chat Application with the T3 Stack - TypeScript, Tailwind, tRPC](https://www.youtube.com/watch?v=dXRRY37MPuk)\n- [Build a full stack app with create-t3-app](https://www.nexxel.dev/blog/ct3a-guestbook)\n- [A first look at create-t3-app](https://dev.to/ajcwebdev/a-first-look-at-create-t3-app-1i8f)\n\n## How do I deploy this?\n\n### Vercel\n\nWe recommend deploying to [Vercel](https://vercel.com/?utm_source=t3-oss&utm_campaign=oss). It makes it super easy to deploy NextJs apps.\n\n- Push your code to a GitHub repository.\n- Go to [Vercel](https://vercel.com/?utm_source=t3-oss&utm_campaign=oss) and sign up with GitHub.\n- Create a Project and import the repository you pushed your code to.\n- Add your environment variables.\n- Click **Deploy**\n- Now whenever you push a change to your repository, Vercel will automatically redeploy your website!\n\n### Docker\n\nYou can also dockerize this stack and deploy a container. See the [Docker deployment page](https://create-t3-app-nu.vercel.app/en/deployment/docker) for details.\n\n## Useful resources\n\nHere are some resources that we commonly refer to:\n\n- [Protecting routes with Next-Auth.js](https://next-auth.js.org/configuration/nextjs#unstable_getserversession)\n"
+        }
+      ]
+    }
+  ]
+}

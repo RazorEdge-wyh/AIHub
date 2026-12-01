@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "id": "dev.seed/prompt-test-cases",
+    "type": "prompt",
+    "title": "测试用例生成提示词",
+    "description": "给函数签名生成测试用例表：正常/边界/非法三列，直接可转 assert",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "prompts/test-cases.md",
+        "lang": "md",
+        "bytes": 642,
+        "sha256": "0ac29cc8dc2ec9e5dd4b27808d2baacb9d97c7e3c8f5593fed0451da41e54e2d"
+      }
+    ],
+    "reusePoints": [
+      "写完函数先铺用例",
+      "边界不漏的三列法"
+    ],
+    "tokenCost": {
+      "regenerate": 2600,
+      "reuse": 300
+    },
+    "license": "CC-BY-4.0",
+    "tags": [
+      "测试",
+      "提示词"
+    ]
+  },
+  "content": [
+    {
+      "path": "prompts/test-cases.md",
+      "text": "<!-- 做什么：精品种子包样例（ORD-018）\n     依赖什么：零依赖\n     怎么删：删除本文件即可，无副作用\n     规范引用：schema/manifest.schema.json W-03 -->\n# 测试用例生成提示词 v1\n\n输入：函数签名 + 一句行为描述。输出用例表，三组：\n\n- **正常**：典型输入 → 期望输出（2 条）\n- **边界**：空值、极值、重复值、零长度（至少 4 条）\n- **非法**：类型错、越界、NaN（至少 3 条，每条写清期望行为：抛错/返回默认）\n\n格式：`输入 → 期望` 一行一条。禁止写\"应该能正常工作\"这种不可执行期望。\n"
+    }
+  ]
+}

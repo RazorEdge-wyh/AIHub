@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "id": "dev.seed/pipeline-release",
+    "type": "pipeline",
+    "title": "发布流水线脚本",
+    "description": "发布四步门：测试→构建→打 tag→推送，任一步红即停并回滚 tag",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "scripts/release.sh",
+        "lang": "sh",
+        "bytes": 706,
+        "sha256": "557dc4d1a759c08a5b86ffafe8306840e0cea54c1627eb7ec489009b6c4bf2e5"
+      }
+    ],
+    "reusePoints": [
+      "手动发版照抄即可",
+      "失败自动清 tag"
+    ],
+    "tokenCost": {
+      "regenerate": 2900,
+      "reuse": 300
+    },
+    "license": "MIT",
+    "tags": [
+      "发布",
+      "流水线",
+      "ci"
+    ]
+  },
+  "content": [
+    {
+      "path": "scripts/release.sh",
+      "text": "# 做什么：精品种子包样例（ORD-018）\n# 依赖什么：零依赖\n# 怎么删：删除本文件即可，无副作用\n# 规范引用：schema/manifest.schema.json W-03\n#!/usr/bin/env bash\n# 发布四步门：test → build → tag → push；任一步失败即退出并清理本地 tag\nset -euo pipefail\nVERSION=\"$1\"\n\necho \"[1/4] test\"\nnpm test --silent\n\necho \"[2/4] build\"\nnpm run build --silent\n\necho \"[3/4] tag v$VERSION\"\ngit tag \"v$VERSION\" || { echo \"tag 已存在，停止\"; exit 1; }\n\nif ! git push origin \"v$VERSION\"; then\n  echo \"[rollback] 推送失败，清理本地 tag\"\n  git tag -d \"v$VERSION\"\n  exit 1\nfi\n\necho \"[4/4] push main\"\ngit push origin HEAD\necho \"release v$VERSION 完成\"\n"
+    }
+  ]
+}

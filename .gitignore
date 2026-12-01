@@ -3,8 +3,12 @@
 # 怎么删：删除本文件即恢复全量追踪（会把运行期 db 与临时探针收进版本库，不建议）
 # 规范：docs/SPEC-v1.md · AGENTS.md · docs/DEPLOY.md
 
-# 运行时数据：node server/seed.mjs 随时可再生，不进版本库
-data/
+# 运行时数据：db/tokens/events/ledger 等由 node server/seed.mjs 随时再生，不进版本库。
+# 种子「输入」例外入库（评审克隆即全量 398 条，npm run demo 一键复现，见 COMPETITION-GAP-ANALYSIS §二）：
+data/*
+!data/crawl-mit/
+!data/seedpack/
+!data/demo-files.json
 
 # 本地临时产物（门禁探针 __m_*、渲染缓存、日志）
 .tmp/

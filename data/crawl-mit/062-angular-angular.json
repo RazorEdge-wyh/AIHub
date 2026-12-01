@@ -1,0 +1,394 @@
+{
+  "repo": "angular/angular",
+  "branch": "main",
+  "candidates": [
+    {
+      "manifest": {
+        "id": "dev.angular/agents",
+        "type": "util",
+        "title": "agents",
+        "description": "Deliver web apps with confidence 🚀",
+        "version": "0.1.0",
+        "author": "dev.angular",
+        "files": [
+          {
+            "path": ".agent/rules/agents.md",
+            "lang": "md",
+            "bytes": 15,
+            "sha256": "31a6af6b44c1fa8d823ec6e04035485322122950faa231d6726db6b48e4e1b61"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 1380,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "angular",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "angular/angular",
+          "ref": "main",
+          "path": ".agent/rules/agents.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/rules/agents.md",
+          "text": "../../AGENTS.md"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.angular/skill",
+        "type": "util",
+        "title": "SKILL",
+        "description": "Deliver web apps with confidence 🚀",
+        "version": "0.1.0",
+        "author": "dev.angular",
+        "files": [
+          {
+            "path": ".agent/skills/pr_review/SKILL.md",
+            "lang": "md",
+            "bytes": 10814,
+            "sha256": "ff4ac6e82878b64deef6c9b80650b5113a3054d39a2b9fefcb5164bf592897ad"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 64884,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "angular",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "angular/angular",
+          "ref": "main",
+          "path": ".agent/skills/pr_review/SKILL.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/pr_review/SKILL.md",
+          "text": "---\nname: PR Review\ndescription: Guidelines and tools for reviewing pull requests in the Angular repository.\n---\n\n# PR Review Guidelines\n\nWhen reviewing a pull request for the `angular` repository, follow these essential guidelines to ensure high-quality contributions:\n\n1. **Context & Ecosystem**:\n   - Keep in mind that this is the core Angular framework. Changes here can impact millions of developers.\n   - Be mindful of backwards compatibility. Breaking changes require strict approval processes and deprecation periods.\n\n2. **Key Focus Areas**:\n   - **Comprehensive Reviews**: You **MUST always** perform a deep, comprehensive review of the _entire_ pull request. If the user asks you to look into a specific issue, file, or area of concern, you must investigate that specific area _in addition to_ reviewing the rest of the PR's substantive changes. Do not terminate your review after addressing only the user's focal point.\n   - **Package-Specific & Topic Guidelines**: Check if there are specific guidelines for the package or topic being modified in the `reference/` directory (e.g., `reference/router.md` or `reference/object_create_null.md`). Always prioritize these rules for their respective areas.\n   - **Prototype Collision & `Object.create(null)` PRs**: When reviewing PRs that swap `{}` for `Object.create(null)`, consult `reference/object_create_null.md` for technical evaluation criteria and rules.\n   - **Commit Messages**: Evaluate the quality of commit messages. They should explain the _why_ behind the change, not just the _what_. Someone should be able to look at the commit history years from now and clearly understand the context and reasoning for the change.\n   - **Code Cleanliness**: Ensure the code is readable, maintainable, and follows Angular's project standards.\n   - **Performance**: Look out for code that might negatively impact runtime performance or bundle size, particularly in hot paths like change detection or rendering.\n   - **Testing**: Ensure all new logic has comprehensive tests, including edge cases. **Do NOT run tests locally** as part of your review process. CI handles this automatically, and running tests locally is redundant and inefficient.\n   - **API Design**: Ensure new public APIs are well-designed, consistent with existing APIs, and properly documented.\n   - **Payload Size**: Pay attention to the impact of changes on the final client payload size.\n\n3. **Execution Workflow**:\n   Determine the appropriate review method. If the user explicitly asks for a `remote` or `local` review in their request, that takes precedence (e.g. \"leave comments on the PR\" implies `remote`). Otherwise, use the GitHub MCP or available scripts to determine if the review should be `local` or `remote`.\n\n   **Common Review Practices (Applies to both Local and Remote)**\n   - **Preparation & Checklist**:\n     - First, create a task list (e.g., in `task.md`) that you can easily reference containing **all** the review requirements from the \"Key Focus Areas\" section (Commit Messages, Performance, Testing, etc.), along with any specific review notes or requests from the user.\n     - Before doing an in-depth review, expand this list into more detailed items of what you plan to explore and verify in the PR.\n     - As you conduct the review, check off items in this list, adding your assessment or findings underneath each item.\n     - At the end of your review, refer back to the checklist to ensure every single requirement was completely verified.\n   - **Fetch PR Metadata Safely**: When you need to read the PR description or context, do NOT use `gh pr view <PR_NUMBER>` by itself, as its default GraphQL query may fail due to lack of `read:org` and `read:discussion` token scopes. Instead, use `read_url_content` on the PR URL or use `gh pr view <PR_NUMBER> --json title,body,state,author`.\n   - **Check Existing Comments First**: Before formulating feedback, use the GitHub MCP or available scripts to fetch existing comments on the PR. Review this feedback to avoid duplicate comments, and incorporate its insights into your own review process.\n   - **Constructive Feedback**: Provide clear, actionable, and polite feedback. Explain the _why_ behind your suggestions or edits. Do **NOT** leave inline comments purely to praise, agree with, or acknowledge a correct implementation detail, as this clutters the review. If you want to praise the PR, do so in the single general PR comment.\n\n   **A. Local Code Review (If the PR is owned by the author requesting the review)**\n   - **Checkout**: Check out the PR branch locally (if it doesn't already exist, fetch it). If checking out the branch fails due to a worktree claim (e.g. \"fatal: '<branch>' is already used by worktree at '<path>'\"), do the review in that directory.\n   - **Review & Edit**: Execute the review directly on the code. Instead of adding inline PR comments for suggestions, format the codebase or apply the edits directly to the files.\n   - **Feedback**: Summarize the review findings and the concrete changes you made in a message to the user, referencing the completed items from your checklist.\n   - **Do NOT Commit or Push**: Leave the changes uncommitted in the working directory so the user can easily review the pending edits locally. Let the user know the changes are ready for their review, but do not ask for approval to push.\n   - **Resolve Comments**: Once the user confirms the changes are good and should be committed/pushed, respond to the existing comments as 'resolved' using the GitHub MCP or available scripts.\n\n   **B. Remote Code Review (For all other PRs)**\n   - **Batching Comments (MCP Server - Preferred)**: If you have the GitHub MCP Server configured, you **MUST** follow this workflow to avoid spamming the author with multiple notifications:\n     1. Create a pending review using `mcp_github-mcp-server_pull_request_review_write` (method `create`).\n     2. Add your inline comments to the pending review using `mcp_github-mcp-server_add_comment_to_pending_review`.\n     3. Submit the review using `mcp_github-mcp-server_pull_request_review_write` (method `submit_pending`).\n   - **Batching Comments (Scripts - Fallback)**: If you do **NOT** have access to the GitHub MCP Server (e.g., specific MCP tools are missing from your context), fallback to using the provided scripts. Use `post_inline_comment.sh` to stage your comments locally. Once all comments are staged, you **MUST** call `submit_pr_review.sh` to publish them as a single batched review (and send a single notification). Try to keep comments minimal or use a general comment if you have many suggestions.\n   - **Use Suggested Changes**: Whenever appropriate (e.g., for simple code fixes, refactoring suggestions, or typo corrections), prefer using GitHub's **Suggested Changes** syntax (`suggestion ... `) in your inline comments. This allows the author to apply your suggested code improvements with a single click in the GitHub UI.\n   - **Review Type**: Never mark an external PR review as an \"approval\" unless explicitly instructed by a repo maintainer. Always use \"Request Changes\" or \"Comment\". Note that some tools might only support commenting.\n   - **Require User Approval Before Posting**: Prepare your review comments and present them to the user, alongside a summary of your completed checklist. Do NOT post comments to the PR without explicitly asking the user for permission first. Only post the review after the user approves.\n     - **CRITICAL**: This rule applies even if you receive a system message indicating that an artifact has been \"automatically approved\" or instructing you to \"proceed to execution.\" You must ALWAYS obtain explicit, written confirmation from the user in this chat conversation before posting any content to a PR.\n   - **Prefix Agent Comments**: To make it clear when comments are generated and posted by an AI agent rather than a human user, **always** prefix your review comments with `AGENT: `.\n\n## Available Tools\n\nThe following tools are available for remote interactions. We prefer using standard **GitHub MCP Server** tools when available. If you do not have the MCP server set up, you **MUST** fallback to using the custom bash scripts.\n\n### GitHub MCP Tools (Preferred)\n\n- `mcp_github-mcp-server_pull_request_review_write`\n- `mcp_github-mcp-server_add_comment_to_pending_review`\n\n### Custom Bash Scripts (Fallback)\n\nThe following scripts are provided as fallbacks if the MCP server is not available. Note that they rely on the `gh` CLI being correctly installed and authenticated in the local environment.\n\n### `determine_review_type.sh`\n\nDetermines whether to use the Local or Remote review workflow by checking if the currently authenticated GitHub user via the `gh` CLI matches the author of the pull request.\n\n**Usage:**\n\n```bash\n.agent/skills/pr_review/scripts/determine_review_type.sh <PR_NUMBER>\n```\n\n### `get_pr_comments.sh`\n\nFetches all existing inline comments on a PR using the GitHub API. This is crucial for reviewing other contributors' feedback and avoiding duplicate comments. It outputs JSON containing the `id`, `path`, `line`, `body`, and `user` for each comment.\n\n**Usage:**\n\n```bash\n.agent/skills/pr_review/scripts/get_pr_comments.sh <PR_NUMBER>\n```\n\n### `reply_pr_comment.sh`\n\nReplies to an existing PR comment thread. This is useful for marking comments as resolved after addressing them in a local code review. Note that the `COMMENT_ID` must be the ID of the top-level comment in the thread.\n\n**Usage:**\n\n```bash\n.agent/skills/pr_review/scripts/reply_pr_comment.sh <PR_NUMBER> <COMMENT_ID> <REPLY_BODY>\n```\n\n### `post_inline_comment.sh`\n\nThe GitHub CLI `gh pr review` command does not natively support adding inline comments to specific lines of code via its standard flags. This script wraps the GitHub API to stage comments locally. They will not be published until you call `submit_pr_review.sh`.\n\n**Usage:**\n\n```bash\n.agent/skills/pr_review/scripts/post_inline_comment.sh <PR_NUMBER> <FILE_PATH> <LINE_NUMBER> <COMMENT_BODY>\n```\n\n**Example:**\n\n```bash\n.agent/skills/pr_review/scripts/post_inline_comment.sh 12345 \"packages/core/src/render3/instructions/element.ts\" 42 \"AGENT: Consider the performance implications here.\"\n```\n\n### `submit_pr_review.sh`\n\nSubmits all locally staged inline comments as a single batched review via the GitHub Pull Request Reviews API.\n\n**Usage:**\n\n```bash\n.agent/skills/pr_review/scripts/submit_pr_review.sh <PR_NUMBER> <EVENT_TYPE> [BODY]\n```\n\n**Options:**\n\n- `EVENT_TYPE`: Must be `COMMENT`, `APPROVE`, or `REQUEST_CHANGES`. Never use `APPROVE` for external PRs.\n- `BODY`: (Optional) A general summary comment for the review.\n\n**Example:**\n\n```bash\n.agent/skills/pr_review/scripts/submit_pr_review.sh 12345 COMMENT \"AGENT: I have left a few inline suggestions for your consideration.\"\n```\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.angular/object-create-null",
+        "type": "util",
+        "title": "object_create_null",
+        "description": "Deliver web apps with confidence 🚀",
+        "version": "0.1.0",
+        "author": "dev.angular",
+        "files": [
+          {
+            "path": ".agent/skills/pr_review/reference/object_create_null.md",
+            "lang": "md",
+            "bytes": 3448,
+            "sha256": "eb6ba4189b44e7da186785d67a3285db6f93d2a20d710738638fb2d06ceef518"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 20688,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "angular",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "angular/angular",
+          "ref": "main",
+          "path": ".agent/skills/pr_review/reference/object_create_null.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/pr_review/reference/object_create_null.md",
+          "text": "# Rules for `Object.create(null)` and Prototype Collision Prevention\n\nThis guide outlines the technical rules and evaluation criteria for using `Object.create(null)` versus standard object literals (`{}`) or `Map` in the Angular codebase.\n\n---\n\n## 1. When `Object.create(null)` is Appropriate\n\nUsing `Object.create(null)` (or `Map`) is appropriate when **all** of the following conditions are met:\n\n1. The object is used as an **internal key-value lookup map or set**.\n2. The keys are **arbitrary or untrusted dynamic strings** (e.g., URL query parameters in `$locationShim`, HTML sanitizer tag sets, or `jsaction` DOM event-type resolvers).\n3. Property existence is checked via direct indexing or key checks (e.g., `map[key] !== undefined` or `key in map`), where a key matching an `Object.prototype` member (such as `'toString'`, `'constructor'`, or `'hasOwnProperty'`) causes false positive matches or incorrect behavior.\n\n---\n\n## 2. Handling Public API and Boundary Objects\n\nIf an object receives untrusted dynamic keys **and** is exposed to public consumers or third-party code (e.g., `SimpleChanges` in `ngOnChanges`):\n\n- **Do NOT blindly change the object to `Object.create(null)`**: Stripping `Object.prototype` from public objects is a breaking API change. Consumer code calling `.hasOwnProperty()`, `.toString()`, `.valueOf()`, or using string interpolation (`` `${obj}` ``) will fail at runtime (`TypeError: obj.hasOwnProperty is not a function`).\n- **Safe Alternatives for Public Objects:**\n  - **`Object.hasOwn(obj, key)`**: Use `Object.hasOwn` for internal framework property lookups instead of direct index or `in` checks. This prevents prototype collision during internal reads without breaking the object's prototype for consumers.\n  - **Input Key Sanitization**: Filter or delete dangerous key names (`__proto__`, `constructor`, `prototype`) when populating the object.\n  - **`Map` or Custom Classes**: For new public APIs requiring key-value stores with dynamic keys, prefer `Map<K, V>` or dedicated classes with explicit `.get()` and `.has()` methods.\n  - **Deprecation / Breaking Change Process**: If changing a public object's prototype to `null` is unavoidable, it must follow Angular's formal deprecation and major version breaking change process.\n\n---\n\n## 3. When `Object.create(null)` Should NOT Be Used\n\nDo not replace `{}` with `Object.create(null)` in the following scenarios:\n\n1. **Fixed-Shape Structs and DTOs:** Objects with hardcoded static property names (e.g., `let sortedBreakpoints: {breakpoints?: number[]} = {}`). `Object.assign({}, ...)` only copies _own_ enumerable properties, so prototype properties on sources are never copied.\n2. **Numeric-Key Maps:** Objects indexed by numbers (e.g., `tasksByHandleId: {[id: number]: Task}`). Numeric keys do not collide with `Object.prototype` string members.\n3. **Reference Sentinels:** Objects used purely for reference identity checks (e.g., `const EMPTY_OBJECT = {}` or `const IN_PROGRESS_RESOLUTION = {}`).\n4. **Internal Compiler AST and Visitor State:** Temporary objects with internally generated keys where untrusted user input cannot poison key names.\n5. **Hot Performance Paths and Size-Critical Bundles:** Standard `{}` literals use V8 fast hidden classes and monomorphic inline caching. `Object.create(null)` forces V8 dictionary mode and increases minified bundle size (e.g., in inline polyfills like `event-dispatch-contract` or SSR hydration bundles).\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.angular/router",
+        "type": "util",
+        "title": "router",
+        "description": "Deliver web apps with confidence 🚀",
+        "version": "0.1.0",
+        "author": "dev.angular",
+        "files": [
+          {
+            "path": ".agent/skills/pr_review/reference/router.md",
+            "lang": "md",
+            "bytes": 883,
+            "sha256": "ef8d31916a99f23be556a93b97e82c6f88c16623f8c2c75ee86522f7c6e85b61"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 5298,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "angular",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "angular/angular",
+          "ref": "main",
+          "path": ".agent/skills/pr_review/reference/router.md"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/pr_review/reference/router.md",
+          "text": "# Router PR Review Guidelines\n\nWhen reviewing pull requests that modify the Angular Router (`packages/router`), pay special attention to the following:\n\n- **Timing Sensitivity**: The router is extremely sensitive to timing changes. Any changes that alter the asynchronous timing of navigations, resolvers, or guards are almost always breaking changes and must be scrutinized carefully.\n- **Testing Practices**: Tests should usually use the `RouterTestingHarness`. Many existing tests are older and do not use this harness. Do not blindly follow the shape of existing tests when writing or reviewing new ones; encourage the use of modern testing utilities.\n- **Feature Justification**: Changes to router core code should be well-justified. Consider whether the change is proven to be a core developer ask, such as resolving a highly upvoted GitHub issue or addressing a critical bug.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.angular/determine-review-type",
+        "type": "util",
+        "title": "determine_review_type",
+        "description": "Deliver web apps with confidence 🚀",
+        "version": "0.1.0",
+        "author": "dev.angular",
+        "files": [
+          {
+            "path": ".agent/skills/pr_review/scripts/determine_review_type.sh",
+            "lang": "sh",
+            "bytes": 940,
+            "sha256": "4d69514fa3c1a40427561396ca9daad4bd7a7164f8095a0c6e50fcb3fc484662"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 5640,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "angular",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "angular/angular",
+          "ref": "main",
+          "path": ".agent/skills/pr_review/scripts/determine_review_type.sh"
+        }
+      },
+      "content": [
+        {
+          "path": ".agent/skills/pr_review/scripts/determine_review_type.sh",
+          "text": "#!/usr/bin/env bash\nset -euo pipefail\n\n# determine_review_type.sh <PR_NUMBER>\n# Determines if the PR should be reviewed locally or remotely based on author.\n\nif [ \"$#\" -lt 1 ] || [ -z \"$1\" ]; then\n  echo \"Usage: $0 <PR_NUMBER>\" >&2\n  exit 1\nfi\n\nPR_NUMBER=\"$1\"\n\n# Ensure gh cli is installed\nif ! command -v gh &> /dev/null; then\n    echo \"Error: gh CLI could not be found. Please install and authenticate.\" >&2\n    exit 1\nfi\n\n# Get current authenticated user\nif ! CURRENT_USER=$(gh api user -q .login); then\n  echo \"Error: Could not determine current GitHub user. Are you logged in to gh?\" >&2\n  exit 1\nfi\n\n# Get PR author. `--` keeps a leading dash in the argument from being read as a flag.\nif ! PR_AUTHOR=$(gh pr view --json author -q .author.login -- \"$PR_NUMBER\"); then\n  echo \"Error: Could not retrieve PR information for $PR_NUMBER.\" >&2\n  exit 1\nfi\n\nif [ \"$CURRENT_USER\" = \"$PR_AUTHOR\" ]; then\n  echo \"local\"\nelse\n  echo \"remote\"\nfi\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.angular/angular",
+        "type": "scaffold",
+        "title": "angular",
+        "description": "Deliver web apps with confidence 🚀",
+        "version": "0.1.0",
+        "author": "dev.angular",
+        "files": [
+          {
+            "path": "package.json",
+            "lang": "json",
+            "bytes": 7418,
+            "sha256": "1cecf15e4da27b4bafe19914f47382aceb5705d86fbad190b641adfb3657b3f9"
+          },
+          {
+            "path": "README.md",
+            "lang": "md",
+            "bytes": 4680,
+            "sha256": "10a78ae19e3def452d6bbf5ef90c6bb6bb36b24c54eab1dcccf639f909eafdfe"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "按 scaffold 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 72588,
+          "reuse": 520
+        },
+        "license": "MIT",
+        "tags": [
+          "scaffold",
+          "angular",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "angular/angular",
+          "ref": "main",
+          "path": "."
+        }
+      },
+      "content": [
+        {
+          "path": "package.json",
+          "text": "{\n  \"name\": \"angular-srcs\",\n  \"version\": \"22.4.0-next.0\",\n  \"private\": true,\n  \"description\": \"Angular - a web framework for modern web apps\",\n  \"homepage\": \"https://github.com/angular/angular\",\n  \"bugs\": \"https://github.com/angular/angular/issues\",\n  \"license\": \"MIT\",\n  \"packageManager\": \"pnpm@12.21.0\",\n  \"engines\": {\n    \"npm\": \"Please use pnpm instead of NPM to install dependencies\",\n    \"yarn\": \"Please use pnpm instead of Yarn to install dependencies\",\n    \"pnpm\": \"12.21.0\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/angular/angular.git\"\n  },\n  \"scripts\": {\n    \"prepare\": \"husky\",\n    \"ng-dev\": \"ng-dev\",\n    \"build\": \"node scripts/build/build-packages-dist.mts\",\n    \"test\": \"bazelisk test\",\n    \"test:ci\": \"bazelisk test -- //... -//integration/... -//adev/... -//vscode-ng-language-service/... -//devtools/... -//modules/ssr-benchmarks/...\",\n    \"integration-tests:ci\": \"bazelisk test -- //integration/...\",\n    \"test-tsec\": \"bazelisk test //... --build_tag_filters=tsec --test_tag_filters=tsec\",\n    \"lint\": \"pnpm --silent tslint && pnpm --silent ng-dev format changed --check\",\n    \"tslint\": \"tslint -c tslint.json --project tsconfig-tslint.json\",\n    \"public-api:check\": \"node goldens/public-api/manage.js test\",\n    \"public-api:update\": \"node goldens/public-api/manage.js accept\",\n    \"symbol-extractor:check\": \"node tools/symbol-extractor/run_all_symbols_extractor_tests.js test\",\n    \"symbol-extractor:update\": \"node tools/symbol-extractor/run_all_symbols_extractor_tests.js accept\",\n    \"ts-circular-deps:check\": \"pnpm --silent ng-dev ts-circular-deps check --config ./packages/circular-deps-test.conf.cjs\",\n    \"check-tooling-setup\": \"tsc --project scripts/tsconfig.json\",\n    \"devtools:devserver\": \"ibazel run //devtools/src:devserver\",\n    \"devtools:test:e2e\": \"cypress run --project ./devtools/cypress\",\n    \"devtools:e2e:open\": \"cypress open --project ./devtools/cypress\",\n    \"devtools:build:chrome\": \"bazelisk build --//devtools/projects/shell-browser/src:flag_browser=chrome //devtools/projects/shell-browser/src:prodapp\",\n    \"devtools:build:firefox\": \"bazelisk build --config snapshot-build-firefox --//devtools/projects/shell-browser/src:flag_browser=firefox //devtools/projects/shell-browser/src:prodapp\",\n    \"devtools:build:chrome:debug\": \"pnpm --silent devtools:build:chrome --//devtools:debug\",\n    \"devtools:build:chrome:release\": \"pnpm --silent devtools:build:chrome\",\n    \"devtools:build:firefox:debug\": \"pnpm --silent devtools:build:firefox --//devtools:debug\",\n    \"devtools:build:firefox:release\": \"pnpm --silent devtools:build:firefox --jobs 4\",\n    \"devtools:test\": \"bazelisk test --//devtools/projects/shell-browser/src:flag_browser=chrome -- //devtools/...\",\n    \"devtools:test:unit\": \"bazelisk test -- //devtools/...\",\n    \"devtools:release\": \"node devtools/tools/release.mts\",\n    \"adev\": \"[[ -n $CI ]] && echo 'Cannot run this pnpm script on CI' && exit 1 || ibazel run //adev:build.serve\",\n    \"adev:build\": \"[[ -n $CI ]] && echo 'Cannot run this pnpm script on CI' && exit 1 || bazel build //adev:build\",\n    \"dev\": \"pnpm --filter=dev-app dev\",\n    \"dev:prod\": \"pnpm --filter=dev-app dev:prod\",\n    \"dev:build\": \"pnpm --filter=dev-app dev:build\",\n    \"benchmarks\": \"node scripts/benchmarks/index.mts\",\n    \"diff-release-package\": \"node scripts/diff-release-package.mts\",\n    \"zonejs:release\": \"pnpm --filter=zone.js release\"\n  },\n  \"// 1\": \"dependencies are used locally and by bazel\",\n  \"dependencies\": {\n    \"@angular-devkit/core\": \"22.3.0-rc.0\",\n    \"@angular-devkit/schematics\": \"22.3.0-rc.0\",\n    \"@angular/animations\": \"workspace:*\",\n    \"@angular/aria\": \"22.4.0-next.0\",\n    \"@angular/benchpress\": \"workspace:*\",\n    \"@angular/build\": \"22.3.0-rc.0\",\n    \"@angular/cdk\": \"22.4.0-next.0\",\n    \"@angular/cli\": \"22.3.0-rc.0\",\n    \"@angular/common\": \"workspace:*\",\n    \"@angular/compiler\": \"workspace:*\",\n    \"@angular/compiler-cli\": \"workspace:*\",\n    \"@angular/core\": \"workspace:*\",\n    \"@angular/elements\": \"workspace:*\",\n    \"@angular/forms\": \"workspace:*\",\n    \"@angular/language-service\": \"workspace:*\",\n    \"@angular/localize\": \"workspace:*\",\n    \"@angular/material\": \"22.4.0-next.0\",\n    \"@angular/platform-browser\": \"workspace:*\",\n    \"@angular/platform-browser-dynamic\": \"workspace:*\",\n    \"@angular/platform-server\": \"workspace:*\",\n    \"@angular/router\": \"workspace:*\",\n    \"@angular/service-worker\": \"workspace:*\",\n    \"@angular/ssr\": \"22.3.0-rc.0\",\n    \"@angular/upgrade\": \"workspace:*\",\n    \"@babel/cli\": \"8.1.0\",\n    \"@babel/core\": \"8.1.2\",\n    \"@babel/generator\": \"8.1.2\",\n    \"@rollup/plugin-commonjs\": \"^29.0.0\",\n    \"@rollup/plugin-node-resolve\": \"^16.0.0\",\n    \"@schematics/angular\": \"22.3.0-rc.0\",\n    \"@types/angular\": \"^1.6.47\",\n    \"@types/chrome\": \"^0.3.0\",\n    \"@types/dom-navigation\": \"^1.0.5\",\n    \"@types/jasmine\": \"^7.0.0\",\n    \"@types/jasminewd2\": \"^2.0.8\",\n    \"@types/node\": \"^20.14.8\",\n    \"@types/selenium-webdriver\": \"3.0.7\",\n    \"@types/semver\": \"^7.3.4\",\n    \"@types/yargs\": \"^17.0.3\",\n    \"angular-1.5\": \"npm:angular@1.5\",\n    \"angular-1.6\": \"npm:angular@1.6\",\n    \"angular-1.7\": \"npm:angular@1.7\",\n    \"angular-1.8\": \"npm:angular@1.8\",\n    \"angular-mocks-1.5\": \"npm:angular-mocks@1.5\",\n    \"angular-mocks-1.6\": \"npm:angular-mocks@1.6\",\n    \"angular-mocks-1.7\": \"npm:angular-mocks@1.7\",\n    \"angular-mocks-1.8\": \"npm:angular-mocks@1.8\",\n    \"chalk\": \"^6.0.0\",\n    \"diff\": \"^9.0.0\",\n    \"domino\": \"https://github.com/angular/domino.git#51fa184b59769e2d150c92ce09c46e3dbeb401c1\",\n    \"esbuild\": \"0.28.2\",\n    \"http-server\": \"^14.0.0\",\n    \"jasmine\": \"7.0.0\",\n    \"jasmine-core\": \"7.0.2\",\n    \"jasmine-reporters\": \"^2.5.2\",\n    \"karma\": \"~6.4.0\",\n    \"karma-chrome-launcher\": \"^3.1.0\",\n    \"karma-firefox-launcher\": \"^2.1.0\",\n    \"karma-jasmine\": \"^5.0.0\",\n    \"karma-sourcemap-loader\": \"^0.4.0\",\n    \"magic-string\": \"^1.0.0\",\n    \"protractor\": \"^7.0.0\",\n    \"reflect-metadata\": \"^0.2.0\",\n    \"rollup\": \"4.68.6\",\n    \"rollup-plugin-dts\": \"^6.1.1\",\n    \"rxjs\": \"^7.0.0\",\n    \"selenium-webdriver\": \"3.5.0\",\n    \"source-map\": \"0.8.0\",\n    \"source-map-support\": \"0.5.21\",\n    \"tinyglobby\": \"^0.2.12\",\n    \"tslib\": \"^2.3.0\",\n    \"tslint\": \"6.1.3\",\n    \"typescript\": \"6.0.3\",\n    \"ws\": \"^8.15.0\",\n    \"yargs\": \"^18.0.0\",\n    \"zone.js\": \"0.16.3\"\n  },\n  \"// 2\": \"devDependencies are not used under Bazel. Many can be removed after test.sh is deleted.\",\n  \"devDependencies\": {\n    \"@actions/core\": \"^3.0.0\",\n    \"@actions/github\": \"^9.0.0\",\n    \"@angular/ng-dev\": \"https://github.com/angular/dev-infra-private-ng-dev-builds.git#4d3f549e803d585302ceb4d813c07ba4fe3adc1d\",\n    \"@bazel/bazelisk\": \"^1.7.5\",\n    \"@bazel/buildifier\": \"^8.0.0\",\n    \"@bazel/ibazel\": \"0.28.0\",\n    \"@inquirer/prompts\": \"^8.0.0\",\n    \"@types/adm-zip\": \"^0.6.0\",\n    \"@types/cldr\": \"^7.1.4\",\n    \"@types/cldrjs\": \"^0.4.22\",\n    \"adm-zip\": \"^0.6.0\",\n    \"cldr\": \"9.0.0\",\n    \"cldrjs\": \"0.5.5\",\n    \"conventional-changelog\": \"^8.0.0\",\n    \"cypress\": \"16.3.0\",\n    \"firebase-tools\": \"^15.0.0\",\n    \"get-tsconfig\": \"^4.10.1\",\n    \"gulp\": \"^5.0.0\",\n    \"gulp-conventional-changelog\": \"^5.0.0\",\n    \"husky\": \"9.1.7\",\n    \"karma-coverage\": \"^2.2.1\",\n    \"karma-jasmine-html-reporter\": \"^2.2.0\",\n    \"prettier\": \"^3.8.0\",\n    \"rollup-plugin-sourcemaps2\": \"^0.5.1\",\n    \"semver\": \"^7.3.5\",\n    \"ts-node\": \"^10.9.1\",\n    \"tsec\": \"0.2.9\",\n    \"tslint-no-toplevel-property-access\": \"0.0.2\"\n  },\n  \"resolutions\": {\n    \"typescript\": \"6.0.3\"\n  }\n}\n"
+        },
+        {
+          "path": "README.md",
+          "text": "<h1 align=\"center\">Angular - The modern web developer's platform</h1>\n\n<p align=\"center\">\n  <img src=\"adev/src/assets/images/press-kit/angular_icon_gradient.gif\" alt=\"angular-logo\" width=\"120px\" height=\"120px\"/>\n  <br>\n  <em>Angular is a development platform for building mobile and desktop web applications\n    <br> using TypeScript/JavaScript and other languages.</em>\n  <br>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://angular.dev/\"><strong>angular.dev</strong></a>\n  <br>\n</p>\n\n<p align=\"center\">\n  <a href=\"CONTRIBUTING.md\">Contributing Guidelines</a>\n  ·\n  <a href=\"https://github.com/angular/angular/issues\">Submit an Issue</a>\n  ·\n  <a href=\"https://blog.angular.dev/\">Blog</a>\n  <br>\n  <br>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://www.npmjs.com/@angular/core\">\n    <img src=\"https://img.shields.io/npm/v/@angular/core.svg?logo=npm&logoColor=fff&label=NPM+package&color=limegreen\" alt=\"Angular on npm\" />\n  </a>\n</p>\n\n<hr>\n\n## Documentation\n\nGet started with Angular, learn the fundamentals and explore advanced topics on our documentation website.\n\n- [Getting Started][quickstart]\n- [Architecture][architecture]\n- [Components and Templates][componentstemplates]\n- [Forms][forms]\n- [API][api]\n\n### Advanced\n\n- [Angular Elements][angularelements]\n- [Server Side Rendering][ssr]\n- [Schematics][schematics]\n- [Lazy Loading][lazyloading]\n- [Animations][animations]\n\n### Local Development\n\nTo contribute to the Angular Docs, check out the [Angular.dev README](adev/README.md)\n\n## Development Setup\n\n### Prerequisites\n\n- Install [Node.js] which includes [Node Package Manager][npm]\n\n### Setting Up a Project\n\nInstall the Angular CLI globally:\n\n```\nnpm install -g @angular/cli\n```\n\nCreate a workspace:\n\n```\nng new [PROJECT NAME]\n```\n\nRun the application:\n\n```\ncd [PROJECT NAME]\nng serve\n```\n\nAngular is cross-platform, fast, scalable, has incredible tooling, and is loved by millions.\n\n## Quickstart\n\n[Get started in 5 minutes][quickstart].\n\n## Ecosystem\n\n<p>\n  <img src=\"/contributing-docs/images/angular-ecosystem-logos.png\" alt=\"angular ecosystem logos\" width=\"500px\" height=\"auto\">\n</p>\n\n- [Angular Command Line (CLI)][cli]\n- [Angular Material][angularmaterial]\n\n## Changelog\n\n[Learn about the latest improvements][changelog].\n\n## Upgrading\n\nCheck out our [upgrade guide](https://angular.dev/update-guide/) to find out the best way to upgrade your project.\n\n## Contributing\n\n### Contributing Guidelines\n\nRead through our [contributing guidelines][contributing] to learn about our submission process, coding rules, and more.\n\n### Want to Help?\n\nWant to report a bug, contribute some code, or improve the documentation? Excellent! Read up on our guidelines for [contributing][contributing] and then check out one of our issues labeled as <kbd>[help wanted](https://github.com/angular/angular/labels/help%20wanted)</kbd> or <kbd>[good first issue](https://github.com/angular/angular/labels/good%20first%20issue)</kbd>.\n\n### Code of Conduct\n\nHelp us keep Angular open and inclusive. Please read and follow our [Code of Conduct][codeofconduct].\n\n## Community\n\nJoin the conversation and help the community.\n\n- [X (formerly Twitter)][X (formerly Twitter)]\n- [Bluesky][bluesky]\n- [Discord][discord]\n- [YouTube][youtube]\n- [StackOverflow][stackoverflow]\n- Find a Local [Meetup][meetup]\n\n[![Love Angular badge](https://img.shields.io/badge/angular-love-blue?logo=angular&angular=love)](https://www.github.com/angular/angular)\n\n**Love Angular? Give our repo a star :star: :arrow_up:.**\n\n[contributing]: CONTRIBUTING.md\n[quickstart]: https://angular.dev/tutorials/learn-angular\n[changelog]: CHANGELOG.md\n[ng]: https://angular.dev\n[documentation]: https://angular.dev/overview\n[angularmaterial]: https://material.angular.dev/\n[cli]: https://angular.dev/tools/cli\n[architecture]: https://angular.dev/essentials\n[componentstemplates]: https://angular.dev/tutorials/learn-angular/1-components-in-angular\n[forms]: https://angular.dev/tutorials/learn-angular/15-forms\n[api]: https://angular.dev/api\n[angularelements]: https://angular.dev/guide/elements\n[ssr]: https://angular.dev/guide/ssr\n[schematics]: https://angular.dev/tools/cli/schematics\n[lazyloading]: https://angular.dev/guide/routing/define-routes#lazily-loaded-components\n[node.js]: https://nodejs.org/\n[npm]: https://www.npmjs.com/get-npm\n[codeofconduct]: CODE_OF_CONDUCT.md\n[X (formerly Twitter)]: https://www.x.com/angular\n[bluesky]: https://bsky.app/profile/angular.dev\n[discord]: https://discord.gg/angular\n[stackoverflow]: https://stackoverflow.com/questions/tagged/angular\n[youtube]: https://youtube.com/angular\n[meetup]: https://www.meetup.com/find/?keywords=angular\n[animations]: https://angular.dev/guide/animations\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.angular/devcontainer",
+        "type": "util",
+        "title": ".devcontainer",
+        "description": "Deliver web apps with confidence 🚀",
+        "version": "0.1.0",
+        "author": "dev.angular",
+        "files": [
+          {
+            "path": ".devcontainer/README.md",
+            "lang": "md",
+            "bytes": 2608,
+            "sha256": "46b914f67e0bd7fa575cd4d012f97a0fccaf9d661fb80f7f37524829798bacaa"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "VSCode Remote Development - De",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 15648,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "angular",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "angular/angular",
+          "ref": "main",
+          "path": ".devcontainer"
+        }
+      },
+      "content": [
+        {
+          "path": ".devcontainer/README.md",
+          "text": "# VSCode Remote Development - Developing inside a Container\n\nThis folder contains configuration files that can be used to opt into working on this repository in a [Docker container](https://www.docker.com/resources/what-container) via [VSCode](https://code.visualstudio.com/)'s Remote Development feature (see below).\n\nInfo on remote development and developing inside a container with VSCode:\n\n- [VSCode: Remote Development](https://code.visualstudio.com/docs/remote/remote-overview)\n- [VSCode: Developing inside a Container](https://code.visualstudio.com/docs/remote/containers)\n- [VSCode: Remote Development FAQ](https://code.visualstudio.com/docs/remote/faq)\n\n## Usage\n\n_Prerequisite: [Install Docker](https://docs.docker.com/install) on your local environment._\n\nTo get started, read and follow the instructions in [Developing inside a Container](https://code.visualstudio.com/docs/remote/containers). The [.devcontainer/](.) directory contains pre-configured `devcontainer.json` and `Dockerfile` files, which you can use to set up remote development with a docker container.\n\nIn a nutshell, you need to:\n\n- Install the [Remote - Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.\n- Copy [recommended-Dockerfile](./recommended-Dockerfile) to `Dockerfile` (and optionally tweak to suit your needs).\n- Copy [recommended-devcontainer.json](./recommended-devcontainer.json) to `devcontainer.json` (and optionally tweak to suit your needs).\n- Open VSCode and bring up the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette).\n- Type `Remote-Containers: Open Folder in Container` and choose your local clone of [angular/angular](https://github.com/angular/angular).\n\nThe `.devcontainer/devcontainer.json` and `.devcontainer/Dockerfile` files are ignored by git, so you can have your own local versions. We may occasionally update the template files ([recommended-devcontainer.json](./recommended-devcontainer.json), [recommended-Dockerfile](./recommended-Dockerfile)), in which case you will need to manually update your local copies (if desired).\n\n## Updating `recommended-devcontainer.json` and `recommended-Dockerfile`\n\nYou can update and commit the recommended config files (which people use as basis for their local configs), if you find that something is broken, out-of-date or can be improved.\n\nPlease, keep in mind that any changes you make will potentially be used by many people on different environments. Try to keep these config files cross-platform compatible and free of personal preferences.\n"
+        }
+      ]
+    },
+    {
+      "manifest": {
+        "id": "dev.angular/vscode",
+        "type": "util",
+        "title": ".vscode",
+        "description": "Deliver web apps with confidence 🚀",
+        "version": "0.1.0",
+        "author": "dev.angular",
+        "files": [
+          {
+            "path": ".vscode/README.md",
+            "lang": "md",
+            "bytes": 1440,
+            "sha256": "7ae3b1133e89b94cf9ea2dfa7f388b93e7fc6ac7aa81d6b4b6a046830a131b03"
+          }
+        ],
+        "dependencies": [],
+        "registryDeps": [],
+        "reusePoints": [
+          "VSCode Configuration",
+          "按 util 约定放置即可",
+          "整目录直接复用，无需重写"
+        ],
+        "tokenCost": {
+          "regenerate": 8640,
+          "reuse": 460
+        },
+        "license": "MIT",
+        "tags": [
+          "util",
+          "angular",
+          "TypeScript"
+        ],
+        "status": "pending",
+        "quarantine": true,
+        "source": {
+          "repo": "angular/angular",
+          "ref": "main",
+          "path": ".vscode"
+        }
+      },
+      "content": [
+        {
+          "path": ".vscode/README.md",
+          "text": "# VSCode Configuration\n\nThis folder contains opt-in [Workspace Settings](https://code.visualstudio.com/docs/getstarted/settings), [Tasks](https://code.visualstudio.com/docs/editor/tasks), [Launch Configurations](https://code.visualstudio.com/Docs/editor/debugging#_launch-configurations) and [Extension Recommendations](https://code.visualstudio.com/docs/editor/extension-gallery#_workspace-recommended-extensions) that the Angular team recommends using when working on this repository.\n\n## Usage\n\nTo use the recommended configurations follow the steps below:\n\n- install the recommended extensions in `.vscode/extensions.json`\n- copy (or link) `.vscode/recommended-settings.json` to `.vscode/settings.json`\n- restart the editor\n\nIf you already have your custom workspace settings, you should instead manually merge the file contents.\n\nThis isn't an automatic process, so you will need to repeat it when settings are updated.\n\nTo see the recommended extensions select \"Extensions: Show Recommended Extensions\" in the [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette).\n\n## Editing `.vscode/recommended-*.json` files\n\nIf you wish to add extra configuration items please keep in mind any modifications you make here will be used by many users.\n\nTry to keep these settings/configurations to things that help facilitate the development process and avoid altering the user workflow whenever possible.\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "id": "dev.seed/token-bucket",
+    "type": "util",
+    "title": "令牌桶限流器",
+    "description": "进程内令牌桶：按速率补充、突发可借、take 返回是否放行",
+    "version": "1.0.0",
+    "author": "dev.seed",
+    "files": [
+      {
+        "path": "src/tokenBucket.js",
+        "lang": "js",
+        "bytes": 1100,
+        "sha256": "a0c04b8a8b25d4c2825380eb3850e16ce89c390d18de775d3d7531a0f6a106a3"
+      }
+    ],
+    "reusePoints": [
+      "本地接口限速",
+      "爬虫礼貌节流"
+    ],
+    "tokenCost": {
+      "regenerate": 4400,
+      "reuse": 300
+    },
+    "license": "Apache-2.0",
+    "tags": [
+      "限流",
+      "令牌桶"
+    ]
+  },
+  "content": [
+    {
+      "path": "src/tokenBucket.js",
+      "text": "// 做什么：精品种子包样例（ORD-018）\n// 依赖什么：零依赖（可按需替换内部实现）\n// 怎么删：删除本文件即可，无副作用\n// 规范引用：schema/manifest.schema.json W-03\n/** 令牌桶：capacity 个桶，每秒 refillRate 个令牌；take(n) 返回是否放行（不放不扣） */\nexport class TokenBucket {\n  constructor({ capacity = 10, refillRate = 2 } = {}) {\n    this.capacity = Math.max(1, capacity);\n    this.refillRate = Math.max(0.01, refillRate);\n    this.tokens = this.capacity;\n    this.last = Date.now();\n  }\n  refill() {\n    const nowTs = Date.now();\n    const elapsed = (nowTs - this.last) / 1000;\n    if (elapsed > 0) {\n      this.tokens = Math.min(this.capacity, this.tokens + elapsed * this.refillRate);\n      this.last = nowTs;\n    }\n  }\n  take(n = 1) {\n    this.refill();\n    if (this.tokens >= n) {\n      this.tokens -= n;\n      return true;\n    }\n    return false;\n  }\n  /** 同步等待到放行（轮询实现，v1 够用） */\n  async takeWait(n = 1) {\n    while (!this.take(n)) await new Promise((r) => setTimeout(r, 50));\n  }\n}\n"
+    }
+  ]
+}
