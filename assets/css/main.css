@@ -15,18 +15,18 @@
 /* ---- 字体：三族均 OFL，自托管（gate-commons ①：本地 woff2，无外部 CDN） ---- */
 @font-face {
   font-family: "Instrument Serif";
-  src: url("assets/fonts/InstrumentSerif.woff2") format("woff2");
+  src: url("../fonts/InstrumentSerif.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
   font-family: "Archivo";
-  src: url("assets/fonts/Archivo-Variable.woff2") format("woff2-variations");
+  src: url("../fonts/Archivo-Variable.woff2") format("woff2-variations");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Martian Mono";
-  src: url("assets/fonts/MartianMono.woff2") format("woff2");
+  src: url("../fonts/MartianMono.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
@@ -484,7 +484,7 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 
 @font-face {
   font-family: "Inter";
-  src: url("assets/fonts/Inter-Variable.woff2") format("woff2-variations");
+  src: url("../fonts/Inter-Variable.woff2") format("woff2-variations");
   font-weight: 100 900;
   font-display: swap;
 }
