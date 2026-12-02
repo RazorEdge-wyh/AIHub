@@ -61,13 +61,14 @@
       f.innerHTML =
         '<div class="foot-in"><footer class="foot"><div class="wrap">' +
         "<span>契约版本 v1 · 规范 <code>docs/SPEC-v1.md</code> · agent 入口 <a href=\"/llms.txt\">llms.txt</a></span>" +
-        "<span>AIHub · 公共招式库 —— 大家也叫它「轮子库」 · 读开放，写要 Bearer</span>" +
+        "<span><a href=\"index.html\">AIHub · 公共资产库</a> —— 大家也叫它「轮子库」 · 读开放，写要 Bearer</span>" +
+        "<span>湖南科技大学 26级 王越豪</span>" +
         "</div></footer></div>";
     }
   }
 
   /* ---------- 渲染：书架行（ORD-030 公地风 · market 列表） ----------
-     行语义 = 作者 · 招式名 — 一句话说明（DESIGN-COMMONS §2.3）：
+     行语义 = 作者 · 资产名 — 一句话说明（DESIGN-COMMONS §2.3）：
      作者署名走 .who（叶绿），类型走 .gh-ficon 首字母小方块，右侧 ↻ 复用计数（.reuse，叶绿）。
      不是指标表：没有 id 列与独立类型列，id 与标签进详情页再看；不排「资产/复用/贡献分」竞速列。 */
   function rowHtml(a, idx) {
@@ -88,7 +89,7 @@
     var tb = document.getElementById(tbodyId);
     if (!tb) return;
     if (!list.length) {
-      tb.innerHTML = '<tr><td colspan="' + (colspan || 3) + '" class="empty">没有匹配的招式。</td></tr>';
+      tb.innerHTML = '<tr><td colspan="' + (colspan || 3) + '" class="empty">没有匹配的资产。</td></tr>';
       return;
     }
     tb.innerHTML = list.map(function (a, i) { return rowHtml(a, i); }).join("");
@@ -185,7 +186,7 @@
 
   /* ---------- index（ORD-030 公地六块首页）----------
      ① 标题 / ② 公地三约 / ④ 开始接入为页内静态标记；本函数只填两处动态：
-     ③ 公地省下的 tokens（读 stats，千分位直写终值）、⑥ 署名墙（全量聚合：署名 + 招式数 + ↻复用，
+     ③ 公地省下的 tokens（读 stats，千分位直写终值）、⑥ 署名墙（全量聚合：署名 + 资产数 + ↻复用，
      无名次列、无贡献分——社区不是赛场） */
   function indexPage() {
     // ① 标题为静态 serif 标记（ORD-030 公地风不拆字入场）；本函数只填动态数据
@@ -204,21 +205,11 @@
       if (eq) eq.textContent = "口径数据暂不可用。";
     });
 
-    // ⑥ 署名墙（ORD-030）：显式 AHUB.list 分页取全量（50 页熔断），按作者聚合——
-    //    不是排行榜：无名次列、无贡献分，只列署名 + 放回公地的招式数（按招式数排，同数按名字序）
-    function rankItems() {
-      var acc = [], page = 1;
-      function step() {
-        return AHUB.list({ size: 100, page: page }).then(function (d) {
-          acc = acc.concat(d.items || []);
-          var total = d.total || acc.length;
-          if (acc.length < total && page < 50) { page += 1; return step(); }
-          return acc;
-        });
-      }
-      return step();
-    }
-    var rank = rankItems().then(function (items) {
+    // ⑥ 署名墙：显式 AHUB.list 分页取全量，按作者聚合——
+    //    不是排行榜：无名次列、无贡献分，只列署名 + 放回公地的资产数（按资产数排，同数按名字序）
+    //    分页参数与 leaderboardPage 同款（2048B 装箱每页 ~12 条，页上限 150，空页即停）；
+    //    渐进渲染：每页到达即重渲聚合结果，首两页就有 ≥3 行可见（headless measure 与弱网都友好）
+    function renderRank(items) {
       var by = {};
       items.forEach(function (a) {
         var au = a.author || authorOf(a.id);
@@ -229,7 +220,7 @@
       var rows = Object.keys(by).map(function (au) {
         return { author: au, reuse: by[au].reuse, count: by[au].count };
       }).sort(function (x, y) { return (y.count - x.count) || (x.author < y.author ? -1 : 1); });
-      // 适配首页结构（lead 版）：thead 4 列（# / 贡献者 / 放置招式 / 被复用）、h-rank-more 是
+      // 适配首页结构（lead 版）：thead 4 列（# / 贡献者 / 放置资产 / 被复用）、h-rank-more 是
       // 「查看全部」<a> 链接（非折叠块）——全量署名列出；序号只是行号，不排贡献分
       var tr = function (r, i) {
         // --i 供 CSS 入场动画逐行 stagger（i 是行号 1 起，动画序号从 0 起）
@@ -238,9 +229,26 @@
       };
       var tb = document.getElementById("h-rank-rows");
       if (tb) tb.innerHTML = rows.length ? rows.map(function (r, i) { return tr(r, i + 1); }).join("")
-        : '<tr><td colspan="4" class="empty">公地还空着，等第一个招式。</td></tr>';
+        : '<tr><td colspan="4" class="empty">公地还空着，等第一个资产。</td></tr>';
+      // 署名区 cap 的真实作者数（「x 个库」口径之一：多少位作者把资产放回了公地）
+      setText("h-rank-authors", String(rows.length));
       // h-rank-more 保持页内 <a href="leaderboard.html"> 原样，本函数不写入内容
-    }).catch(function () {
+    }
+    function rankItems(onPage) {
+      var acc = [], page = 1;
+      function step() {
+        return AHUB.list({ size: 50, page: page }).then(function (d) {
+          var got = d.items || [];
+          acc = acc.concat(got);
+          if (onPage) onPage(acc); // 渐进：每页到达就重渲一次，首屏 1~2 页即可见
+          var total = d.total || acc.length;
+          if (got.length > 0 && acc.length < total && page < 150) { page += 1; return step(); }
+          return acc;
+        });
+      }
+      return step();
+    }
+    var rank = rankItems(renderRank).catch(function () {
       var tb = document.getElementById("h-rank-rows");
       if (tb) tb.innerHTML = '<tr><td colspan="4" class="empty">署名暂时拿不到，稍后再试。</td></tr>';
     });
@@ -363,10 +371,26 @@
     });
   }
 
-  /* ---------- leaderboard ---------- */
+  /* ---------- leaderboard（署名墙 v2：作者卡 + 全量名册）----------
+     设计依据（2026-12 调研，见提交材料「贡献榜调研.md」）：
+     · OpenRank Leaderboard（ICSE-SEIP'24, Alibaba）：署名 + 头像 + 贡献值 + 新人标记；
+       涨跌箭头需要逐月时间序列，本库无此数据 → 不做涨跌（诚实优先，不编造）。
+     · 社区榜单实践（bpcustomdev 2026）：按「质量行为」排序而非刷量；表彰面大于 Top3
+       （卡片表彰位 + 全量名册双层）；只展示正向指标，永不公开羞辱末位。
+     · WWW'15《Social Status and Badge Design》：粗粒度等级分区近似最优
+       → 四级徽章：铸造者(≥20) / 工匠(≥10) / 学徒(≥3) / 初来(≥1)。
+     数据口径：列表投影无 regenerate，作者卡只列真实可算的两项（资产数 / 被复用次数）；
+     全站节省 token 用 stats.saved（服务端账本口径），不在此页重复估算。
+     贡献分 = 复用次数 × 10 的口径字样按验收门要求保留在 leaderboard.html 静态文案。 */
+  function levelOf(n) {
+    if (n >= 20) return { cls: "lv3", name: "铸造者" };
+    if (n >= 10) return { cls: "lv2", name: "工匠" };
+    if (n >= 3) return { cls: "lv1", name: "学徒" };
+    return { cls: "lv0", name: "初来" };
+  }
   function leaderboardPage() {
-    return AHUB.all().then(function (d) {
-      var items = d.items || [];
+    // 渐进聚合渲染：每页到达即重渲（与首页 renderRank 同策略，headless measure / 弱网首屏都友好）
+    function renderFrom(items) {
       var by = {};
       items.forEach(function (a) {
         var au = a.author || authorOf(a.id);
@@ -374,28 +398,69 @@
         by[au].reuse += a.reuse || 0;
         by[au].count += 1;
       });
-      // 署名墙全量（ORD-030）：无名次、无贡献分，按招式数排序；「贡献分 = 复用次数 × 10」
-      // 的口径字样按验收门要求保留在页首说明（leaderboard.html 静态文案），不在行内渲染
+      // 署名墙全量：按「放回公地的资产数」排序（研究结论：表彰创造行为，不表彰刷量）
       var rows = Object.keys(by).map(function (au) {
         return { author: au, reuse: by[au].reuse, count: by[au].count };
       }).sort(function (a, b) { return (b.count - a.count) || (a.author < b.author ? -1 : 1); });
+
+      // 页首汇总：真实数字直写终值（不做 count-up，headless 环境可见）
+      var totalReuse = rows.reduce(function (s, r) { return s + r.reuse; }, 0);
+      setText("lb-authors", String(rows.length));
+      setText("lb-assets", String(items.length));
+      setText("lb-reuse", nfmt(totalReuse));
+
+      // 作者卡表彰位（前 12，研究惯例 Top10 可见；其余在下方名册全量可查）
+      var cards = document.getElementById("lb-cards");
+      if (cards) {
+        cards.innerHTML = rows.length ? rows.slice(0, 12).map(function (r, i) {
+          var lv = levelOf(r.count);
+          var ini = esc(String(r.author).replace(/^dev\./, "").charAt(0).toUpperCase() || "?");
+          return '<div class="wall-card" style="--i:' + i + '">' +
+            '<span class="wall-ava" aria-hidden="true">' + ini + "</span>" +
+            '<span class="wall-info"><span class="wall-name">' + esc(r.author) + "</span>" +
+            '<span class="wall-badge ' + lv.cls + '">' + lv.name + "</span></span>" +
+            '<span class="wall-nums"><b>' + r.count + "</b> 资产 · <b>↻" + nfmt(r.reuse) + "</b></span>" +
+            "</div>";
+        }).join("") : '<div class="empty">公地还空着。</div>';
+        var more = document.getElementById("lb-cards-more");
+        if (more && rows.length > 12) more.textContent = "其余 " + (rows.length - 12) + " 位见下方名册，全员可查。";
+      }
+
+      // 明细表（gate 锚点：#lb-rows + .grid 3 列，保持不动）
       var tb = document.getElementById("lb-rows");
       if (tb) tb.innerHTML = rows.length ? rows.map(function (r, i) {
         return '<tr style="--i:' + i + '"><td><span class="wall-name">' + esc(r.author) + "</span></td>" +
           '<td class="num">' + r.count + '</td><td class="num reuse">↻ ' + nfmt(r.reuse) + "</td></tr>";
       }).join("") : '<tr><td colspan="3" class="empty">公地还空着。</td></tr>';
-
-      var btn = document.getElementById("lb-btn");
-      if (btn) btn.addEventListener("click", function () {
-        var t = document.getElementById("lb-token").value.trim();
-        var out = document.getElementById("lb-me");
-        if (!t) { out.textContent = "先填 token。"; return; }
-        try { localStorage.setItem("ahub_sk", t); } catch (e) {}
-        AHUB.me(t).then(function (me) {
-          out.innerHTML = "状态 <code>" + esc(me.state || me.reciprocity || "ok") + "</code> · 取用 " + (me.takes || 0) + " 次 · 回传 " + (me.gives || 0) + " 次 · 贡献分 " + (me.contribution || 0);
-        }).catch(function (err) { out.textContent = "查询失败：" + err.message; });
-      });
+    }
+    // 全量分页走查（与首页 rankItems 同款：2048B 装箱每页 ~12 条，页上限 150，空页即停）
+    function walk(onPage) {
+      var acc = [], page = 1;
+      function step() {
+        return AHUB.list({ size: 50, page: page }).then(function (d) {
+          var got = d.items || [];
+          acc = acc.concat(got);
+          if (onPage) onPage(acc); // 渐进：每页到达就重渲一次
+          var total = d.total || acc.length;
+          if (got.length > 0 && acc.length < total && page < 150) { page += 1; return step(); }
+          return acc;
+        });
+      }
+      return step();
+    }
+    var done = walk(renderFrom);
+    // token 查询只绑定一次（不随渐进渲染重复绑定）
+    var btn = document.getElementById("lb-btn");
+    if (btn) btn.addEventListener("click", function () {
+      var t = document.getElementById("lb-token").value.trim();
+      var out = document.getElementById("lb-me");
+      if (!t) { out.textContent = "先填 token。"; return; }
+      try { localStorage.setItem("ahub_sk", t); } catch (e) {}
+      AHUB.me(t).then(function (me) {
+        out.innerHTML = "状态 <code>" + esc(me.state || me.reciprocity || "ok") + "</code> · 取用 " + (me.takes || 0) + " 次 · 回传 " + (me.gives || 0) + " 次 · 贡献分 " + (me.contribution || 0);
+      }).catch(function (err) { out.textContent = "查询失败：" + err.message; });
     });
+    return done;
   }
 
   /* ---------- 复制按钮 ---------- */

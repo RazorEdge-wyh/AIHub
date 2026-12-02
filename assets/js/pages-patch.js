@@ -3,7 +3,7 @@
       永不 reject，所以必须做结果级覆盖而不是 .catch 兜底——否则首页大数字显示 0）
    2) AHUB.file 覆盖为引导文案——静态页无文件正文服务，引导本地 npm run demo */
 (function () {
-  var S = {"assets":400,"authors":64,"saved":424879000};
+  var S = {"assets":623,"authors":110,"saved":424879000};
   var SNAP = { assets: S.assets, byStatus: { approved: S.assets }, saved: S.saved, _fallback: true };
   var origStats = window.AHUB.stats.bind(window.AHUB);
   window.AHUB.stats = function () {

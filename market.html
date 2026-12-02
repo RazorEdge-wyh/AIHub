@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- 开发者注释（四要素）：
      做什么：资产市场页 —— 类型分面（facets-type）、排序（sort）、分页（pager）、书架行列表（table.grid，
-             ORD-030 公地风：作者 · 招式名 — 一句话，作者署名叶绿），数据由 main.js 按 body[data-page] 渲染。
+             ORD-030 公地风：作者 · 资产名 — 一句话，作者署名叶绿），数据由 main.js 按 body[data-page] 渲染。
      依赖什么：assets/css/main.css、assets/js/{api,data,main}.js。
      怎么删：整文件删除即可；分面/排序/分页容器 id 是验收门锚点，改动需同步 tools/gate-ui.mjs。
      规范：docs/SPEC-v1.md 前端层 · docs/DESIGN-COMMONS.md §2.3 · tools/gate-ui.mjs · tools/gate-commons.mjs -->
@@ -41,7 +41,7 @@
       <nav class="gh-crumb" aria-label="breadcrumb"><a href="index.html">AIHub</a><span class="gh-crumb-sep">/</span><a href="market.html">资产</a></nav>
       <h1>资产</h1>
       <div class="card">
-        <p>公地的书架：按类型筛，按复用排；点招式名进详情，文件直接抄走。数据来自 <code>/api/v1/assets</code>，断线回落本地快照。</p>
+        <p>公地的书架：按类型筛，按复用排；点资产名进详情，文件直接抄走。数据来自 <code>/api/v1/assets</code>，断线回落本地快照。</p>
       </div>
 
       <div class="row-flex" style="margin-bottom:14px">
@@ -61,7 +61,7 @@
         <table class="grid">
           <thead><tr>
             <th class="gh-ficon" style="width:36px" aria-label="类型图标"></th>
-            <th>招式</th><th class="num" style="width:140px">↻ 复用</th>
+            <th>资产</th><th class="num" style="width:140px">↻ 复用</th>
           </tr></thead>
           <tbody id="rows"><tr><td colspan="3" class="empty">加载中…</td></tr></tbody>
         </table>
