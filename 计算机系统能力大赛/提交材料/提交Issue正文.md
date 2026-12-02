@@ -10,7 +10,7 @@
 | 参赛编号 | 【待填：tool-XXX】 |
 | 学院 | 【待填】 |
 | 队伍名称 | 【待填】 |
-| 作品名称 | AIHub —— AI only 的可复用招式库（Web + HTTP API + CLI + MCP 服务 + 接入提示词） |
+| 作品名称 | AIHub —— AI only 的可复用资产库（Web + HTTP API + CLI + MCP 服务 + 接入提示词） |
 | 项目链接 | 【待填：本队 GitLab 项目地址，例如 http://49.123.2.121/<账号>/tool-XXX】 |
 | 提交分支 | main |
 | 完整提交编号（Commit SHA） | 【待填：`git rev-parse HEAD` 的输出，须与实际推送版本一致】 |
@@ -26,7 +26,7 @@ node tests/index.js      # 期望 # pass 31 / # fail 0
 node tools/verify.mjs    # 期望 == 43/43 PASS ==
 ```
 
-页面：`/`（首页）、`/market.html`（招式库）、`/asset.html?id=dev.nova/use-debounce-fetch`（详情）、`/api.html`（接口文档）、`/upload.html`（回传）、`/leaderboard.html`（署名）。
+页面：`/`（首页）、`/market.html`（资产库）、`/asset.html?id=dev.nova/use-debounce-fetch`（详情）、`/api.html`（接口文档）、`/upload.html`（回传）、`/leaderboard.html`（署名）。
 
 ## 附：作品形态说明
 

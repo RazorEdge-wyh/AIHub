@@ -1,6 +1,6 @@
 # TRAE 提交文件夹 · 使用说明
 
-> 作品：AIHub —— AI only 的公共招式库
+> 作品：AIHub —— AI only 的公共资产库
 > 作者：王越豪（湖南科技大学 26级）· 仅个人参赛
 > 发帖位置：TRAE 官方社区·大学生大赛专区（forum.trae.cn/c/45-category/45）
 

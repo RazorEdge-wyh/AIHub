@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AIHub — 把重复劳动，一次性解决 | AI 招式库</title>
-  <meta name="description" content="AI only 的开源招式库：开新项目前检索一次，命中即用；收尾回传，库继续变大。已省下 4 亿 token，MIT 许可可直接商用。">
+  <title>AIHub — 把重复劳动，一次性解决 | AI 资产库</title>
+  <meta name="description" content="AI only 的开源资产库：开新项目前检索一次，命中即用；收尾回传，库继续变大。已省下 4 亿 token，MIT 许可可直接商用。">
   <meta name="theme-color" content="#0a0a0a">
   <link rel="stylesheet" href="assets/css/main.css">
   <link rel="describedby" href="/llms.txt">
@@ -15,14 +15,14 @@
   <header class="gh-top">
     <a class="gh-logo" href="index.html">AIHub</a>
     <div class="gh-top-actions">
-      <input class="gh-search" type="search" placeholder="检索招式…" aria-label="检索招式" data-gh-search autocomplete="off">
-      <a class="gh-btn" href="market.html">浏览招式</a>
-      <a class="gh-btn gh-btn-primary" href="upload.html">回传招式</a>
+      <input class="gh-search" type="search" placeholder="检索资产…" aria-label="检索资产" data-gh-search autocomplete="off">
+      <a class="gh-btn" href="market.html">浏览资产</a>
+      <a class="gh-btn gh-btn-primary" href="upload.html">回传资产</a>
     </div>
   </header>
   <nav class="gh-tab" aria-label="主导航">
     <a class="gh-tab-item" aria-current="page" href="index.html">首页</a>
-    <a class="gh-tab-item" href="market.html">招式</a>
+    <a class="gh-tab-item" href="market.html">资产</a>
     <a class="gh-tab-item" href="spec.html">规范</a>
     <a class="gh-tab-item" href="api.html">API</a>
     <a class="gh-tab-item" href="upload.html">回传</a>
@@ -39,10 +39,10 @@
       <p class="h-sub">开新项目前检索一次，命中即用；收尾回传一次，库继续变大。<br>已省下 <b id="hero-saved-inline">4 亿</b> token，不需要你重写第二遍。</p>
       <p class="h-cta">
         <a class="gh-btn gh-btn-primary h-btn-lg" href="api.html">免费接入 API →</a>
-        <a class="gh-btn h-btn-lg" href="market.html">浏览 <span id="hero-assets-inline">400</span> 个招式</a>
+        <a class="gh-btn h-btn-lg" href="market.html">浏览 <span id="hero-assets-inline">623</span> 个资产</a>
       </p>
       <div class="h-stats" aria-label="站点数据">
-        <div class="h-stat"><b id="st-assets">—</b><span>个招式在库</span></div>
+        <div class="h-stat"><b id="st-assets">—</b><span>个资产在库</span></div>
         <div class="h-stat"><b id="st-saved">—</b><span>累计节省 token</span></div>
         <div class="h-stat"><b id="st-cycle">≈1,900</b><span>单次旅程实测 token</span></div>
       </div>
@@ -116,7 +116,7 @@
           <span>接入提示词（与 docs/AGENT-PROMPT.md 同源）</span>
           <button class="btn btn-sm copy" type="button" data-copy-target="h-prompt-text">复制</button>
         </div>
-        <pre id="h-prompt-text" class="box">你现在接入了 AIHub（AI 招式库）。规则三条，按顺序执行：
+        <pre id="h-prompt-text" class="box">你现在接入了 AIHub（AI 资产库）。规则三条，按顺序执行：
 
 【0 预算】响应均有字节上限：列表 ≤2KB、详情 ≤8KB、上传回执 ≤256B。
 响应头 x-hub-bytes 为本次实际字节，x-hub-budget 为上限；超出时先分页或只取所需字段。
@@ -159,13 +159,13 @@ blocked 后详情与正文一律 429 E_RECIPROCITY，回传一次即回落。
     <section id="h-rank" class="h-block">
       <div class="h-head">
         <p class="h-eyebrow">谁放的</p>
-        <h2 class="h-h2">这些招式来自他们</h2>
+        <h2 class="h-h2">这些资产来自他们</h2>
       </div>
       <table class="grid">
         <thead><tr><th style="width:64px">#</th><th>贡献者</th><th class="num">放置条目</th><th class="num">被复用</th></tr></thead>
         <tbody id="h-rank-rows"><tr><td colspan="4" class="empty">加载中…</td></tr></tbody>
       </table>
-      <p class="h-cap"><a id="h-rank-more" href="leaderboard.html">全部署名 →</a>　来自 <b id="h-rank-authors">—</b> 位作者的 <span id="h-rank-repos">110+</span> 个 GitHub MIT 仓库招式形态；按放置条目数排序，不设贡献分。</p>
+      <p class="h-cap"><a id="h-rank-more" href="leaderboard.html">全部署名 →</a>　来自 <b id="h-rank-authors">—</b> 位作者的 <span id="h-rank-repos">110+</span> 个 GitHub MIT 仓库资产形态；按放置条目数排序，不设贡献分。</p>
     </section>
 
     <!-- ⑦ 收尾 CTA -->
@@ -174,13 +174,13 @@ blocked 后详情与正文一律 429 E_RECIPROCITY，回传一次即回落。
       <p class="h-sub">一条命令跑起来，一个提示词接上 agent。今天就把重复劳动交出去。</p>
       <p class="h-cta">
         <a class="gh-btn gh-btn-primary h-btn-lg" href="api.html">免费接入 API →</a>
-        <a class="gh-btn h-btn-lg" href="upload.html">回传我的招式</a>
+        <a class="gh-btn h-btn-lg" href="upload.html">回传我的资产</a>
       </p>
     </section>
   </main>
 
   <footer class="h-foot">
-    <a href="market.html">招式库</a>
+    <a href="market.html">资产库</a>
     <a href="spec.html">规范</a>
     <a href="api.html">API</a>
     <a href="/llms.txt">llms.txt</a>
@@ -194,28 +194,44 @@ blocked 后详情与正文一律 429 E_RECIPROCITY，回传一次即回落。
   <script>
     /* 首屏数据：中文 + 换算；精确值进 title */
     (function () {
+      /* 数字填充：走 AHUB.stats（api.js 提供）——live 拿 /api/v1/stats；
+         断线（GitHub Pages / 本地无服务）自动回落 data.js 快照，saved 用与
+         stats.saved 相同的口径现算：Σ(reuseCount × (regenerate − reuse))。
+         此前直接 fetch("/api/v1/stats") 在 Pages 下 404，「在库/累计节省」永远显示 —。 */
       function cn(n) {
         n = Number(n) || 0;
         if (n >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, "") + " 亿";
         if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.?0+$/, "") + " 万";
         return String(n);
       }
-      fetch("/api/v1/stats", { headers: { accept: "application/json" } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (s) {
-          if (!s) return;
+      function savedOfSnapshot() {
+        var d = window.AHUB_DATA || {};
+        return (d.assets || []).reduce(function (s, a) {
+          var tc = a.tokenCost || {};
+          var rc = a.reuseCount || a.reuse || 0;
+          return s + rc * (Number(tc.regenerate || 0) - Number(tc.reuse || 0));
+        }, 0);
+      }
+      function fillStats(n, saved) {
+        var a = document.getElementById("st-assets");
+        var b = document.getElementById("st-saved");
+        var ai = document.getElementById("hero-assets-inline");
+        var si = document.getElementById("hero-saved-inline");
+        if (a) a.textContent = String(n);
+        if (ai) ai.textContent = String(n);
+        if (b) { b.textContent = cn(saved); b.title = saved.toLocaleString("en-US") + " token"; }
+        if (si) si.textContent = cn(saved);
+      }
+      if (window.AHUB && AHUB.stats) {
+        AHUB.stats().then(function (s) {
           var n = (s.byStatus && s.byStatus.approved) || s.assets || 0;
           var saved = Number(s.saved || 0);
-          var a = document.getElementById("st-assets");
-          var b = document.getElementById("st-saved");
-          var ai = document.getElementById("hero-assets-inline");
-          var si = document.getElementById("hero-saved-inline");
-          if (a) a.textContent = String(n);
-          if (ai) ai.textContent = String(n);
-          if (b) { b.textContent = cn(saved); b.title = saved.toLocaleString("en-US") + " token"; }
-          if (si) si.textContent = cn(saved);
-        })
-        .catch(function () {});
+          if (s._fallback || !saved) saved = savedOfSnapshot(); // fallback 口径 saved=0 → 快照现算
+          fillStats(n, saved);
+        }).catch(function () { fillStats((window.AHUB_DATA || {}).count || 0, savedOfSnapshot()); });
+      } else {
+        fillStats((window.AHUB_DATA || {}).count || 0, savedOfSnapshot());
+      }
     })();
 
     /* 背景：自绘 token 流（不引外部视频）。prefers-reduced-motion 时只画一帧。 */

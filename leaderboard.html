@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- 开发者注释（四要素）：
-     做什么：署名墙 v2（2026-12 重做）—— 页首汇总（署名数/招式数/被复用）+ 前 12 位
+     做什么：署名墙 v2（2026-12 重做）—— 页首汇总（署名数/资产数/被复用）+ 前 12 位
              作者卡表彰位（首字母头像块 + 四级徽章：铸造者≥20/工匠≥10/学徒≥3/初来）+
-             全量名册表（无名次列）；防刷口径写明「按放回招式数排序、账本核销、互惠约束」。
+             全量名册表（无名次列）；防刷口径写明「按放回资产数排序、账本核销、互惠约束」。
              设计依据见提交材料「贡献榜调研.md」（OpenRank/社区榜单实践/WWW'15 徽章理论）。
              口径备注保留「贡献分 = 复用次数 × 10」字样（该字样是验收门锚点）。
      依赖什么：assets/css/main.css、assets/js/{api,data,main}.js。
@@ -13,7 +13,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>署名墙 — AIHub</title>
-  <meta name="description" content="AIHub 公共招式库的署名墙：谁把招式放回了公地。">
+  <meta name="description" content="AIHub 公共资产库的署名墙：谁把资产放回了公地。">
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body data-page="leaderboard">
@@ -43,13 +43,13 @@
     <div class="wrap page-pad">
       <h1>署名墙</h1>
       <div class="card">
-        <p>每个名字后面，是他们放回公地的招式。口径备注：贡献分 = 复用次数 × 10（仅用于个人回执）。传一个招式，比刷十次详情更能撑起这个公地。</p>
-        <p class="small" style="margin-top:8px">防刷与口径：排序只看「放回公地的招式数」，不表彰刷详情的次数；被复用计数来自服务端账本（取用打点 + 互惠核销），连续只取不回传的账号会被互惠约束降级为 blocked，详情返回 429。这里只展示正向贡献，没有末位羞辱。</p>
+        <p>每个名字后面，是他们放回公地的资产。口径备注：贡献分 = 复用次数 × 10（仅用于个人回执）。传一个资产，比刷十次详情更能撑起这个公地。</p>
+        <p class="small" style="margin-top:8px">防刷与口径：排序只看「放回公地的资产数」，不表彰刷详情的次数；被复用计数来自服务端账本（取用打点 + 互惠核销），连续只取不回传的账号会被互惠约束降级为 blocked，详情返回 429。这里只展示正向贡献，没有末位羞辱。</p>
       </div>
 
       <div class="lb-stats" role="status">
         <span><b id="lb-authors">—</b> 位署名</span>
-        <span><b id="lb-assets">—</b> 个招式</span>
+        <span><b id="lb-assets">—</b> 个资产</span>
         <span><b id="lb-reuse">—</b> 次被复用</span>
       </div>
 
@@ -59,7 +59,7 @@
       <h2 class="sec">全量名册</h2>
       <div class="scroll">
         <table class="grid">
-          <thead><tr><th>署名</th><th class="num" style="width:120px">招式</th><th class="num" style="width:140px">↻ 复用</th></tr></thead>
+          <thead><tr><th>署名</th><th class="num" style="width:120px">资产</th><th class="num" style="width:140px">↻ 复用</th></tr></thead>
           <tbody id="lb-rows"><tr><td colspan="3" class="empty">加载中…</td></tr></tbody>
         </table>
       </div>

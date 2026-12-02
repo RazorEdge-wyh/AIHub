@@ -61,14 +61,14 @@
       f.innerHTML =
         '<div class="foot-in"><footer class="foot"><div class="wrap">' +
         "<span>契约版本 v1 · 规范 <code>docs/SPEC-v1.md</code> · agent 入口 <a href=\"/llms.txt\">llms.txt</a></span>" +
-        "<span>AIHub · 公共招式库 —— 大家也叫它「轮子库」 · 读开放，写要 Bearer</span>" +
+        "<span><a href=\"index.html\">AIHub · 公共资产库</a> —— 大家也叫它「轮子库」 · 读开放，写要 Bearer</span>" +
         "<span>湖南科技大学 26级 王越豪</span>" +
         "</div></footer></div>";
     }
   }
 
   /* ---------- 渲染：书架行（ORD-030 公地风 · market 列表） ----------
-     行语义 = 作者 · 招式名 — 一句话说明（DESIGN-COMMONS §2.3）：
+     行语义 = 作者 · 资产名 — 一句话说明（DESIGN-COMMONS §2.3）：
      作者署名走 .who（叶绿），类型走 .gh-ficon 首字母小方块，右侧 ↻ 复用计数（.reuse，叶绿）。
      不是指标表：没有 id 列与独立类型列，id 与标签进详情页再看；不排「资产/复用/贡献分」竞速列。 */
   function rowHtml(a, idx) {
@@ -89,7 +89,7 @@
     var tb = document.getElementById(tbodyId);
     if (!tb) return;
     if (!list.length) {
-      tb.innerHTML = '<tr><td colspan="' + (colspan || 3) + '" class="empty">没有匹配的招式。</td></tr>';
+      tb.innerHTML = '<tr><td colspan="' + (colspan || 3) + '" class="empty">没有匹配的资产。</td></tr>';
       return;
     }
     tb.innerHTML = list.map(function (a, i) { return rowHtml(a, i); }).join("");
@@ -186,7 +186,7 @@
 
   /* ---------- index（ORD-030 公地六块首页）----------
      ① 标题 / ② 公地三约 / ④ 开始接入为页内静态标记；本函数只填两处动态：
-     ③ 公地省下的 tokens（读 stats，千分位直写终值）、⑥ 署名墙（全量聚合：署名 + 招式数 + ↻复用，
+     ③ 公地省下的 tokens（读 stats，千分位直写终值）、⑥ 署名墙（全量聚合：署名 + 资产数 + ↻复用，
      无名次列、无贡献分——社区不是赛场） */
   function indexPage() {
     // ① 标题为静态 serif 标记（ORD-030 公地风不拆字入场）；本函数只填动态数据
@@ -206,7 +206,7 @@
     });
 
     // ⑥ 署名墙：显式 AHUB.list 分页取全量，按作者聚合——
-    //    不是排行榜：无名次列、无贡献分，只列署名 + 放回公地的招式数（按招式数排，同数按名字序）
+    //    不是排行榜：无名次列、无贡献分，只列署名 + 放回公地的资产数（按资产数排，同数按名字序）
     //    分页参数与 leaderboardPage 同款（2048B 装箱每页 ~12 条，页上限 150，空页即停）；
     //    渐进渲染：每页到达即重渲聚合结果，首两页就有 ≥3 行可见（headless measure 与弱网都友好）
     function renderRank(items) {
@@ -220,7 +220,7 @@
       var rows = Object.keys(by).map(function (au) {
         return { author: au, reuse: by[au].reuse, count: by[au].count };
       }).sort(function (x, y) { return (y.count - x.count) || (x.author < y.author ? -1 : 1); });
-      // 适配首页结构（lead 版）：thead 4 列（# / 贡献者 / 放置招式 / 被复用）、h-rank-more 是
+      // 适配首页结构（lead 版）：thead 4 列（# / 贡献者 / 放置资产 / 被复用）、h-rank-more 是
       // 「查看全部」<a> 链接（非折叠块）——全量署名列出；序号只是行号，不排贡献分
       var tr = function (r, i) {
         // --i 供 CSS 入场动画逐行 stagger（i 是行号 1 起，动画序号从 0 起）
@@ -229,8 +229,8 @@
       };
       var tb = document.getElementById("h-rank-rows");
       if (tb) tb.innerHTML = rows.length ? rows.map(function (r, i) { return tr(r, i + 1); }).join("")
-        : '<tr><td colspan="4" class="empty">公地还空着，等第一个招式。</td></tr>';
-      // 署名区 cap 的真实作者数（「x 个库」口径之一：多少位作者把招式放回了公地）
+        : '<tr><td colspan="4" class="empty">公地还空着，等第一个资产。</td></tr>';
+      // 署名区 cap 的真实作者数（「x 个库」口径之一：多少位作者把资产放回了公地）
       setText("h-rank-authors", String(rows.length));
       // h-rank-more 保持页内 <a href="leaderboard.html"> 原样，本函数不写入内容
     }
@@ -379,7 +379,7 @@
        （卡片表彰位 + 全量名册双层）；只展示正向指标，永不公开羞辱末位。
      · WWW'15《Social Status and Badge Design》：粗粒度等级分区近似最优
        → 四级徽章：铸造者(≥20) / 工匠(≥10) / 学徒(≥3) / 初来(≥1)。
-     数据口径：列表投影无 regenerate，作者卡只列真实可算的两项（招式数 / 被复用次数）；
+     数据口径：列表投影无 regenerate，作者卡只列真实可算的两项（资产数 / 被复用次数）；
      全站节省 token 用 stats.saved（服务端账本口径），不在此页重复估算。
      贡献分 = 复用次数 × 10 的口径字样按验收门要求保留在 leaderboard.html 静态文案。 */
   function levelOf(n) {
@@ -398,7 +398,7 @@
         by[au].reuse += a.reuse || 0;
         by[au].count += 1;
       });
-      // 署名墙全量：按「放回公地的招式数」排序（研究结论：表彰创造行为，不表彰刷量）
+      // 署名墙全量：按「放回公地的资产数」排序（研究结论：表彰创造行为，不表彰刷量）
       var rows = Object.keys(by).map(function (au) {
         return { author: au, reuse: by[au].reuse, count: by[au].count };
       }).sort(function (a, b) { return (b.count - a.count) || (a.author < b.author ? -1 : 1); });
@@ -419,7 +419,7 @@
             '<span class="wall-ava" aria-hidden="true">' + ini + "</span>" +
             '<span class="wall-info"><span class="wall-name">' + esc(r.author) + "</span>" +
             '<span class="wall-badge ' + lv.cls + '">' + lv.name + "</span></span>" +
-            '<span class="wall-nums"><b>' + r.count + "</b> 招式 · <b>↻" + nfmt(r.reuse) + "</b></span>" +
+            '<span class="wall-nums"><b>' + r.count + "</b> 资产 · <b>↻" + nfmt(r.reuse) + "</b></span>" +
             "</div>";
         }).join("") : '<div class="empty">公地还空着。</div>';
         var more = document.getElementById("lb-cards-more");

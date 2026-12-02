@@ -1,5 +1,5 @@
 /* AIHub 样式（ORD-030 Commons 公地风，取代 ORD-029 Ledger）
-   做什么：全站唯一样式源。按 docs/DESIGN-COMMONS.md 重做为「AI 公共招式库」：
+   做什么：全站唯一样式源。按 docs/DESIGN-COMMONS.md 重做为「AI 公共资产库」：
            像一座公共书架——暖白纸底 + 灰阶骨架 + 叶绿（共享/署名/复用计数/可用状态）
            + 陶土红（只做 blocked/拒收警示）；Instrument Serif（标题，编辑感）
            + Archivo（正文/UI）+ Martian Mono（id/数字/代码）三族字；
@@ -318,7 +318,7 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 .grid .id { font-size: 13px; white-space: nowrap; }
 .grid .empty { color: rgb(var(--c-muted)); text-align: center; padding: 20px; }
 
-/* 书架行：作者 · 招式名 — 一句话说明；作者署名用叶绿（leaf 纪律之一） */
+/* 书架行：作者 · 资产名 — 一句话说明；作者署名用叶绿（leaf 纪律之一） */
 .shelf { min-width: 220px; }
 .who { color: rgb(var(--c-leaf)); font-weight: 600; }
 .grid tbody tr:hover .who { color: rgb(var(--c-leaf)); filter: brightness(0.85); } /* hover 作者名加深 */
@@ -449,7 +449,7 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
   background-image: none !important;
 }
 
-/* ⑥ 署名墙：不是排行榜——没有名次列，只有署名 + 各自放上来的招式数 */
+/* ⑥ 署名墙：不是排行榜——没有名次列，只有署名 + 各自放上来的资产数 */
 .wall-name { color: rgb(var(--c-leaf)); font-weight: 600; }
 .h-wall-note { color: rgb(var(--c-muted)); margin: 0 0 14px; font-size: 14px; }
 .h-rank-foot { text-align: right; margin: 10px 0 0; color: rgb(var(--c-muted)); }
